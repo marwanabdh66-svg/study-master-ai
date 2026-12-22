@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
+import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
@@ -163,7 +164,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         ProfileField("المسار: مدرسي / جامعي / معهد", track) { track = it }
         ProfileField("المحافظة أو المنطقة", region) { region = it }
         ProfileField("النظام المدرسي: صنعاء / عدن / آخر", system) { system = it }
-        ProfileField("اسم المؤسسة (مثال: جامعة صنعاء)", institution) { institution = it }
+        ProfileField("اسم المؤسسة (مثال: جامعة صنعاء)", institution) {
+            institution = it
+            YemenEducationCatalog.canonicalInstitutionId(it)?.let { canonicalId -> institutionId = canonicalId }
+        }
         ProfileField("المعرف الثابت (مثال: ye-univ-sanaa)", institutionId) { institutionId = it }
         ProfileField("اسم المدرسة", school) { school = it }
         ProfileField("الكلية", college) { college = it }
