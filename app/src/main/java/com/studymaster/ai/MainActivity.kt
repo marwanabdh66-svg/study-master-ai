@@ -378,7 +378,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 enabled = canDownload,
                                 onClick = {
                                     downloadMessage = try {
-                                        "بدأ تنزيل: " + record.courseName + " (رقم " + downloader.enqueue(record).toString() + ")"
+                                        "بدأ تنزيل: " + record.courseName + " (رقم " + downloader.enqueue(record, experiencePolicy).toString() + ")"
                                     } catch (error: IllegalArgumentException) {
                                         error.message ?: "تعذر بدء التنزيل"
                                     }
