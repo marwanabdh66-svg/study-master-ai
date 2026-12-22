@@ -36,6 +36,7 @@ import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
 import com.studymaster.ai.learning.ScienceLabCalculations
+import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
 import com.studymaster.ai.learning.QuizScoring
@@ -48,8 +49,11 @@ private val Canvas = Color(0xFFF3F7FA)
 private val Muted = Color(0xFF687D8C)
 
 class MainActivity : ComponentActivity() {
+    private lateinit var speechController: ArabicSpeechController
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        speechController = ArabicSpeechController(this)
         val preferences = StudentPreferences(applicationContext)
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
@@ -60,12 +64,18 @@ class MainActivity : ComponentActivity() {
                         preferences = preferences,
                         libraryRepository = libraryRepository,
                         resourceDownloadManager = resourceDownloadManager,
+                        speechController = speechController,
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
                         onGainExperience = { lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())) } }
                     )
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (::speechController.isInitialized) speechController.shutdown()
+        super.onDestroy()
     }
 }
 
@@ -76,6 +86,7 @@ private fun StudyMasterApp(
     preferences: StudentPreferences,
     libraryRepository: StudyLibraryRepository,
     resourceDownloadManager: ResourceDownloadManager,
+    speechController: ArabicSpeechController,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: () -> Unit
 ) {
@@ -98,7 +109,7 @@ private fun StudyMasterApp(
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
             when (selected) {
                 0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
-                1 -> TeacherScreen(profile)
+                1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> QuizScreen(profile)
                 else -> ProfileScreen(profile, onSaveProfile)
@@ -195,12 +206,13 @@ private fun QuizScreen(profile: StudentStudyProfile) {
 }
 
 @Composable
-private fun TeacherScreen(profile: StudentStudyProfile) {
+private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
     var expression by remember { mutableStateOf("2 + 3 * 4") }
     var mathResult by remember { mutableStateOf("") }
     var mass by remember { mutableStateOf("100") }
     var volume by remember { mutableStateOf("20") }
     var scienceResult by remember { mutableStateOf("") }
+    var speechMessage by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
@@ -221,6 +233,12 @@ private fun TeacherScreen(profile: StudentStudyProfile) {
             }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
         }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) { Text("احسب الكثافة") }
         if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
+        Button(onClick = {
+            val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
+            speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
+                else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
+        }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("اقرأ النتيجة بالعربية") }
+        if (speechMessage.isNotBlank()) Text(speechMessage, color = Muted, fontSize = 12.sp)
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
     }
 }
