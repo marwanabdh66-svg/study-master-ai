@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
+import com.studymaster.ai.learning.StudentAgePresentationResolver
 import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
@@ -89,9 +90,11 @@ private fun StudyMasterApp(
 @Composable
 private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Unit, onOpenProfile: () -> Unit) {
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
+    val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Spacer(Modifier.height(4.dp))
-        Text("مرحباً " + profile.studentName.ifBlank { "بك" }, color = Navy, fontSize = 17.sp)
+        Text(agePresentation.greeting + " " + profile.studentName, color = Navy, fontSize = 17.sp)
+        Text(agePresentation.learningHint, color = Muted, fontSize = 13.sp)
         Text("STUDY MASTER AI", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
         Text("مدرستك الذكية — التعليم اليمني بين يديك", color = Teal, fontSize = 14.sp)
         Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Navy)) {
