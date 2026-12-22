@@ -86,7 +86,6 @@ class StudentPreferences(private val context: Context) {
             p[Keys.level] = profile.level
             p[Keys.semester] = profile.semester
             p[Keys.academicYear] = profile.academicYear
-            p[Keys.companionExperience] = profile.companionExperience.coerceAtLeast(0).toString()
         }
     }
 
