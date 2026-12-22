@@ -33,6 +33,9 @@ import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
 import com.studymaster.ai.learning.ScienceLabCalculations
+import com.studymaster.ai.learning.QuizQuestion
+import com.studymaster.ai.learning.QuizAnswer
+import com.studymaster.ai.learning.QuizScoring
 import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
@@ -94,7 +97,7 @@ private fun StudyMasterApp(
                 0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
                 1 -> TeacherScreen(profile)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
+                3 -> QuizScreen(profile)
                 else -> ProfileScreen(profile, onSaveProfile)
             }
         }
@@ -139,6 +142,51 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("تعلم بذكاء", "معلم ذكي، اختبارات، ومراجعة مخصصة لمسارك الدراسي.")
         Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun QuizScreen(profile: StudentStudyProfile) {
+    val questions = remember {
+        listOf(
+            QuizQuestion("practice-1", "general-practice", "math-basics", "ما ناتج 5 + 3؟", listOf("6", "8", "9", "10"), 1, "نجمع 5 و3 فيكون الناتج 8."),
+            QuizQuestion("practice-2", "general-practice", "math-basics", "ما ناتج 4 × 2؟", listOf("6", "8", "10", "12"), 1, "4 مضروبة في 2 تساوي 8."),
+            QuizQuestion("practice-3", "general-practice", "math-basics", "ما ناتج 10 ÷ 2؟", listOf("2", "4", "5", "8"), 2, "10 مقسومة على 2 تساوي 5.")
+        )
+    }
+    val answers = remember { mutableStateMapOf<String, Int>() }
+    var resultText by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("الاختبارات والتقييم", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
+        questions.forEachIndexed { index, question ->
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text((index + 1).toString() + ". " + question.prompt, color = Navy, fontWeight = FontWeight.Bold)
+                    question.options.forEachIndexed { optionIndex, option ->
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            RadioButton(selected = answers[question.id] == optionIndex, onClick = {
+                                answers[question.id] = optionIndex
+                                resultText = ""
+                            })
+                            Text(option, color = Navy)
+                        }
+                    }
+                }
+            }
+        }
+        Button(onClick = {
+            val result = QuizScoring.evaluate(
+                "general-practice", questions,
+                answers.map { QuizAnswer(it.key, it.value) }
+            )
+            resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
+                " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
+            Text("تصحيح الاختبار")
+        }
+        if (resultText.isNotBlank()) InfoCard("نتيجة التدريب", resultText)
+        InfoCard("اختبارات منهجك", "سيتم تفعيل الأسئلة المرتبطة بجامعتك أو نظامك المدرسي بعد إدخال مصادر موثقة ومراجعتها.")
     }
 }
 
