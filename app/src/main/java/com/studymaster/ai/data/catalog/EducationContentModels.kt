@@ -96,3 +96,37 @@ data class DownloadPackage(
             (downloadedBytes.toFloat() / it.toFloat()).coerceIn(0f, 1f)
         }
 }
+
+
+/** Exact identity of a school curriculum edition; system and year are not interchangeable. */
+data class SchoolCurriculumKey(
+    val schoolSystem: SchoolSystem,
+    val governorate: String,
+    val grade: String,
+    val subject: String,
+    val edition: String,
+    val academicYear: String
+) {
+    fun isValid(): Boolean =
+        schoolSystem != SchoolSystem.OTHER &&
+            governorate.isNotBlank() && grade.isNotBlank() &&
+            subject.isNotBlank() && edition.isNotBlank() && academicYear.isNotBlank()
+}
+
+/** Exact key for a university course within one institution and one approved plan. */
+data class UniversityCourseKey(
+    val institutionId: String,
+    val college: String,
+    val department: String,
+    val program: String,
+    val level: String,
+    val semester: String,
+    val academicYear: String,
+    val courseCode: String
+) {
+    fun isValid(): Boolean =
+        institutionId.isNotBlank() && college.isNotBlank() &&
+            department.isNotBlank() && program.isNotBlank() &&
+            level.isNotBlank() && semester.isNotBlank() &&
+            academicYear.isNotBlank() && courseCode.isNotBlank()
+}
