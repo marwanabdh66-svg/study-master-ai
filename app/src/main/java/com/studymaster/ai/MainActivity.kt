@@ -26,6 +26,7 @@ import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyRecord
+import com.studymaster.ai.data.local.ResourceDownloadManager
 import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
@@ -43,12 +44,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val preferences = StudentPreferences(applicationContext)
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
+        val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
                     StudyMasterApp(
                         preferences = preferences,
                         libraryRepository = libraryRepository,
+                        resourceDownloadManager = resourceDownloadManager,
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
                         onGainExperience = { lifecycleScope.launch { preferences.addCompanionExperience(10) } }
                     )
@@ -64,6 +67,7 @@ private data class MainTab(val title: String, val icon: ImageVector)
 private fun StudyMasterApp(
     preferences: StudentPreferences,
     libraryRepository: StudyLibraryRepository,
+    resourceDownloadManager: ResourceDownloadManager,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: () -> Unit
 ) {
@@ -87,7 +91,7 @@ private fun StudyMasterApp(
             when (selected) {
                 0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
                 1 -> SectionScreen("المعلم الذكي", "مساعدك الدراسي", "سيتم ربط المساعد بخدمة الذكاء الاصطناعي الآمنة. لا يعرض التطبيق إجابات مولدة وهمياً عند غياب الخدمة.", profile.institutionName)
-                2 -> CoursesScreen(profile, libraryRepository)
+                2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
                 else -> ProfileScreen(profile, onSaveProfile)
             }
@@ -137,13 +141,14 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
 }
 
 @Composable
-private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository) {
+private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository, downloader: ResourceDownloadManager) {
     val recordsFlow = remember(profile.institutionId) {
         if (profile.institutionId.isBlank()) flowOf<List<StudyRecord>>(emptyList())
         else repository.observeCourses(profile.institutionId)
     }
     val records by recordsFlow.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
+    var downloadMessage by remember { mutableStateOf("") }
     val visibleRecords = records.filter {
         it.courseName.contains(query, ignoreCase = true) ||
             it.courseCode.contains(query, ignoreCase = true)
@@ -163,10 +168,30 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
             } else {
                 visibleRecords.forEach { record ->
-                    InfoCard(record.courseName + " • " + record.courseCode,
-                        listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                            .filter { it.isNotBlank() }.joinToString(" • "))
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(record.courseName + " • " + record.courseCode, color = Navy, fontWeight = FontWeight.Bold)
+                            Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                                .filter { it.isNotBlank() }.joinToString(" • "), color = Muted, fontSize = 12.sp)
+                            val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
+                                record.sourceUrl?.startsWith("https://", ignoreCase = true) == true
+                            Button(
+                                enabled = canDownload,
+                                onClick = {
+                                    downloadMessage = try {
+                                        "بدأ تنزيل: " + record.courseName + " (رقم " + downloader.enqueue(record).toString() + ")"
+                                    } catch (error: IllegalArgumentException) {
+                                        error.message ?: "تعذر بدء التنزيل"
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Teal)
+                            ) { Text("تنزيل للاستخدام دون إنترنت") }
+                            if (!canDownload) Text("التنزيل غير متاح حتى يتم التحقق من المصدر وحقوق الاستخدام.", color = Muted, fontSize = 11.sp)
+                        }
+                    }
                 }
+                if (downloadMessage.isNotBlank()) Text(downloadMessage, color = Teal, fontSize = 12.sp)
             }
         } else {
             InfoCard("لم يتم تحديد معرف المؤسسة", "احفظ اسم جامعتك أو مدرستك في الملف الدراسي أولاً حتى لا تختلط مقررات المؤسسات.")
