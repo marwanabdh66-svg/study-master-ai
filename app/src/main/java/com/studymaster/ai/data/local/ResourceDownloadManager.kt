@@ -43,6 +43,8 @@ class ResourceDownloadManager(context: Context) {
         }
 
         val safeCode = record.courseCode.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "resource" }
+        val sourceName = Uri.parse(url).lastPathSegment.orEmpty()
+        val extension = sourceName.substringAfterLast('.', "").takeIf { it.matches(Regex("[A-Za-z0-9]{2,5}")) } ?: "bin"
         val request = DownloadManager.Request(Uri.parse(url))
             .setTitle(record.courseName)
             .setDescription("تنزيل مورد تعليمي — ${record.institutionName}")
@@ -51,7 +53,7 @@ class ResourceDownloadManager(context: Context) {
             .setDestinationInExternalFilesDir(
                 appContext,
                 Environment.DIRECTORY_DOWNLOADS,
-                "${record.institutionId}_${safeCode}.file"
+                "${record.institutionId}_${safeCode}.${extension}"
             )
         return manager.enqueue(request)
     }
