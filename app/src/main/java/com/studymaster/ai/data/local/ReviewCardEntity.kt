@@ -2,17 +2,17 @@ package com.studymaster.ai.data.local
 
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "review_cards",
+    primaryKeys = ["cardId", "institutionId"],
     indices = [
         Index(value = ["institutionId", "subjectId", "dueAtEpochMillis"]),
         Index(value = ["institutionId", "cardId"], unique = true)
     ]
 )
 data class ReviewCardEntity(
-    @PrimaryKey val cardId: String,
+    val cardId: String,
     val institutionId: String,
     val subjectId: String,
     val prompt: String,
