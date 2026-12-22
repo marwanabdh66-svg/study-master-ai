@@ -58,4 +58,16 @@ object YemenEducationCatalog {
 
     val universityLevels = (1..6).map { "المستوى $it" }
     val semesters = listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")
+
+    fun institutionById(id: String): InstitutionOption? =
+        institutions.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
+
+    fun institutionByName(name: String): InstitutionOption? =
+        institutions.firstOrNull { it.nameAr.trim() == name.trim() }
+
+    fun canonicalInstitutionId(name: String): String? =
+        institutionByName(name)?.id
+
+    fun institutionsOf(type: InstitutionType): List<InstitutionOption> =
+        institutions.filter { it.type == type }
 }
