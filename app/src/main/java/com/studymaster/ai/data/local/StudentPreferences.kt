@@ -24,7 +24,8 @@ data class StudentStudyProfile(
     val grade: String = "",
     val level: String = "",
     val semester: String = "",
-    val academicYear: String = ""
+    val academicYear: String = "",
+    val companionExperience: Int = 0
 )
 
 class StudentPreferences(private val context: Context) {
@@ -44,6 +45,7 @@ class StudentPreferences(private val context: Context) {
         val level = stringPreferencesKey("level")
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
+        val companionExperience = stringPreferencesKey("companion_experience")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
@@ -62,7 +64,8 @@ class StudentPreferences(private val context: Context) {
             grade = p[Keys.grade].orEmpty(),
             level = p[Keys.level].orEmpty(),
             semester = p[Keys.semester].orEmpty(),
-            academicYear = p[Keys.academicYear].orEmpty()
+            academicYear = p[Keys.academicYear].orEmpty(),
+            companionExperience = p[Keys.companionExperience]?.toIntOrNull() ?: 0
         )
     }
 
@@ -83,6 +86,15 @@ class StudentPreferences(private val context: Context) {
             p[Keys.level] = profile.level
             p[Keys.semester] = profile.semester
             p[Keys.academicYear] = profile.academicYear
+            p[Keys.companionExperience] = profile.companionExperience.coerceAtLeast(0).toString()
+        }
+    }
+
+    suspend fun addCompanionExperience(points: Int = 10) {
+        require(points > 0) { "points must be positive" }
+        context.studentDataStore.edit { p ->
+            val current = p[Keys.companionExperience]?.toIntOrNull() ?: 0
+            p[Keys.companionExperience] = (current + points).coerceAtMost(1000000).toString()
         }
     }
 }
