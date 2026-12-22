@@ -1,12 +1,16 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.net.Uri
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -256,6 +260,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     var volume by remember { mutableStateOf("20") }
     var scienceResult by remember { mutableStateOf("") }
     var speechMessage by remember { mutableStateOf("") }
+    var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        homeworkImageUri = uri
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
@@ -282,6 +290,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
         }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("اقرأ النتيجة بالعربية") }
         if (speechMessage.isNotBlank()) Text(speechMessage, color = Muted, fontSize = 12.sp)
+        Text("حل الواجبات بالصور", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Button(onClick = {
+            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) { Text("اختيار صورة من الجهاز") }
+        if (homeworkImageUri != null) {
+            InfoCard("تم اختيار صورة الواجب", homeworkImageUri.toString())
+            Text("تم تجهيز اختيار الصورة فقط؛ استخراج النص العربي وحل الصورة لم يُفعّلا بعد.", color = Muted, fontSize = 11.sp)
+        }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
     }
 }
