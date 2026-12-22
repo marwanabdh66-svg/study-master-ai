@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudentStudyProfile
+import com.studymaster.ai.learning.CompanionProgression
 import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
@@ -38,9 +39,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
-                    StudyMasterApp(preferences) { profile ->
-                        lifecycleScope.launch { preferences.saveProfile(profile) }
-                    }
+                    StudyMasterApp(
+                        preferences = preferences,
+                        onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
+                        onGainExperience = { lifecycleScope.launch { preferences.addCompanionExperience(10) } }
+                    )
                 }
             }
         }
@@ -50,7 +53,11 @@ class MainActivity : ComponentActivity() {
 private data class MainTab(val title: String, val icon: ImageVector)
 
 @Composable
-private fun StudyMasterApp(preferences: StudentPreferences, onSaveProfile: (StudentStudyProfile) -> Unit) {
+private fun StudyMasterApp(
+    preferences: StudentPreferences,
+    onSaveProfile: (StudentStudyProfile) -> Unit,
+    onGainExperience: () -> Unit
+) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
     val tabs = listOf(
         MainTab("الرئيسية", Icons.Filled.Home), MainTab("المعلم", Icons.Filled.AutoAwesome),
@@ -69,7 +76,7 @@ private fun StudyMasterApp(preferences: StudentPreferences, onSaveProfile: (Stud
     }) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
             when (selected) {
-                0 -> HomeScreen(profile) { selected = 4 }
+                0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
                 1 -> SectionScreen("المعلم الذكي", "مساعدك الدراسي", "سيتم ربط المساعد بخدمة الذكاء الاصطناعي الآمنة. لا يعرض التطبيق إجابات مولدة وهمياً عند غياب الخدمة.", profile.institutionName)
                 2 -> SectionScreen("المواد والمكتبة", "مقرراتك الدراسية", "ستظهر الكتب والملفات بعد التحقق من المؤسسة والطبعة وحقوق الاستخدام. ستدعم المكتبة التنزيل والعمل دون إنترنت.", profile.institutionName)
                 3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
@@ -80,7 +87,8 @@ private fun StudyMasterApp(preferences: StudentPreferences, onSaveProfile: (Stud
 }
 
 @Composable
-private fun HomeScreen(profile: StudentStudyProfile, onOpenProfile: () -> Unit) {
+private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Unit, onOpenProfile: () -> Unit) {
+    val companion = CompanionProgression.fromExperience(profile.companionExperience)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Spacer(Modifier.height(4.dp))
         Text("مرحباً " + profile.studentName.ifBlank { "بك" }, color = Navy, fontSize = 17.sp)
@@ -99,6 +107,17 @@ private fun HomeScreen(profile: StudentStudyProfile, onOpenProfile: () -> Unit) 
         Text("مسارك الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" },
             listOf(profile.college, profile.program, profile.level, profile.semester).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "أضف بياناتك لعرض مسارك" })
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
+                LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
+                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = Muted, fontSize = 12.sp)
+                Button(onClick = onGainExperience, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
+                    Text("سجل إنجازاً تعليمياً +10")
+                }
+            }
+        }
         Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("تعلم بذكاء", "معلم ذكي، اختبارات، ومراجعة مخصصة لمسارك الدراسي.")
