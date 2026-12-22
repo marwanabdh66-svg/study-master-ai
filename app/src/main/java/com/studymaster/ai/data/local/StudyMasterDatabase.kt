@@ -50,7 +50,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                         "cardId TEXT NOT NULL, institutionId TEXT NOT NULL, subjectId TEXT NOT NULL, " +
                         "prompt TEXT NOT NULL, expectedAnswer TEXT NOT NULL, repetitionCount INTEGER NOT NULL, " +
                         "intervalDays INTEGER NOT NULL, easeFactor REAL NOT NULL, dueAtEpochMillis INTEGER NOT NULL, " +
-                        "lastReviewedAtEpochMillis INTEGER, updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(cardId))"
+                        "lastReviewedAtEpochMillis INTEGER, updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(cardId, institutionId))"
                 )
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_review_cards_institutionId_subjectId_dueAtEpochMillis ON review_cards(institutionId, subjectId, dueAtEpochMillis)")
                 database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_cards_institutionId_cardId ON review_cards(institutionId, cardId)")
