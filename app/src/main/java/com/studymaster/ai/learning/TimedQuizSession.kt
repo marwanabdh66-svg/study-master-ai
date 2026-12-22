@@ -10,7 +10,7 @@ data class TimedQuizSession(
         require(sessionId.isNotBlank())
         require(institutionId.isNotBlank())
         require(startedAtEpochMillis >= 0)
-        require(durationSeconds > 0)
+        require(durationSeconds in 1..(Long.MAX_VALUE / 1000L))
         require(startedAtEpochMillis <= Long.MAX_VALUE - durationSeconds * 1000L)
     }
 
