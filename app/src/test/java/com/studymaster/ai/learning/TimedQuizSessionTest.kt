@@ -17,8 +17,8 @@ class TimedQuizSessionTest {
     @Test fun expiresAtDeadline() {
         assertFalse(session.isExpired(69_999L))
         assertTrue(session.isExpired(70_000L))
-        assertFalse(session.canSubmit(69_999L))
-        assertTrue(session.canSubmit(70_000L).not())
+        assertTrue(session.canSubmit(69_999L))
+        assertFalse(session.canSubmit(70_000L))
     }
 
     @Test(expected = IllegalArgumentException::class)
