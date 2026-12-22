@@ -455,8 +455,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         Button(onClick = {
+            val schoolScopeId = if (isSchool) {
+                "ye-school-" + region.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-") +
+                    "-" + system.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
+            } else institutionId.trim()
             onSave(StudentStudyProfile(name.trim(), age.trim(), track.trim(), region.trim(), system.trim(),
-                institutionId.trim(), institution.trim(), school.trim(), college.trim(), department.trim(),
+                schoolScopeId, institution.trim(), school.trim(), college.trim(), department.trim(),
                 program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim()))
         }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
