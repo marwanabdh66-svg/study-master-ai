@@ -38,7 +38,6 @@ import com.studymaster.ai.data.local.StudyRecord
 import com.studymaster.ai.data.local.StudyTaskEntity
 import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
-import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.StudentAgePresentationResolver
@@ -338,18 +337,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 
 @Composable
 private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository, downloader: ResourceDownloadManager) {
-    val recordsFlow = remember(profile.institutionId) {
-        if (profile.institutionId.isBlank()) flowOf<List<StudyRecord>>(emptyList())
-        else repository.observeCourses(profile.institutionId)
-    }
-    val records by recordsFlow.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val recordsFlow = remember(profile) { repository.observeCoursesForStudent(profile) }
+    val records by recordsFlow.collectAsState(initial = emptyList())
     val visibleRecords = records.filter { record ->
-        experiencePolicy.allows(record) &&
-            (record.courseName.contains(query, ignoreCase = true) ||
-                record.courseCode.contains(query, ignoreCase = true))
+        record.courseName.contains(query, ignoreCase = true) ||
+            record.courseCode.contains(query, ignoreCase = true)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("المواد والمكتبة", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
