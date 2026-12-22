@@ -112,24 +112,31 @@ private fun StudyMasterApp(
     onGainExperience: () -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
-    val tabs = listOf(
-        MainTab("الرئيسية", Icons.Filled.Home), MainTab("المعلم", Icons.Filled.AutoAwesome),
-        MainTab("المواد", Icons.Filled.Book), MainTab("الاختبارات", Icons.Filled.CheckCircle),
-        MainTab("حسابي", Icons.Filled.Person)
+    val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val allTabs = listOf(
+        0 to MainTab("الرئيسية", Icons.Filled.Home),
+        1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
+        2 to MainTab("المواد", Icons.Filled.Book),
+        3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
+        4 to MainTab("حسابي", Icons.Filled.Person)
     )
-    var selected by remember { mutableIntStateOf(0) }
+    val visibleTabs = if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[0], allTabs[4])
+    var selectedDestination by remember { mutableIntStateOf(0) }
+    LaunchedEffect(experiencePolicy.isConfigured) {
+        if (!experiencePolicy.isConfigured && selectedDestination in 1..3) selectedDestination = 0
+    }
     Scaffold(containerColor = Canvas, bottomBar = {
         NavigationBar(containerColor = Color.White) {
-            tabs.forEachIndexed { index, tab ->
-                NavigationBarItem(selected == index, { selected = index },
+            visibleTabs.forEach { (destination, tab) ->
+                NavigationBarItem(selectedDestination == destination, { selectedDestination = destination },
                     icon = { Icon(tab.icon, contentDescription = tab.title) },
                     label = { Text(tab.title, fontSize = 10.sp) })
             }
         }
     }) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
-            when (selected) {
-                0 -> HomeScreen(profile, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selected = 4 }
+            when (selectedDestination) {
+                0 -> HomeScreen(profile, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> QuizScreen(profile, quizAttemptRepository)
@@ -177,8 +184,7 @@ private fun HomeScreen(
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
-                LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
+                Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)                LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = Muted, fontSize = 12.sp)
                 Button(onClick = onGainExperience, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
                     Text("مكافأة التعلم اليومية +10")
@@ -396,8 +402,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
 private fun SectionScreen(title: String, cardTitle: String, description: String, context: String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title, color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        InfoCard(cardTitle, description)
-        InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
+        InfoCard(cardTitle, description)        InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
         InfoCard("حالة التنفيذ", "هذه الواجهة جزء من البناء التدريجي؛ بعض الخدمات ومصادر المحتوى ستُستكمل لاحقاً.")
     }
 }
@@ -419,54 +424,122 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var level by remember(profile.level) { mutableStateOf(profile.level) }
     var semester by remember(profile.semester) { mutableStateOf(profile.semester) }
     var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
+    var validationMessage by remember { mutableStateOf("") }
+    val isSchool = track == "مدرسي"
+    val isUniversity = track == "جامعي"
+    val isInstitute = track == "معهد"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text("ملفي الدراسي", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("أدخل بياناتك لتخصيص المقررات والاختبارات. يمكنك تعديلها لاحقاً.", color = Muted, fontSize = 13.sp)
+        Text("ابدأ بتحديد نوع تعليمك، ثم أكمل البيانات التي تخص مسارك فقط.", color = Muted, fontSize = 13.sp)
         ProfileField("اسم الطالب", name) { name = it }
         ProfileField("العمر", age) { age = it }
-        ProfileField("نوع التعليم: مدرسي / جامعي / معهد", track) { track = it }
-        val selectedTrack = track.trim().lowercase()
-        val isSchool = selectedTrack.contains("مدرس") || selectedTrack.contains("school") ||
-            selectedTrack.contains("ابتد") || selectedTrack.contains("إعداد") ||
-            selectedTrack.contains("اعداد") || selectedTrack.contains("ثانو")
-        val isUniversity = selectedTrack.contains("جامع") || selectedTrack.contains("university") ||
-            selectedTrack.contains("college")
-        val isInstitute = selectedTrack.contains("معهد") || selectedTrack.contains("institute") ||
-            selectedTrack.contains("technical")
+        ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
+            track = it
+            validationMessage = ""
+            if (it != "مدرسي") { region = ""; system = ""; school = ""; grade = "" }
+            if (it == "مدرسي") { institutionId = ""; institution = ""; college = ""; department = ""; program = ""; level = ""; semester = ""; year = "" }
+            if (it != "جامعي") { college = ""; department = "" }
+        }
         if (isSchool) {
-            ProfileField("المحافظة أو المنطقة", region) { region = it }
-            ProfileField("النظام المدرسي: صنعاء / عدن / آخر", system) { system = it }
+            ProfileChoiceField("المحافظة أو المنطقة", region, listOf(
+                "أمانة العاصمة", "صنعاء", "عدن", "تعز", "إب", "الحديدة", "ذمار", "حضرموت",
+                "مأرب", "لحج", "أبين", "شبوة", "البيضاء", "عمران", "صعدة", "حجة",
+                "المحويت", "ريمة", "الجوف", "المهرة", "سقطرى", "الضالع"
+            )) { region = it }
+            ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
             ProfileField("اسم المدرسة", school) { school = it }
-            ProfileField("الصف الدراسي", grade) { grade = it }
+            ProfileChoiceField("الصف الدراسي", grade, listOf(
+                "الأول الأساسي", "الثاني الأساسي", "الثالث الأساسي", "الرابع الأساسي",
+                "الخامس الأساسي", "السادس الأساسي", "الأول الإعدادي", "الثاني الإعدادي",
+                "الثالث الإعدادي", "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"
+            )) { grade = it }
+            Text("سيتم عزل مكتبتك حسب النظام والصف المحددين.", color = Muted, fontSize = 12.sp)
         }
         if (isUniversity || isInstitute) {
             ProfileField(if (isUniversity) "اسم الجامعة" else "اسم المعهد", institution) {
                 institution = it
                 YemenEducationCatalog.canonicalInstitutionId(it)?.let { canonicalId -> institutionId = canonicalId }
             }
-            ProfileField("المعرف الثابت للمؤسسة", institutionId) { institutionId = it }
+            ProfileField("معرف المؤسسة الثابت", institutionId) { institutionId = it }
             if (isUniversity) {
                 ProfileField("الكلية", college) { college = it }
                 ProfileField("القسم", department) { department = it }
             }
             ProfileField(if (isUniversity) "التخصص" else "البرنامج التدريبي", program) { program = it }
-            ProfileField("المستوى", level) { level = it }
+            ProfileField("المستوى الدراسي", level) { level = it }
             ProfileField("الفصل الدراسي", semester) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
+        if (validationMessage.isNotBlank()) Text(validationMessage, color = Color(0xFFB3261E), fontSize = 12.sp)
         Button(onClick = {
-            val schoolScopeId = if (isSchool) {
+            val schoolScopeId = if (isSchool && region.isNotBlank() && system.isNotBlank()) {
                 "ye-school-" + region.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-") +
                     "-" + system.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
             } else institutionId.trim()
-            onSave(StudentStudyProfile(name.trim(), age.trim(), track.trim(), region.trim(), system.trim(),
-                schoolScopeId, institution.trim(), school.trim(), college.trim(), department.trim(),
-                program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim()))
+            val candidate = StudentStudyProfile(
+                name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
+                institution.trim(), school.trim(), college.trim(), department.trim(),
+                program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
+                profile.companionExperience
+            )
+            val policy = StudentExperiencePolicy.resolve(candidate)
+            val missing = when (track) {
+                "مدرسي" -> when {
+                    name.isBlank() -> "أدخل اسم الطالب."
+                    age.isBlank() -> "أدخل العمر."
+                    region.isBlank() -> "اختر المحافظة."
+                    system.isBlank() -> "اختر النظام المدرسي."
+                    grade.isBlank() -> "اختر الصف الدراسي."
+                    else -> ""
+                }
+                "جامعي" -> when {
+                    name.isBlank() -> "أدخل اسم الطالب."
+                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم الجامعة ومعرفها الثابت."
+                    college.isBlank() -> "أدخل الكلية."
+                    program.isBlank() -> "أدخل التخصص."
+                    level.isBlank() -> "أدخل المستوى."
+                    semester.isBlank() -> "أدخل الفصل الدراسي."
+                    else -> ""
+                }
+                "معهد" -> when {
+                    name.isBlank() -> "أدخل اسم الطالب."
+                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم المعهد ومعرفه الثابت."
+                    program.isBlank() -> "أدخل البرنامج التدريبي."
+                    level.isBlank() -> "أدخل المستوى."
+                    else -> ""
+                }
+                else -> "اختر نوع التعليم أولاً."
+            }
+            validationMessage = if (!policy.isConfigured || missing.isNotBlank()) missing.ifBlank { "راجع بيانات المسار الدراسي." } else ""
+            if (validationMessage.isBlank()) onSave(candidate)
         }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
             Text("حفظ الملف الدراسي", fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ProfileChoiceField(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Column {
+        Text(label, color = Navy, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Box {
+            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)) {
+                Text(value.ifBlank { "اختر $label" }, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { option ->
+                    DropdownMenuItem(text = { Text(option) }, onClick = {
+                        onChange(option)
+                        expanded = false
+                    })
+                }
+            }
+        }
     }
 }
 
