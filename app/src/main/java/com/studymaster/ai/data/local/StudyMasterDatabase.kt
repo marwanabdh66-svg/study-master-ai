@@ -8,13 +8,15 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [StudyRecord::class, StudyTaskEntity::class],
-    version = 3,
+    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun studyRecordDao(): StudyRecordDao
     abstract fun studyTaskDao(): StudyTaskDao
+    abstract fun reviewCardDao(): ReviewCardDao
+    abstract fun quizAttemptDao(): QuizAttemptDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -41,6 +43,28 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS review_cards (" +
+                        "cardId TEXT NOT NULL, institutionId TEXT NOT NULL, subjectId TEXT NOT NULL, " +
+                        "prompt TEXT NOT NULL, expectedAnswer TEXT NOT NULL, repetitionCount INTEGER NOT NULL, " +
+                        "intervalDays INTEGER NOT NULL, easeFactor REAL NOT NULL, dueAtEpochMillis INTEGER NOT NULL, " +
+                        "lastReviewedAtEpochMillis INTEGER, updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(cardId))"
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_review_cards_institutionId_subjectId_dueAtEpochMillis ON review_cards(institutionId, subjectId, dueAtEpochMillis)")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_cards_institutionId_cardId ON review_cards(institutionId, cardId)")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS quiz_attempts (" +
+                        "attemptId TEXT NOT NULL, institutionId TEXT NOT NULL, subjectId TEXT NOT NULL, " +
+                        "totalQuestions INTEGER NOT NULL, answeredQuestions INTEGER NOT NULL, correctAnswers INTEGER NOT NULL, " +
+                        "incorrectAnswers INTEGER NOT NULL, unansweredQuestions INTEGER NOT NULL, percentage INTEGER NOT NULL, " +
+                        "submittedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(attemptId))"
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_quiz_attempts_institutionId_subjectId_submittedAtEpochMillis ON quiz_attempts(institutionId, subjectId, submittedAtEpochMillis)")
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -49,7 +73,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }
