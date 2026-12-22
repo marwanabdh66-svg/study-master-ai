@@ -177,7 +177,7 @@ private fun HomeScreen(
         Text("خطة مذاكرتي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         OutlinedTextField(taskTitle, { taskTitle = it }, label = { Text("المهمة الدراسية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(taskSubject, { taskSubject = it }, label = { Text("المادة") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(taskMinutes, { taskMinutes = it.filter(Char::isDigit) }, label = { Text("المدة بالدقائق") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(taskMinutes, { taskMinutes = it.filter { char -> char.isDigit() } }, label = { Text("المدة بالدقائق") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Button(onClick = {
             val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
             if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
