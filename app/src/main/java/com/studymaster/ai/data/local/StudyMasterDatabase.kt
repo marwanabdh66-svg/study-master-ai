@@ -14,6 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun studyRecordDao(): StudyRecordDao
+    abstract fun studyTaskDao(): StudyTaskDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
