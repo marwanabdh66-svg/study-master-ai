@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.local.StudentPreferences
+import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyRecord
@@ -338,14 +339,16 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     val records by recordsFlow.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
-    val visibleRecords = records.filter {
-        it.courseName.contains(query, ignoreCase = true) ||
-            it.courseCode.contains(query, ignoreCase = true)
+    val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val visibleRecords = records.filter { record ->
+        experiencePolicy.allows(record) &&
+            (record.courseName.contains(query, ignoreCase = true) ||
+                record.courseCode.contains(query, ignoreCase = true))
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("المواد والمكتبة", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
-        if (profile.institutionId.isNotBlank()) {
+        if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
                 label = { Text("ابحث باسم المادة أو رمزها") },
@@ -383,7 +386,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 if (downloadMessage.isNotBlank()) Text(downloadMessage, color = Teal, fontSize = 12.sp)
             }
         } else {
-            InfoCard("لم يتم تحديد معرف المؤسسة", "احفظ اسم جامعتك أو مدرستك في الملف الدراسي أولاً حتى لا تختلط مقررات المؤسسات.")
+            InfoCard("أكمل إعداد مسارك الدراسي", "لن نعرض أو ننزّل أي مقررات حتى تحدد نوع التعليم والصف أو المستوى والمؤسسة والنظام الدراسي المطلوب.")
         }
         InfoCard("حقوق المصادر", "لا يتيح التطبيق تنزيل مورد إلا إذا كانت حقوق استخدامه تسمح بذلك.")
     }
@@ -421,22 +424,36 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Text("أدخل بياناتك لتخصيص المقررات والاختبارات. يمكنك تعديلها لاحقاً.", color = Muted, fontSize = 13.sp)
         ProfileField("اسم الطالب", name) { name = it }
         ProfileField("العمر", age) { age = it }
-        ProfileField("المسار: مدرسي / جامعي / معهد", track) { track = it }
-        ProfileField("المحافظة أو المنطقة", region) { region = it }
-        ProfileField("النظام المدرسي: صنعاء / عدن / آخر", system) { system = it }
-        ProfileField("اسم المؤسسة (مثال: جامعة صنعاء)", institution) {
-            institution = it
-            YemenEducationCatalog.canonicalInstitutionId(it)?.let { canonicalId -> institutionId = canonicalId }
+        ProfileField("نوع التعليم: مدرسي / جامعي / معهد", track) { track = it }
+        val selectedTrack = track.trim().lowercase()
+        val isSchool = selectedTrack.contains("مدرس") || selectedTrack.contains("school") ||
+            selectedTrack.contains("ابتد") || selectedTrack.contains("إعداد") ||
+            selectedTrack.contains("اعداد") || selectedTrack.contains("ثانو")
+        val isUniversity = selectedTrack.contains("جامع") || selectedTrack.contains("university") ||
+            selectedTrack.contains("college")
+        val isInstitute = selectedTrack.contains("معهد") || selectedTrack.contains("institute") ||
+            selectedTrack.contains("technical")
+        if (isSchool) {
+            ProfileField("المحافظة أو المنطقة", region) { region = it }
+            ProfileField("النظام المدرسي: صنعاء / عدن / آخر", system) { system = it }
+            ProfileField("اسم المدرسة", school) { school = it }
+            ProfileField("الصف الدراسي", grade) { grade = it }
         }
-        ProfileField("المعرف الثابت (مثال: ye-univ-sanaa)", institutionId) { institutionId = it }
-        ProfileField("اسم المدرسة", school) { school = it }
-        ProfileField("الكلية", college) { college = it }
-        ProfileField("القسم", department) { department = it }
-        ProfileField("التخصص / البرنامج", program) { program = it }
-        ProfileField("الصف الدراسي", grade) { grade = it }
-        ProfileField("المستوى الجامعي", level) { level = it }
-        ProfileField("الفصل الدراسي", semester) { semester = it }
-        ProfileField("السنة الأكاديمية", year) { year = it }
+        if (isUniversity || isInstitute) {
+            ProfileField(if (isUniversity) "اسم الجامعة" else "اسم المعهد", institution) {
+                institution = it
+                YemenEducationCatalog.canonicalInstitutionId(it)?.let { canonicalId -> institutionId = canonicalId }
+            }
+            ProfileField("المعرف الثابت للمؤسسة", institutionId) { institutionId = it }
+            if (isUniversity) {
+                ProfileField("الكلية", college) { college = it }
+                ProfileField("القسم", department) { department = it }
+            }
+            ProfileField(if (isUniversity) "التخصص" else "البرنامج التدريبي", program) { program = it }
+            ProfileField("المستوى", level) { level = it }
+            ProfileField("الفصل الدراسي", semester) { semester = it }
+            ProfileField("السنة الأكاديمية", year) { year = it }
+        }
         Button(onClick = {
             onSave(StudentStudyProfile(name.trim(), age.trim(), track.trim(), region.trim(), system.trim(),
                 institutionId.trim(), institution.trim(), school.trim(), college.trim(), department.trim(),
