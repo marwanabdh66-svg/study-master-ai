@@ -14,8 +14,20 @@ interface StudyRecordDao {
     @Query("SELECT * FROM study_records WHERE institutionId = :institutionId AND levelName = :level AND semesterName = :semester ORDER BY courseName")
     fun observeSemester(institutionId: String, level: String, semester: String): Flow<List<StudyRecord>>
 
+    @Query("SELECT * FROM study_records WHERE institutionId = :institutionId AND (courseName LIKE '%' || :query || '%' OR courseCode LIKE '%' || :query || '%') ORDER BY courseName")
+    fun searchInstitution(institutionId: String, query: String): Flow<List<StudyRecord>>
+
+    @Query("SELECT * FROM study_records WHERE institutionId = :institutionId AND isDownloaded = 1 ORDER BY courseName")
+    fun observeDownloaded(institutionId: String): Flow<List<StudyRecord>>
+
+    @Query("SELECT COUNT(*) FROM study_records WHERE institutionId = :institutionId")
+    fun observeInstitutionCount(institutionId: String): Flow<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(records: List<StudyRecord>)
+
+    @Query("UPDATE study_records SET isDownloaded = :downloaded WHERE id = :recordId AND institutionId = :institutionId")
+    suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int
 
     @Query("DELETE FROM study_records WHERE institutionId = :institutionId")
     suspend fun deleteInstitutionRecords(institutionId: String)
