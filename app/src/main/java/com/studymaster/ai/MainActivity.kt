@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.StudentAgePresentationResolver
+import com.studymaster.ai.learning.MathLabCalculator
+import com.studymaster.ai.learning.ScienceLabCalculations
 import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
@@ -90,7 +92,7 @@ private fun StudyMasterApp(
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
             when (selected) {
                 0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
-                1 -> SectionScreen("المعلم الذكي", "مساعدك الدراسي", "سيتم ربط المساعد بخدمة الذكاء الاصطناعي الآمنة. لا يعرض التطبيق إجابات مولدة وهمياً عند غياب الخدمة.", profile.institutionName)
+                1 -> TeacherScreen(profile)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
                 else -> ProfileScreen(profile, onSaveProfile)
@@ -137,6 +139,37 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("تعلم بذكاء", "معلم ذكي، اختبارات، ومراجعة مخصصة لمسارك الدراسي.")
         Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun TeacherScreen(profile: StudentStudyProfile) {
+    var expression by remember { mutableStateOf("2 + 3 * 4") }
+    var mathResult by remember { mutableStateOf("") }
+    var mass by remember { mutableStateOf("100") }
+    var volume by remember { mutableStateOf("20") }
+    var scienceResult by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
+        Text("مختبر الرياضيات", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(expression, { expression = it }, label = { Text("عملية حسابية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = {
+            mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
+                .getOrElse { it.message ?: "تعذر حساب التعبير" }
+        }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("احسب") }
+        if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
+        Text("مختبر العلوم — الكثافة", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(mass, { mass = it }, label = { Text("الكتلة بالجرام") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(volume, { volume = it }, label = { Text("الحجم بالسنتيمتر المكعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = {
+            scienceResult = runCatching {
+                val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
+                result.value.toString() + " " + result.unit + "\n" + result.formula
+            }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
+        }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) { Text("احسب الكثافة") }
+        if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
+        InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
     }
 }
 
