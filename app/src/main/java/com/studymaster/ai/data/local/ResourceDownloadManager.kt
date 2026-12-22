@@ -31,7 +31,10 @@ class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
-    fun enqueue(record: StudyRecord): Long {
+    fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
+        require(policy.isConfigured && policy.allows(record)) {
+            "resource is outside the active student's academic scope"
+        }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
         require(record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED")) {
             "download is not allowed by the recorded usage rights"
