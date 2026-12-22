@@ -66,7 +66,9 @@ class MainActivity : ComponentActivity() {
         val preferences = StudentPreferences(applicationContext)
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
-        val taskRepository = StudyTaskRepository(StudyMasterDatabase.getInstance(applicationContext).studyTaskDao())
+        val database = StudyMasterDatabase.getInstance(applicationContext)
+        val taskRepository = StudyTaskRepository(database.studyTaskDao())
+        val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao())
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
@@ -76,6 +78,7 @@ class MainActivity : ComponentActivity() {
                         resourceDownloadManager = resourceDownloadManager,
                         speechController = speechController,
                         taskRepository = taskRepository,
+                        quizAttemptRepository = quizAttemptRepository,
                         onSaveTask = { task -> lifecycleScope.launch { taskRepository.save(task) } },
                         onCompleteTask = { taskId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, true, System.currentTimeMillis()) } },
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
@@ -101,6 +104,7 @@ private fun StudyMasterApp(
     resourceDownloadManager: ResourceDownloadManager,
     speechController: ArabicSpeechController,
     taskRepository: StudyTaskRepository,
+    quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
     onSaveTask: (StudyTaskEntity) -> Unit,
     onCompleteTask: (String) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
@@ -127,7 +131,7 @@ private fun StudyMasterApp(
                 0 -> HomeScreen(profile, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selected = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> QuizScreen(profile)
+                3 -> QuizScreen(profile, quizAttemptRepository)
                 else -> ProfileScreen(profile, onSaveProfile)
             }
         }
@@ -222,7 +226,8 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun QuizScreen(profile: StudentStudyProfile) {
+private fun QuizScreen(profile: StudentStudyProfile, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
+    val scope = rememberCoroutineScope()
     val questions = remember {
         listOf(
             QuizQuestion("practice-1", "general-practice", "math-basics", "ما ناتج 5 + 3؟", listOf("6", "8", "9", "10"), 1, "نجمع 5 و3 فيكون الناتج 8."),
@@ -258,6 +263,14 @@ private fun QuizScreen(profile: StudentStudyProfile) {
             )
             resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
                 " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
+            scope.launch {
+                attemptRepository.save(
+                    attemptId = UUID.randomUUID().toString(),
+                    subjectId = "math-basics",
+                    result = result,
+                    submittedAtEpochMillis = System.currentTimeMillis()
+                )
+            }
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
             Text("تصحيح الاختبار")
         }
