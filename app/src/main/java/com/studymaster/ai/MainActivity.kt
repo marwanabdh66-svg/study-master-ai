@@ -3,160 +3,180 @@ package com.studymaster.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.lifecycle.lifecycleScope
+import com.studymaster.ai.data.local.StudentPreferences
+import com.studymaster.ai.data.local.StudentStudyProfile
+import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
-private val Teal = Color(0xFF16A6A6)
+private val Teal = Color(0xFF159E9A)
 private val Gold = Color(0xFFE3B65C)
+private val Canvas = Color(0xFFF3F7FA)
+private val Muted = Color(0xFF687D8C)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val preferences = StudentPreferences(applicationContext)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(
-                    colorScheme = androidx.compose.material3.lightColorScheme(
-                        primary = Teal,
-                        secondary = Gold,
-                        background = Color(0xFFF4F8FA),
-                        surface = Color.White
-                    )
-                ) {
-                    StudyMasterApp()
+                MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
+                    StudyMasterApp(preferences) { profile ->
+                        lifecycleScope.launch { preferences.saveProfile(profile) }
+                    }
                 }
             }
         }
     }
 }
 
-private data class MainTab(
-    val title: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
+private data class MainTab(val title: String, val icon: ImageVector)
 
 @Composable
-private fun StudyMasterApp() {
+private fun StudyMasterApp(preferences: StudentPreferences, onSaveProfile: (StudentStudyProfile) -> Unit) {
+    val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
     val tabs = listOf(
-        MainTab("الرئيسية", Icons.Filled.Home),
-        MainTab("المعلم", Icons.Filled.AutoAwesome),
-        MainTab("المواد", Icons.Filled.Book),
-        MainTab("الاختبارات", Icons.Filled.CheckCircle),
+        MainTab("الرئيسية", Icons.Filled.Home), MainTab("المعلم", Icons.Filled.AutoAwesome),
+        MainTab("المواد", Icons.Filled.Book), MainTab("الاختبارات", Icons.Filled.CheckCircle),
         MainTab("حسابي", Icons.Filled.Person)
     )
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableIntStateOf(0) }
+    Scaffold(containerColor = Canvas, bottomBar = {
+        NavigationBar(containerColor = Color.White) {
+            tabs.forEachIndexed { index, tab ->
+                NavigationBarItem(selected == index, { selected = index },
+                    icon = { Icon(tab.icon, contentDescription = tab.title) },
+                    label = { Text(tab.title, fontSize = 10.sp) })
+            }
+        }
+    }) { padding ->
+        Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
+            when (selected) {
+                0 -> HomeScreen(profile) { selected = 4 }
+                1 -> SectionScreen("المعلم الذكي", "مساعدك الدراسي", "سيتم ربط المساعد بخدمة الذكاء الاصطناعي الآمنة. لا يعرض التطبيق إجابات مولدة وهمياً عند غياب الخدمة.", profile.institutionName)
+                2 -> SectionScreen("المواد والمكتبة", "مقرراتك الدراسية", "ستظهر الكتب والملفات بعد التحقق من المؤسسة والطبعة وحقوق الاستخدام. ستدعم المكتبة التنزيل والعمل دون إنترنت.", profile.institutionName)
+                3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
+                else -> ProfileScreen(profile, onSaveProfile)
+            }
+        }
+    }
+}
 
-    Scaffold(
-        containerColor = Color(0xFFF4F8FA),
-        bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        icon = { androidx.compose.material3.Icon(tab.icon, contentDescription = tab.title) },
-                        label = { Text(tab.title, fontSize = 10.sp) }
-                    )
+@Composable
+private fun HomeScreen(profile: StudentStudyProfile, onOpenProfile: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+        Spacer(Modifier.height(4.dp))
+        Text("مرحباً " + profile.studentName.ifBlank { "بك" }, color = Navy, fontSize = 17.sp)
+        Text("STUDY MASTER AI", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = Teal, fontSize = 14.sp)
+        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Navy)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("رحلتك التعليمية تبدأ من هنا", color = Gold, fontWeight = FontWeight.Bold)
+                Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("خصص التطبيق حسب مدرستك أو جامعتك وتخصصك، لتظهر لك المواد المناسبة دون خلط بين المؤسسات.", color = Color(0xFFE2EDF4), fontSize = 14.sp)
+                Button(onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
+                    Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
                 }
             }
         }
-    ) { padding ->
-        Surface(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            color = Color(0xFFF4F8FA)
-        ) {
-            when (selectedTab) {
-                0 -> HomeScreen()
-                else -> SimpleSection(tabs[selectedTab].title)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Spacer(Modifier.height(8.dp))
-        Text("مرحباً بك في", color = Navy, fontSize = 16.sp)
-        Text(
-            "STUDY MASTER AI",
-            color = Navy,
-            fontSize = 27.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = Teal, fontSize = 14.sp)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Navy)
-        ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("ابدأ رحلتك التعليمية", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "اختر مدرستك أو جامعتك وتخصصك لنجهز مكتبتك الدراسية.",
-                    color = Color(0xFFE2EDF4),
-                    fontSize = 14.sp
-                )
-            }
-        }
+        Text("مسارك الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" },
+            listOf(profile.college, profile.program, profile.level, profile.semester).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "أضف بياناتك لعرض مسارك" })
         Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(Modifier.padding(18.dp)) {
-                Text("ستظهر هنا مقرراتك وكتبك بعد إعداد ملفك الدراسي.", color = Navy)
-                Text("المحتوى غير المتاح لن يُعرض على أنه مكتمل.", color = Color(0xFF687D8C), fontSize = 12.sp)
-            }
-        }
+        InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
+        InfoCard("تعلم بذكاء", "معلم ذكي، اختبارات، ومراجعة مخصصة لمسارك الدراسي.")
+        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = Muted, fontSize = 11.sp)
     }
 }
 
 @Composable
-private fun SimpleSection(title: String) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(title, color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        Text("سيتم تنفيذ هذه الميزة ضمن مراحل المشروع.", color = Color(0xFF687D8C))
+private fun SectionScreen(title: String, cardTitle: String, description: String, context: String) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(title, color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        InfoCard(cardTitle, description)
+        InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
+        InfoCard("حالة التنفيذ", "هذه الواجهة جزء من البناء التدريجي؛ بعض الخدمات ومصادر المحتوى ستُستكمل لاحقاً.")
+    }
+}
+
+@Composable
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit) {
+    var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
+    var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
+    var track by remember(profile.educationTrack) { mutableStateOf(profile.educationTrack) }
+    var region by remember(profile.region) { mutableStateOf(profile.region) }
+    var system by remember(profile.schoolSystem) { mutableStateOf(profile.schoolSystem) }
+    var institutionId by remember(profile.institutionId) { mutableStateOf(profile.institutionId) }
+    var institution by remember(profile.institutionName) { mutableStateOf(profile.institutionName) }
+    var school by remember(profile.schoolName) { mutableStateOf(profile.schoolName) }
+    var college by remember(profile.college) { mutableStateOf(profile.college) }
+    var department by remember(profile.department) { mutableStateOf(profile.department) }
+    var program by remember(profile.program) { mutableStateOf(profile.program) }
+    var grade by remember(profile.grade) { mutableStateOf(profile.grade) }
+    var level by remember(profile.level) { mutableStateOf(profile.level) }
+    var semester by remember(profile.semester) { mutableStateOf(profile.semester) }
+    var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text("ملفي الدراسي", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("أدخل بياناتك لتخصيص المقررات والاختبارات. يمكنك تعديلها لاحقاً.", color = Muted, fontSize = 13.sp)
+        ProfileField("اسم الطالب", name) { name = it }
+        ProfileField("العمر", age) { age = it }
+        ProfileField("المسار: مدرسي / جامعي / معهد", track) { track = it }
+        ProfileField("المحافظة أو المنطقة", region) { region = it }
+        ProfileField("النظام المدرسي: صنعاء / عدن / آخر", system) { system = it }
+        ProfileField("اسم المؤسسة (مثال: جامعة صنعاء)", institution) { institution = it }
+        ProfileField("المعرف الثابت (مثال: ye-univ-sanaa)", institutionId) { institutionId = it }
+        ProfileField("اسم المدرسة", school) { school = it }
+        ProfileField("الكلية", college) { college = it }
+        ProfileField("القسم", department) { department = it }
+        ProfileField("التخصص / البرنامج", program) { program = it }
+        ProfileField("الصف الدراسي", grade) { grade = it }
+        ProfileField("المستوى الجامعي", level) { level = it }
+        ProfileField("الفصل الدراسي", semester) { semester = it }
+        ProfileField("السنة الأكاديمية", year) { year = it }
+        Button(onClick = {
+            onSave(StudentStudyProfile(name.trim(), age.trim(), track.trim(), region.trim(), system.trim(),
+                institutionId.trim(), institution.trim(), school.trim(), college.trim(), department.trim(),
+                program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim()))
+        }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
+            Text("حفظ الملف الدراسي", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ProfileField(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(value, onChange, label = { Text(label) }, modifier = Modifier.fillMaxWidth(),
+        singleLine = true, shape = RoundedCornerShape(14.dp))
+}
+
+@Composable
+private fun InfoCard(title: String, subtitle: String) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(subtitle, color = Muted, fontSize = 13.sp)
+        }
     }
 }
