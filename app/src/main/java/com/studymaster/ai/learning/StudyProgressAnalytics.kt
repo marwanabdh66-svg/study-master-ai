@@ -26,7 +26,7 @@ object StudyProgressAnalytics {
             totalTasks = tasks.size,
             completedTasks = completed.size,
             pendingTasks = tasks.size - completed.size,
-            completionPercentage = if (tasks.isEmpty()) 0 else completed.size * 100 / tasks.size,
+            completionPercentage = if (tasks.isEmpty()) 0 else (completed.size.toLong() * 100L / tasks.size).toInt(),
             plannedMinutes = plannedMinutes.toInt(),
             completedMinutes = completedMinutes.toInt()
         )
