@@ -54,4 +54,65 @@ class StudentExperiencePolicyTest {
         assertFalse(unknown.isConfigured)
         assertFalse(unknown.allows(StudentEducationKind.SCHOOL))
     }
+
+    @Test
+    fun schoolResourcesMustMatchSchoolScopeGradeAndSystem() {
+        val profile = StudentStudyProfile(
+            educationTrack = "مدرسي",
+            region = "صنعاء",
+            schoolSystem = "صنعاء",
+            institutionId = "ye-school-صنعاء-صنعاء",
+            grade = "الثاني الإعدادي"
+        )
+        val policy = StudentExperiencePolicy.resolve(profile)
+        fun resource(grade: String, system: String) = StudyRecord(
+            institutionId = profile.institutionId,
+            institutionName = "مدارس صنعاء",
+            educationTrack = "مدرسي",
+            levelName = grade,
+            semesterName = "",
+            academicYear = "2026",
+            courseCode = "AR-01",
+            courseName = "اللغة العربية",
+            programName = system,
+            updatedAtEpochMillis = 1L
+        )
+
+        assertTrue(policy.allows(resource("الثاني الإعدادي", "صنعاء")))
+        assertFalse(policy.allows(resource("الأول الثانوي", "صنعاء")))
+        assertFalse(policy.allows(resource("الثاني الإعدادي", "عدن")))
+    }
+
+    @Test
+    fun universityResourcesMustMatchInstitutionLevelAndSemester() {
+        val profile = StudentStudyProfile(
+            educationTrack = "جامعي",
+            institutionId = "ye-univ-sanaa",
+            college = "الطب",
+            program = "طب عام",
+            level = "الأول",
+            semester = "الأول"
+        )
+        val policy = StudentExperiencePolicy.resolve(profile)
+        val matching = StudyRecord(
+            institutionId = "ye-univ-sanaa",
+            institutionName = "جامعة صنعاء",
+            educationTrack = "جامعي",
+            collegeName = "الطب",
+            programName = "طب عام",
+            levelName = "الأول",
+            semesterName = "الأول",
+            academicYear = "2026",
+            courseCode = "MED101",
+            courseName = "أحياء",
+            updatedAtEpochMillis = 1L
+        )
+        val wrongInstitution = matching.copy(institutionId = "ye-univ-aden")
+        val wrongLevel = matching.copy(levelName = "الثاني")
+
+        assertTrue(policy.allows(matching))
+        assertFalse(policy.allows(wrongInstitution))
+        assertFalse(policy.allows(wrongLevel))
+    }
+
 }
