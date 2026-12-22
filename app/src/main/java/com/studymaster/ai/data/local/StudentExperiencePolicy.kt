@@ -65,9 +65,9 @@ data class StudentExperiencePolicy(
         if (record.institutionId.isBlank() || record.institutionId != contentScope.institutionId) return false
         return when (kind) {
             StudentEducationKind.SCHOOL ->
-                record.levelName.equals(contentScope.grade, ignoreCase = true) &&
-                    (record.programName.isNullOrBlank() ||
-                        record.programName.equals(contentScope.schoolSystem, ignoreCase = true))
+                contentScope.institutionId.isNotBlank() &&
+                    record.levelName.equals(contentScope.grade, ignoreCase = true) &&
+                    record.programName.equals(contentScope.schoolSystem, ignoreCase = true)
             StudentEducationKind.UNIVERSITY ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
                     record.semesterName.equals(contentScope.semester, ignoreCase = true) &&
