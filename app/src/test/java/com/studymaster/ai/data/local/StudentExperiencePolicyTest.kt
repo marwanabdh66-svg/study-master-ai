@@ -11,6 +11,7 @@ class StudentExperiencePolicyTest {
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
+            institutionId = "ye-school-صنعاء-صنعاء",
             grade = "الثاني الإعدادي"
         )
 
@@ -30,7 +31,8 @@ class StudentExperiencePolicyTest {
             institutionId = "ye-univ-sanaa",
             college = "الطب",
             program = "طب عام",
-            level = "الأول"
+            level = "الأول",
+            semester = "الأول"
         )
 
         val policy = StudentExperiencePolicy.resolve(profile)
