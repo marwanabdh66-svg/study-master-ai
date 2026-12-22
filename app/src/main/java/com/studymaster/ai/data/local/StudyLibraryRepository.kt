@@ -1,12 +1,40 @@
 package com.studymaster.ai.data.local
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Institution-isolated library access. Every public read/write requires the
  * stable institution ID so records from different universities cannot mix.
  */
 class StudyLibraryRepository(private val dao: StudyRecordDao) {
+
+    /**
+     * Student-scoped library stream. Unknown or incomplete profiles return an
+     * empty stream; records are filtered before reaching any UI consumer.
+     */
+    fun observeCoursesForStudent(profile: StudentStudyProfile): Flow<List<StudyRecord>> {
+        val policy = StudentExperiencePolicy.resolve(profile)
+        val institutionId = policy.contentScope.institutionId
+        if (!policy.isConfigured || institutionId.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.observeInstitutionRecords(institutionId).map { records ->
+            records.filter(policy::allows)
+        }
+    }
+
+    fun searchForStudent(profile: StudentStudyProfile, query: String): Flow<List<StudyRecord>> {
+        val policy = StudentExperiencePolicy.resolve(profile)
+        val institutionId = policy.contentScope.institutionId
+        if (!policy.isConfigured || institutionId.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.searchInstitution(institutionId, query.trim()).map { records ->
+            records.filter(policy::allows)
+        }
+    }
+
     fun observeCourses(institutionId: String): Flow<List<StudyRecord>> {
         require(institutionId.isNotBlank()) { "institutionId is required" }
         return dao.observeInstitutionRecords(institutionId.trim())
