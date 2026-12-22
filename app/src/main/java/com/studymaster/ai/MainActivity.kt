@@ -4,6 +4,7 @@ import android.os.Bundle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -29,6 +30,8 @@ import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyRecord
+import com.studymaster.ai.data.local.StudyTaskEntity
+import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
 import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
@@ -57,6 +60,7 @@ class MainActivity : ComponentActivity() {
         val preferences = StudentPreferences(applicationContext)
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
+        val taskRepository = StudyTaskRepository(StudyMasterDatabase.getInstance(applicationContext).studyTaskDao())
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
@@ -65,6 +69,9 @@ class MainActivity : ComponentActivity() {
                         libraryRepository = libraryRepository,
                         resourceDownloadManager = resourceDownloadManager,
                         speechController = speechController,
+                        taskRepository = taskRepository,
+                        onSaveTask = { task -> lifecycleScope.launch { taskRepository.save(task) } },
+                        onCompleteTask = { taskId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, true, System.currentTimeMillis()) } },
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
                         onGainExperience = { lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())) } }
                     )
@@ -87,6 +94,9 @@ private fun StudyMasterApp(
     libraryRepository: StudyLibraryRepository,
     resourceDownloadManager: ResourceDownloadManager,
     speechController: ArabicSpeechController,
+    taskRepository: StudyTaskRepository,
+    onSaveTask: (StudyTaskEntity) -> Unit,
+    onCompleteTask: (String) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: () -> Unit
 ) {
@@ -108,7 +118,7 @@ private fun StudyMasterApp(
     }) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
             when (selected) {
-                0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
+                0 -> HomeScreen(profile, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selected = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> QuizScreen(profile)
@@ -119,7 +129,18 @@ private fun StudyMasterApp(
 }
 
 @Composable
-private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Unit, onOpenProfile: () -> Unit) {
+private fun HomeScreen(
+    profile: StudentStudyProfile,
+    taskRepository: StudyTaskRepository,
+    onSaveTask: (StudyTaskEntity) -> Unit,
+    onCompleteTask: (String) -> Unit,
+    onGainExperience: () -> Unit,
+    onOpenProfile: () -> Unit
+) {
+    val tasks by taskRepository.observeAll().collectAsState(initial = emptyList())
+    var taskTitle by remember { mutableStateOf("") }
+    var taskSubject by remember { mutableStateOf("") }
+    var taskMinutes by remember { mutableStateOf("30") }
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
@@ -151,6 +172,28 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
                     Text("مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = Muted, fontSize = 11.sp)
+            }
+        }
+        Text("خطة مذاكرتي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(taskTitle, { taskTitle = it }, label = { Text("المهمة الدراسية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(taskSubject, { taskSubject = it }, label = { Text("المادة") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(taskMinutes, { taskMinutes = it.filter(Char::isDigit) }, label = { Text("المدة بالدقائق") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = {
+            val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
+            if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
+                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis()))
+                taskTitle = ""
+            }
+        }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
+            Text("إضافة إلى خطة المذاكرة")
+        }
+        if (tasks.isEmpty()) {
+            Text("لم تضف مهاماً بعد.", color = Muted, fontSize = 12.sp)
+        } else {
+            tasks.forEach { task ->
+                InfoCard(task.title + " • " + task.subjectName,
+                    task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
+                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId) }) { Text("تحديد كمكتملة") }
             }
         }
         Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
