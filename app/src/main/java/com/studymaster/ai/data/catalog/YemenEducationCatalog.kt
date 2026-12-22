@@ -1,0 +1,61 @@
+package com.studymaster.ai.data.catalog
+
+/**
+ * Initial Yemen education directory.
+ *
+ * This is deliberately a small verified seed, not a claim that the directory
+ * is complete. Every curriculum/resource must carry its own edition, source,
+ * academic year and verification status before being presented as official.
+ */
+enum class EducationTrack(val labelAr: String) {
+    SCHOOL("مدرسي"),
+    UNIVERSITY("جامعي"),
+    INSTITUTE("معهد فني أو مهني")
+}
+
+enum class SchoolSystem(val labelAr: String) {
+    SANAA("نظام صنعاء"),
+    ADEN("نظام عدن"),
+    OTHER("نظام آخر / غير محدد")
+}
+
+enum class InstitutionType(val labelAr: String) {
+    SCHOOL("مدرسة"),
+    UNIVERSITY("جامعة"),
+    INSTITUTE("معهد")
+}
+
+data class InstitutionOption(
+    val id: String,
+    val nameAr: String,
+    val type: InstitutionType,
+    val regionAr: String,
+    val isSeedEntry: Boolean = true
+)
+
+object YemenEducationCatalog {
+    val governorates = listOf(
+        "أمانة العاصمة", "صنعاء", "عدن", "تعز", "إب", "ذمار",
+        "الحديدة", "حضرموت", "لحج", "أبين", "شبوة", "مأرب",
+        "الجوف", "صعدة", "عمران", "حجة", "المحويت", "ريمة",
+        "البيضاء", "الضالع", "المهرة", "سقطرى"
+    )
+
+    val schoolSystems = SchoolSystem.values().toList()
+
+    // Seed examples only; expand after checking each institution's identity.
+    val institutions = listOf(
+        InstitutionOption("ye-univ-sanaa", "جامعة صنعاء", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
+        InstitutionOption("ye-univ-aden", "جامعة عدن", InstitutionType.UNIVERSITY, "عدن")
+    )
+
+    val schoolGrades = listOf(
+        "الأول الأساسي", "الثاني الأساسي", "الثالث الأساسي",
+        "الرابع الأساسي", "الخامس الأساسي", "السادس الأساسي",
+        "السابع الأساسي", "الثامن الأساسي", "التاسع الأساسي",
+        "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"
+    )
+
+    val universityLevels = (1..6).map { "المستوى $it" }
+    val semesters = listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")
+}
