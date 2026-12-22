@@ -42,6 +42,44 @@ data class StudentExperiencePolicy(
         }
     }
 
+
+    /**
+     * Fail-closed resource check. A resource is visible only when its track
+     * and every applicable academic key match the saved student scope.
+     */
+    fun allows(record: StudyRecord): Boolean {
+        val resourceTrack = record.educationTrack.trim().lowercase()
+        val trackMatches = when (kind) {
+            StudentEducationKind.SCHOOL ->
+                resourceTrack.contains("school") || resourceTrack.contains("مدرس") ||
+                    resourceTrack.contains("ابتد") || resourceTrack.contains("إعداد") ||
+                    resourceTrack.contains("اعداد") || resourceTrack.contains("ثانو")
+            StudentEducationKind.UNIVERSITY ->
+                resourceTrack.contains("university") || resourceTrack.contains("جامع")
+            StudentEducationKind.INSTITUTE ->
+                resourceTrack.contains("institute") || resourceTrack.contains("technical") ||
+                    resourceTrack.contains("معهد")
+            StudentEducationKind.UNSET -> false
+        }
+        if (!isConfigured || !trackMatches) return false
+        if (record.institutionId.isBlank() || record.institutionId != contentScope.institutionId) return false
+        return when (kind) {
+            StudentEducationKind.SCHOOL ->
+                record.levelName.equals(contentScope.grade, ignoreCase = true) &&
+                    (record.programName.isNullOrBlank() ||
+                        record.programName.equals(contentScope.schoolSystem, ignoreCase = true))
+            StudentEducationKind.UNIVERSITY ->
+                record.levelName.equals(contentScope.level, ignoreCase = true) &&
+                    record.semesterName.equals(contentScope.semester, ignoreCase = true) &&
+                    (record.collegeName.isNullOrBlank() || record.collegeName.equals(contentScope.college, ignoreCase = true)) &&
+                    (record.programName.isNullOrBlank() || record.programName.equals(contentScope.program, ignoreCase = true))
+            StudentEducationKind.INSTITUTE ->
+                record.levelName.equals(contentScope.level, ignoreCase = true) &&
+                    (record.programName.isNullOrBlank() || record.programName.equals(contentScope.program, ignoreCase = true))
+            StudentEducationKind.UNSET -> false
+        }
+    }
+
     companion object {
         fun resolve(profile: StudentStudyProfile): StudentExperiencePolicy {
             val track = profile.educationTrack.trim().lowercase()
