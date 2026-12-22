@@ -58,6 +58,34 @@ class StudentExperiencePolicyTest {
     }
 
     @Test
+    fun universityProfileWithoutSemesterIsNotConfigured() {
+        val profile = StudentStudyProfile(
+            educationTrack = "جامعي",
+            institutionId = "ye-univ-sanaa",
+            college = "الطب",
+            program = "طب عام",
+            level = "الأول"
+        )
+        assertFalse(StudentExperiencePolicy.resolve(profile).isConfigured)
+    }
+
+    @Test
+    fun instituteProfileDoesNotEnableSchoolOrUniversityResources() {
+        val profile = StudentStudyProfile(
+            educationTrack = "معهد",
+            institutionId = "ye-institute-demo",
+            institutionName = "معهد تجريبي",
+            program = "شبكات",
+            level = "الأول"
+        )
+        val policy = StudentExperiencePolicy.resolve(profile)
+        assertTrue(policy.isConfigured)
+        assertTrue(policy.allows(StudentEducationKind.INSTITUTE))
+        assertFalse(policy.allows(StudentEducationKind.SCHOOL))
+        assertFalse(policy.allows(StudentEducationKind.UNIVERSITY))
+    }
+
+    @Test
     fun schoolResourcesMustMatchSchoolScopeGradeAndSystem() {
         val profile = StudentStudyProfile(
             educationTrack = "مدرسي",
