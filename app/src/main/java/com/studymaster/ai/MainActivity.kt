@@ -25,6 +25,7 @@ import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
+import com.studymaster.ai.data.local.StudyRecord
 import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
@@ -138,7 +139,7 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
 @Composable
 private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository) {
     val recordsFlow = remember(profile.institutionId) {
-        if (profile.institutionId.isBlank()) flowOf(emptyList())
+        if (profile.institutionId.isBlank()) flowOf<List<StudyRecord>>(emptyList())
         else repository.observeCourses(profile.institutionId)
     }
     val records by recordsFlow.collectAsState(initial = emptyList())
