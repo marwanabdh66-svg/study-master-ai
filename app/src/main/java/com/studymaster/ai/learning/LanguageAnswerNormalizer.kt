@@ -13,7 +13,7 @@ object LanguageAnswerNormalizer {
         return decomposed
             .lowercase(Locale.ROOT)
             .replace(Regex("\\s+"), " ")
-            .replace(Regex("^[\\p{Punct}\\p{IsPunctuation}]+|[\\p{Punct}\\p{IsPunctuation}]+$"), "")
+            .replace(Regex("^[\\p{P}]+|[\\p{P}]+$"), "")
             .trim()
     }
 
