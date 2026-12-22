@@ -23,6 +23,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.local.StudentPreferences
+import com.studymaster.ai.data.local.StudyLibraryRepository
+import com.studymaster.ai.data.local.StudyMasterDatabase
+import kotlinx.coroutines.flow.flowOf
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.StudentAgePresentationResolver
@@ -38,11 +41,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val preferences = StudentPreferences(applicationContext)
+        val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
                     StudyMasterApp(
                         preferences = preferences,
+                        libraryRepository = libraryRepository,
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
                         onGainExperience = { lifecycleScope.launch { preferences.addCompanionExperience(10) } }
                     )
@@ -57,6 +62,7 @@ private data class MainTab(val title: String, val icon: ImageVector)
 @Composable
 private fun StudyMasterApp(
     preferences: StudentPreferences,
+    libraryRepository: StudyLibraryRepository,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: () -> Unit
 ) {
@@ -80,7 +86,7 @@ private fun StudyMasterApp(
             when (selected) {
                 0 -> HomeScreen(profile, onGainExperience) { selected = 4 }
                 1 -> SectionScreen("المعلم الذكي", "مساعدك الدراسي", "سيتم ربط المساعد بخدمة الذكاء الاصطناعي الآمنة. لا يعرض التطبيق إجابات مولدة وهمياً عند غياب الخدمة.", profile.institutionName)
-                2 -> SectionScreen("المواد والمكتبة", "مقرراتك الدراسية", "ستظهر الكتب والملفات بعد التحقق من المؤسسة والطبعة وحقوق الاستخدام. ستدعم المكتبة التنزيل والعمل دون إنترنت.", profile.institutionName)
+                2 -> CoursesScreen(profile, libraryRepository)
                 3 -> SectionScreen("الاختبارات والتقييم", "بنك الأسئلة والاختبارات", "سيُنظم المحتوى حسب المنهج أو الجامعة والكلية والمادة والوحدة، مع نتائج وتحليل للأخطاء.", profile.program)
                 else -> ProfileScreen(profile, onSaveProfile)
             }
@@ -126,6 +132,45 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("تعلم بذكاء", "معلم ذكي، اختبارات، ومراجعة مخصصة لمسارك الدراسي.")
         Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository) {
+    val recordsFlow = remember(profile.institutionId) {
+        if (profile.institutionId.isBlank()) flowOf(emptyList())
+        else repository.observeCourses(profile.institutionId)
+    }
+    val records by recordsFlow.collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    val visibleRecords = records.filter {
+        it.courseName.contains(query, ignoreCase = true) ||
+            it.courseCode.contains(query, ignoreCase = true)
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("المواد والمكتبة", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
+        if (profile.institutionId.isNotBlank()) {
+            OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                label = { Text("ابحث باسم المادة أو رمزها") },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(14.dp)
+            )
+            Text("عدد المقررات المسجلة: " + records.size.toString(), color = Muted, fontSize = 12.sp)
+            if (visibleRecords.isEmpty()) {
+                InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
+            } else {
+                visibleRecords.forEach { record ->
+                    InfoCard(record.courseName + " • " + record.courseCode,
+                        listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                            .filter { it.isNotBlank() }.joinToString(" • "))
+                }
+            }
+        } else {
+            InfoCard("لم يتم تحديد معرف المؤسسة", "احفظ اسم جامعتك أو مدرستك في الملف الدراسي أولاً حتى لا تختلط مقررات المؤسسات.")
+        }
+        InfoCard("حقوق المصادر", "لا يتيح التطبيق تنزيل مورد إلا إذا كانت حقوق استخدامه تسمح بذلك.")
     }
 }
 
