@@ -47,6 +47,8 @@ import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
 import com.studymaster.ai.learning.QuizScoring
+import com.studymaster.ai.learning.StudyPlanner
+import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF10283F)
@@ -145,6 +147,7 @@ private fun HomeScreen(
     var taskTitle by remember { mutableStateOf("") }
     var taskSubject by remember { mutableStateOf("") }
     var taskMinutes by remember { mutableStateOf("30") }
+    var dailyPlan by remember { mutableStateOf("") }
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
@@ -199,6 +202,17 @@ private fun HomeScreen(
                     task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
                 if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId) }) { Text("تحديد كمكتملة") }
             }
+            Button(onClick = {
+                val plan = StudyPlanner.plan(
+                    tasks.map { StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
+                    60
+                )
+                dailyPlan = if (plan.isEmpty()) "لا توجد مهام متبقية." else
+                    plan.joinToString(" • ") { it.subjectName + ": " + it.allocatedMinutes + " دقيقة" }
+            }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
+                Text("أنشئ خطة 60 دقيقة")
+            }
+            if (dailyPlan.isNotBlank()) InfoCard("خطة اليوم المقترحة", dailyPlan)
         }
         Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
