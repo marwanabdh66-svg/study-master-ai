@@ -46,6 +46,7 @@ class StudentPreferences(private val context: Context) {
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
         val companionExperience = stringPreferencesKey("companion_experience")
+        val lastCompanionRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
@@ -89,11 +90,18 @@ class StudentPreferences(private val context: Context) {
         }
     }
 
-    suspend fun addCompanionExperience(points: Int = 10) {
+    suspend fun claimDailyCompanionExperience(dayKey: String, points: Int = 10): Boolean {
+        require(dayKey.isNotBlank()) { "dayKey is required" }
         require(points > 0) { "points must be positive" }
+        var awarded = false
         context.studentDataStore.edit { p ->
-            val current = p[Keys.companionExperience]?.toIntOrNull() ?: 0
-            p[Keys.companionExperience] = (current + points).coerceAtMost(1000000).toString()
+            if (p[Keys.lastCompanionRewardDay] != dayKey) {
+                val current = p[Keys.companionExperience]?.toIntOrNull() ?: 0
+                p[Keys.companionExperience] = (current + points).coerceAtMost(1000000).toString()
+                p[Keys.lastCompanionRewardDay] = dayKey
+                awarded = true
+            }
         }
+        return awarded
     }
 }
