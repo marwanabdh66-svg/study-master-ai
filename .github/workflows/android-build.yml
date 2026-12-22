@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,6 +33,12 @@ jobs:
 
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Verify Kotlin compilation and unit tests
+        run: gradle --no-daemon testDebugUnitTest
+
+      - name: Android lint
+        run: gradle --no-daemon lintDebug
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
