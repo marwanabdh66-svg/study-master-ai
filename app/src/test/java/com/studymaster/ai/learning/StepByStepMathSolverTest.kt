@@ -1,7 +1,6 @@
 package com.studymaster.ai.learning
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,7 +13,7 @@ class StepByStepMathSolverTest {
     }
 
     @Test fun arabicIndicDigitsAndDecimalSeparatorAreAccepted() {
-        val solution = StepByStepMathSolver.solve("١٢٫٥", "−".replace("−", "-"), "٢٫٥")
+        val solution = StepByStepMathSolver.solve("١٢٫٥", "-", "٢٫٥")
         assertEquals(10.0, solution.result, 0.0)
     }
 
