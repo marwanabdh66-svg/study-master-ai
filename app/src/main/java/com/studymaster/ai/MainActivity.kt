@@ -1,6 +1,9 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -58,7 +61,7 @@ class MainActivity : ComponentActivity() {
                         libraryRepository = libraryRepository,
                         resourceDownloadManager = resourceDownloadManager,
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
-                        onGainExperience = { lifecycleScope.launch { preferences.addCompanionExperience(10) } }
+                        onGainExperience = { lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())) } }
                     )
                 }
             }
@@ -134,8 +137,9 @@ private fun HomeScreen(profile: StudentStudyProfile, onGainExperience: () -> Uni
                 LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = Muted, fontSize = 12.sp)
                 Button(onClick = onGainExperience, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
-                    Text("سجل إنجازاً تعليمياً +10")
+                    Text("مكافأة التعلم اليومية +10")
                 }
+                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = Muted, fontSize = 11.sp)
             }
         }
         Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
