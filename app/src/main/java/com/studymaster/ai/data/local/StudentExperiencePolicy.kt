@@ -94,11 +94,12 @@ data class StudentExperiencePolicy(
                 else -> StudentEducationKind.UNSET
             }
             val configured = when (kind) {
-                StudentEducationKind.SCHOOL -> profile.grade.isNotBlank() &&
-                    profile.region.isNotBlank() && profile.schoolSystem.isNotBlank()
+                StudentEducationKind.SCHOOL -> profile.institutionId.isNotBlank() &&
+                    profile.grade.isNotBlank() && profile.region.isNotBlank() &&
+                    profile.schoolSystem.isNotBlank()
                 StudentEducationKind.UNIVERSITY -> profile.institutionId.isNotBlank() &&
                     profile.college.isNotBlank() && profile.program.isNotBlank() &&
-                    profile.level.isNotBlank()
+                    profile.level.isNotBlank() && profile.semester.isNotBlank()
                 StudentEducationKind.INSTITUTE -> profile.institutionId.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
