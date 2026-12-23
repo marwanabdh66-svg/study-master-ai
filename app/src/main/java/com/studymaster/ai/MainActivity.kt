@@ -34,6 +34,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
+import com.studymaster.ai.data.catalog.YemenSchoolCurriculumCatalog
 import com.studymaster.ai.data.catalog.InstitutionType
 import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.local.StudentPreferences
@@ -958,6 +959,23 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
+            val selectedSchoolSystem = if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+            val curriculumEdition = YemenSchoolCurriculumCatalog.editionFor(selectedSchoolSystem)
+            if (curriculumEdition != null) {
+                val curriculumMessage = when (curriculumEdition.verification) {
+                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING ->
+                        "تتوفر كتب عام 2025 عبر بوابة التعليم الإلكتروني، ويجري استكمال فهرسة مواد كل صف."
+                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_SOURCE_PENDING ->
+                        "سيتم عرض كتب نظام عدن بعد التحقق من مصادرها الرسمية، ولن تختلط بكتب نظام صنعاء."
+                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED ->
+                        "تتوفر بيانات مواد من مصدر تعليمي إقليمي، وتخضع مطابقتها لنظام مدرستك للتحقق."
+                }
+                Text(
+                    curriculumMessage,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+            }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
 
