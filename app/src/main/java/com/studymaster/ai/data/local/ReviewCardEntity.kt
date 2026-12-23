@@ -5,10 +5,10 @@ import androidx.room.Index
 
 @Entity(
     tableName = "review_cards",
-    primaryKeys = ["cardId", "institutionId"],
+    primaryKeys = ["cardId", "institutionId", "studentScopeId"],
     indices = [
-        Index(value = ["institutionId", "subjectId", "dueAtEpochMillis"]),
-        Index(value = ["institutionId", "cardId"], unique = true)
+        Index(value = ["studentScopeId", "institutionId", "subjectId", "dueAtEpochMillis"]),
+        Index(value = ["studentScopeId", "institutionId", "cardId"], unique = true)
     ]
 )
 data class ReviewCardEntity(
@@ -22,5 +22,6 @@ data class ReviewCardEntity(
     val easeFactor: Double = 2.5,
     val dueAtEpochMillis: Long = 0L,
     val lastReviewedAtEpochMillis: Long? = null,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val studentScopeId: String = ""
 )
