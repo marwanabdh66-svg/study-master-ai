@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.catalog.YemenSchoolCurriculumCatalog
@@ -742,6 +743,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     val isSchool = track == "مدرسي"
     val isUniversity = track == "جامعي"
     val isInstitute = track == "معهد"
+    val curriculumUriHandler = LocalUriHandler.current
 
     fun buildCandidate(): StudentStudyProfile {
         val schoolScopeId = if (
@@ -981,6 +983,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
+            }
+            val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
+                selectedSchoolSystem, grade
+            )?.grade?.announcementUrl
+            if (sanaaGradeBooksUrl != null) {
+                TextButton(onClick = { curriculumUriHandler.openUri(sanaaGradeBooksUrl) }) {
+                    Text("فتح كتب هذا الصف")
+                }
+            }
+            YemenSchoolCurriculumCatalog.bookReferencesFor(selectedSchoolSystem, grade).forEach { book ->
+                TextButton(onClick = { curriculumUriHandler.openUri(book.sourceUrl) }) {
+                    Text(book.title)
+                }
             }
             val regionalSubjectReference = YemenSchoolCurriculumCatalog.regionalSubjectsFor(region, grade)
             if (regionalSubjectReference != null) {
