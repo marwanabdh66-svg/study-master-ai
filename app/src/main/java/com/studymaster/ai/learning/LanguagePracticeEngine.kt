@@ -30,7 +30,7 @@ object LanguagePracticeEngine {
         require(answers.all { it.itemId in itemMap }) { "answer references an unknown item" }
         val incorrect = answers.filter { answer ->
             val item = itemMap.getValue(answer.itemId)
-            item.acceptedAnswers.none { it.trim().equals(answer.answer.trim(), ignoreCase = true) }
+            !LanguageAnswerNormalizer.matches(answer.answer, item.acceptedAnswers)
         }.map { it.itemId }
         val correct = answers.size - incorrect.size
         return LanguagePracticeResult(
