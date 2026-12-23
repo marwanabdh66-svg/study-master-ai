@@ -580,8 +580,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
@@ -724,7 +724,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (formStep > 0) {
                 OutlinedButton(
                     onClick = { formStep--; validationMessage = "" },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
                     shape = MaterialTheme.shapes.small
                 ) { Text("السابق") }
             }
@@ -748,7 +748,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                     }
                 },
-                modifier = Modifier.weight(1f).height(52.dp),
+                modifier = Modifier.weight(1f).heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
                 shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
