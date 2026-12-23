@@ -539,12 +539,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Text("بيانات المعاهد المتاحة مرجعية تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده لدى الجهة المختصة. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = Muted, fontSize = 11.sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.instituteLevels) { level = it }
-            ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
+            ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         if (validationMessage.isNotBlank()) Text(validationMessage, color = Color(0xFFB3261E), fontSize = 12.sp)
         Button(onClick = {
-            val schoolScopeId = if (isSchool && region.isNotBlank() && system.isNotBlank()) {
+            val schoolScopeId = if (isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")) {
                 YemenEducationCatalog.schoolScopeId(
                     region,
                     if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
@@ -562,8 +562,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 "مدرسي" -> when {
                     name.isBlank() -> "أدخل اسم الطالب."
                     age.isBlank() -> "أدخل العمر."
-                    region.isBlank() -> "اختر المحافظة."
-                    system.isBlank() -> "اختر النظام المدرسي."
+                    region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
+                    system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
                     grade.isBlank() -> "اختر الصف الدراسي."
                     else -> ""
                 }
