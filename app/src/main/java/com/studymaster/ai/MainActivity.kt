@@ -453,38 +453,110 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var semester by remember(profile.semester) { mutableStateOf(profile.semester) }
     var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
     var validationMessage by remember { mutableStateOf("") }
+    var formStep by remember { mutableIntStateOf(0) }
+    val stableStudentId = remember(profile.studentId) {
+        profile.studentId.ifBlank { UUID.randomUUID().toString() }
+    }
     val isSchool = track == "مدرسي"
     val isUniversity = track == "جامعي"
     val isInstitute = track == "معهد"
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text("ملفي الدراسي", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("ابدأ بتحديد نوع تعليمك، ثم أكمل البيانات التي تخص مسارك فقط.", color = Muted, fontSize = 13.sp)
-        ProfileField("اسم الطالب", name) { name = it }
-        ProfileField("العمر", age) { age = it }
-        ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
-            track = it
-            validationMessage = ""
-            region = ""
-            system = ""
-            school = ""
-            grade = ""
-            institutionId = ""
-            institution = ""
-            college = ""
-            department = ""
-            program = ""
-            level = ""
-            semester = ""
-            year = ""
+
+    fun buildCandidate(): StudentStudyProfile {
+        val schoolScopeId = if (
+            isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")
+        ) {
+            YemenEducationCatalog.schoolScopeId(
+                region,
+                if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+            )
+        } else institutionId.trim()
+        return StudentStudyProfile(
+            name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
+            institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
+            program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
+            profile.companionExperience, stableStudentId
+        )
+    }
+
+    fun pathError(candidate: StudentStudyProfile): String {
+        val policy = StudentExperiencePolicy.resolve(candidate)
+        val missing = when (track) {
+            "مدرسي" -> when {
+                region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
+                system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
+                grade !in YemenEducationCatalog.schoolGrades -> "اختر الصف الدراسي."
+                else -> ""
+            }
+            "جامعي" -> when {
+                institution.isBlank() || institutionId.isBlank() -> "اختر الجامعة أو الكلية الجامعية."
+                !YemenEducationCatalog.isHigherEducationInstitution(institutionId) -> "اختر مؤسسة من الدليل المتاح."
+                college.isBlank() -> "أدخل أو اختر الكلية."
+                department.isBlank() -> "أدخل أو اختر القسم."
+                program.isBlank() -> "أدخل أو اختر التخصص."
+                level.isBlank() -> "اختر المستوى الدراسي."
+                semester.isBlank() -> "اختر الفصل الدراسي."
+                else -> ""
+            }
+            "معهد" -> when {
+                institution.isBlank() || institutionId.isBlank() -> "أدخل اسم المعهد."
+                !YemenEducationCatalog.isInstituteInstitution(institutionId) -> "تحقق من اسم المعهد."
+                program.isBlank() -> "أدخل البرنامج التدريبي."
+                level.isBlank() -> "اختر المستوى الدراسي."
+                else -> ""
+            }
+            else -> "اختر نوع التعليم أولاً."
         }
-        if (isSchool) {
+        return if (!policy.isConfigured || missing.isNotBlank()) {
+            missing.ifBlank { "راجع بيانات المسار الدراسي." }
+        } else ""
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("إعداد مدرستك الذكية", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = Muted, fontSize = 13.sp)
+        Text("الخطوة ${formStep + 1} من 3", color = Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        LinearProgressIndicator(
+            progress = { (formStep + 1) / 3f },
+            modifier = Modifier.fillMaxWidth(),
+            color = Teal
+        )
+
+        if (formStep == 0) {
+            Text("بيانات الطالب", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            ProfileField("اسم الطالب", name) { name = it }
+            ProfileField("العمر بالأرقام", age) { age = it.filter(Char::isDigit).take(3) }
+            ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
+                track = it
+                validationMessage = ""
+                region = ""
+                system = ""
+                school = ""
+                grade = ""
+                institutionId = ""
+                institution = ""
+                college = ""
+                department = ""
+                program = ""
+                level = ""
+                semester = ""
+                year = ""
+            }
+        }
+
+        if (formStep == 1 && isSchool) {
+            Text("المسار المدرسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
-            Text("سيتم عزل مكتبتك حسب النظام والصف المحددين.", color = Muted, fontSize = 12.sp)
+            Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = Muted, fontSize = 12.sp)
         }
-        if (isUniversity) {
+
+        if (formStep == 1 && isUniversity) {
+            Text("المسار الجامعي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             val universityOptions = YemenEducationCatalog.higherEducationOptions()
             ProfileChoiceField("الجامعة أو الكلية الجامعية", institution, universityOptions.map { it.nameAr }) { selected ->
                 institution = selected
@@ -493,7 +565,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 department = ""
                 program = ""
             }
-            Text("دليل الجامعات مرجعي أولي وليس بديلاً عن تأكيد الاعتماد من الوزارة. الكليات والأقسام المتاحة بالقوائم موثقة من مواقع الجامعات، وما لا يتوفر له مصدر يبقى إدخالاً يدوياً.", color = Muted, fontSize = 11.sp)
+            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. القوائم التفصيلية متاحة حالياً لبعض الجامعات فقط.", color = Muted, fontSize = 11.sp)
             val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
             if (collegeOptions.isNotEmpty()) {
                 ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
@@ -523,7 +595,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
-        if (isInstitute) {
+
+        if (formStep == 1 && isInstitute) {
+            Text("مسار المعهد", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             val instituteOptions = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
             if (instituteOptions.isNotEmpty()) {
                 ProfileChoiceField("معهد من الدليل المرجعي", institution, instituteOptions.map { it.nameAr }) { selected ->
@@ -536,64 +610,66 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
                     ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
             }
-            Text("بيانات المعاهد المتاحة مرجعية تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده لدى الجهة المختصة. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = Muted, fontSize = 11.sp)
+            Text("بيانات المعاهد تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = Muted, fontSize = 11.sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.instituteLevels) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
-        if (validationMessage.isNotBlank()) Text(validationMessage, color = Color(0xFFB3261E), fontSize = 12.sp)
-        Button(onClick = {
-            val schoolScopeId = if (isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")) {
-                YemenEducationCatalog.schoolScopeId(
-                    region,
-                    if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
-                )
-            } else institutionId.trim()
-            val candidate = StudentStudyProfile(
-                name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
-                institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
-                program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
-                profile.companionExperience,
-                profile.studentId.ifBlank { UUID.randomUUID().toString() }
-            )
-            val policy = StudentExperiencePolicy.resolve(candidate)
-            val missing = when (track) {
-                "مدرسي" -> when {
-                    name.isBlank() -> "أدخل اسم الطالب."
-                    age.isBlank() -> "أدخل العمر."
-                    region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
-                    system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
-                    grade.isBlank() -> "اختر الصف الدراسي."
-                    else -> ""
-                }
-                "جامعي" -> when {
-                    name.isBlank() -> "أدخل اسم الطالب."
-                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم الجامعة ومعرفها الثابت."
-                    !YemenEducationCatalog.isHigherEducationInstitution(institutionId) -> "اختر جامعة من الدليل المتاح."
-                    college.isBlank() -> "أدخل الكلية."
-                    department.isBlank() -> "أدخل القسم."
-                    program.isBlank() -> "أدخل التخصص."
-                    level.isBlank() -> "أدخل المستوى."
-                    semester.isBlank() -> "أدخل الفصل الدراسي."
-                    else -> ""
-                }
-                "معهد" -> when {
-                    name.isBlank() -> "أدخل اسم الطالب."
-                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم المعهد."
-                    program.isBlank() -> "أدخل البرنامج التدريبي."
-                    level.isBlank() -> "أدخل المستوى."
-                    else -> ""
-                }
-                else -> "اختر نوع التعليم أولاً."
-            }
-            validationMessage = if (!policy.isConfigured || missing.isNotBlank()) missing.ifBlank { "راجع بيانات المسار الدراسي." } else ""
-            if (validationMessage.isBlank()) onSave(candidate)
-        }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
-            Text("حفظ الملف الدراسي", fontWeight = FontWeight.Bold)
+
+        if (formStep == 2) {
+            val candidate = buildCandidate()
+            val summary = when (candidate.educationTrack) {
+                "مدرسي" -> listOf(candidate.region, candidate.schoolSystem, candidate.schoolName, candidate.grade)
+                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester)
+                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester)
+                else -> emptyList()
+            }.filter { it.isNotBlank() }.joinToString(" • ")
+            Text("مراجعة المسار الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            InfoCard(candidate.studentName, candidate.educationTrack + " • " + summary)
+            InfoCard("حماية المحتوى", "لن تظهر الكتب أو المقررات أو التنزيلات إلا إذا تطابقت مع هوية الطالب ومؤسسته ومرحلته.")
         }
-        Spacer(Modifier.height(16.dp))
+
+        if (validationMessage.isNotBlank()) {
+            Text(validationMessage, color = Color(0xFFB3261E), fontSize = 12.sp)
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (formStep > 0) {
+                OutlinedButton(
+                    onClick = { formStep--; validationMessage = "" },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("السابق") }
+            }
+            Button(
+                onClick = {
+                    validationMessage = when (formStep) {
+                        0 -> when {
+                            name.isBlank() -> "أدخل اسم الطالب."
+                            age.toIntOrNull() !in 3..100 -> "أدخل عمراً صحيحاً بين 3 و100."
+                            track !in listOf("مدرسي", "جامعي", "معهد") -> "اختر نوع التعليم."
+                            else -> ""
+                        }
+                        1 -> pathError(buildCandidate())
+                        else -> pathError(buildCandidate())
+                    }
+                    if (validationMessage.isBlank()) {
+                        if (formStep < 2) {
+                            formStep++
+                        } else {
+                            onSave(buildCandidate())
+                        }
+                    }
+                },
+                modifier = Modifier.weight(1f).height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Teal)
+            ) {
+                Text(if (formStep == 2) "حفظ الملف الدراسي" else "التالي")
+            }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
