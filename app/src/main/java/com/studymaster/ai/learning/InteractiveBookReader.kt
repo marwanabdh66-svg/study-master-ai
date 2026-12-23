@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -14,11 +16,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 data class InteractiveBookPage(
     val pageId: String,
@@ -90,10 +95,28 @@ fun InteractiveBookReader(
         )
     }
     val page = pages[session.currentPageIndex]
+    val flipAngle = remember(bookId) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    fun turnPage(forward: Boolean) {
+        scope.launch {
+            if (flipAngle.isRunning) return@launch
+            flipAngle.animateTo(if (forward) 90f else -90f, tween(160))
+            session = if (forward) session.nextPage() else session.previousPage()
+            onPageChanged(session.currentPageIndex)
+            onProgressChanged(session.currentPageIndex, session.zoom)
+            flipAngle.snapTo(if (forward) -90f else 90f)
+            flipAngle.animateTo(0f, tween(180))
+        }
+    }
     val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(page.title, style = MaterialTheme.typography.titleLarge)
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth().graphicsLayer {
+                rotationY = flipAngle.value
+                cameraDistance = 24f * density
+            }
+        ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     page.body,
@@ -140,20 +163,12 @@ fun InteractiveBookReader(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Button(
-                enabled = session.currentPageIndex > 0,
-                onClick = {
-                    session = session.previousPage()
-                    onPageChanged(session.currentPageIndex)
-                    onProgressChanged(session.currentPageIndex, session.zoom)
-                }
+                enabled = session.currentPageIndex > 0 && !flipAngle.isRunning,
+                onClick = { turnPage(forward = false) }
             ) { Text("السابق") }
             Button(
-                enabled = session.currentPageIndex < pages.lastIndex,
-                onClick = {
-                    session = session.nextPage()
-                    onPageChanged(session.currentPageIndex)
-                    onProgressChanged(session.currentPageIndex, session.zoom)
-                }
+                enabled = session.currentPageIndex < pages.lastIndex && !flipAngle.isRunning,
+                onClick = { turnPage(forward = true) }
             ) { Text("التالي") }
             Button(
                 enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
