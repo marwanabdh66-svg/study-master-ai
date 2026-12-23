@@ -39,7 +39,7 @@ data class CompanionVisual(
 
 /** Original game-like fantasy creatures: a sky-drake and a moon-fox. */
 object CompanionVisualResolver {
-    fun resolve(stage: CompanionStage, gender: CompanionGender): CompanionVisual {
+    fun resolve(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE): CompanionVisual {
         val level = when (stage) {
             CompanionStage.EGG, CompanionStage.HATCHLING -> 0
             CompanionStage.EXPLORER -> 1
