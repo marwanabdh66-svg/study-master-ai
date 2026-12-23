@@ -30,6 +30,7 @@ class LabVisualKindTest {
         assertEquals(LabVisualKind.ALGORITHM_FLOW, labVisualKind("computer-algorithm"))
         assertEquals(LabVisualKind.ORBITAL_SYSTEM, labVisualKind("astronomy-orbit"))
         assertEquals(LabVisualKind.MAP_SCALE, labVisualKind("geography-map-scale"))
+        assertEquals(LabVisualKind.ECONOMIC_CHART, labVisualKind("economics-simple-interest"))
         assertEquals(LabVisualKind.DEFENSIVE_NETWORK, labVisualKind("cyber-risk"))
         assertEquals(LabVisualKind.EARTH_WEATHER, labVisualKind("earth-rainfall"))
     }
