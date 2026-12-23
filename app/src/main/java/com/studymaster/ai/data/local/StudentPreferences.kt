@@ -10,6 +10,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 private val Context.studentDataStore by preferencesDataStore(name = "student_preferences")
@@ -59,12 +63,38 @@ internal fun applyDailyCompanionReward(
 
     val experienceKey = stringPreferencesKey("companion_experience_" + token(studentId))
     val rewardDayKey = stringPreferencesKey("last_companion_reward_day_" + token(studentId))
-    if (preferences[rewardDayKey] == dayKey) return false
+    val streakKey = stringPreferencesKey("companion_streak_" + token(studentId))
+    val bestStreakKey = stringPreferencesKey("companion_best_streak_" + token(studentId))
+    val previousDay = preferences[rewardDayKey]
+    if (previousDay == dayKey) return false
 
+    val currentStreak = preferences[streakKey]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    val nextStreak = if (previousDay != null && isPreviousCalendarDay(previousDay, dayKey)) {
+        (currentStreak + 1).coerceAtMost(100_000)
+    } else {
+        1
+    }
     val current = preferences[experienceKey]?.toIntOrNull() ?: 0
     preferences[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
     preferences[rewardDayKey] = dayKey
+    preferences[streakKey] = nextStreak.toString()
+    val bestStreak = preferences[bestStreakKey]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    preferences[bestStreakKey] = maxOf(bestStreak, nextStreak).toString()
     return true
+}
+
+private fun isPreviousCalendarDay(previousDay: String, currentDay: String): Boolean {
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        isLenient = false
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+    return try {
+        val previous = formatter.parse(previousDay) ?: return false
+        val current = formatter.parse(currentDay) ?: return false
+        current.time - previous.time == 86_400_000L
+    } catch (_: IllegalArgumentException) {
+        false
+    }
 }
 
 data class StudentStudyProfile(
@@ -119,6 +149,22 @@ class StudentPreferences(private val context: Context) {
     }
 
     /** Locally saved student profiles on this device; never mixes their learning progress. */
+    /** Current consecutive daily-reward streak for one locally stored student profile. */
+    fun companionStreak(studentId: String): Flow<Int> {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        return context.studentDataStore.data.map { p ->
+            p[scopedKey("companion_streak", studentId)]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        }
+    }
+
+    /** Best consecutive daily-reward streak for one locally stored student profile. */
+    fun bestCompanionStreak(studentId: String): Flow<Int> {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        return context.studentDataStore.data.map { p ->
+            p[scopedKey("companion_best_streak", studentId)]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        }
+    }
+
     val savedProfiles: Flow<List<StudentStudyProfile>> = context.studentDataStore.data.map { p ->
         val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).distinct()
         if (ids.isEmpty()) {
