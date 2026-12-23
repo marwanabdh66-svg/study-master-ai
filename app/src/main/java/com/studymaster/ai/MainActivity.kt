@@ -89,7 +89,10 @@ class MainActivity : ComponentActivity() {
                         taskRepository = taskRepository,
                         quizAttemptRepository = quizAttemptRepository,
                         onSaveTask = { task, policy -> lifecycleScope.launch { taskRepository.save(task, policy) } },
-                        onCompleteTask = { taskId, policy -> lifecycleScope.launch { taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis()) } },
+                        onCompleteTask = { taskId, policy -> lifecycleScope.launch {
+                            taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis())
+                            preferences.claimTaskCompanionExperience(taskId, policy.studentScopeId)
+                        } },
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
                             val policy = StudentExperiencePolicy.resolve(profile)
