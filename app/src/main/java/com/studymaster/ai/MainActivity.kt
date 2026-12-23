@@ -786,7 +786,6 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var downloadMessage by remember { mutableStateOf("") }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var activeDownloadBookId by remember { mutableStateOf("") }
-    var activeDownloadTitle by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -798,7 +797,6 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     LaunchedEffect(experiencePolicy.studentScopeId) {
         activeDownloadId = null
         activeDownloadBookId = ""
-        activeDownloadTitle = ""
         openedPdfUri = null
         openedBookId = ""
     }
@@ -884,7 +882,6 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         val id = downloader.enqueue(record, experiencePolicy)
                                         activeDownloadId = id
                                         activeDownloadBookId = stableBookId
-                                        activeDownloadTitle = record.courseName
                                         scope.launch {
                                             runCatching { repository.attachDownload(record, experiencePolicy, id) }
                                                 .onFailure { downloadMessage = it.message ?: "تعذر حفظ رقم التنزيل." }
