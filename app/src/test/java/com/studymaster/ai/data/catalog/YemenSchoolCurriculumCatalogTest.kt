@@ -71,6 +71,36 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun hadramoutRegionalPortalIndexesAllTwelveSchoolGrades() {
+        assertEquals(12, YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.size)
+        assertTrue(YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.all {
+            it.governorate == "حضرموت" &&
+                it.sourceUrl == YemenSchoolCurriculumCatalog.hadhramoutSubjectsPortal &&
+                it.verification == CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED &&
+                it.subjects.isNotEmpty()
+        })
+        assertTrue(YemenSchoolCurriculumCatalog.regionalSubjectsFor(
+            "حضرموت", "الأول الثانوي"
+        )?.subjects?.contains("الأحياء") == true)
+        assertTrue(YemenSchoolCurriculumCatalog.regionalSubjectsFor(
+            "عدن", "الأول الثانوي"
+        ) == null)
+        assertTrue(YemenSchoolCurriculumCatalog.regionalSubjectsFor(
+            "حضرموت", "صف غير معروف"
+        ) == null)
+    }
+
+    @Test
+    fun regionalHadramoutCurriculumDoesNotPretendToBeSanaaOrAdenSystem() {
+        assertTrue(YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.all {
+            it.governorate == "حضرموت"
+        })
+        assertTrue(YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.sourceUrl == null)
+        assertTrue(YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)?.sourceUrl ==
+            YemenSchoolCurriculumCatalog.sanaaBooksPortal)
+    }
+
+    @Test
     fun secondaryBookReferencesAreFilteredBySystemAndGrade() {
         val firstSecondary = YemenSchoolCurriculumCatalog.bookReferencesFor(
             SchoolSystem.SANAA, "الأول الثانوي"
