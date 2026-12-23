@@ -446,11 +446,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
             track = it
             validationMessage = ""
-            if (it != "مدرسي") { region = ""; system = ""; school = ""; grade = "" }
-            if (it == "مدرسي" || it == "جامعي" || it == "معهد") { institutionId = ""; institution = "" }
-            if (it == "مدرسي") { college = ""; department = ""; program = ""; level = ""; semester = ""; year = "" }
-            if (it != "جامعي") { college = ""; department = "" }
-            if (it != "معهد") { program = ""; level = ""; semester = ""; year = "" }
+            region = ""
+            system = ""
+            school = ""
+            grade = ""
+            institutionId = ""
+            institution = ""
+            college = ""
+            department = ""
+            program = ""
+            level = ""
+            semester = ""
+            year = ""
         }
         if (isSchool) {
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
