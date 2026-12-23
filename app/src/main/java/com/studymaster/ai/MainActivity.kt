@@ -129,7 +129,7 @@ private fun StudyMasterApp(
         3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
         4 to MainTab("حسابي", Icons.Filled.Person)
     )
-    val canShowPracticeQuiz = experiencePolicy.kind.name == "SCHOOL" &&
+    val canShowPracticeQuiz = experiencePolicy.showSchoolFields &&
         profile.grade in YemenEducationCatalog.primaryGrades
     val visibleTabs = when {
         !experiencePolicy.isConfigured -> listOf(allTabs[4])
@@ -201,8 +201,16 @@ private fun HomeScreen(
             }
         }
         Text("مسارك الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" },
-            listOf(profile.college, profile.program, profile.level, profile.semester).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "أضف بياناتك لعرض مسارك" })
+        val pathSummary = when (profile.educationTrack) {
+            "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
+                .filter { it.isNotBlank() }.joinToString(" • ")
+            "جامعي" -> listOf(profile.institutionName, profile.college, profile.department, profile.program, profile.level, profile.semester)
+                .filter { it.isNotBlank() }.joinToString(" • ")
+            "معهد" -> listOf(profile.institutionName, profile.program, profile.level, profile.semester)
+                .filter { it.isNotBlank() }.joinToString(" • ")
+            else -> "أكمل بياناتك لعرض مسارك"
+        }
+        InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -539,7 +547,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             } else institutionId.trim()
             val candidate = StudentStudyProfile(
                 name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
-                institution.trim(), school.trim(), college.trim(), department.trim(),
+                institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
                 program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
                 profile.companionExperience,
                 profile.studentId.ifBlank { UUID.randomUUID().toString() }
