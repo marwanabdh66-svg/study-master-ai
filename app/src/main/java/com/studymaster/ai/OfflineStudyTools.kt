@@ -1,5 +1,13 @@
 package com.studymaster.ai
 
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,6 +95,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var languageExpected by remember { mutableStateOf("cold") }
     var languageInput by remember { mutableStateOf("") }
     var languageResult by remember { mutableStateOf("") }
+    var voiceMessage by remember { mutableStateOf("") }
     var cardPrompt by remember { mutableStateOf("") }
     var cardAnswer by remember { mutableStateOf("") }
     var cardMessage by remember { mutableStateOf("") }
@@ -104,6 +113,27 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var questionCorrect by remember { mutableStateOf("1") }
     var questionExplanation by remember { mutableStateOf("") }
     var questionMessage by remember { mutableStateOf("") }
+    val speechRecognitionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val spoken = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            if (spoken.isNotBlank()) {
+                languageInput = spoken
+                voiceMessage = "تم استلام النص من خدمة التعرف على الكلام على الجهاز."
+            } else voiceMessage = "لم يتم التعرف على كلام واضح."
+        } else voiceMessage = "لم تكتمل عملية الإدخال الصوتي."
+    }
+    val microphonePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-YE")
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدث الآن")
+            }
+            runCatching { speechRecognitionLauncher.launch(intent) }
+                .onFailure { voiceMessage = "خدمة التعرف الصوتي غير متاحة على هذا الجهاز." }
+        } else voiceMessage = "يلزم السماح بالميكروفون لاستخدام الإدخال الصوتي."
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -170,6 +200,19 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 OutlinedTextField(languagePrompt, { languagePrompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("السؤال") })
                 OutlinedTextField(languageExpected, { languageExpected = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الإجابة المقبولة") })
                 OutlinedTextField(languageInput, { languageInput = it }, modifier = Modifier.fillMaxWidth(), label = { Text("إجابتك") })
+                OutlinedButton(onClick = {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-YE")
+                            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                            putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدث لإدخال إجابتك")
+                        }
+                        runCatching { speechRecognitionLauncher.launch(intent) }
+                            .onFailure { voiceMessage = "خدمة التعرف الصوتي غير متاحة على هذا الجهاز." }
+                    } else microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }, modifier = Modifier.fillMaxWidth()) { Text("إدخال الإجابة بالصوت — يفضّل المعالجة دون اتصال") }
+                if (voiceMessage.isNotBlank()) Text(voiceMessage, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = {
                     languageResult = runCatching {
                         val exercise = LanguageExercise("local-language-practice", languagePrompt, listOf(languageExpected), "قارن إجابتك بالإجابة المقبولة.")
