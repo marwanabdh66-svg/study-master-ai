@@ -71,6 +71,38 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun curriculumResourceKeyMustMatchSystemRegionGradeAndEdition() {
+        val valid = SchoolCurriculumKey(
+            schoolSystem = SchoolSystem.SANAA,
+            governorate = "صنعاء",
+            grade = "الأول الأساسي",
+            subject = "الرياضيات",
+            edition = "ye-school-curriculum-sanaa-2025",
+            academicYear = "2025"
+        )
+        assertTrue(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.SANAA, "صنعاء", "الأول الأساسي", valid
+            )
+        )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.ADEN, "صنعاء", "الأول الأساسي", valid
+            )
+        )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.SANAA, "عدن", "الأول الأساسي", valid
+            )
+        )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.SANAA, "صنعاء", "الثاني الأساسي", valid
+            )
+        )
+    }
+
+    @Test
     fun eachEditionHasIndependentGradeRecordsAndStableIds() {
         val sanaaId = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)?.id
         val adenId = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.id
