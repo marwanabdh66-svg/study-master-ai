@@ -67,7 +67,7 @@ fun FunctionGraphLab(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            GraphFunctionKind.entries.forEach { kind ->
+            GraphFunctionKind.values().forEach { kind ->
                 Button(enabled = state.kind != kind, onClick = { state = state.copy(kind = kind) }) {
                     Text(kind.label)
                 }
