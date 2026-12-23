@@ -127,9 +127,18 @@ data class StudentExperiencePolicy(
                 StudentEducationKind.SCHOOL -> hasValidStudentIdentity(profile) && profile.schoolName.isNotBlank() &&
                     profile.region in YemenEducationCatalog.governorates &&
                     profile.schoolSystem in setOf("صنعاء", "عدن") &&
-                    profile.institutionId == YemenEducationCatalog.schoolScopeId(
-                        profile.region,
-                        if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                    profile.institutionId in setOf(
+                        YemenEducationCatalog.schoolScopeId(
+                            profile.region,
+                            if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                        ),
+                        runCatching {
+                            YemenEducationCatalog.schoolInstitutionId(
+                                profile.region,
+                                if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN,
+                                profile.schoolName
+                            )
+                        }.getOrDefault("")
                     ) && profile.grade in YemenEducationCatalog.schoolGrades
                 StudentEducationKind.UNIVERSITY -> hasValidStudentIdentity(profile) &&
                     YemenEducationCatalog.isHigherEducationInstitution(profile.institutionId) &&

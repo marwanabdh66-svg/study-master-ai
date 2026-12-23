@@ -8,11 +8,12 @@ import org.junit.Test
 class YemenEducationCatalogTest {
     @Test
     fun higherEducationCandidateIdsAreUniqueAndNotMarkedAccredited() {
-        val entries = YemenEducationCatalog.higherEducationOptions()
+        val entries = YemenEducationCatalog.higherEducationOptions().filter {
+            it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource
+        }
         assertEquals(45, entries.size)
         assertEquals(entries.size, entries.map { it.id }.distinct().size)
         assertTrue(entries.all { it.verificationStatus == "NEEDS_MINISTRY_VERIFICATION" })
-        assertTrue(entries.all { it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource })
     }
 
     @Test
@@ -72,7 +73,109 @@ class YemenEducationCatalogTest {
     @Test
     fun instituteCandidatesRemainMarkedAsHistorical() {
         val institutes = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
-        assertTrue(institutes.isNotEmpty())
-        assertTrue(institutes.all { it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" })
+        val historical = institutes.filter {
+            it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(historical.isNotEmpty())
+        assertTrue(historical.all { it.sourceUrl == YemenEducationCatalog.instituteHistoricalSource })
     }
+    @Test
+    fun directorySearchNormalizesArabicAndReturnsOnlyRealCatalogEntries() {
+        val results = YemenEducationCatalog.searchInstitutions("جامِعة صنعاء")
+        assertEquals(listOf("ye-univ-sanaa"), results.map { it.id })
+        assertTrue(YemenEducationCatalog.searchInstitutions("لا توجد جامعة").isEmpty())
+        assertTrue(YemenEducationCatalog.searchInstitutions("   ").isEmpty())
+    }
+
+    @Test
+    fun directoryFiltersByGovernorateAndInstitutionType() {
+        val adenUniversities = YemenEducationCatalog.institutionsInRegion("عدن", InstitutionType.UNIVERSITY)
+        assertTrue(adenUniversities.any { it.id == "ye-univ-aden" })
+        assertTrue(adenUniversities.all { it.type == InstitutionType.UNIVERSITY })
+        assertTrue(YemenEducationCatalog.institutionsInRegion("منطقة غير موجودة").isEmpty())
+        assertTrue(
+            YemenEducationCatalog.searchInstitutions("جامعة", InstitutionType.UNIVERSITY, "عدن")
+                .all { it.regionAr == "عدن" && it.type == InstitutionType.UNIVERSITY }
+        )
+    }
+
+    @Test
+    fun catalogIntegrityChecksPassForBundledDirectory() {
+        assertTrue(YemenEducationCatalog.catalogIntegrityIssues().isEmpty())
+        assertTrue(YemenEducationCatalog.isKnownGovernorate("أَمَانَة العَاصِمَة"))
+        assertFalse(YemenEducationCatalog.isKnownGovernorate("مدينة غير يمنية"))
+    }
+
+    @Test
+    fun canonicalInstitutionLookupAcceptsArabicDiacritics() {
+        assertEquals("ye-univ-sanaa", YemenEducationCatalog.canonicalInstitutionId("جَامِعَة صَنْعَاء"))
+        assertEquals("ye-univ-aden", YemenEducationCatalog.canonicalInstitutionId("جامعة عَدَن"))
+    }
+
+    @Test
+    fun schoolIdentityIsScopedToSchoolRegionAndEducationSystem() {
+        val first = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مدرسة النور")
+        val sameAfterNormalization = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مَدْرَسَة النور")
+        val otherSchool = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مدرسة الأمل")
+        val otherSystem = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.ADEN, "مدرسة النور")
+        assertEquals(first, sameAfterNormalization)
+        assertTrue(first != otherSchool)
+        assertTrue(first != otherSystem)
+    }
+
+    @Test
+    fun schoolIdentityRejectsInvalidRegionSystemAndName() {
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("غير معروفة", SchoolSystem.SANAA, "مدرسة") }.isFailure)
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.OTHER, "مدرسة") }.isFailure)
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, " ") }.isFailure)
+    }
+
+    @Test
+    fun ministryDirectoryEntriesKeepTheirSourceAndProvisionalVerificationStatus() {
+        val ministryEntries = YemenEducationCatalog.higherEducationOptions().filter {
+            it.verificationStatus == "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(ministryEntries.size >= 20)
+        assertTrue(ministryEntries.all {
+            it.sourceUrl == YemenEducationCatalog.ministryPublicUniversitiesSource ||
+                it.sourceUrl == YemenEducationCatalog.ministryPrivateUniversitiesSource
+        })
+        assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
+        assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
+    }
+
+    @Test
+    fun governmentTechnicalInstitutesComeFromAdmissionPortalWithCautiousStatus() {
+        val entries = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE).filter {
+            it.verificationStatus == "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(entries.size >= 40)
+        assertTrue(entries.all { it.sourceUrl == YemenEducationCatalog.technicalInstituteDirectorySource })
+        assertTrue(entries.any { it.id == "ye-institute-dhahban-industrial" })
+        assertTrue(entries.any { it.id == "ye-institute-saada-commercial" })
+    }
+
+    @Test
+    fun ministryCommunityCollegeEntryHasItsOwnSourceAndStableIdentity() {
+        val college = YemenEducationCatalog.institutionById("ye-college-community-seiyun")
+        assertEquals("كلية المجتمع سيئون", college?.nameAr)
+        assertEquals(InstitutionType.COLLEGE, college?.type)
+        assertEquals(YemenEducationCatalog.ministryCommunityCollegesSource, college?.sourceUrl)
+    }
+
+    @Test
+    fun schoolDirectoryCandidatesAreSearchableAndRemainUnverified() {
+        val schools = YemenEducationCatalog.searchInstitutions(
+            "الأمجاد",
+            InstitutionType.SCHOOL,
+            "أمانة العاصمة"
+        )
+        assertTrue(schools.any { it.id == "ye-school-al-amjad-national" })
+        assertTrue(schools.all {
+            it.verificationStatus == "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION" &&
+                it.sourceUrl == YemenEducationCatalog.educationWatchSchoolDirectorySource
+        })
+        assertTrue(YemenEducationCatalog.searchInstitutions("أمشة", InstitutionType.SCHOOL, "عدن").isEmpty())
+    }
+
 }

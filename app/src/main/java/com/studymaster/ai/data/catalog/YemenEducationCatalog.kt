@@ -1,10 +1,10 @@
 package com.studymaster.ai.data.catalog
 
 /**
- * Initial Yemen education directory.
- * Higher-education entries are directory candidates, not ministry accreditation
- * confirmations. Curriculum resources still require their own source, edition,
- * academic year and usage-rights verification before being presented as official.
+ * Multi-source Yemen education directory.
+ * Directory inclusion is not proof of current operation or program accreditation.
+ * Curriculum resources still require their own source, edition, academic year
+ * and usage-rights verification before being presented as official.
  */
 enum class EducationTrack(val labelAr: String) {
     SCHOOL("مدرسي"),
@@ -42,6 +42,11 @@ data class InstitutionOption(
 
 object YemenEducationCatalog {
     const val higherEducationDirectorySource = "https://www.unirank.org/ye/a-z/"
+    const val ministryPublicUniversitiesSource = "https://moheye.net/public-universities/"
+    const val ministryPrivateUniversitiesSource = "https://moheye.net/private-universities/"
+    const val ministryCommunityCollegesSource = "https://www.moheye.net/community-colleges/"
+    const val technicalInstituteDirectorySource = "https://www.tanseek.net/gateig.php"
+    const val educationWatchSchoolDirectorySource = "https://www.education-watch.org/institutions/1?language=en"
     const val sanaaAcademicDirectorySource = "https://su.edu.ye/wp-content/uploads/2025/11/YearlyReport2025-1.pdf"
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
     const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
@@ -65,8 +70,8 @@ object YemenEducationCatalog {
     val primaryGrades = basicAndPreparatoryGrades.take(6)
     val schoolGrades = basicAndPreparatoryGrades + secondaryGrades
 
-    // Candidate directory compiled from the 2026 uniRank Yemen A-Z listing.
-    // Entries must be checked against the Ministry / relevant accreditation body.
+    // Initial uniRank candidates; additional Ministry and school-directory entries
+    // below retain their own source and cautious verification status.
     val institutions = listOf(
         InstitutionOption("ye-univ-al-janad", "جامعة الجند للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "تعز"),
         InstitutionOption("ye-univ-al-jazeera", "جامعة الجزيرة", InstitutionType.UNIVERSITY, "إب"),
@@ -113,17 +118,88 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-yemeni-jordanian", "الجامعة اليمنية الأردنية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-yemeni", "الجامعة اليمنية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-yemenia", "جامعة اليمنية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-institute-dhahban-industrial", "المعهد الصناعي التقني - ذهبان", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-bani-matar-industrial", "المعهد الصناعي التقني - بني مطر", InstitutionType.INSTITUTE, "صنعاء", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-orphans-industrial", "المعهد الصناعي التقني للأيتام", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-baghdad-industrial", "المعهد الصناعي التقني - شارع بغداد", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-chinese-applied", "المعهد اليمني الصيني للعلوم التطبيقية والتقنية", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-vet-agriculture", "المعهد الفني البيطري والزراعي", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
+        InstitutionOption("ye-institute-dhahban-industrial", "المعهد الصناعي التقني - ذهبان", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-bani-matar-industrial", "المعهد الصناعي التقني - بني مطر", InstitutionType.INSTITUTE, "صنعاء", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-orphans-industrial", "المعهد الصناعي التقني للأيتام", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-baghdad-industrial", "المعهد الصناعي التقني - شارع بغداد", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-chinese-applied", "المعهد اليمني الصيني للعلوم التطبيقية والتقنية", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-vet-agriculture", "المعهد الفني البيطري والزراعي", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
         InstitutionOption("ye-institute-hotel-tourism", "المعهد الوطني للفندقة والسياحة", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-arwa-commercial", "معهد أروى التقني التجاري", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-abdulnaser-commercial", "معهد عبد الناصر التقني التجاري", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-yemen-turkish-artisan", "المعهد اليمني التركي للحرف", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"),
-        InstitutionOption("ye-institute-women-training", "المعهد التقني لتدريب وتأهيل المرأة", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION", sourceUrl = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf")
+        InstitutionOption("ye-institute-arwa-commercial", "معهد أروى التقني التجاري", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-abdulnaser-commercial", "معهد عبد الناصر التقني التجاري", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-yemen-turkish-artisan", "المعهد اليمني التركي للحرف", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-women-training", "المعهد التقني لتدريب وتأهيل المرأة", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        // Small third-party school-directory sample; entries require direct school confirmation.
+        InstitutionOption("ye-school-al-amjad-national", "مدارس الأمجاد الأهلية", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-aljeel-aljadeed", "مدرسة الجيل الجديد", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-amsha-girls", "مدرسة أمشة للبنات للتعليم الأساسي", InstitutionType.SCHOOL, "أبين", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-mohammed-altaheef", "مدرسة محمد محمد الطهيف", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-omar-abdulaziz-aby", "مدرسة عمر بن عبدالعزيز الثانوية", InstitutionType.SCHOOL, "أبين", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-saleh-alaraj", "مدرسة صالح الأعرج", InstitutionType.SCHOOL, "صنعاء", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-education-is-right", "مدرسة التعليم حق للجميع", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        // Government technical institutes listed in the electronic admission portal.
+        InstitutionOption("ye-institute-houban-industrial", "المعهد التقني الصناعي - الحوبان", InstitutionType.INSTITUTE, "تعز", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-dhamar-industrial", "المعهد التقني الصناعي - ذمار", InstitutionType.INSTITUTE, "ذمار", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-alhali-industrial", "المعهد التقني الصناعي - الحالي", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-alsammad-industrial", "معهد الصماد التقني الصناعي", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-machinery-marine", "المعهد التقني للآليات وعلوم البحار", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-dhamar-commercial", "المعهد التقني التجاري - ذمار", InstitutionType.INSTITUTE, "ذمار", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-jibn-vocational", "المعهد المهني الصناعي - جبن", InstitutionType.INSTITUTE, "الضالع", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-ibb-applied", "معهد إب التقني التطبيقي", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-qafr-industrial", "المعهد التقني الصناعي - القفر", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-yarim-industrial", "المعهد التقني الصناعي - يريم", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-saddah-industrial", "المعهد التقني الصناعي - السدة", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-alqaidah-vocational", "المعهد المهني الصناعي - القاعدة", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-naderah-training", "معهد التدريب المهني - النادرة", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-badan-industrial", "المعهد التقني الصناعي - بعدان", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-bayda-commercial", "المعهد التقني التجاري المعلوماتي - البيضاء", InstitutionType.INSTITUTE, "البيضاء", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-sardud-agricultural", "المعهد التقني الزراعي - سردود", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-hawk-industrial", "المعهد التقني الصناعي - الحوك", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-heavy-equipment", "المعهد التقني الصناعي للآليات والمعدات الثقيلة", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-thawra-hodeidah", "معهد الثورة التقني التجاري - الحديدة", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-bilqis-hodeidah", "معهد بلقيس التجاري للبنات - الميناء", InstitutionType.INSTITUTE, "الحديدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-khabt-medical", "معهد العلوم الطبية والتقنية - الخبت", InstitutionType.INSTITUTE, "المحويت", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-jabn-industrial", "المعهد المهني الصناعي - وصاب السافل", InstitutionType.INSTITUTE, "ذمار", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-wasabin-medical", "معهد وصابين للعلوم الطبية والتقنية", InstitutionType.INSTITUTE, "ذمار", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-thula-industrial", "المعهد التقني الصناعي - ثلا", InstitutionType.INSTITUTE, "عمران", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-khamir-industrial", "المعهد التقني الصناعي - خمر", InstitutionType.INSTITUTE, "عمران", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-amran-industrial", "المعهد التقني الصناعي - عمران", InstitutionType.INSTITUTE, "عمران", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-thawra-hajjah", "معهد الثورة التقني التجاري - حجة", InstitutionType.INSTITUTE, "حجة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-abs-industrial", "المعهد التقني الصناعي - عبس", InstitutionType.INSTITUTE, "حجة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-arwa-hajjah", "معهد أروى لبناء القدرات التقني للبنات - حجة", InstitutionType.INSTITUTE, "حجة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-finance-economics", "معهد العلوم المالية والاقتصادية", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-aludain-health", "معهد العدين للعلوم التقنية والصحية", InstitutionType.INSTITUTE, "إب", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-21-september", "معهد 21 سبتمبر التقني - الشغادرة", InstitutionType.INSTITUTE, "حجة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-bani-aoun", "المعهد التقني - بني عون السلام", InstitutionType.INSTITUTE, "تعز", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        InstitutionOption("ye-institute-saada-commercial", "المعهد التقني التجاري - صعدة", InstitutionType.INSTITUTE, "صعدة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        // Additional entries transcribed from Ministry directory pages. The pages are
+        // directory evidence, not confirmation of current operation or program accreditation.
+        InstitutionOption("ye-univ-saba-region", "جامعة إقليم سبأ", InstitutionType.UNIVERSITY, "مأرب", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-seiyun", "جامعة سيئون", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-shabwa", "جامعة شبوة", InstitutionType.UNIVERSITY, "شبوة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-abyan", "جامعة أبين", InstitutionType.UNIVERSITY, "أبين", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-lahj", "جامعة لحج", InstitutionType.UNIVERSITY, "لحج", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-al-mahrah", "جامعة المهرة", InstitutionType.UNIVERSITY, "المهرة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
+        InstitutionOption("ye-univ-al-adel", "جامعة العادل", InstitutionType.UNIVERSITY, "عدن", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-al-arab", "جامعة العرب", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-al-ataa", "جامعة العطاء للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "تعز", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-al-riyada", "جامعة الريادة", InstitutionType.UNIVERSITY, "عدن", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-al-saeed", "جامعة السعيد", InstitutionType.UNIVERSITY, "تعز", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-al-rowad", "جامعة الرواد", InstitutionType.UNIVERSITY, "تعز", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-alawael-modern", "جامعة الأوائل الحديثة", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-archipelago-socotra", "جامعة الأرخبيل الدولية", InstitutionType.UNIVERSITY, "سقطرى", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-german-aden", "جامعة عدن الألمانية الدولية", InstitutionType.UNIVERSITY, "عدن", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-tarim-islamic", "جامعة تريم الإسلامية", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-ahl-hadith", "جامعة أهل الحديث", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-alqalam", "جامعة القلم للعلوم الإنسانية والتطبيقية", InstitutionType.UNIVERSITY, "إب", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-genius", "جامعة جينيس للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "ذمار", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-alrasheed", "جامعة الرشيد", InstitutionType.UNIVERSITY, "أمانة العاصمة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-yemen", "جامعة اليمن", InstitutionType.UNIVERSITY, "أمانة العاصمة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-wasatia", "جامعة الوسطية الشرعية للعلوم الإسلامية", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-univ-islamic-world", "الجامعة الإسلامية العالمية", InstitutionType.UNIVERSITY, "لحج", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-college-community-seiyun", "كلية المجتمع سيئون", InstitutionType.COLLEGE, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryCommunityCollegesSource),
+        InstitutionOption("ye-univ-gulf-aden", "جامعة خليج عدن الدولية", InstitutionType.UNIVERSITY, "الضالع", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-college-radfan-quran", "كلية ردفان للقرآن وعلومه", InstitutionType.COLLEGE, "لحج", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource)
     )
 
     private val academicStructures = mapOf(
@@ -234,8 +310,11 @@ object YemenEducationCatalog {
     fun institutionById(id: String): InstitutionOption? =
         institutions.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 
-    fun institutionByName(name: String): InstitutionOption? =
-        institutions.firstOrNull { it.nameAr.trim() == name.trim() }
+    fun institutionByName(name: String): InstitutionOption? {
+        val normalized = normalizeArabic(name)
+        if (normalized.isBlank()) return null
+        return institutions.firstOrNull { normalizeArabic(it.nameAr) == normalized }
+    }
 
     fun canonicalInstitutionId(name: String): String? =
         institutionByName(name)?.id
@@ -269,8 +348,89 @@ object YemenEducationCatalog {
         return "ye-school-$regionKey-$systemKey"
     }
 
+    /**
+     * Stable local identity for a manually entered school. School names are
+     * user supplied until an authoritative school directory is available.
+     */
+    fun schoolInstitutionId(region: String, system: SchoolSystem, schoolName: String): String {
+        require(isKnownGovernorate(region)) { "unknown Yemen governorate" }
+        require(system != SchoolSystem.OTHER) { "choose a recognized school system" }
+        val normalizedName = normalizeArabic(schoolName)
+        require(normalizedName.length in 2..120) { "school name must contain 2 to 120 characters" }
+        require(normalizedName.none { it.code < 0x20 || it.code == 0x7f }) { "school name contains invalid characters" }
+        val regionKey = normalizeArabic(region).replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-").trim('-')
+        val schoolKey = normalizedName.replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-").trim('-')
+        val systemKey = if (system == SchoolSystem.SANAA) "sanaa" else "aden"
+        return "ye-school-$regionKey-$systemKey-$schoolKey"
+    }
+
     fun institutionOptions(type: InstitutionType): List<InstitutionOption> =
-        institutionsOf(type).sortedBy { it.nameAr }
+        institutionsOf(type).sortedBy { normalizeArabic(it.nameAr) }
+
+    /** Returns directory candidates for one governorate without implying current accreditation. */
+    fun institutionsInRegion(
+        region: String,
+        type: InstitutionType? = null
+    ): List<InstitutionOption> {
+        val normalizedRegion = normalizeArabic(region)
+        if (normalizedRegion.isBlank()) return emptyList()
+        return institutions.filter { institution ->
+            normalizeArabic(institution.regionAr) == normalizedRegion &&
+                (type == null || institution.type == type)
+        }.sortedBy { normalizeArabic(it.nameAr) }
+    }
+
+    /** Searches only the local Yemen directory and never invents a matching institution. */
+    fun searchInstitutions(
+        query: String,
+        type: InstitutionType? = null,
+        region: String? = null
+    ): List<InstitutionOption> {
+        val normalizedQuery = normalizeArabic(query)
+        if (normalizedQuery.isBlank()) return emptyList()
+        val normalizedRegion = region?.let(::normalizeArabic)
+        return institutions.filter { institution ->
+            val matchesQuery = normalizeArabic(institution.nameAr).contains(normalizedQuery) ||
+                normalizeArabic(institution.id).contains(normalizedQuery)
+            val matchesType = type == null || institution.type == type
+            val matchesRegion = normalizedRegion.isNullOrBlank() ||
+                normalizeArabic(institution.regionAr) == normalizedRegion
+            matchesQuery && matchesType && matchesRegion
+        }.sortedBy { normalizeArabic(it.nameAr) }
+    }
+
+    fun isKnownGovernorate(region: String): Boolean =
+        governorates.any { normalizeArabic(it) == normalizeArabic(region) }
+
+    /**
+     * Structural checks for the bundled directory. These checks do not verify
+     * accreditation, operation status, or the completeness of any institution.
+     */
+    fun catalogIntegrityIssues(): List<String> = buildList {
+        if (governorates.size != governorates.distinct().size) add("duplicate-governorate")
+        if (institutions.map { it.id }.size != institutions.map { it.id }.distinct().size) {
+            add("duplicate-institution-id")
+        }
+        if (institutions.any { it.id.isBlank() || it.nameAr.isBlank() }) add("blank-institution-identity")
+        if (institutions.any { !isKnownGovernorate(it.regionAr) }) add("unknown-institution-region")
+        if (institutions.any { !it.sourceUrl.startsWith("https://") }) add("insecure-institution-source")
+        if (institutions.filter { it.type == InstitutionType.INSTITUTE }.any {
+                it.verificationStatus !in setOf(
+                    "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION",
+                    "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION"
+                )
+            }) add("institute-verification-status-mismatch")
+        if (institutions.filter { it.type == InstitutionType.SCHOOL }.any {
+                it.verificationStatus != "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION"
+            }) add("school-verification-status-mismatch")
+    }
+
+    /** Arabic search normalization: diacritics, tatweel, alef variants and spacing. */
+    fun normalizeArabic(value: String): String = value.trim().lowercase()
+        .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+        .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+        .replace('ى', 'ي').replace('ة', 'ه')
+        .replace(Regex("\\s+"), " ")
 
     fun higherEducationOptions(): List<InstitutionOption> =
         institutions.filter { it.type == InstitutionType.UNIVERSITY || it.type == InstitutionType.COLLEGE }

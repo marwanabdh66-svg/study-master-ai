@@ -719,6 +719,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var system by remember(profile.schoolSystem) { mutableStateOf(profile.schoolSystem) }
     var institutionId by remember(profile.institutionId) { mutableStateOf(profile.institutionId) }
     var institution by remember(profile.institutionName) { mutableStateOf(profile.institutionName) }
+    var institutionSearchQuery by remember(profile.studentId) { mutableStateOf("") }
+    var instituteSearchQuery by remember(profile.studentId) { mutableStateOf("") }
+    var schoolSearchQuery by remember(profile.studentId) { mutableStateOf("") }
     var school by remember(profile.schoolName) { mutableStateOf(profile.schoolName) }
     var college by remember(profile.college) { mutableStateOf(profile.college) }
     var department by remember(profile.department) { mutableStateOf(profile.department) }
@@ -741,11 +744,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
     fun buildCandidate(): StudentStudyProfile {
         val schoolScopeId = if (
-            isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")
+            isSchool && region in YemenEducationCatalog.governorates &&
+                system in setOf("صنعاء", "عدن") && school.trim().length in 2..120
         ) {
-            YemenEducationCatalog.schoolScopeId(
+            YemenEducationCatalog.schoolInstitutionId(
                 region,
-                if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN,
+                school
             )
         } else institutionId.trim()
         return StudentStudyProfile(
@@ -760,7 +765,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val policy = StudentExperiencePolicy.resolve(candidate)
         val missing = when (track) {
             "مدرسي" -> when {
-                school.isBlank() -> "أدخل اسم المدرسة."
+                school.trim().length !in 2..120 -> "أدخل اسم المدرسة بشكل صحيح (من حرفين إلى 120 حرفاً)."
                 region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
                 system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
                 grade !in YemenEducationCatalog.schoolGrades -> "اختر الصف الدراسي."
@@ -827,7 +832,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"
+                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
@@ -917,6 +922,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     validationMessage = ""
                     region = ""
                     system = ""
+                    institutionSearchQuery = ""
+                    instituteSearchQuery = ""
+                    schoolSearchQuery = ""
                     school = ""
                     grade = ""
                     institutionId = ""
@@ -935,6 +943,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             StudySectionTitle("المسار المدرسي")
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
+            ProfileField("ابحث عن المدرسة", schoolSearchQuery) {
+                schoolSearchQuery = it
+            }
+            val schoolOptions = YemenEducationCatalog.searchInstitutions(
+                schoolSearchQuery,
+                InstitutionType.SCHOOL,
+                region
+            )
+            if (schoolOptions.isNotEmpty()) {
+                ProfileChoiceField("نتائج دليل المدارس", school, schoolOptions.map { it.nameAr }) {
+                    school = it
+                }
+            }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
@@ -942,11 +963,20 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         if (formStep == 1 && isUniversity) {
             StudySectionTitle("المسار الجامعي")
-            val universityOptions = YemenEducationCatalog.higherEducationOptions()
+            ProfileField("ابحث عن الجامعة أو الكلية", institutionSearchQuery) {
+                institutionSearchQuery = it
+            }
+            val universityOptions = YemenEducationCatalog.searchInstitutions(
+                institutionSearchQuery,
+                InstitutionType.UNIVERSITY
+            ) + YemenEducationCatalog.searchInstitutions(
+                institutionSearchQuery,
+                InstitutionType.COLLEGE
+            )
             ProfileChoiceField(
-                "الجامعة أو الكلية الجامعية",
+                "نتائج دليل الجامعات والكليات",
                 institution,
-                universityOptions.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
+                universityOptions.distinctBy { it.id }.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
             ) { selected ->
                 if (selected == "مؤسسة أخرى (إدخال يدوي)") {
                     institution = ""
@@ -999,9 +1029,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         if (formStep == 1 && isInstitute) {
             StudySectionTitle("مسار المعهد")
-            val instituteOptions = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
+            ProfileField("ابحث عن المعهد", instituteSearchQuery) {
+                instituteSearchQuery = it
+            }
+            val instituteOptions = YemenEducationCatalog.searchInstitutions(
+                instituteSearchQuery,
+                InstitutionType.INSTITUTE
+            )
             if (instituteOptions.isNotEmpty()) {
-                ProfileChoiceField("معهد من الدليل المرجعي", institution, instituteOptions.map { it.nameAr }) { selected ->
+                ProfileChoiceField("نتائج دليل المعاهد", institution, instituteOptions.map { it.nameAr }) { selected ->
                     institution = selected
                     institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
                 }
