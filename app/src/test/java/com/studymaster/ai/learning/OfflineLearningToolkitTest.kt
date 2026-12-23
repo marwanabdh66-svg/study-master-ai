@@ -10,6 +10,9 @@ class OfflineLearningToolkitTest {
         assertTrue(HomeworkImageBytesPolicy.hasValidSignature("image/png", png))
         assertFalse(HomeworkImageBytesPolicy.hasValidSignature("image/png", byteArrayOf(1,2,3)))
         assertFalse(HomeworkImageBytesPolicy.hasValidSignature("image/gif", png))
+        assertTrue(HomeworkImageBytesPolicy.hasValidSignature("image/jpeg", byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())))
+        assertTrue(HomeworkImageBytesPolicy.hasValidSignature("image/webp", "RIFF0000WEBP".toByteArray()))
+        assertFalse(HomeworkImageBytesPolicy.hasValidSignature("image/webp", "RIFF0000PNG ".toByteArray()))
     }
 
     @Test fun scienceCalculationsAreDeterministicAndRejectZeroDenominator() {
