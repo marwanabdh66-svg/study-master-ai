@@ -299,7 +299,7 @@ private fun HomeScreen(
             tasks.forEach { task ->
                 InfoCard(task.title + " • " + task.subjectName,
                     task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.medium, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
+                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.small, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
             }
             Button(shape = MaterialTheme.shapes.medium, onClick = {
                 val plan = StudyPlanner.plan(
@@ -711,7 +711,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (formStep > 0) {
                 OutlinedButton(
                 shape = MaterialTheme.shapes.medium,
-                shape = MaterialTheme.shapes.medium,
                     onClick = { formStep--; validationMessage = "" },
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small
@@ -817,7 +816,6 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
         )
         Box {
             OutlinedButton(
-                shape = MaterialTheme.shapes.medium,
                 shape = MaterialTheme.shapes.medium,
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth(),
