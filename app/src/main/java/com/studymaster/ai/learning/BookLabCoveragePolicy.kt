@@ -50,9 +50,11 @@ object BookLabCoveragePolicy {
     fun audit(
         objects: List<BookLearningObject>,
         bindings: List<BookLabBinding>,
-        experiments: List<LabExperimentSpec>
+        experiments: List<LabExperimentSpec>,
+        specializedLabs: List<BookSpecializedLabSpec> = BookSpecializedLabCatalog.specs
     ): List<BookLabCoverageEntry> {
         val experimentById = experiments.associateBy { it.id }
+        val specializedById = specializedLabs.filter(BookSpecializedLabSpec::isValid).associateBy { it.id }
         val objectEntries = objects.map { item ->
             val matches = bindings.filter { it.objectId == item.objectId }
             val binding = matches.singleOrNull()
@@ -62,9 +64,10 @@ object BookLabCoveragePolicy {
                 matches.isEmpty() -> BookLabCoverageState.MISSING_BINDING
                 matches.size > 1 -> BookLabCoverageState.DUPLICATE_BINDING
                 binding == null || !binding.isValid() -> BookLabCoverageState.MISSING_INTERACTION
-                experimentById[binding.experimentId] == null -> BookLabCoverageState.INVALID_EXPERIMENT
-                experimentById.getValue(binding.experimentId).domain != item.domain -> BookLabCoverageState.DOMAIN_MISMATCH
+                experimentById[binding.experimentId] == null && specializedById[binding.experimentId] == null -> BookLabCoverageState.INVALID_EXPERIMENT
+                (experimentById[binding.experimentId]?.domain ?: specializedById[binding.experimentId]?.domain) != item.domain -> BookLabCoverageState.DOMAIN_MISMATCH
                 !hasRequiredSafety(item.domain, binding.safetyClass) -> BookLabCoverageState.SAFETY_REVIEW_REQUIRED
+                specializedById[binding.experimentId]?.let { it.safetyClass != binding.safetyClass } == true -> BookLabCoverageState.SAFETY_REVIEW_REQUIRED
                 else -> BookLabCoverageState.READY
             }
             BookLabCoverageEntry(item.objectId, state)
