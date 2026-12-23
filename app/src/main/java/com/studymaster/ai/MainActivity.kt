@@ -688,23 +688,21 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
         if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
         StudySectionTitle("درس تفاعلي داخل المختبر")
-        valNextLessonStep@ run {
-            val nextStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
-            val progressPercent = lessonProgress.percentage(practiceLesson)
-            InfoCard("تقدم الدرس", "${progressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
-            if (nextStep != null) {
-                InfoCard(nextStep.title, nextStep.body)
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    lessonProgress = lessonProgress.markCompleted(practiceLesson, nextStep.id)
-                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("إكمال الخطوة")
-                }
-            } else {
-                InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    lessonProgress = LessonProgress(practiceLesson.id, emptySet())
-                }) { Text("إعادة النشاط") }
+        val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
+        val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
+        InfoCard("تقدم الدرس", "${lessonProgressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
+        if (nextLessonStep != null) {
+            InfoCard(nextLessonStep.title, nextLessonStep.body)
+            Button(shape = MaterialTheme.shapes.medium, onClick = {
+                lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id)
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                Text("إكمال الخطوة")
             }
+        } else {
+            InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
+            Button(shape = MaterialTheme.shapes.medium, onClick = {
+                lessonProgress = LessonProgress(practiceLesson.id, emptySet())
+            }) { Text("إعادة النشاط") }
         }
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
