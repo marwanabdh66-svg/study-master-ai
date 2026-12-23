@@ -27,6 +27,20 @@ class YemenSchoolCurriculumCatalogTest {
         )
     }
 
+
+    @Test
+    fun sanaaCurrentYearOfficialSubjectPlansAreLinkedSeparately() {
+        assertEquals(
+            "https://t.me/yeducation2/8881",
+            YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448
+        )
+        assertEquals(
+            "https://t.me/yeducation2/8891",
+            YemenSchoolCurriculumCatalog.sanaaDevelopedCurricula1448
+        )
+        assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
+    }
+
     @Test
     fun officialSanaaGradeAnnouncementLinksMatchThePublishedGradeOrder() {
         val expected = listOf(
