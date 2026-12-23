@@ -454,7 +454,7 @@ class YemenSchoolCurriculumCatalogTest {
     @Test
     fun officialHistoryCircularLimitsTheTwoNewBooksToSemesterTwo() {
         assertEquals(
-            "https://t.me/yeducation2/8877",
+            "https://t.me/yeducation2/8875",
             YemenSchoolCurriculumCatalog.sanaaHistorySecondSemesterNotice
         )
         assertEquals(
