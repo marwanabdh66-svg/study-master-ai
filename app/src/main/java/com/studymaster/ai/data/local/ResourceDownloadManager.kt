@@ -50,7 +50,7 @@ class ResourceDownloadManager(context: Context) {
         val extension = sourceName.substringAfterLast('.', "").takeIf { it.matches(Regex("[A-Za-z0-9]{2,5}")) } ?: "bin"
         val request = DownloadManager.Request(Uri.parse(url))
             .setTitle(record.courseName)
-            .setDescription("تنزيل مورد تعليمي — ${record.institutionName}")
+            .setDescription("student-scope:${policy.studentScopeId}:: تنزيل مورد تعليمي — ${record.institutionName}")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverRoaming(false)
             .setDestinationInExternalFilesDir(
@@ -59,6 +59,28 @@ class ResourceDownloadManager(context: Context) {
                 "${record.institutionId}_${safeCode}.${extension}"
             )
         return manager.enqueue(request)
+    }
+
+    /**
+     * Cancel app-owned downloads that belong to a previous or unknown student scope.
+     * Downloads are tagged at enqueue time; legacy untagged downloads fail closed.
+     */
+    fun cancelDownloadsOutsideScope(studentScopeId: String): Int {
+        val cursor = manager.query(DownloadManager.Query()) ?: return 0
+        var cancelled = 0
+        cursor.use { c ->
+            val idColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
+            val descriptionColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION)
+            while (c.moveToNext()) {
+                val description = c.getString(descriptionColumn).orEmpty()
+                val belongsToCurrent = studentScopeId.isNotBlank() &&
+                    description.startsWith("student-scope:$studentScopeId::")
+                if (!belongsToCurrent) {
+                    cancelled += manager.remove(c.getLong(idColumn))
+                }
+            }
+        }
+        return cancelled
     }
 
     fun query(downloadId: Long): DownloadSnapshot? {
