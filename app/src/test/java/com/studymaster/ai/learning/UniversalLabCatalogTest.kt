@@ -63,6 +63,7 @@ class UniversalLabCatalogTest {
     fun physicsExperimentsCalculateSpeedForceAndKineticEnergy() {
         val speed = UniversalLabCatalog.experiments.single { it.id == "physics-speed" }
         assertEquals(10.0, UniversalLabEngine.evaluate(speed, 100.0, 10.0).value, 0.0001)
+        assertEquals("متر/ثانية", UniversalLabEngine.evaluate(speed, 100.0, 10.0).label)
         val force = UniversalLabCatalog.experiments.single { it.id == "physics-force" }
         assertEquals(10.0, UniversalLabEngine.evaluate(force, 5.0, 2.0).value, 0.0001)
         val energy = UniversalLabCatalog.experiments.single { it.id == "physics-energy" }
@@ -82,6 +83,7 @@ class UniversalLabCatalogTest {
         assertEquals(25.0, UniversalLabEngine.evaluate(growth, 100.0, 125.0).value, 0.0001)
         val medical = UniversalLabCatalog.experiments.single { it.id == "medicine-vitals" }
         assertEquals(12.0, UniversalLabEngine.evaluate(medical, 120.0, 10.0).value, 0.0001)
+        assertEquals("مل/دقيقة", UniversalLabEngine.evaluate(medical, 120.0, 10.0).label)
         assertTrue(medical.safetyNote.contains("ليست"))
     }
 
