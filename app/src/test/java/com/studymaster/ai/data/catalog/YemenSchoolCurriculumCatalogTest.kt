@@ -28,6 +28,14 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun eachSanaaGradeHasItsOwnOfficial2025AnnouncementLink() {
+        val sanaaGrades = YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA)
+        assertTrue(sanaaGrades.all { it.announcementUrl?.startsWith("https://t.me/yemeneducation2/") == true })
+        assertEquals(12, sanaaGrades.map { it.announcementUrl }.distinct().size)
+        assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.ADEN).all { it.announcementUrl == null })
+    }
+
+    @Test
     fun adenCurriculumDoesNotFallBackToSanaaBooks() {
         val aden = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)
         assertNotNull(aden)
