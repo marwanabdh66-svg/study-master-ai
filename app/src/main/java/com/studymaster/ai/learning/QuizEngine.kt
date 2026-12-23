@@ -2,6 +2,7 @@ package com.studymaster.ai.learning
 
 data class QuizQuestionScope(
     val institutionId: String,
+    val subjectId: String,
     val schoolSystem: String?,
     val gradeOrLevel: String,
     val college: String?,
@@ -10,7 +11,7 @@ data class QuizQuestionScope(
     val semester: String,
     val academicYear: String
 ) {
-    fun isValid(): Boolean = institutionId.isNotBlank() && gradeOrLevel.isNotBlank() &&
+    fun isValid(): Boolean = institutionId.isNotBlank() && subjectId.isNotBlank() && gradeOrLevel.isNotBlank() &&
         semester.isNotBlank() && academicYear.isNotBlank()
 }
 
