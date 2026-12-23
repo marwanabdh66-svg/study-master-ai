@@ -1,6 +1,8 @@
 package com.studymaster.ai.data.local
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -52,67 +54,73 @@ class StudentPreferences(private val context: Context) {
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
         val profileUpdatedAt = longPreferencesKey("profile_updated_at")
+        val savedProfileIds = stringPreferencesKey("saved_profile_ids")
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
-        val base = StudentStudyProfile(
-            studentName = p[Keys.studentName].orEmpty(),
-            studentAge = p[Keys.studentAge].orEmpty(),
-            educationTrack = p[Keys.educationTrack].orEmpty(),
-            region = p[Keys.region].orEmpty(),
-            schoolSystem = p[Keys.schoolSystem].orEmpty(),
-            institutionId = p[Keys.institutionId].orEmpty(),
-            institutionName = p[Keys.institutionName].orEmpty(),
-            schoolName = p[Keys.schoolName].orEmpty(),
-            college = p[Keys.college].orEmpty(),
-            department = p[Keys.department].orEmpty(),
-            program = p[Keys.program].orEmpty(),
-            grade = p[Keys.grade].orEmpty(),
-            level = p[Keys.level].orEmpty(),
-            semester = p[Keys.semester].orEmpty(),
-            academicYear = p[Keys.academicYear].orEmpty(),
-            studentId = p[Keys.studentId].orEmpty(),
-            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L
-        )
-        base.copy(
-            companionExperience = if (base.studentId.isBlank()) 0
-            else p[scopedKey("companion_experience", base.studentId)]?.toIntOrNull() ?: 0
-        )
+        readActiveProfile(p)
+    }
+
+    /** Locally saved student profiles on this device; never mixes their learning progress. */
+    val savedProfiles: Flow<List<StudentStudyProfile>> = context.studentDataStore.data.map { p ->
+        val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).distinct()
+        if (ids.isEmpty()) {
+            val current = readActiveProfile(p)
+            if (current.studentId.isBlank()) emptyList() else listOf(current)
+        } else {
+            ids.mapNotNull { readSavedProfile(p, it) }
+        }
     }
 
     suspend fun saveProfile(profile: StudentStudyProfile) {
         context.studentDataStore.edit { p ->
-            p[Keys.studentName] = profile.studentName
-            p[Keys.studentAge] = profile.studentAge
-            p[Keys.educationTrack] = profile.educationTrack
-            p[Keys.region] = profile.region
-            p[Keys.schoolSystem] = profile.schoolSystem
-            p[Keys.institutionId] = profile.institutionId
-            p[Keys.institutionName] = profile.institutionName
-            p[Keys.schoolName] = profile.schoolName
-            p[Keys.college] = profile.college
-            p[Keys.department] = profile.department
-            p[Keys.program] = profile.program
-            p[Keys.grade] = profile.grade
-            p[Keys.level] = profile.level
-            p[Keys.semester] = profile.semester
-            p[Keys.academicYear] = profile.academicYear
-            p[Keys.profileUpdatedAt] = System.currentTimeMillis()
+            val previousId = p[Keys.studentId].orEmpty()
             val persistedStudentId = profile.studentId.ifBlank { UUID.randomUUID().toString() }
+            val updated = profile.copy(
+                studentId = persistedStudentId,
+                profileUpdatedAtEpochMillis = System.currentTimeMillis()
+            )
+            writeActiveProfile(p, updated)
+            saveSnapshot(p, updated)
+            val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).toMutableList()
+            if (previousId.isNotBlank() && previousId !in ids) {
+                val previous = readActiveProfile(p).takeIf { it.studentId == previousId }
+                if (previous != null) {
+                    saveSnapshot(p, previous)
+                    ids.add(previousId)
+                }
+            }
+            if (persistedStudentId !in ids) ids.add(persistedStudentId)
+            p[Keys.savedProfileIds] = ids.distinct().joinToString("|")
             val experienceKey = scopedKey("companion_experience", persistedStudentId)
             val rewardDayKey = scopedKey("last_companion_reward_day", persistedStudentId)
-            if (p[experienceKey] == null) {
+            if (p[experienceKey] == null && (previousId.isBlank() || previousId == persistedStudentId)) {
                 p[Keys.legacyCompanionExperience]?.let { p[experienceKey] = it }
             }
-            if (p[rewardDayKey] == null) {
+            if (p[rewardDayKey] == null && (previousId.isBlank() || previousId == persistedStudentId)) {
                 p[Keys.legacyLastRewardDay]?.let { p[rewardDayKey] = it }
             }
-            p[Keys.studentId] = persistedStudentId
             p.remove(Keys.legacyCompanionExperience)
             p.remove(Keys.legacyLastRewardDay)
         }
+    }
+
+    suspend fun switchProfile(studentId: String): Boolean {
+        if (studentId.isBlank()) return false
+        var switched = false
+        context.studentDataStore.edit { p ->
+            val ids = p[Keys.savedProfileIds].orEmpty().split('|')
+            if (studentId in ids) {
+                val target = readSavedProfile(p, studentId)
+                if (target != null) {
+                    writeActiveProfile(p, target)
+                    switched = true
+                }
+            }
+        }
+        return switched
     }
 
     suspend fun claimDailyCompanionExperience(
@@ -136,6 +144,94 @@ class StudentPreferences(private val context: Context) {
         }
         return awarded
     }
+
+    private fun readActiveProfile(p: Preferences): StudentStudyProfile {
+        val base = StudentStudyProfile(
+            studentName = p[Keys.studentName].orEmpty(),
+            studentAge = p[Keys.studentAge].orEmpty(),
+            educationTrack = p[Keys.educationTrack].orEmpty(),
+            region = p[Keys.region].orEmpty(),
+            schoolSystem = p[Keys.schoolSystem].orEmpty(),
+            institutionId = p[Keys.institutionId].orEmpty(),
+            institutionName = p[Keys.institutionName].orEmpty(),
+            schoolName = p[Keys.schoolName].orEmpty(),
+            college = p[Keys.college].orEmpty(),
+            department = p[Keys.department].orEmpty(),
+            program = p[Keys.program].orEmpty(),
+            grade = p[Keys.grade].orEmpty(),
+            level = p[Keys.level].orEmpty(),
+            semester = p[Keys.semester].orEmpty(),
+            academicYear = p[Keys.academicYear].orEmpty(),
+            studentId = p[Keys.studentId].orEmpty(),
+            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L
+        )
+        return base.copy(
+            companionExperience = if (base.studentId.isBlank()) 0
+            else p[scopedKey("companion_experience", base.studentId)]?.toIntOrNull() ?: 0
+        )
+    }
+
+    private fun writeActiveProfile(p: MutablePreferences, profile: StudentStudyProfile) {
+        p[Keys.studentName] = profile.studentName
+        p[Keys.studentAge] = profile.studentAge
+        p[Keys.educationTrack] = profile.educationTrack
+        p[Keys.region] = profile.region
+        p[Keys.schoolSystem] = profile.schoolSystem
+        p[Keys.institutionId] = profile.institutionId
+        p[Keys.institutionName] = profile.institutionName
+        p[Keys.schoolName] = profile.schoolName
+        p[Keys.college] = profile.college
+        p[Keys.department] = profile.department
+        p[Keys.program] = profile.program
+        p[Keys.grade] = profile.grade
+        p[Keys.level] = profile.level
+        p[Keys.semester] = profile.semester
+        p[Keys.academicYear] = profile.academicYear
+        p[Keys.profileUpdatedAt] = profile.profileUpdatedAtEpochMillis
+        p[Keys.studentId] = profile.studentId
+    }
+
+    private fun saveSnapshot(p: MutablePreferences, profile: StudentStudyProfile) {
+        val id = profile.studentId
+        fun put(field: String, value: String) { p[savedKey(field, id)] = value }
+        put("student_name", profile.studentName)
+        put("student_age", profile.studentAge)
+        put("education_track", profile.educationTrack)
+        put("region", profile.region)
+        put("school_system", profile.schoolSystem)
+        put("institution_id", profile.institutionId)
+        put("institution_name", profile.institutionName)
+        put("school_name", profile.schoolName)
+        put("college", profile.college)
+        put("department", profile.department)
+        put("program", profile.program)
+        put("grade", profile.grade)
+        put("level", profile.level)
+        put("semester", profile.semester)
+        put("academic_year", profile.academicYear)
+        put("profile_updated_at", profile.profileUpdatedAtEpochMillis.toString())
+        put("student_id", id)
+    }
+
+    private fun readSavedProfile(p: Preferences, id: String): StudentStudyProfile? {
+        fun get(field: String) = p[savedKey(field, id)].orEmpty()
+        if (get("student_id") != id) return null
+        return StudentStudyProfile(
+            studentName = get("student_name"), studentAge = get("student_age"),
+            educationTrack = get("education_track"), region = get("region"),
+            schoolSystem = get("school_system"), institutionId = get("institution_id"),
+            institutionName = get("institution_name"), schoolName = get("school_name"),
+            college = get("college"), department = get("department"), program = get("program"),
+            grade = get("grade"), level = get("level"), semester = get("semester"),
+            academicYear = get("academic_year"),
+            companionExperience = p[scopedKey("companion_experience", id)]?.toIntOrNull() ?: 0,
+            studentId = id,
+            profileUpdatedAtEpochMillis = get("profile_updated_at").toLongOrNull() ?: 0L
+        )
+    }
+
+    private fun savedKey(field: String, studentId: String) =
+        stringPreferencesKey("saved_${field}_${scopeToken(studentId)}")
 
     private fun scopedKey(prefix: String, studentKey: String) =
         stringPreferencesKey(prefix + "_" + scopeToken(studentKey))
