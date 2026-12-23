@@ -128,6 +128,15 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun officialSecondaryBookIndexContainsAllNineteenListedLinks() {
+        assertEquals(19, YemenSchoolCurriculumCatalog.bookReferences.size)
+        assertTrue(YemenSchoolCurriculumCatalog.bookReferences.any {
+            it.sourceUrl == "https://t.me/yemeneducation2/42280" &&
+                it.grade == "الأول الثانوي" && it.subject == "الرياضيات"
+        })
+    }
+
+    @Test
     fun externalBookLinksDoNotImplyPlatformRedistributionRights() {
         assertTrue(YemenSchoolCurriculumCatalog.bookReferences.isNotEmpty())
         assertTrue(YemenSchoolCurriculumCatalog.bookReferences.all {
