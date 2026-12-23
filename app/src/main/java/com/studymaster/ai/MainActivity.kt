@@ -836,9 +836,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     Text("فتح المصدر الأصلي")
                                 }
                             }
-                            val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
-                                record.verificationStatus != "REJECTED" &&
-                                ResourceDownloadUrlPolicy.isAllowed(record.sourceUrl)
+                            val canDownload = ResourceDownloadUrlPolicy.canDownload(record)
                             Button(
                 shape = MaterialTheme.shapes.medium,
                                 enabled = canDownload,
