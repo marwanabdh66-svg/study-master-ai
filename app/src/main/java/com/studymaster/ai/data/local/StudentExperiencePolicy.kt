@@ -1,5 +1,9 @@
 package com.studymaster.ai.data.local
 
+import com.studymaster.ai.data.catalog.InstitutionType
+import com.studymaster.ai.data.catalog.SchoolSystem
+import com.studymaster.ai.data.catalog.YemenEducationCatalog
+
 /**
  * Resolves the student's learning experience from the saved academic profile.
  * Keep this policy independent from UI so every screen and content query can
@@ -108,16 +112,20 @@ data class StudentExperiencePolicy(
             }
             val configured = when (kind) {
                 StudentEducationKind.SCHOOL -> profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
-                    profile.grade.isNotBlank() && profile.region.isNotBlank() &&
-                    profile.schoolSystem in setOf("صنعاء", "عدن")
+                    profile.studentAge.isNotBlank() && profile.region in YemenEducationCatalog.governorates &&
+                    profile.schoolSystem in setOf("صنعاء", "عدن") &&
+                    profile.institutionId == YemenEducationCatalog.schoolScopeId(
+                        profile.region,
+                        if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                    ) && profile.grade in YemenEducationCatalog.schoolGrades
                 StudentEducationKind.UNIVERSITY -> profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
+                    profile.studentAge.isNotBlank() &&
+                    YemenEducationCatalog.institutionById(profile.institutionId)?.type == InstitutionType.UNIVERSITY &&
                     profile.college.isNotBlank() && profile.department.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank() &&
                     profile.semester.isNotBlank()
                 StudentEducationKind.INSTITUTE -> profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
+                    profile.studentAge.isNotBlank() && profile.institutionId.startsWith("ye-institute-user-") &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
             }
