@@ -237,6 +237,21 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals("https://t.me/yemeneducation2/43613", YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
         assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
         assertEquals(10, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
+        assertEquals(
+            listOf(
+                "https://t.me/yeducation2/8784",
+                "https://t.me/yeducation2/8785",
+                "https://t.me/yeducation2/8786",
+                "https://t.me/yeducation2/8787",
+                "https://t.me/yeducation2/8788",
+                "https://t.me/yeducation2/8789",
+                "https://t.me/yeducation2/8790",
+                "https://t.me/yeducation2/8791",
+                "https://t.me/yemeneducation2/44140",
+                "https://t.me/yemeneducation2/44141"
+            ),
+            YemenSchoolCurriculumCatalog.currentSanaaBookReferences.map { it.sourceUrl }
+        )
         assertTrue(YemenSchoolCurriculumCatalog.currentSanaaBookReferences.all {
             it.system == SchoolSystem.SANAA &&
                 it.academicYear == "1448/2026-2027" &&
