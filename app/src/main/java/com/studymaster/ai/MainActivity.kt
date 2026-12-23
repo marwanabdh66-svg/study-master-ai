@@ -66,6 +66,7 @@ import com.studymaster.ai.learning.ThreeDMeshViewer
 import com.studymaster.ai.learning.educationalCubeMesh
 import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
+import com.studymaster.ai.learning.FunctionGraphLab
 import com.studymaster.ai.learning.ChemistryBiologyLab
 import com.studymaster.ai.learning.UniversalLabWorkbench
 import com.studymaster.ai.learning.InteractiveLesson
