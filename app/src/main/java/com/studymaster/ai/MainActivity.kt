@@ -560,7 +560,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
             institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
             program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
-            profile.companionExperience, stableStudentId
+            if (stableStudentId == profile.studentId) profile.companionExperience else 0, stableStudentId
         )
     }
 
