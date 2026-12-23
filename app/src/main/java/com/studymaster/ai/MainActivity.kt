@@ -73,8 +73,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
+            val themeProfile by preferences.profile.collectAsState(initial = StudentStudyProfile())
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                StudyMasterTheme {
+                StudyMasterTheme(studentAge = themeProfile.studentAge) {
                     StudyMasterApp(
                         preferences = preferences,
                         libraryRepository = libraryRepository,
