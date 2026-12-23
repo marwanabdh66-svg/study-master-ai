@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                         onCompleteTask = { taskId, policy -> lifecycleScope.launch { taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis()) } },
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
-                            resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(profile).studentScopeId)
+                            resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(profile))
                         } },
                         onGainExperience = { studentId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentId) } }
                     )
