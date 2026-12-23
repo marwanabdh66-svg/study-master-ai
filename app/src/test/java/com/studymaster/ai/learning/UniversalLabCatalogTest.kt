@@ -102,6 +102,13 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun geographyMapScaleConvertsMapDistanceToGroundDistance() {
+        val map = UniversalLabCatalog.experiments.single { it.id == "geography-map-scale" }
+        assertEquals(5.0, UniversalLabEngine.evaluate(map, 5.0, 100_000.0).value, 0.0001)
+        assertEquals("كم افتراضي", UniversalLabEngine.evaluate(map, 5.0, 100_000.0).label)
+    }
+
+    @Test
     fun astronomyLabUsesSimplifiedKeplerOrbitRelation() {
         val orbit = UniversalLabCatalog.experiments.single { it.id == "astronomy-orbit" }
         assertEquals(1.0, UniversalLabEngine.evaluate(orbit, 1.0, 1.0).value, 0.0001)
