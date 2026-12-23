@@ -32,14 +32,10 @@ class ResourceDownloadManager(context: Context) {
             "resource is outside the active student's academic scope"
         }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
-        require(record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED")) {
-            "download is not allowed by the recorded usage rights"
+        require(ResourceDownloadUrlPolicy.canDownload(record)) {
+            "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
-        require(record.verificationStatus != "REJECTED") { "rejected resources cannot be downloaded" }
         val url = record.sourceUrl?.trim().orEmpty()
-        require(ResourceDownloadUrlPolicy.isAllowed(url)) {
-            "only valid secure HTTPS resource URLs on the standard port are accepted"
-        }
 
         val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
         val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
