@@ -247,6 +247,7 @@ class YemenSchoolCurriculumCatalogTest {
 
     @Test
     fun currentSanaaReferencesAreForAcademicYear1448AndOfficialChannel() {
+        assertEquals("https://e-learning-moe.edu.ye/book.php", YemenSchoolCurriculumCatalog.sanaaBooksPortal)
         assertEquals("https://t.me/yemeneducation2/43613", YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
         assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
         assertEquals(10, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
