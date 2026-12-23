@@ -59,6 +59,9 @@ import com.studymaster.ai.learning.CircuitWire
 import com.studymaster.ai.learning.CircuitSimulationInput
 import com.studymaster.ai.learning.ElectricCircuitSimulator
 import com.studymaster.ai.learning.InteractiveGeometryLab
+import com.studymaster.ai.learning.InteractiveLesson
+import com.studymaster.ai.learning.LessonStep
+import com.studymaster.ai.learning.LessonProgress
 import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
@@ -614,6 +617,21 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     var geometryWidth by remember { mutableStateOf("3") }
     var geometryHeight by remember { mutableStateOf("4") }
     var geometryMessage by remember { mutableStateOf("") }
+    val practiceLesson = remember {
+        InteractiveLesson(
+            id = "embedded-circuit-intro",
+            institutionId = profile.institutionId.ifBlank { "local-practice" },
+            subjectId = "science-lab-practice",
+            title = "اكتشاف الدائرة الكهربائية",
+            sourceReference = null,
+            steps = listOf(
+                LessonStep("identify", "تعرّف على المكونات", "تتكون التجربة الافتراضية من بطارية ومفتاح ومصباح وأسلاك."),
+                LessonStep("connect", "افهم مسار التوصيل", "يجب أن يصل المسار من قطب البطارية إلى المصباح ثم يعود إلى القطب الآخر."),
+                LessonStep("test", "اختبر المفتاح", "افتح المفتاح ولاحظ انقطاع التيار، ثم أغلقه ولاحظ نتيجة المحاكاة.")
+            )
+        )
+    }
+    var lessonProgress by remember { mutableStateOf(LessonProgress("embedded-circuit-intro", emptySet())) }
     var speechMessage by remember { mutableStateOf("") }
     var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -669,6 +687,25 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
         if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
+        StudySectionTitle("درس تفاعلي داخل المختبر")
+        valNextLessonStep@ run {
+            val nextStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
+            val progressPercent = lessonProgress.percentage(practiceLesson)
+            InfoCard("تقدم الدرس", "${progressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
+            if (nextStep != null) {
+                InfoCard(nextStep.title, nextStep.body)
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    lessonProgress = lessonProgress.markCompleted(practiceLesson, nextStep.id)
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                    Text("إكمال الخطوة")
+                }
+            } else {
+                InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    lessonProgress = LessonProgress(practiceLesson.id, emptySet())
+                }) { Text("إعادة النشاط") }
+            }
+        }
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
             speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
