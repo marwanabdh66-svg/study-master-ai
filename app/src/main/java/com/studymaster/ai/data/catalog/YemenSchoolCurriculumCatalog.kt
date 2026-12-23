@@ -145,6 +145,7 @@ object YemenSchoolCurriculumCatalog {
         SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الأدب والنصوص", "الأدب والنصوص 1 — أول ثانوي", "https://t.me/yemeneducation2/42276", "2025"),
         SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "الأدب والنصوص", "الأدب والنصوص — ثاني ثانوي", "https://t.me/yemeneducation2/42277", "2025"),
         SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الرياضيات", "الرياضيات — أول ثانوي", "https://t.me/yemeneducation2/42278", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الرياضيات", "الرياضيات — أول ثانوي (رابط إضافي)", "https://t.me/yemeneducation2/42280", "2025"),
         SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الأدب والنصوص", "الأدب والنصوص — ثالث ثانوي", "https://t.me/yemeneducation2/42279", "2025"),
         SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الرياضيات", "الرياضيات — ثالث ثانوي", "https://t.me/yemeneducation2/42281", "2025"),
         SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "الفقه", "الفقه — ثاني ثانوي", "https://t.me/yemeneducation2/42282", "2025"),
