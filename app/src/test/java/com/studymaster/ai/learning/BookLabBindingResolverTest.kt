@@ -1,0 +1,45 @@
+package com.studymaster.ai.learning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class BookLabBindingResolverTest {
+    private fun item(name: String, domain: LabDomain) = BookLearningObject(
+        objectId = "book-object-22",
+        bookId = "sample-book",
+        pageId = "page-22",
+        domain = domain,
+        displayName = name,
+        sourceReference = "https://example.edu/books/sample/page-22"
+    )
+
+    @Test
+    fun resolvesRecognizedObjectsToDomainMatchingExperiments() {
+        assertEquals("physics-ohm", BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))?.experimentId)
+        assertEquals("chemistry-molarity", BookLabBindingResolver.resolve(item("التركيز المولاري", LabDomain.CHEMISTRY))?.experimentId)
+        assertEquals("biology-genetics", BookLabBindingResolver.resolve(item("الوراثة", LabDomain.BIOLOGY))?.experimentId)
+        assertEquals("engineering-gears", BookLabBindingResolver.resolve(item("التروس", LabDomain.ENGINEERING))?.experimentId)
+        assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
+    }
+
+    @Test
+    fun leavesAmbiguousObjectsPendingInsteadOfInventingAnUnrelatedLab() {
+        assertNull(BookLabBindingResolver.resolve(item("القلب البشري", LabDomain.MEDICINE)))
+        assertNull(BookLabBindingResolver.resolve(item("الخلية النباتية", LabDomain.BIOLOGY)))
+        assertNull(BookLabBindingResolver.resolve(item("محرك الاحتراق", LabDomain.ENGINEERING)))
+        assertNull(BookLabBindingResolver.resolve(item("التشفير", LabDomain.CYBERSECURITY)))
+    }
+
+    @Test
+    fun appliesDedicatedSafetyClasses() {
+        assertEquals(
+            BookLabSafetyClass.CLINICAL_EDUCATION_ONLY,
+            BookLabBindingResolver.resolve(item("معدل تدفق", LabDomain.MEDICINE))?.safetyClass
+        )
+        assertEquals(
+            BookLabSafetyClass.DEFENSIVE_SANDBOX,
+            BookLabBindingResolver.resolve(item("مخاطر الشبكة", LabDomain.CYBERSECURITY))?.safetyClass
+        )
+    }
+}
