@@ -29,7 +29,8 @@ data class SchoolGradeCurriculum(
     val gradeOrder: Int,
     val subjects: List<String> = emptyList(),
     val subjectIndexComplete: Boolean = false,
-    val announcementUrl: String? = null
+    /** Link to the 2025 archive only; it is not a current-year curriculum link. */
+    val archiveUrl: String? = null
 )
 
 data class SchoolCurriculumMatch(
@@ -74,7 +75,7 @@ object YemenSchoolCurriculumCatalog {
     const val adenCurrentExamReadiness2026_2027 = "https://media.aden-gov.net/news/2639"
 
     private val grades = YemenEducationCatalog.schoolGrades
-    private val sanaaGradeAnnouncements = listOf(
+    private val sanaaArchiveBookLinks = listOf(
         "https://t.me/yemeneducation2/42096?single",
         "https://t.me/yemeneducation2/42086?single",
         "https://t.me/yemeneducation2/42067?single",
@@ -125,8 +126,8 @@ object YemenSchoolCurriculumCatalog {
                 editionId = edition.id,
                 grade = grade,
                 gradeOrder = index + 1,
-                announcementUrl = if (edition.system == SchoolSystem.SANAA) {
-                    sanaaGradeAnnouncements[index]
+                archiveUrl = if (edition.system == SchoolSystem.SANAA) {
+                    sanaaArchiveBookLinks[index]
                 } else null
             )
         }
@@ -304,7 +305,7 @@ object YemenSchoolCurriculumCatalog {
             add("invalid-school-grade")
         }
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-sanaa-2025" }.any {
-                it.announcementUrl?.startsWith("https://t.me/") != true
+                it.archiveUrl?.startsWith("https://t.me/") != true
             }) add("sanaa-grade-announcement-missing")
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-2023-2024" }.any {
                 it.announcementUrl != null
