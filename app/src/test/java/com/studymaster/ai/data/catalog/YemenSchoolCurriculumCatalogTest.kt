@@ -34,6 +34,10 @@ class YemenSchoolCurriculumCatalogTest {
             "https://t.me/Books_Yemen_new",
             YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksChannel
         )
+        assertEquals(
+            "https://t.me/Books_Yemen_new/1316",
+            YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksAnnouncement
+        )
         val edition = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)
         assertEquals("1448/2026-2027", edition?.academicYear)
         assertEquals(
