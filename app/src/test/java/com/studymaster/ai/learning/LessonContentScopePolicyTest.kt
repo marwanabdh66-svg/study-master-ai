@@ -15,12 +15,12 @@ class LessonContentScopePolicyTest {
         null, null, null, "الفصل الأول", year, subject
     )
 
-    private fun candidate(scope: LessonAcademicScope = scope()) = ScopedLessonContent(
+    private fun candidate(academicScope: LessonAcademicScope = scope()) = ScopedLessonContent(
         InteractiveLesson(
-            "lesson-1", scope.institutionId, scope.subjectId, "درس العلوم",
+            "lesson-1", academicScope.institutionId, academicScope.subjectId, "درس العلوم",
             "official-source", listOf(LessonStep("s1", "الخطوة الأولى", "شرح موثق"))
         ),
-        scope, true, "rev-1"
+        academicScope, true, "rev-1"
     )
 
     @Test fun exactScopeIsVisible() {
