@@ -253,7 +253,7 @@ private fun HomeScreen(
                 }
             }
         }
-        Text("مسارك الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("مسارك الدراسي")
         val pathSummary = when (profile.educationTrack) {
             "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
                 .filter { it.isNotBlank() }.joinToString(" • ")
@@ -280,7 +280,7 @@ private fun HomeScreen(
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = Muted, fontSize = 11.sp)
             }
         }
-        Text("خطة مذاكرتي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("خطة مذاكرتي")
         StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
         StudyTextField("المادة", taskSubject) { taskSubject = it }
         StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
@@ -333,7 +333,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     val answers = remember { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("الاختبارات والتقييم", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        StudyScreenTitle("الاختبارات والتقييم")
         InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
         questions.forEachIndexed { index, question ->
             Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -390,14 +390,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
-        Text("مختبر الرياضيات", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("مختبر الرياضيات")
         StudyTextField("عملية حسابية", expression) { expression = it }
         Button(onClick = {
             mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
                 .getOrElse { it.message ?: "تعذر حساب التعبير" }
         }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("احسب") }
         if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
-        Text("مختبر العلوم — الكثافة", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("مختبر العلوم — الكثافة")
         StudyTextField("الكتلة بالجرام", mass) { mass = it }
         StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
         Button(onClick = {
@@ -413,7 +413,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
         }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("اقرأ النتيجة بالعربية") }
         if (speechMessage.isNotBlank()) Text(speechMessage, color = Muted, fontSize = 12.sp)
-        Text("حل الواجبات بالصور", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("حل الواجبات بالصور")
         Button(onClick = {
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) { Text("اختيار صورة من الجهاز") }
@@ -437,7 +437,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             record.courseCode.contains(query, ignoreCase = true)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("المواد والمكتبة", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
@@ -481,7 +481,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
 @Composable
 private fun SectionScreen(title: String, cardTitle: String, description: String, context: String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(title, color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        StudyScreenTitle(title)
         InfoCard(cardTitle, description)
         InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
         InfoCard("حالة التنفيذ", "هذه الواجهة جزء من البناء التدريجي؛ بعض الخدمات ومصادر المحتوى ستُستكمل لاحقاً.")
@@ -569,7 +569,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("إعداد مدرستك الذكية", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        StudyScreenTitle("إعداد مدرستك الذكية")
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = Muted, fontSize = 13.sp)
         Text("الخطوة ${formStep + 1} من 3", color = Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(
@@ -579,7 +579,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         )
 
         if (formStep == 0) {
-            Text("بيانات الطالب", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            StudySectionTitle("بيانات الطالب")
             ProfileField("اسم الطالب", name) { name = it }
             ProfileField("العمر بالأرقام", age) { age = it.filter(Char::isDigit).take(3) }
             ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
@@ -603,7 +603,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
 
         if (formStep == 1 && isSchool) {
-            Text("المسار المدرسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            StudySectionTitle("المسار المدرسي")
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
             ProfileField("اسم المدرسة", school) { school = it }
@@ -612,7 +612,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
 
         if (formStep == 1 && isUniversity) {
-            Text("المسار الجامعي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            StudySectionTitle("المسار الجامعي")
             val universityOptions = YemenEducationCatalog.higherEducationOptions()
             ProfileChoiceField(
                 "الجامعة أو الكلية الجامعية",
@@ -669,7 +669,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
 
         if (formStep == 1 && isInstitute) {
-            Text("مسار المعهد", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            StudySectionTitle("مسار المعهد")
             val instituteOptions = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
             if (instituteOptions.isNotEmpty()) {
                 ProfileChoiceField("معهد من الدليل المرجعي", institution, instituteOptions.map { it.nameAr }) { selected ->
@@ -697,7 +697,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester)
                 else -> emptyList()
             }.filter { it.isNotBlank() }.joinToString(" • ")
-            Text("مراجعة المسار الدراسي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            StudySectionTitle("مراجعة المسار الدراسي")
             InfoCard(candidate.studentName, candidate.educationTrack + " • " + summary)
             InfoCard("حماية المحتوى", "لن تظهر الكتب أو المقررات أو التنزيلات إلا إذا تطابقت مع هوية الطالب ومؤسسته ومرحلته.")
         }
@@ -745,6 +745,36 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     }
 }
 
+
+
+@Composable
+private fun StudyScreenTitle(title: String) {
+    Text(
+        text = title,
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.headlineMedium
+    )
+}
+
+@Composable
+private fun StudySectionTitle(title: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Surface(
+            modifier = Modifier.size(width = 4.dp, height = 24.dp),
+            color = MaterialTheme.colorScheme.primary,
+            shape = RoundedCornerShape(4.dp)
+        ) {}
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge
+        )
+    }
+}
 
 @Composable
 private fun StudyTextField(
