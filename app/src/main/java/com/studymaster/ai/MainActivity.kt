@@ -51,6 +51,7 @@ import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
+import com.studymaster.ai.data.local.BookReadingProgressRepository
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.CompanionDialogue
 import com.studymaster.ai.learning.CompanionDialogueTopic
@@ -67,6 +68,7 @@ import com.studymaster.ai.learning.educationalCubeMesh
 import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.FunctionGraphLab
+import com.studymaster.ai.learning.PdfInteractiveBookReader
 import com.studymaster.ai.learning.ChemistryBiologyLab
 import com.studymaster.ai.learning.UniversalLabWorkbench
 import com.studymaster.ai.learning.InteractiveLesson
@@ -782,6 +784,15 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository, downloader: ResourceDownloadManager) {
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
+    var activeDownloadId by remember { mutableStateOf<Long?>(null) }
+    var activeDownloadBookId by remember { mutableStateOf("") }
+    var activeDownloadTitle by remember { mutableStateOf("") }
+    var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
+    var openedBookId by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val readingProgressRepository = remember(context) {
+        BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
+    }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val uriHandler = LocalUriHandler.current
     val recordsFlow = remember(profile, query) { repository.searchForStudent(profile, query) }
@@ -835,6 +846,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 )
             } else {
                 visibleRecords.forEach { record ->
+                    val stableBookId = UUID.nameUUIDFromBytes(
+                        listOf(profile.institutionId, profile.college, profile.department, profile.program,
+                            record.courseCode, record.academicYear, record.edition.orEmpty()).joinToString("|").toByteArray()
+                    ).toString()
+                    val isPdfResource = record.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -856,18 +872,52 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 enabled = canDownload,
                                 onClick = {
                                     downloadMessage = try {
-                                        "بدأ تنزيل: " + record.courseName + " (رقم " + downloader.enqueue(record, experiencePolicy).toString() + ")"
+                                        val id = downloader.enqueue(record, experiencePolicy)
+                                        activeDownloadId = id
+                                        activeDownloadBookId = stableBookId
+                                        activeDownloadTitle = record.courseName
+                                        "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
                                     } catch (error: IllegalArgumentException) {
                                         error.message ?: "تعذر بدء التنزيل"
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
+                            if (activeDownloadId != null && activeDownloadBookId == stableBookId && isPdfResource) {
+                                Button(
+                                    shape = MaterialTheme.shapes.medium,
+                                    onClick = {
+                                        val uri = downloader.completedUri(activeDownloadId!!, experiencePolicy)
+                                        if (uri != null) {
+                                            openedPdfUri = uri
+                                            openedBookId = stableBookId
+                                            downloadMessage = "تم فتح الكتاب محلياً: $activeDownloadTitle"
+                                        } else {
+                                            val snapshot = downloader.query(activeDownloadId!!, experiencePolicy)
+                                            downloadMessage = if (snapshot?.isActive == true) {
+                                                "ما زال تنزيل الكتاب جارياً. أعد التحقق بعد اكتماله."
+                                            } else {
+                                                "لم يكتمل تنزيل الكتاب أو تعذر الوصول إلى الملف."
+                                            }
+                                        }
+                                    }
+                                ) { Text("تحقق وافتح الكتاب دون إنترنت") }
+                            }
                             if (!canDownload) Text("التنزيل غير متاح حتى يتم التحقق من المصدر وحقوق الاستخدام.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                         }
                     }
                 }
                 if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                if (openedPdfUri != null && openedBookId.isNotBlank()) {
+                    StudySectionTitle("قارئ الكتاب دون إنترنت")
+                    PdfInteractiveBookReader(
+                        studentScopeId = experiencePolicy.studentScopeId,
+                        bookId = openedBookId,
+                        documentUri = openedPdfUri!!,
+                        repository = readingProgressRepository,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         } else {
             InfoCard("أكمل إعداد مسارك الدراسي", "لن نعرض أو ننزّل أي مقررات حتى تحدد نوع التعليم والصف أو المستوى والمؤسسة والنظام الدراسي المطلوب.")
