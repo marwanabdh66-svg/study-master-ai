@@ -128,13 +128,22 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
             "Every resource must have a complete academic scope"
         }
         require(records.all {
-            it.sourceUrl?.startsWith("https://", ignoreCase = true) == true &&
+            val source = runCatching { java.net.URI(it.sourceUrl) }.getOrNull()
+            source != null && source.scheme.equals("https", ignoreCase = true) &&
+                !source.host.isNullOrBlank() && source.userInfo == null &&
                 it.sourcePublisher?.isNotBlank() == true && it.edition?.isNotBlank() == true
         }) {
-            "Every indexed resource must include an HTTPS source, publisher and edition"
+            "Every indexed resource must include a valid HTTPS source, publisher and edition"
+        }
+        val duplicateKeys = records.groupBy {
+            listOf(it.courseCode.trim(), it.academicYear.trim(), it.levelName.trim(), it.semesterName.trim())
+                .joinToString("|")
+        }
+        require(duplicateKeys.values.none { it.size > 1 }) {
+            "A resource batch cannot contain duplicate course edition and semester keys"
         }
         require(records.all {
-            it.verificationStatus in setOf("UNVERIFIED", "SOURCE_CHECKED", "OFFICIALLY_VERIFIED", "OUTDATED", "REJECTED") &&
+            it.verificationStatus in setOf("NEEDS_VERIFICATION", "UNVERIFIED", "SOURCE_CHECKED", "OFFICIALLY_VERIFIED", "OUTDATED", "REJECTED") &&
                 it.usageRights in setOf("UNKNOWN", "RESTRICTED", "PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED")
         }) {
             "Every resource must use a supported verification status and usage-rights value"
