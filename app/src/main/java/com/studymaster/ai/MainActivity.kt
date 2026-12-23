@@ -959,7 +959,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
-            val selectedSchoolSystem = if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+            val selectedSchoolSystem = when (system) {
+                "صنعاء" -> SchoolSystem.SANAA
+                "عدن" -> SchoolSystem.ADEN
+                else -> SchoolSystem.OTHER
+            }
             val curriculumEdition = YemenSchoolCurriculumCatalog.editionFor(selectedSchoolSystem)
             if (curriculumEdition != null) {
                 val curriculumMessage = when (curriculumEdition.verification) {
