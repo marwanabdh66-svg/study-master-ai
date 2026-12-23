@@ -163,7 +163,7 @@ private fun StudyMasterApp(
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text("SM", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Text("SM", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         }
                     }
                     Spacer(Modifier.width(10.dp))
@@ -242,12 +242,12 @@ private fun HomeScreen(
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
         Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = Teal, fontSize = 14.sp)
+        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("رحلتك التعليمية تبدأ من هنا", color = Gold, fontWeight = FontWeight.Bold)
-                Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("خصص التطبيق حسب مدرستك أو جامعتك وتخصصك، لتظهر لك المواد المناسبة دون خلط بين المؤسسات.", color = Color(0xFFE2EDF4), fontSize = 14.sp)
+                Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("خصص التطبيق حسب مدرستك أو جامعتك وتخصصك، لتظهر لك المواد المناسبة دون خلط بين المؤسسات.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = 14.sp)
                 Button(onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
                 }
@@ -271,7 +271,7 @@ private fun HomeScreen(
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
                     modifier = Modifier.fillMaxWidth(),
-                    color = Teal
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 Button(onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
@@ -469,7 +469,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         }
                     }
                 }
-                if (downloadMessage.isNotBlank()) Text(downloadMessage, color = Teal, fontSize = 12.sp)
+                if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             }
         } else {
             InfoCard("أكمل إعداد مسارك الدراسي", "لن نعرض أو ننزّل أي مقررات حتى تحدد نوع التعليم والصف أو المستوى والمؤسسة والنظام الدراسي المطلوب.")
@@ -571,11 +571,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        Text("الخطوة ${formStep + 1} من 3", color = Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(
             progress = { (formStep + 1) / 3f },
             modifier = Modifier.fillMaxWidth(),
-            color = Teal
+            color = MaterialTheme.colorScheme.primary
         )
 
         if (formStep == 0) {
