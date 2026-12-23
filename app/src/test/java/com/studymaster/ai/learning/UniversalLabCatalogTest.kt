@@ -102,6 +102,12 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun computerScienceLabEstimatesAlgorithmOperationCount() {
+        val algorithm = UniversalLabCatalog.experiments.single { it.id == "computer-algorithm" }
+        assertEquals(100.0, UniversalLabEngine.evaluate(algorithm, 10.0, 10.0).value, 0.0001)
+    }
+
+    @Test
     fun bridgeLabCalculatesSyntheticSafetyFactor() {
         val bridge = UniversalLabCatalog.experiments.single { it.id == "engineering-bridge" }
         assertEquals(2.0, UniversalLabEngine.evaluate(bridge, 500.0, 250.0).value, 0.0001)
