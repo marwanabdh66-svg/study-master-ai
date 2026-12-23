@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -53,12 +52,6 @@ import com.studymaster.ai.learning.StudyPlanner
 import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
-
-private val Navy = Color(0xFF101B35)
-private val Teal = Color(0xFF087F79)
-private val Gold = Color(0xFFE8C477)
-private val Canvas = Color(0xFFF4F6FB)
-private val Muted = Color(0xFF58677F)
 
 class MainActivity : ComponentActivity() {
     private lateinit var speechController: ArabicSpeechController
