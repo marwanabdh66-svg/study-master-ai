@@ -14,12 +14,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val StudyNavy = Color(0xFF101B35)
-private val StudyTeal = Color(0xFF18A6A0)
+private val StudyTeal = Color(0xFF087F79)
 private val StudyGold = Color(0xFFE8C477)
 private val StudyCanvas = Color(0xFFF4F6FB)
 private val StudySurface = Color(0xFFFFFFFF)
 private val StudyInk = Color(0xFF26344D)
-private val StudyMuted = Color(0xFF718096)
+private val StudyMuted = Color(0xFF58677F)
 private val StudyBorder = Color(0xFFE4E9F2)
 private val StudyPurple = Color(0xFF7765C8)
 
