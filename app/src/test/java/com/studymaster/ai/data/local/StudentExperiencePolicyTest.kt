@@ -146,9 +146,12 @@ class StudentExperiencePolicyTest {
         val first = StudentExperiencePolicy.resolve(base).studentScopeId
         val nextGrade = StudentExperiencePolicy.resolve(base.copy(grade = "التاسع الأساسي")).studentScopeId
         val anotherStudent = StudentExperiencePolicy.resolve(base.copy(studentId = "student-scope-other")).studentScopeId
+        val anotherSchool = StudentExperiencePolicy.resolve(base.copy(schoolName = "مدرسة أخرى")).studentScopeId
         assertTrue(first.isNotBlank())
         assertFalse(first == nextGrade)
         assertFalse(first == anotherStudent)
+        assertFalse(first == anotherSchool)
+        assertFalse(StudentExperiencePolicy.resolve(base.copy(schoolName = "")).isConfigured)
     }
 
     @Test
