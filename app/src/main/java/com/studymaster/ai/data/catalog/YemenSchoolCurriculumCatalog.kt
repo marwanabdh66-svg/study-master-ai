@@ -62,6 +62,8 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
     const val sanaaAcademicPlan1448 = "https://t.me/yemeneducation2/43613"
+    const val sanaaCurrentSubjectPlan1448 = "https://t.me/yeducation2/8881"
+    const val sanaaDevelopedCurricula1448 = "https://t.me/yeducation2/8891"
     const val sanaaCurrentYearLabel = "1448هـ / 2026–2027م"
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
     const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
