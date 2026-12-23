@@ -53,6 +53,57 @@ class StudentExperiencePolicyTest {
     }
 
     @Test
+    fun policyOwnsOnlyItsExactStudentAndInstitutionScope() {
+        val profile = StudentStudyProfile(
+            studentId = "scope-owner",
+            studentName = "طالب",
+            studentAge = "20",
+            educationTrack = "جامعي",
+            institutionId = "ye-univ-sanaa",
+            college = "كلية العلوم",
+            department = "قسم الكيمياء",
+            program = "الكيمياء",
+            level = "الأول",
+            semester = "الفصل الأول"
+        )
+        val policy = StudentExperiencePolicy.resolve(profile)
+        assertTrue(policy.ownsStudentScope(policy.studentScopeId))
+        assertTrue(policy.ownsInstitutionScope(policy.studentScopeId, "ye-univ-sanaa"))
+        assertFalse(policy.ownsStudentScope("another-student-scope"))
+        assertFalse(policy.ownsInstitutionScope(policy.studentScopeId, "ye-univ-aden"))
+        assertFalse(StudentExperiencePolicy.resolve(StudentStudyProfile()).ownsStudentScope(policy.studentScopeId))
+    }
+
+    @Test
+    fun universityScopeChangesAcrossInstitutionCollegeDepartmentAndSemester() {
+        val base = StudentStudyProfile(
+            studentId = "scope-dimensions",
+            studentName = "طالب",
+            studentAge = "20",
+            educationTrack = "جامعي",
+            institutionId = "ye-univ-sanaa",
+            college = "كلية العلوم",
+            department = "قسم الكيمياء",
+            program = "الكيمياء",
+            level = "الأول",
+            semester = "الفصل الأول"
+        )
+        val baseScope = StudentExperiencePolicy.resolve(base).studentScopeId
+        val changed = listOf(
+            base.copy(institutionId = "ye-univ-aden"),
+            base.copy(college = "كلية الطب"),
+            base.copy(department = "قسم آخر"),
+            base.copy(program = "برنامج آخر"),
+            base.copy(level = "الثاني"),
+            base.copy(semester = "الفصل الثاني"),
+            base.copy(academicYear = "2027")
+        )
+        changed.forEach { candidate ->
+            assertFalse(baseScope == StudentExperiencePolicy.resolve(candidate).studentScopeId)
+        }
+    }
+
+    @Test
     fun incompleteOrUnknownProfileIsNotConfigured() {
         val incompleteSchool = StudentExperiencePolicy.resolve(
             StudentStudyProfile(educationTrack = "مدرسي", grade = "التاسع الأساسي")
