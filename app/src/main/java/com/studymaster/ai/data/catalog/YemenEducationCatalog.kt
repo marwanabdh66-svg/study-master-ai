@@ -211,6 +211,9 @@ object YemenEducationCatalog {
             it == InstitutionType.UNIVERSITY || it == InstitutionType.COLLEGE
         } == true
 
+    fun isInstituteInstitution(id: String): Boolean =
+        institutionById(id)?.type == InstitutionType.INSTITUTE || id.startsWith("ye-institute-user-")
+
     fun schoolScopeId(region: String, system: SchoolSystem): String {
         require(region in governorates) { "unknown Yemen governorate" }
         require(system != SchoolSystem.OTHER) { "choose a recognized school system" }
