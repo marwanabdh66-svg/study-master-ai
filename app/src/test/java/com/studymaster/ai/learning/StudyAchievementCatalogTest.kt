@@ -63,4 +63,25 @@ class StudyAchievementCatalogTest {
         assertTrue(achievements.first { it.id == "xp_500" }.unlocked)
         assertEquals(50, achievements.first { it.id == "fifty_tasks" }.progress)
     }
+    @Test
+    fun dailyStreakMilestonesUnlockAtExactThresholds() {
+        val three = StudyAchievementCatalog.evaluate(0, 0, dailyStreak = 3)
+        assertTrue(three.first { it.id == "streak_3" }.unlocked)
+        assertFalse(three.first { it.id == "streak_7" }.unlocked)
+
+        val seven = StudyAchievementCatalog.evaluate(0, 0, dailyStreak = 7)
+        assertTrue(seven.first { it.id == "streak_7" }.unlocked)
+        assertFalse(seven.first { it.id == "streak_30" }.unlocked)
+
+        val thirty = StudyAchievementCatalog.evaluate(0, 0, dailyStreak = 30)
+        assertTrue(thirty.first { it.id == "streak_30" }.unlocked)
+    }
+
+    @Test
+    fun negativeDailyStreakDoesNotUnlockStreakAchievements() {
+        val achievements = StudyAchievementCatalog.evaluate(0, 0, dailyStreak = -3)
+        assertFalse(achievements.any { it.id.startsWith("streak_") && it.unlocked })
+        assertEquals(0, achievements.first { it.id == "streak_3" }.progress)
+    }
+
 }
