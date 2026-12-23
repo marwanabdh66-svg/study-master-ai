@@ -16,7 +16,12 @@ class StudyAchievementCatalogTest {
     @Test
     fun unlocksTaskMilestonesAtExactThresholds() {
         val achievements = StudyAchievementCatalog.evaluate(10, 0)
-        assertTrue(achievements.filter { it.id.endsWith("tasks") || it.id == "first_task" }.all { it.unlocked })
+        listOf("first_task", "five_tasks", "ten_tasks").forEach { id ->
+            assertTrue(achievements.first { it.id == id }.unlocked)
+        }
+        listOf("twenty_tasks", "fifty_tasks").forEach { id ->
+            assertFalse(achievements.first { it.id == id }.unlocked)
+        }
     }
 
     @Test
@@ -36,7 +41,6 @@ class StudyAchievementCatalogTest {
         assertTrue(negative.none { it.unlocked })
         assertEquals(0, negative.first().progress)
     }
-}
 
     @Test
     fun subjectMilestonesAreIndependentFromTaskAndExperienceMilestones() {
@@ -59,3 +63,4 @@ class StudyAchievementCatalogTest {
         assertTrue(achievements.first { it.id == "xp_500" }.unlocked)
         assertEquals(50, achievements.first { it.id == "fifty_tasks" }.progress)
     }
+}
