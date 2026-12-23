@@ -595,7 +595,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         if (formStep == 0) {
             StudySectionTitle("بيانات الطالب")
             ProfileField("اسم الطالب", name) { name = it }
-            ProfileField("العمر بالأرقام", age) { age = it.filter(Char::isDigit).take(3) }
+            ProfileField("العمر بالأرقام", age) { age = normalizeStudentAgeInput(it) }
             ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                 if (it != track) {
                     track = it
