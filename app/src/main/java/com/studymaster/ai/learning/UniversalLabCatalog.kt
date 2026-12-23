@@ -131,6 +131,9 @@ object UniversalLabEngine {
             LabCalculation.MECHANICAL_POWER -> "واط"
             LabCalculation.ATOM_BALANCE -> "ذرة فرق"
             LabCalculation.BRIDGE_SAFETY_FACTOR -> "معامل أمان افتراضي"
+            LabCalculation.ORBITAL_PERIOD -> "سنة افتراضية"
+            LabCalculation.MAP_SCALE_DISTANCE -> "كم افتراضي"
+            LabCalculation.SIMPLE_INTEREST -> "عائد سنوي افتراضي"
             else -> "قيمة"
         }
         val explanation = if (spec.calculation == LabCalculation.ATOM_BALANCE) {
