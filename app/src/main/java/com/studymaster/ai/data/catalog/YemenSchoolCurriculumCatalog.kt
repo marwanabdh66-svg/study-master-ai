@@ -59,6 +59,8 @@ data class RegionalSchoolSubjectIndex(
 object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
+    const val sanaaAcademicPlan1448 = "https://t.me/yemeneducation2/43613"
+    const val sanaaCurrentYearLabel = "1448هـ / 2026–2027م"
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
     const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
@@ -110,6 +112,30 @@ object YemenSchoolCurriculumCatalog {
                     sanaaGradeAnnouncements[index]
                 } else null
             )
+        }
+    }
+
+    /** Official-channel book references published for the 1448/2026-2027 school year. */
+    val currentSanaaBookReferences = listOf(
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "القراءة", "القراءة — ثاني ثانوي (1448هـ)", "https://t.me/yemeneducation2/44009", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "القراءة", "القراءة — أول ثانوي (1448هـ)", "https://t.me/yemeneducation2/44010", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "القرآن الكريم وعلومه", "القرآن الكريم وعلومه — تاسع أساسي (1448هـ)", "https://t.me/yemeneducation2/44015", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "اللغة العربية", "اللغة العربية — تاسع أساسي (1448هـ)", "https://t.me/yemeneducation2/44014", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثامن الأساسي", "التاريخ", "التاريخ — ثامن أساسي (1448هـ)", "https://t.me/yemeneducation2/44011", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "التاريخ", "التاريخ — سابع أساسي (1448هـ)", "https://t.me/yemeneducation2/44012", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "اللغة العربية", "اللغة العربية — سابع أساسي (1448هـ)", "https://t.me/yemeneducation2/44016", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الأساسي", "اللغة العربية", "اللغة العربية — أول أساسي (1448هـ)", "https://t.me/yemeneducation2/44013", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثامن الأساسي", "التربية الإسلامية", "التربية الإسلامية — ثامن أساسي (1448هـ)", "https://t.me/yemeneducation2/44140", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "التربية الإسلامية", "التربية الإسلامية — تاسع أساسي، الجزء الأول (1448هـ)", "https://t.me/yemeneducation2/44141", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "الاجتماعيات", "الاجتماعيات — تاريخ سابع أساسي (1448هـ)", "https://t.me/yemeneducation2/44142", "1448/2026-2027")
+    )
+
+    fun currentBookReferencesFor(system: SchoolSystem, grade: String): List<SchoolBookReference> {
+        if (system != SchoolSystem.SANAA) return emptyList()
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return currentSanaaBookReferences.filter {
+            it.system == system &&
+                YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
         }
     }
 
@@ -267,6 +293,15 @@ object YemenSchoolCurriculumCatalog {
                     !it.sourceUrl.startsWith("https://t.me/yemeneducation2/") ||
                     it.usageRights != ContentUsageRights.UNKNOWN
             }) add("book-reference-provenance-mismatch")
+        if (currentSanaaBookReferences.size != 11 || currentSanaaBookReferences.any {
+                it.system != SchoolSystem.SANAA ||
+                    it.academicYear != "1448/2026-2027" ||
+                    !it.sourceUrl.startsWith("https://t.me/yemeneducation2/") ||
+                    it.usageRights != ContentUsageRights.UNKNOWN
+            }) add("current-sanaa-book-reference-provenance-mismatch")
+        if (currentSanaaBookReferences.any { curriculumFor(it.system, it.grade) == null }) {
+            add("current-sanaa-book-reference-grade-missing")
+        }
         if (bookReferences.any { curriculumFor(it.system, it.grade) == null }) {
             add("book-reference-grade-missing")
         }
