@@ -13,6 +13,11 @@ object ResourceDownloadUrlPolicy {
             uri.port in listOf(-1, 443)
     }
 
+    fun canDownload(record: StudyRecord): Boolean =
+        record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
+            record.verificationStatus in setOf("SOURCE_CHECKED", "OFFICIALLY_VERIFIED") &&
+            isAllowed(record.sourceUrl)
+
     fun safeFileToken(value: String, fallback: String): String =
         value.trim().replace(Regex("[^A-Za-z0-9._-]"), "_")
             .take(80).ifBlank { fallback }
