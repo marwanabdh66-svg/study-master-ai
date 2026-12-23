@@ -1326,6 +1326,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             } else {
                 ProfileField("التخصص", program) { program = it }
             }
+            val selectedProgramReference = YemenEducationCatalog.programReferenceFor(
+                institutionId, college, program, department
+            )
+            if (selectedProgramReference != null) {
+                TextButton(onClick = { curriculumUriHandler.openUri(selectedProgramReference.sourceUrl) }) {
+                    Text("مصدر التخصص: " + selectedProgramReference.academicYearLabel)
+                }
+            }
             ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.universityLevels) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
