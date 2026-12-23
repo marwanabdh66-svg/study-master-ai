@@ -23,6 +23,7 @@ object BookLabBindingResolver {
                 else -> null
             }
             LabDomain.CHEMISTRY -> when {
+                title.containsAny("تفاعل", "معادلة", "ذرات", "reaction", "equation") -> "chemistry-reaction"
                 title.containsAny("كثافة", "density") -> "chemistry-density"
                 title.containsAny("تركيز", "مولاري", "molarity") -> "chemistry-molarity"
                 else -> null
