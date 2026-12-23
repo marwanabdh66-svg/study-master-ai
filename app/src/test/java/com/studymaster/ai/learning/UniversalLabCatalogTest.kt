@@ -102,6 +102,13 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun astronomyLabUsesSimplifiedKeplerOrbitRelation() {
+        val orbit = UniversalLabCatalog.experiments.single { it.id == "astronomy-orbit" }
+        assertEquals(1.0, UniversalLabEngine.evaluate(orbit, 1.0, 1.0).value, 0.0001)
+        assertEquals(2.0, UniversalLabEngine.evaluate(orbit, 2.0, 1.0).value, 0.0001)
+    }
+
+    @Test
     fun computerScienceLabEstimatesAlgorithmOperationCount() {
         val algorithm = UniversalLabCatalog.experiments.single { it.id == "computer-algorithm" }
         assertEquals(100.0, UniversalLabEngine.evaluate(algorithm, 10.0, 10.0).value, 0.0001)
