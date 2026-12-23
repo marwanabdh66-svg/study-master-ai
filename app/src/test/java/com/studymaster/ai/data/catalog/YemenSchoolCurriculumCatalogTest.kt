@@ -83,15 +83,23 @@ class YemenSchoolCurriculumCatalogTest {
         )
         assertEquals(
             expected,
-            YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).map { it.archiveUrl }
+            YemenSchoolCurriculumCatalog.archivedGradesFor(SchoolSystem.SANAA).map { it.archiveUrl }
         )
     }
 
     @Test
-    fun eachSanaaGradeHasItsOwnArchived2025BookLink() {
-        val sanaaGrades = YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA)
-        assertTrue(sanaaGrades.all { it.archiveUrl?.startsWith("https://t.me/yemeneducation2/") == true })
-        assertEquals(12, sanaaGrades.map { it.archiveUrl }.distinct().size)
+    fun currentSanaaGradesNeverExposeArchived2025BookLinks() {
+        assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).all { it.archiveUrl == null })
+    }
+
+    @Test
+    fun eachSanaaArchiveGradeHasItsOwnArchived2025BookLink() {
+        val archivedGrades = YemenSchoolCurriculumCatalog.archivedGradesFor(SchoolSystem.SANAA)
+        assertEquals(12, archivedGrades.size)
+        assertTrue(archivedGrades.all { it.archiveUrl?.startsWith("https://t.me/yemeneducation2/") == true })
+        assertEquals(12, archivedGrades.map { it.archiveUrl }.distinct().size)
+        assertNull(YemenSchoolCurriculumCatalog.archivedGradeFor(SchoolSystem.ADEN, "الأول الأساسي"))
+        assertNull(YemenSchoolCurriculumCatalog.archivedGradeFor(SchoolSystem.SANAA, "صف غير معروف"))
         assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.ADEN).all { it.archiveUrl == null })
     }
 
