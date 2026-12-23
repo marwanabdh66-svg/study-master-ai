@@ -40,7 +40,9 @@ class StudentProfileBackupCodecTest {
 
     @Test fun shortPasswordsAreRejected() {
         try {
-            StudentProfileBackupCodec.encode(sample, "short".toCharArray())
+            val shortPassphrase = "short".toCharArray()
+            StudentProfileBackupCodec.encode(sample, shortPassphrase)
+            assertEquals(0.toChar(), shortPassphrase.first())
             throw AssertionError("Expected short password rejection")
         } catch (_: IllegalArgumentException) { }
     }
