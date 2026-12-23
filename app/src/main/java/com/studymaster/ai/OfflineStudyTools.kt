@@ -1,0 +1,211 @@
+package com.studymaster.ai
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.studymaster.ai.data.local.ReviewCardEntity
+import com.studymaster.ai.data.local.ReviewCardRepository
+import com.studymaster.ai.data.local.StudentExperiencePolicy
+import com.studymaster.ai.data.local.StudyMasterDatabase
+import com.studymaster.ai.learning.ArabicSpeechController
+import com.studymaster.ai.learning.OfflineScienceAssistant
+import com.studymaster.ai.learning.OfflineLanguagePractice
+import com.studymaster.ai.learning.LanguageExercise
+import com.studymaster.ai.learning.StepByStepMathSolver
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+private object HomeworkExpressionParser {
+    private val expression = Regex("([0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)\\s*([+\\-×*/÷])\\s*([0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)")
+    fun solve(text: String): String {
+        val match = expression.find(text) ?: throw IllegalArgumentException("لم أجد عملية حسابية بسيطة. راجع النص المكتوب أو أدخل العددين والعملية.")
+        val left = match.groupValues[1]
+        val operator = match.groupValues[2]
+        val right = match.groupValues[3]
+        val result = StepByStepMathSolver.solve(left, operator, right)
+        return result.steps.joinToString("\\n") { it.title + ": " + it.explanation } +
+            "\\nالناتج: " + result.result
+    }
+}
+
+@Composable
+internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStudyProfile, speech: ArabicSpeechController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val reviewRepository = remember(context) {
+        val database = StudyMasterDatabase.getInstance(context)
+        ReviewCardRepository(database.reviewCardDao(), database)
+    }
+    val dueCardsFlow = remember(policy.studentScopeId, policy.contentScope.institutionId) {
+        reviewRepository.observeDue(policy, System.currentTimeMillis())
+    }
+    val dueCards by dueCardsFlow.collectAsState(initial = emptyList())
+
+    var homeworkText by remember { mutableStateOf("") }
+    var homeworkAnswer by remember { mutableStateOf("") }
+    var left by remember { mutableStateOf("12") }
+    var right by remember { mutableStateOf("3") }
+    var operator by remember { mutableStateOf("÷") }
+    var mathAnswer by remember { mutableStateOf("") }
+    var scienceA by remember { mutableStateOf("100") }
+    var scienceB by remember { mutableStateOf("20") }
+    var scienceType by remember { mutableStateOf("density") }
+    var scienceAnswer by remember { mutableStateOf("") }
+    var languagePrompt by remember { mutableStateOf("Write the opposite of hot.") }
+    var languageExpected by remember { mutableStateOf("cold") }
+    var languageInput by remember { mutableStateOf("") }
+    var languageResult by remember { mutableStateOf("") }
+    var cardPrompt by remember { mutableStateOf("") }
+    var cardAnswer by remember { mutableStateOf("") }
+    var cardMessage by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("أدوات تعلم تعمل دون إنترنت", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text("هذه أدوات محلية محددة النطاق؛ لا تدّعي فهم الصور أو توليد إجابات بالذكاء الاصطناعي.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("حل الواجب بعد اختيار الصورة", fontWeight = FontWeight.Bold)
+                Text("اكتب نص السؤال الظاهر في الصورة هنا. استخراج النص تلقائياً OCR غير متاح في هذا الإصدار، لذلك لن نخمن محتوى الصورة.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(value = homeworkText, onValueChange = { homeworkText = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نص السؤال المكتوب من الصورة") }, minLines = 2)
+                Button(onClick = {
+                    homeworkAnswer = runCatching { HomeworkExpressionParser.solve(homeworkText) }
+                        .getOrElse { it.message ?: "تعذر حل العملية." }
+                }, modifier = Modifier.fillMaxWidth()) { Text("حل العملية الحسابية الموجودة في النص") }
+                if (homeworkAnswer.isNotBlank()) Text(homeworkAnswer, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("مساعد الرياضيات خطوة بخطوة", fontWeight = FontWeight.Bold)
+                OutlinedTextField(left, { left = it }, label = { Text("العدد الأول") }, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("+", "−", "×", "÷").forEach { op ->
+                        OutlinedButton(onClick = { operator = if (op == "−") "-" else op }) { Text(op) }
+                    }
+                }
+                OutlinedTextField(right, { right = it }, label = { Text("العدد الثاني") }, modifier = Modifier.fillMaxWidth())
+                Button(onClick = {
+                    mathAnswer = runCatching { StepByStepMathSolver.solve(left, operator, right).steps.joinToString("\\n") { it.title + ": " + it.explanation } +
+                        "\\nالناتج: " + StepByStepMathSolver.solve(left, operator, right).result }
+                        .getOrElse { it.message ?: "تعذر الحل." }
+                }, modifier = Modifier.fillMaxWidth()) { Text("اشرح الحل") }
+                if (mathAnswer.isNotBlank()) Text(mathAnswer, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("مساعد العلوم", fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf("density" to "الكثافة", "speed" to "السرعة", "force" to "القوة", "work" to "الشغل").forEach { (key, label) ->
+                        OutlinedButton(onClick = { scienceType = key }) { Text(label) }
+                    }
+                }
+                OutlinedTextField(scienceA, { scienceA = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الكتلة" else if (scienceType == "speed") "المسافة" else if (scienceType == "force") "الكتلة" else "القوة") })
+                OutlinedTextField(scienceB, { scienceB = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الحجم" else if (scienceType == "speed") "الزمن" else if (scienceType == "force") "التسارع" else "الإزاحة") })
+                Button(onClick = {
+                    scienceAnswer = runCatching {
+                        val answer = OfflineScienceAssistant.calculate(scienceType, scienceA.toDouble(), scienceB.toDouble())
+                        answer.explanation + "\\nالناتج: " + answer.result + " " + answer.unit
+                    }.getOrElse { it.message ?: "تحقق من القيم." }
+                }, modifier = Modifier.fillMaxWidth()) { Text("احسب واشرح") }
+                if (scienceAnswer.isNotBlank()) Text(scienceAnswer, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("تدريب اللغة الإنجليزية", fontWeight = FontWeight.Bold)
+                OutlinedTextField(languagePrompt, { languagePrompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("السؤال") })
+                OutlinedTextField(languageExpected, { languageExpected = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الإجابة المقبولة") })
+                OutlinedTextField(languageInput, { languageInput = it }, modifier = Modifier.fillMaxWidth(), label = { Text("إجابتك") })
+                Button(onClick = {
+                    languageResult = runCatching {
+                        val exercise = LanguageExercise("local-language-practice", languagePrompt, listOf(languageExpected), "قارن إجابتك بالإجابة المقبولة.")
+                        if (OfflineLanguagePractice.grade(exercise, languageInput)) "إجابة صحيحة وفق الإجابة المقبولة." else "ليست مطابقة للإجابة المقبولة. جرّب مرة أخرى."
+                    }.getOrElse { it.message ?: "تعذر التصحيح." }
+                }, modifier = Modifier.fillMaxWidth()) { Text("تحقق من الإجابة") }
+                if (languageResult.isNotBlank()) Text(languageResult, color = MaterialTheme.colorScheme.primary)
+                OutlinedButton(onClick = { speech.speakArabic(languagePrompt) }, modifier = Modifier.fillMaxWidth()) { Text("استمع إلى السؤال بالعربية عبر صوت الجهاز") }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("بطاقات المراجعة المحفوظة", fontWeight = FontWeight.Bold)
+                Text("البطاقات محفوظة محلياً ومفصولة حسب ملف الطالب والمؤسسة. البطاقات القديمة غير المنسوبة إلى طالب لا تظهر هنا.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(cardPrompt, { cardPrompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("وجه البطاقة / السؤال") })
+                OutlinedTextField(cardAnswer, { cardAnswer = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الإجابة") })
+                Button(enabled = policy.isConfigured && cardPrompt.isNotBlank() && cardAnswer.isNotBlank(), onClick = {
+                    scope.launch {
+                        runCatching {
+                            val now = System.currentTimeMillis()
+                            reviewRepository.save(
+                                ReviewCardEntity(
+                                    cardId = UUID.randomUUID().toString(),
+                                    institutionId = policy.contentScope.institutionId,
+                                    subjectId = "student-review",
+                                    prompt = cardPrompt.trim(),
+                                    expectedAnswer = cardAnswer.trim(),
+                                    dueAtEpochMillis = now,
+                                    updatedAtEpochMillis = now,
+                                    studentScopeId = policy.studentScopeId
+                                ), policy
+                            )
+                            cardPrompt = ""
+                            cardAnswer = ""
+                            cardMessage = "حُفظت البطاقة في هذا الملف الدراسي."
+                        }.onFailure { cardMessage = it.message ?: "تعذر حفظ البطاقة." }
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("حفظ بطاقة مراجعة") }
+                if (cardMessage.isNotBlank()) Text(cardMessage, color = MaterialTheme.colorScheme.primary)
+                if (dueCards.isEmpty()) Text("لا توجد بطاقات مستحقة للمراجعة الآن.")
+                dueCards.forEach { card ->
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(card.prompt, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(card.expectedAnswer, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Button(onClick = {
+                                scope.launch {
+                                    runCatching { reviewRepository.grade(card, policy, 5, System.currentTimeMillis()) }
+                                        .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
+                                }
+                            }) { Text("تذكرتها — جدولة المراجعة التالية") }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+}
