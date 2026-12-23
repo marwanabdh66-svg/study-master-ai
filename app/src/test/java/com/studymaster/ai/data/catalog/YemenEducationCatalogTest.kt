@@ -31,7 +31,26 @@ class YemenEducationCatalogTest {
         val adenColleges = YemenEducationCatalog.collegesFor("ye-univ-aden")
         assertTrue(sanaaColleges.any { it.nameAr == "كلية العلوم" })
         assertTrue(adenColleges.any { it.nameAr == "كلية الهندسة" })
-        assertFalse(YemenEducationCatalog.collegesFor("ye-univ-taiz").isNotEmpty())
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-taiz").any { it.nameAr == "كلية العلوم التطبيقية" })
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-ibb").any { it.nameAr == "كلية طب الأسنان" })
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-hadhramout").any { it.nameAr == "كلية الهندسة والبترول" })
+        assertEquals(
+            YemenEducationCatalog.taizOfficialStudentAffairsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-taiz", "كلية العلوم التطبيقية")
+        )
+        assertEquals(
+            YemenEducationCatalog.ibbOfficialUniversitySource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-ibb", "كلية القانون")
+        )
+        assertEquals(
+            YemenEducationCatalog.hadhramoutOfficialUniversitySource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-hadhramout", "كلية التمريض")
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-taiz", "كلية العلوم الإدارية")
+                .containsAll(listOf("قسم المحاسبة", "قسم إدارة الأعمال", "قسم علوم البيانات وتكنولوجيا المعلومات"))
+        )
+        assertTrue(YemenEducationCatalog.collegesFor("unknown-university").isEmpty())
         assertTrue(
             YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
                 .contains("قسم الهندسة المدنية")
