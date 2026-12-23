@@ -48,6 +48,16 @@ data class SchoolBookReference(
     val usageRights: ContentUsageRights = ContentUsageRights.UNKNOWN
 )
 
+data class SchoolCurriculumNotice(
+    val system: SchoolSystem,
+    val grade: String,
+    val subject: String,
+    val semester: String,
+    val noteAr: String,
+    val sourceUrl: String,
+    val sourceDate: String
+)
+
 data class RegionalSchoolSubjectIndex(
     val governorate: String,
     val grade: String,
@@ -66,6 +76,8 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaCurrentSubjectPlan1448 = "https://t.me/yeducation2/8881"
     const val sanaaDevelopedCurricula1448 = "https://t.me/yeducation2/8891"
     const val sanaaCurrentYearLabel = "1448هـ / 2026–2027م"
+    /** Official circular restricting the newly released history books to semester two. */
+    const val sanaaHistorySecondSemesterNotice = "https://t.me/yeducation2/8877"
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
     const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
@@ -151,6 +163,37 @@ object YemenSchoolCurriculumCatalog {
         if (system != SchoolSystem.SANAA) return emptyList()
         val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
         return currentSanaaBookReferences.filter {
+            it.system == system &&
+                YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
+        }
+    }
+
+    /** Official scope notices are kept separate from book links: a circular is not a textbook. */
+    val currentSanaaCurriculumNotices = listOf(
+        SchoolCurriculumNotice(
+            SchoolSystem.SANAA,
+            "السادس الأساسي",
+            "التاريخ",
+            "الفصل الدراسي الثاني",
+            "تعميم رسمي بتاريخ 21 أكتوبر 2026: مقرر التاريخ للصف السادس في الفصل الدراسي الثاني من الكتاب المطوّر الذي صدر حديثاً فقط.",
+            sanaaHistorySecondSemesterNotice,
+            "2026-10-21"
+        ),
+        SchoolCurriculumNotice(
+            SchoolSystem.SANAA,
+            "الأول الثانوي",
+            "التاريخ",
+            "الفصل الدراسي الثاني",
+            "تعميم رسمي بتاريخ 21 أكتوبر 2026: مقرر التاريخ للصف الأول الثانوي في الفصل الدراسي الثاني من الكتاب المطوّر الذي صدر حديثاً فقط.",
+            sanaaHistorySecondSemesterNotice,
+            "2026-10-21"
+        )
+    )
+
+    fun currentNoticesFor(system: SchoolSystem, grade: String): List<SchoolCurriculumNotice> {
+        if (system != SchoolSystem.SANAA) return emptyList()
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return currentSanaaCurriculumNotices.filter {
             it.system == system &&
                 YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
         }
@@ -268,9 +311,20 @@ object YemenSchoolCurriculumCatalog {
 
     fun integrityIssues(): List<String> = buildList {
         if (!sanaaCurrentSubjectPlan1448.startsWith("https://t.me/yeducation2/") ||
-            !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/")) {
+            !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/") ||
+            !sanaaHistorySecondSemesterNotice.startsWith("https://t.me/yeducation2/")) {
             add("sanaa-current-subject-plan-source-mismatch")
         }
+        if (currentSanaaCurriculumNotices.size != 2 ||
+            currentSanaaCurriculumNotices.any {
+                it.system != SchoolSystem.SANAA ||
+                    it.subject != "التاريخ" ||
+                    it.semester != "الفصل الدراسي الثاني" ||
+                    it.sourceUrl != sanaaHistorySecondSemesterNotice ||
+                    it.sourceDate != "2026-10-21"
+            } ||
+            currentSanaaCurriculumNotices.map { it.grade }.distinct().size != 2
+        ) add("sanaa-history-semester-notice-mismatch")
         if (!adenReadiness2026_2027.startsWith("https://moe-ye.net/") ||
             !adenSchoolCalendar2026_2027.startsWith("https://moe-ye.net/") ||
             !adenCurrentExamReadiness2026_2027.startsWith("https://media.aden-gov.net/")) {
