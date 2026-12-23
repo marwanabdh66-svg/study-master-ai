@@ -13,11 +13,13 @@ object StudyAchievementCatalog {
     fun evaluate(
         completedTasks: Int,
         experience: Int,
-        completedSubjects: Int = 0
+        completedSubjects: Int = 0,
+        dailyStreak: Int = 0
     ): List<StudyAchievement> {
         val safeTasks = completedTasks.coerceAtLeast(0)
         val safeExperience = experience.coerceAtLeast(0)
         val safeSubjects = completedSubjects.coerceAtLeast(0)
+        val safeStreak = dailyStreak.coerceAtLeast(0)
         return listOf(
             taskAchievement("first_task", "أول إنجاز", "أكمل أول مهمة دراسية", 1, safeTasks),
             taskAchievement("five_tasks", "همة متواصلة", "أكمل خمس مهام دراسية", 5, safeTasks),
@@ -30,7 +32,10 @@ object StudyAchievementCatalog {
             xpAchievement("xp_30", "بداية النمو", "اجمع 30 نقطة خبرة", 30, safeExperience),
             xpAchievement("xp_100", "باحث نشيط", "اجمع 100 نقطة خبرة", 100, safeExperience),
             xpAchievement("xp_250", "قمة الاجتهاد", "اجمع 250 نقطة خبرة", 250, safeExperience),
-            xpAchievement("xp_500", "نجم التعلم", "اجمع 500 نقطة خبرة", 500, safeExperience)
+            xpAchievement("xp_500", "نجم التعلم", "اجمع 500 نقطة خبرة", 500, safeExperience),
+            taskAchievement("streak_3", "ثلاثة أيام من الالتزام", "حافظ على مكافأة التعلم ثلاثة أيام متتالية", 3, safeStreak),
+            taskAchievement("streak_7", "أسبوع من الاجتهاد", "حافظ على مكافأة التعلم سبعة أيام متتالية", 7, safeStreak),
+            taskAchievement("streak_30", "شهر من المثابرة", "حافظ على مكافأة التعلم ثلاثين يوماً متتالياً", 30, safeStreak)
         )
     }
 
