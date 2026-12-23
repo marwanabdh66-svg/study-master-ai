@@ -46,6 +46,8 @@ import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
+import com.studymaster.ai.learning.CompanionDialogue
+import com.studymaster.ai.learning.CompanionDialogueTopic
 import com.studymaster.ai.learning.StudyAchievementCatalog
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
@@ -265,6 +267,7 @@ private fun HomeScreen(
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
+    var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
     val companionGreetings = listOf(
         "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
         "كل خطوة صغيرة تقربك من هدفك.",
@@ -333,6 +336,59 @@ private fun HomeScreen(
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
                 Text("اضغط على الرفيق لتظهر لك رسالة تشجيع جديدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                Text("تحدث مع رفيقك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        CompanionDialogueTopic.MOTIVATION to "شجّعني",
+                        CompanionDialogueTopic.FOCUS to "ساعدني أركز"
+                    ).forEach { (topic, label) ->
+                        OutlinedButton(
+                            onClick = { dialogueTopic = topic },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        CompanionDialogueTopic.STUDY_PLAN to "خطة مذاكرة",
+                        CompanionDialogueTopic.CELEBRATION to "احتفل بإنجازي"
+                    ).forEach { (topic, label) ->
+                        OutlinedButton(
+                            onClick = { dialogueTopic = topic },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
+                    }
+                }
+                dialogueTopic?.let { topic ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                CompanionDialogue.reply(
+                                    topic = topic,
+                                    studentName = profile.studentName,
+                                    completedTasks = tasks.count { it.isCompleted },
+                                    dailyStreak = dailyStreak
+                                ),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            )
+                            TextButton(onClick = { dialogueTopic = null }) { Text("إغلاق") }
+                        }
+                    }
+                }
                 Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
