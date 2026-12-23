@@ -1,5 +1,19 @@
 package com.studymaster.ai.learning
 
+data class QuizQuestionScope(
+    val institutionId: String,
+    val schoolSystem: String?,
+    val gradeOrLevel: String,
+    val college: String?,
+    val department: String?,
+    val program: String?,
+    val semester: String,
+    val academicYear: String
+) {
+    fun isValid(): Boolean = institutionId.isNotBlank() && gradeOrLevel.isNotBlank() &&
+        semester.isNotBlank() && academicYear.isNotBlank()
+}
+
 data class QuizQuestion(
     val id: String,
     val institutionId: String,
@@ -8,7 +22,8 @@ data class QuizQuestion(
     val options: List<String>,
     val correctOptionIndex: Int,
     val explanation: String = "",
-    val difficulty: Int = 1
+    val difficulty: Int = 1,
+    val academicScope: QuizQuestionScope? = null
 ) {
     fun isValid(): Boolean =
         id.isNotBlank() && institutionId.isNotBlank() && subjectId.isNotBlank() &&
