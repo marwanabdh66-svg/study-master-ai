@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -127,6 +127,19 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("UPDATE study_records SET collegeName = '' WHERE collegeName IS NULL")
+                database.execSQL("UPDATE study_records SET departmentName = '' WHERE departmentName IS NULL")
+                database.execSQL("UPDATE study_records SET programName = '' WHERE programName IS NULL")
+                database.execSQL("DROP INDEX IF EXISTS index_study_records_institutionId_courseCode_academicYear_levelName_semesterName")
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_study_records_institutionId_collegeName_departmentName_programName_courseCode_academicYear_levelName_semesterName " +
+                        "ON study_records(institutionId, collegeName, departmentName, programName, courseCode, academicYear, levelName, semesterName)"
+                )
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -135,7 +148,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
             }
     }
 }
