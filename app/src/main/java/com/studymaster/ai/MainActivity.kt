@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
+import com.studymaster.ai.data.catalog.AcademicCourseCatalog
 import com.studymaster.ai.data.catalog.YemenSchoolCurriculumCatalog
 import com.studymaster.ai.data.catalog.InstitutionType
 import com.studymaster.ai.data.catalog.SchoolSystem
@@ -759,6 +760,27 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
+        val officialPlanCourses = AcademicCourseCatalog.coursesFor(
+            profile.institutionId, profile.college, profile.department, profile.program,
+            profile.level, profile.semester
+        )
+        if (officialPlanCourses.isNotEmpty()) {
+            StudySectionTitle("مقررات خطتك الدراسية")
+            InfoCard("خطة موثقة من الجامعة", "هذه المقررات مرتبطة بمؤسستك وكليتك وقسمك وتخصصك ومستواك وفصلك المحدد. راجع الجامعة للتأكد من آخر تحديث للخطة.")
+            officialPlanCourses.forEach { course ->
+                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(course.courseNameAr, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Text(course.courseCode + " • " + course.creditHours.toString() + " ساعات معتمدة",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                    }
+                }
+            }
+            TextButton(onClick = { LocalUriHandler.current.openUri(AcademicCourseCatalog.hadhramoutBusinessAdministrationSource) }) {
+                Text("فتح الخطة الأصلية من جامعة حضرموت")
+            }
+        }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
             Text("عدد المقررات المسجلة: " + records.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
