@@ -74,6 +74,21 @@ class BookLabCoveragePolicyTest {
     }
 
     @Test
+    fun rejectsDuplicateBookObjectIdentifiers() {
+        val item = objectItem()
+        val binding = BookLabBinding(
+            item.objectId, "physics-ohm", setOf(BookLabInteractionMode.ADJUST_PARAMETERS),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        val results = BookLabCoveragePolicy.audit(
+            listOf(item, item.copy(pageId = "page-13")),
+            listOf(binding),
+            UniversalLabCatalog.experiments
+        )
+        assertTrue(results.all { it.state == BookLabCoverageState.DUPLICATE_OBJECT_ID })
+    }
+
+    @Test
     fun rejectsUnsafeOrUnverifiableBookObjectReferences() {
         val invalid = objectItem().copy(sourceReference = "http://example.edu/book")
         assertEquals(
