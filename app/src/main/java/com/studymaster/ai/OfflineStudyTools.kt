@@ -31,6 +31,11 @@ import com.studymaster.ai.data.local.ReviewCardEntity
 import com.studymaster.ai.data.local.ReviewCardRepository
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyMasterDatabase
+import com.studymaster.ai.data.local.StudyTaskEntity
+import com.studymaster.ai.learning.StudyTask
+import com.studymaster.ai.learning.StudyProgressAnalytics
+import com.studymaster.ai.learning.WeeklyStudySlot
+import com.studymaster.ai.learning.WeeklyStudySchedulePolicy
 import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.OfflineScienceAssistant
 import com.studymaster.ai.learning.OfflineLanguagePractice
@@ -83,6 +88,10 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var cardPrompt by remember { mutableStateOf("") }
     var cardAnswer by remember { mutableStateOf("") }
     var cardMessage by remember { mutableStateOf("") }
+    var scheduleDay by remember { mutableStateOf("1") }
+    var scheduleStart by remember { mutableStateOf("480") }
+    var scheduleDuration by remember { mutableStateOf("45") }
+    var scheduleMessage by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -206,6 +215,39 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 }
             }
         }
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("الجدول الأسبوعي — فحص التعارض", fontWeight = FontWeight.Bold)
+                OutlinedTextField(scheduleDay, { scheduleDay = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم من 1 إلى 7") })
+                OutlinedTextField(scheduleStart, { scheduleStart = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية الفترة بالدقائق من منتصف الليل") })
+                OutlinedTextField(scheduleDuration, { scheduleDuration = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مدة الفترة بالدقائق") })
+                Button(onClick = {
+                    scheduleMessage = runCatching {
+                        val slot = WeeklyStudySlot(scheduleDay.toInt(), scheduleStart.toInt(), scheduleDuration.toInt(), "local-slot")
+                        if (WeeklyStudySchedulePolicy.validate(listOf(slot))) "الفترة صحيحة ولا تتجاوز حدود اليوم. أضف بقية الفترات للتحقق من التعارض بينها." else "الفترة غير صالحة أو تتجاوز نهاية اليوم."
+                    }.getOrElse { "أدخل أرقاماً صحيحة." }
+                }, modifier = Modifier.fillMaxWidth()) { Text("تحقق من الفترة") }
+                if (scheduleMessage.isNotBlank()) Text(scheduleMessage, color = MaterialTheme.colorScheme.primary)
+            }
+        }
         Spacer(Modifier.height(4.dp))
+    }
+}
+
+@Composable
+internal fun StudyProgressCard(tasks: List<StudyTaskEntity>) {
+    val summary = runCatching {
+        StudyProgressAnalytics.summarize(tasks.map {
+            StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted)
+        })
+    }.getOrNull()
+    if (summary != null) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("تحليل تقدمك الدراسي", fontWeight = FontWeight.Bold)
+                Text("المهام: ${summary.completedTasks} من ${summary.totalTasks} مكتملة — ${summary.completionPercentage}%")
+                Text("المتبقي: ${summary.pendingTasks} • الدقائق المنجزة: ${summary.completedMinutes} من ${summary.plannedMinutes}")
+            }
+        }
     }
 }
