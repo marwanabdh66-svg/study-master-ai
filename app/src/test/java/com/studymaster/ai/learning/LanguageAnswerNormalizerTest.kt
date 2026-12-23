@@ -13,6 +13,10 @@ class LanguageAnswerNormalizerTest {
         assertTrue(LanguageAnswerNormalizer.matches("good   morning", listOf("good morning")))
     }
 
+    @Test fun ignoresArabicDiacriticsAndTatweel() {
+        assertTrue(LanguageAnswerNormalizer.matches("مُـدَرِّس", listOf("مدرس")))
+    }
+
     @Test fun rejectsBlankAnswers() {
         assertFalse(LanguageAnswerNormalizer.matches(" !!! ", listOf("hello")))
     }
