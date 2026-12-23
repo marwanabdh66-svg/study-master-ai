@@ -513,8 +513,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             } else {
                 ProfileField("القسم", department) { department = it }
             }
-            ProfileField("التخصص", program) { program = it }
-            ProfileChoiceField("المستوى الدراسي", level, (1..8).map { "المستوى $it" }) { level = it }
+            val programOptions = YemenEducationCatalog.programsFor(institutionId, college, department)
+            if (programOptions.isNotEmpty()) {
+                ProfileChoiceField("التخصص", program, programOptions) { program = it }
+            } else {
+                ProfileField("التخصص", program) { program = it }
+            }
+            ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.universityLevels) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
