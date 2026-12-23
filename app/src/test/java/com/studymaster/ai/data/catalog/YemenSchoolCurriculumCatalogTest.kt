@@ -265,4 +265,24 @@ class YemenSchoolCurriculumCatalogTest {
         )
     }
 
+
+    @Test
+    fun adenPrintingEvidenceDoesNotPromoteHistoricalCurriculumToCurrent() {
+        assertEquals(
+            "https://moe-ye.net/34787",
+            YemenSchoolCurriculumCatalog.adenBookPrintingAnnouncement2026
+        )
+        val aden = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)
+        assertEquals("2023-2024", aden?.academicYear)
+        assertEquals(
+            CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
+            aden?.verification
+        )
+        assertTrue(
+            YemenSchoolCurriculumCatalog.subjectsFor(
+                SchoolSystem.ADEN, "الأول الأساسي"
+            ).isEmpty()
+        )
+    }
+
 }
