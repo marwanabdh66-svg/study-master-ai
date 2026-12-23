@@ -647,7 +647,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     validationMessage = when (formStep) {
                         0 -> when {
                             name.isBlank() -> "أدخل اسم الطالب."
-                            age.toIntOrNull() !in 3..100 -> "أدخل عمراً صحيحاً بين 3 و100."
+                            age.toIntOrNull()?.let { it in 3..100 } != true -> "أدخل عمراً صحيحاً بين 3 و100."
                             track !in listOf("مدرسي", "جامعي", "معهد") -> "اختر نوع التعليم."
                             else -> ""
                         }
