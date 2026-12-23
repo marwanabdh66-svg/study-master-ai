@@ -1283,7 +1283,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalHigherEducationId(it)
                 }
             }
-            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. المؤسسة غير المدرجة تحصل على معرف محلي مؤقت، ولا يعني ذلك التحقق من ترخيصها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            Text(
+                YemenEducationCatalog.institutionVerificationMessageAr(institutionId)
+                    ?: "الدليل مرجعي أولي، والمؤسسة غير المدرجة تحصل على معرف محلي مؤقت لا يثبت الترخيص.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+            )
+            val institutionSource = YemenEducationCatalog.institutionSourceFor(institutionId)
+            if (institutionSource != null) {
+                TextButton(onClick = { curriculumUriHandler.openUri(institutionSource) }) {
+                    Text("فتح مصدر إدراج المؤسسة")
+                }
+            }
             val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
             if (collegeOptions.isNotEmpty()) {
                 ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
