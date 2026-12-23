@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 
@@ -23,5 +24,6 @@ data class ReviewCardEntity(
     val dueAtEpochMillis: Long = 0L,
     val lastReviewedAtEpochMillis: Long? = null,
     val updatedAtEpochMillis: Long,
+    @ColumnInfo(defaultValue = "''")
     val studentScopeId: String = ""
 )
