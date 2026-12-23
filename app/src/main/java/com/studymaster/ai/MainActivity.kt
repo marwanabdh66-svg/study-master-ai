@@ -765,16 +765,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             profile.institutionId, profile.college, profile.department, profile.program,
             profile.level, profile.semester
         )
+        val visiblePlanCourses = officialPlanCourses.filter {
+            it.courseNameAr.contains(query, ignoreCase = true) ||
+                it.courseCode.contains(query, ignoreCase = true)
+        }
         if (officialPlanCourses.isNotEmpty()) {
             StudySectionTitle("مقررات خطتك الدراسية")
+            Text("المقررات المنشورة لهذا الفصل: " + officialPlanCourses.size.toString(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             InfoCard("خطة موثقة من الجامعة", "هذه المقررات مرتبطة بمؤسستك وكليتك وقسمك وتخصصك ومستواك وفصلك المحدد. راجع الجامعة للتأكد من آخر تحديث للخطة.")
-            officialPlanCourses.forEach { course ->
+            if (visiblePlanCourses.isEmpty()) {
+                InfoCard("لا توجد نتيجة مطابقة", "جرّب البحث باسم مقرر آخر أو برمزه.")
+            }
+            visiblePlanCourses.forEach { course ->
                 Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(course.courseNameAr, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                         Text(course.courseCode + " • " + course.creditHours.toString() + " ساعات معتمدة",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                        Text(course.sourceLabel, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                     }
                 }
             }
@@ -786,7 +798,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
             Text("عدد المقررات المسجلة: " + records.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             if (visibleRecords.isEmpty()) {
-                InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
+                InfoCard(
+                    if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
+                    if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
+                )
             } else {
                 visibleRecords.forEach { record ->
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
