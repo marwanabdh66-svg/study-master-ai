@@ -162,16 +162,9 @@ class StudentPreferences(private val context: Context) {
         require(taskId.isNotBlank()) { "taskId is required" }
         require(studentId.isNotBlank()) { "studentId is required" }
         require(points > 0) { "points must be positive" }
-        val experienceKey = scopedKey("companion_experience", studentId)
-        val claimedKey = scopedKey("companion_task_reward_" + scopeToken(taskId), studentId)
         var awarded = false
         context.studentDataStore.edit { p ->
-            if (p[claimedKey] != "claimed") {
-                val current = p[experienceKey]?.toIntOrNull() ?: 0
-                p[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
-                p[claimedKey] = "claimed"
-                awarded = true
-            }
+            awarded = applyTaskCompanionReward(p, taskId, studentId, points)
         }
         return awarded
     }
