@@ -67,6 +67,7 @@ object YemenSchoolCurriculumCatalog {
     const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
     const val adenBookPrintingAnnouncement2026 = "https://moe-ye.net/34787"
+    const val adenReadiness2026_2027 = "https://moe-ye.net/37121"
 
     private val grades = YemenEducationCatalog.schoolGrades
     private val sanaaGradeAnnouncements = listOf(
