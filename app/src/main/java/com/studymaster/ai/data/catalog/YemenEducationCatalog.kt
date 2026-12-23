@@ -57,6 +57,10 @@ object YemenEducationCatalog {
     const val adenDhalaaDepartmentsSource = "https://www.aden-univ.net/pag/28"
     const val sanaaScienceDepartmentsSource = "https://su.edu.ye/coss/ar/"
     const val sanaaArtsDepartmentsSource = "https://su.edu.ye/fah/ar/"
+    const val taizOfficialStudentAffairsSource = "https://taiz.edu.ye/studentaffairs"
+    const val ibbOfficialUniversitySource = "https://www.ibbuniv.edu.ye/"
+    const val hadhramoutOfficialUniversitySource = "https://hu.edu.ye/"
+    const val ministryPublicUniversitiesDirectorySource = "https://www.moheye.net/public-universities/"
     const val instituteHistoricalSource = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"
 
     val governorates = listOf(
@@ -98,10 +102,10 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-dar-al-salam", "جامعة دار السلام الدولية للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-emirates", "الجامعة الإماراتية الدولية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-future", "جامعة المستقبل", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-hadhramout", "جامعة حضرموت", InstitutionType.UNIVERSITY, "حضرموت"),
+        InstitutionOption("ye-univ-hadhramout", "جامعة حضرموت", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = hadhramoutOfficialUniversitySource),
         InstitutionOption("ye-univ-hajjah", "جامعة حجة", InstitutionType.UNIVERSITY, "حجة"),
         InstitutionOption("ye-univ-hodeidah", "جامعة الحديدة", InstitutionType.UNIVERSITY, "الحديدة"),
-        InstitutionOption("ye-univ-ibb", "جامعة إب", InstitutionType.UNIVERSITY, "إب"),
+        InstitutionOption("ye-univ-ibb", "جامعة إب", InstitutionType.UNIVERSITY, "إب", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ibbOfficialUniversitySource),
         InstitutionOption("ye-univ-ibn-khaldoun", "جامعة ابن خلدون", InstitutionType.UNIVERSITY, "عدن"),
         InstitutionOption("ye-univ-twintech", "الجامعة الدولية للتكنولوجيا (توأم تك)", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-iqraa", "جامعة اقرأ للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
@@ -112,7 +116,7 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-queen-arwa", "جامعة الملكة أروى", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-saba", "جامعة سبأ", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-sanaa", "جامعة صنعاء", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-taiz", "جامعة تعز", InstitutionType.UNIVERSITY, "تعز"),
+        InstitutionOption("ye-univ-taiz", "جامعة تعز", InstitutionType.UNIVERSITY, "تعز", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = taizOfficialStudentAffairsSource),
         InstitutionOption("ye-univ-thamar", "جامعة ذمار", InstitutionType.UNIVERSITY, "ذمار"),
         InstitutionOption("ye-univ-union-science-tech", "جامعة الاتحاد للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-aden", "جامعة عدن", InstitutionType.UNIVERSITY, "عدن"),
@@ -275,6 +279,48 @@ object YemenEducationCatalog {
             CollegeOption("كلية التربية الرياضية والتغذية العلاجية"),
             CollegeOption("كلية العلوم الاجتماعية والإنسانية - التعليم عن بعد"),
             CollegeOption("كلية الإعلام")
+        ),
+        "ye-univ-taiz" to listOf(
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية السعيد للهندسة وتقنية المعلومات"),
+            CollegeOption("كلية العلوم الإدارية", listOf(
+                "قسم المحاسبة", "قسم إدارة الأعمال", "قسم العلوم المالية والمصرفية",
+                "قسم التسويق", "قسم علوم البيانات وتكنولوجيا المعلومات"
+            )),
+            CollegeOption("كلية العلوم التطبيقية", listOf(
+                "قسم الأمن السيبراني", "قسم الذكاء الاصطناعي", "قسم علوم الحاسوب"
+            )),
+            CollegeOption("كلية الآداب", listOf(
+                "قسم الجرافيكس", "قسم اللغة الإنجليزية وآدابها", "قسم الإعلام وعلوم الاتصال"
+            )),
+            CollegeOption("كلية التربية"),
+            CollegeOption("كلية اللغات والترجمة"),
+            CollegeOption("كلية الحقوق")
+        ),
+        "ye-univ-ibb" to listOf(
+            CollegeOption("كلية القانون"),
+            CollegeOption("كلية التربية"),
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية العلوم الإدارية"),
+            CollegeOption("كلية الحاسبات والعلوم التطبيقية"),
+            CollegeOption("كلية الآداب"),
+            CollegeOption("كلية الزراعة وعلوم الأغذية")
+        ),
+        "ye-univ-hadhramout" to listOf(
+            CollegeOption("كلية الآداب"),
+            CollegeOption("كلية القانون"),
+            CollegeOption("كلية البنات"),
+            CollegeOption("كلية التربية - المكلا"),
+            CollegeOption("كلية التربية - سقطرى"),
+            CollegeOption("كلية التعليم المفتوح"),
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية الهندسة والبترول"),
+            CollegeOption("كلية العلوم الإدارية"),
+            CollegeOption("كلية العلوم"),
+            CollegeOption("كلية العلوم البيئية والأحياء البحرية"),
+            CollegeOption("كلية الحاسبات وتقنية المعلومات"),
+            CollegeOption("كلية التمريض")
         )
     )
 
@@ -301,6 +347,9 @@ object YemenEducationCatalog {
                 "كلية الآداب والعلوم الإنسانية" -> sanaaArtsDepartmentsSource
                 else -> sanaaAcademicDirectorySource
             }
+            "ye-univ-taiz" -> taizOfficialStudentAffairsSource
+            "ye-univ-ibb" -> ibbOfficialUniversitySource
+            "ye-univ-hadhramout" -> hadhramoutOfficialUniversitySource
             else -> null
         }
     }
