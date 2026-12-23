@@ -8,11 +8,12 @@ import org.junit.Test
 class YemenEducationCatalogTest {
     @Test
     fun higherEducationCandidateIdsAreUniqueAndNotMarkedAccredited() {
-        val entries = YemenEducationCatalog.higherEducationOptions()
+        val entries = YemenEducationCatalog.higherEducationOptions().filter {
+            it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource
+        }
         assertEquals(45, entries.size)
         assertEquals(entries.size, entries.map { it.id }.distinct().size)
         assertTrue(entries.all { it.verificationStatus == "NEEDS_MINISTRY_VERIFICATION" })
-        assertTrue(entries.all { it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource })
     }
 
     @Test
@@ -124,6 +125,20 @@ class YemenEducationCatalogTest {
         assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("غير معروفة", SchoolSystem.SANAA, "مدرسة") }.isFailure)
         assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.OTHER, "مدرسة") }.isFailure)
         assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, " ") }.isFailure)
+    }
+
+    @Test
+    fun ministryDirectoryEntriesKeepTheirSourceAndProvisionalVerificationStatus() {
+        val ministryEntries = YemenEducationCatalog.higherEducationOptions().filter {
+            it.verificationStatus == "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(ministryEntries.size >= 20)
+        assertTrue(ministryEntries.all {
+            it.sourceUrl == YemenEducationCatalog.ministryPublicUniversitiesSource ||
+                it.sourceUrl == YemenEducationCatalog.ministryPrivateUniversitiesSource
+        })
+        assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
+        assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
     }
 
 }
