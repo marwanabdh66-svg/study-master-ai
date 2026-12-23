@@ -31,6 +31,6 @@ data class StudyRecord(
     val verificationStatus: String = "NEEDS_VERIFICATION",
     val usageRights: String = "UNKNOWN",
     val isDownloaded: Boolean = false,
-    val downloadId: Long? = null,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val downloadId: Long? = null
 )
