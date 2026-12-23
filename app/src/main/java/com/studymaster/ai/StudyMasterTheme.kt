@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val StudyNavy = Color(0xFF101B35)
@@ -57,11 +58,11 @@ private val StudyTypography = Typography(
 )
 
 private val StudyShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.sp),
-    small = RoundedCornerShape(14.sp),
-    medium = RoundedCornerShape(20.sp),
-    large = RoundedCornerShape(26.sp),
-    extraLarge = RoundedCornerShape(32.sp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable
