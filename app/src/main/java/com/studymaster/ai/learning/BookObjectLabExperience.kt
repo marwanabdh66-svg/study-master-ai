@@ -13,19 +13,20 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun BookObjectLabExperience(
     item: BookLearningObject,
-    binding: BookLabBinding,
+    binding: BookLabBinding? = null,
     modifier: Modifier = Modifier
 ) {
-    val coverage = BookLabCoveragePolicy.audit(
+    val resolvedBinding = binding ?: BookLabBindingResolver.resolve(item)
+    val coverage = resolvedBinding?.let { selectedBinding -> BookLabCoveragePolicy.audit(
         objects = listOf(item),
-        bindings = listOf(binding),
+        bindings = listOf(selectedBinding),
         experiments = UniversalLabCatalog.experiments
-    ).singleOrNull()
+    ).singleOrNull() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(item.displayName, style = MaterialTheme.typography.titleMedium)
         if (coverage != null && BookLabCoveragePolicy.isPublishable(coverage)) {
             UniversalLabWorkbench(
-                experimentId = binding.experimentId,
+                experimentId = resolvedBinding!!.experimentId,
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
