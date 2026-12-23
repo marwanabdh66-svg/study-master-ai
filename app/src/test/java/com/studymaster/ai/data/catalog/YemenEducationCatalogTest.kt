@@ -36,6 +36,31 @@ class YemenEducationCatalogTest {
             YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
                 .contains("قسم الهندسة المدنية")
         )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
+                .contains("قسم الهندسة البحرية")
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية العلوم")
+                .containsAll(listOf("قسم علوم الحياة", "قسم الكيمياء", "قسم الفيزياء", "قسم الرياضيات"))
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الآداب")
+                .contains("قسم الدراسات الإسلامية وعلوم القرآن")
+        )
+        assertEquals(
+            YemenEducationCatalog.adenScienceDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-aden", "كلية العلوم")
+        )
+        assertEquals(
+            YemenEducationCatalog.adenArtsDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-aden", "كلية الآداب")
+        )
+        assertEquals(
+            YemenEducationCatalog.sanaaScienceDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-sanaa", "كلية العلوم")
+        )
+        assertTrue(YemenEducationCatalog.collegeSourceFor("ye-univ-taiz", "كلية غير موجودة") == null)
     }
 
     @Test
