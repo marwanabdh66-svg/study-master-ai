@@ -86,8 +86,8 @@ class MainActivity : ComponentActivity() {
                         speechController = speechController,
                         taskRepository = taskRepository,
                         quizAttemptRepository = quizAttemptRepository,
-                        onSaveTask = { task -> lifecycleScope.launch { taskRepository.save(task) } },
-                        onCompleteTask = { taskId, studentScopeId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, studentScopeId, true, System.currentTimeMillis()) } },
+                        onSaveTask = { task, policy -> lifecycleScope.launch { taskRepository.save(task, policy) } },
+                        onCompleteTask = { taskId, policy -> lifecycleScope.launch { taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis()) } },
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
                             resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(profile).studentScopeId)
@@ -115,8 +115,8 @@ private fun StudyMasterApp(
     speechController: ArabicSpeechController,
     taskRepository: StudyTaskRepository,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
-    onSaveTask: (StudyTaskEntity) -> Unit,
-    onCompleteTask: (String, String) -> Unit,
+    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
+    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: (String) -> Unit
 ) {
@@ -156,7 +156,7 @@ private fun StudyMasterApp(
             if (!experiencePolicy.isConfigured) {
                 ProfileScreen(profile, onSaveProfile)
             } else when (selectedDestination) {
-                0 -> HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                0 -> HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
@@ -170,14 +170,15 @@ private fun StudyMasterApp(
 @Composable
 private fun HomeScreen(
     profile: StudentStudyProfile,
-    studentScopeId: String,
+    policy: StudentExperiencePolicy,
     taskRepository: StudyTaskRepository,
-    onSaveTask: (StudyTaskEntity) -> Unit,
-    onCompleteTask: (String, String) -> Unit,
+    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
+    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onGainExperience: (String) -> Unit,
     onOpenProfile: () -> Unit
 ) {
-    val tasks by taskRepository.observeAll(studentScopeId).collectAsState(initial = emptyList())
+    val studentScopeId = policy.studentScopeId
+    val tasks by taskRepository.observeAll(policy).collectAsState(initial = emptyList())
     var taskTitle by remember { mutableStateOf("") }
     var taskSubject by remember { mutableStateOf("") }
     var taskMinutes by remember { mutableStateOf("30") }
@@ -229,7 +230,7 @@ private fun HomeScreen(
         Button(onClick = {
             val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
             if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
-                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId))
+                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId), policy)
                 taskTitle = ""
             }
         }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
@@ -241,7 +242,7 @@ private fun HomeScreen(
             tasks.forEach { task ->
                 InfoCard(task.title + " • " + task.subjectName,
                     task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId, studentScopeId) }) { Text("تحديد كمكتملة") }
+                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
             }
             Button(onClick = {
                 val plan = StudyPlanner.plan(
