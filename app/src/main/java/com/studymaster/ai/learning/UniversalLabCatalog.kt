@@ -104,6 +104,8 @@ object UniversalLabCatalog {
         spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
         spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
         spec("earth-rainfall", LabDomain.EARTH_SCIENCE, "مختبر علوم الأرض", "قارن كميات افتراضية لفهم التغيرات البيئية.", "محطة رصد افتراضية", "كمية الهطول", 0f, 500f, 80f, "ملم", "مساحة القياس", 1f, 100f, 10f, "م²", LabCalculation.DIVIDE, "معدل الهطول النسبي = الكمية ÷ مساحة القياس", "بيانات محاكاة وليست قياسات طقس حية.")
+,
+        spec("general-scientific-method", LabDomain.GENERAL_SCIENCE, "مختبر المنهج العلمي", "غيّر متغيرين افتراضيين ولاحظ أثرهما على النتيجة قبل صياغة الفرضية.", "تجربة علمية افتراضية", "المتغير الأول", 0f, 100f, 40f, "وحدة", "معامل التأثير", 0f, 100f, 50f, "%", LabCalculation.PERCENT, "الأثر النسبي = المتغير الأول × معامل التأثير ÷ 100", "بيانات محاكاة تعليمية.")
     )
 
     fun forDomain(domain: LabDomain): List<LabExperimentSpec> = experiments.filter { it.domain == domain }
@@ -111,14 +113,14 @@ object UniversalLabCatalog {
     fun resolveDomain(subjectOrTopic: String): LabDomain {
         val value = subjectOrTopic.lowercase()
         return when {
-            listOf("رياض", "math", "هندسة تحليلية").any(value::contains) -> LabDomain.MATHEMATICS
-            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any(value::contains) -> LabDomain.PHYSICS
-            listOf("كيمياء", "chem", "تفاعل", "ذرة").any(value::contains) -> LabDomain.CHEMISTRY
-            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any(value::contains) -> LabDomain.BIOLOGY
-            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any(value::contains) -> LabDomain.MEDICINE
-            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any(value::contains) -> LabDomain.ENGINEERING
-            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any(value::contains) -> LabDomain.CYBERSECURITY
-            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any(value::contains) -> LabDomain.EARTH_SCIENCE
+            listOf("رياض", "math", "هندسة تحليلية").any { keyword -> value.contains(keyword) } -> LabDomain.MATHEMATICS
+            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any { keyword -> value.contains(keyword) } -> LabDomain.PHYSICS
+            listOf("كيمياء", "chem", "تفاعل", "ذرة").any { keyword -> value.contains(keyword) } -> LabDomain.CHEMISTRY
+            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any { keyword -> value.contains(keyword) } -> LabDomain.BIOLOGY
+            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any { keyword -> value.contains(keyword) } -> LabDomain.MEDICINE
+            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
+            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any { keyword -> value.contains(keyword) } -> LabDomain.CYBERSECURITY
+            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any { keyword -> value.contains(keyword) } -> LabDomain.EARTH_SCIENCE
             else -> LabDomain.GENERAL_SCIENCE
         }
     }
