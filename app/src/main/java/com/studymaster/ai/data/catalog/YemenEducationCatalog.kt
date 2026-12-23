@@ -76,7 +76,7 @@ object YemenEducationCatalog {
     fun schoolScopeId(region: String, system: SchoolSystem): String {
         require(region in governorates) { "unknown Yemen governorate" }
         require(system != SchoolSystem.OTHER) { "choose a recognized school system" }
-        val systemKey = if (system == SchoolSystem.SANAA) "sanaa" else "aden"
+        val systemKey = if (system == SchoolSystem.SANAA) "صنعاء" else "عدن"
         val regionKey = region.trim().lowercase()
             .replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
             .trim('-')
