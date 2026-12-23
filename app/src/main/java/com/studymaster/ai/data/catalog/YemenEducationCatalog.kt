@@ -46,6 +46,7 @@ object YemenEducationCatalog {
     const val ministryPrivateUniversitiesSource = "https://moheye.net/private-universities/"
     const val ministryCommunityCollegesSource = "https://www.moheye.net/community-colleges/"
     const val technicalInstituteDirectorySource = "https://www.tanseek.net/gateig.php"
+    const val educationWatchSchoolDirectorySource = "https://www.education-watch.org/institutions/1?language=en"
     const val sanaaAcademicDirectorySource = "https://su.edu.ye/wp-content/uploads/2025/11/YearlyReport2025-1.pdf"
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
     const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
@@ -128,6 +129,14 @@ object YemenEducationCatalog {
         InstitutionOption("ye-institute-abdulnaser-commercial", "معهد عبد الناصر التقني التجاري", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
         InstitutionOption("ye-institute-yemen-turkish-artisan", "المعهد اليمني التركي للحرف", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
         InstitutionOption("ye-institute-women-training", "المعهد التقني لتدريب وتأهيل المرأة", InstitutionType.INSTITUTE, "أمانة العاصمة", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
+        // Small third-party school-directory sample; entries require direct school confirmation.
+        InstitutionOption("ye-school-al-amjad-national", "مدارس الأمجاد الأهلية", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-aljeel-aljadeed", "مدرسة الجيل الجديد", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-amsha-girls", "مدرسة أمشة للبنات للتعليم الأساسي", InstitutionType.SCHOOL, "أبين", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-mohammed-altaheef", "مدرسة محمد محمد الطهيف", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-omar-abdulaziz-aby", "مدرسة عمر بن عبدالعزيز الثانوية", InstitutionType.SCHOOL, "أبين", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-saleh-alaraj", "مدرسة صالح الأعرج", InstitutionType.SCHOOL, "صنعاء", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
+        InstitutionOption("ye-school-education-is-right", "مدرسة التعليم حق للجميع", InstitutionType.SCHOOL, "أمانة العاصمة", verificationStatus = "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION", sourceUrl = educationWatchSchoolDirectorySource),
         // Government technical institutes listed in the electronic admission portal.
         InstitutionOption("ye-institute-houban-industrial", "المعهد التقني الصناعي - الحوبان", InstitutionType.INSTITUTE, "تعز", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
         InstitutionOption("ye-institute-dhamar-industrial", "المعهد التقني الصناعي - ذمار", InstitutionType.INSTITUTE, "ذمار", verificationStatus = "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = technicalInstituteDirectorySource),
@@ -411,6 +420,9 @@ object YemenEducationCatalog {
                     "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION"
                 )
             }) add("institute-verification-status-mismatch")
+        if (institutions.filter { it.type == InstitutionType.SCHOOL }.any {
+                it.verificationStatus != "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION"
+            }) add("school-verification-status-mismatch")
     }
 
     /** Arabic search normalization: diacritics, tatweel, alef variants and spacing. */
