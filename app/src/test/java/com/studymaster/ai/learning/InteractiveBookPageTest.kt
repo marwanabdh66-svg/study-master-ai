@@ -21,7 +21,7 @@ class InteractiveBookPageTest {
         assertEquals(0, session.currentPageIndex)
         session = session.nextPage().nextPage().nextPage()
         assertEquals(2, session.currentPageIndex)
-        session = session.zoomIn().zoomIn().zoomIn().zoomIn().zoomIn()
+        session = session.zoomIn().zoomIn().zoomIn().zoomIn().zoomIn().zoomIn().zoomIn().zoomIn().zoomIn()
         assertEquals(InteractiveBookSession.MAX_ZOOM, session.zoom)
         assertTrue(session.isValid())
     }
