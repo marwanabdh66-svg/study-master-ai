@@ -130,6 +130,15 @@ class YemenSchoolCurriculumCatalogTest {
         )
         assertFalse(
             YemenSchoolCurriculumCatalog.isResourceAllowed(
+                SchoolSystem.SANAA, "صنعاء", "الأول الأساسي",
+                sanaaKey.copy(
+                    edition = "ye-school-curriculum-sanaa-2025",
+                    academicYear = "2025"
+                )
+            )
+        )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isResourceAllowed(
                 SchoolSystem.ADEN, "صنعاء", "الأول الأساسي", sanaaKey
             )
         )
