@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "study_records",
-    indices = [Index(value = ["institutionId", "courseCode", "academicYear", "levelName", "semesterName"], unique = true)]
+    indices = [Index(value = ["institutionId", "collegeName", "departmentName", "programName", "courseCode", "academicYear", "levelName", "semesterName"], unique = true)]
 )
 data class StudyRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
