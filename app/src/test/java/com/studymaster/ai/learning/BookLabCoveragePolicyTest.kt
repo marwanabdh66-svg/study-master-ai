@@ -74,6 +74,16 @@ class BookLabCoveragePolicyTest {
     }
 
     @Test
+    fun reportsBindingsThatDoNotBelongToAnyBookObject() {
+        val orphan = BookLabBinding(
+            "missing-book-object", "physics-ohm", setOf(BookLabInteractionMode.ADJUST_PARAMETERS),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        val results = BookLabCoveragePolicy.audit(emptyList(), listOf(orphan), UniversalLabCatalog.experiments)
+        assertEquals(BookLabCoverageState.ORPHAN_BINDING, results.single().state)
+    }
+
+    @Test
     fun rejectsDuplicateBookObjectIdentifiers() {
         val item = objectItem()
         val binding = BookLabBinding(
