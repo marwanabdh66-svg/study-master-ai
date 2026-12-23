@@ -102,6 +102,17 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun chemicalReactionLabChecksAtomConservation() {
+        val reaction = UniversalLabCatalog.experiments.single { it.id == "chemistry-reaction" }
+        val balanced = UniversalLabEngine.evaluate(reaction, 12.0, 12.0)
+        assertEquals(0.0, balanced.value, 0.0001)
+        assertTrue(balanced.explanation.contains("متوازن"))
+        val unbalanced = UniversalLabEngine.evaluate(reaction, 12.0, 10.0)
+        assertEquals(2.0, unbalanced.value, 0.0001)
+        assertTrue(unbalanced.explanation.contains("فرق"))
+    }
+
+    @Test
     fun engineeringMotorCalculatesMechanicalPower() {
         val motor = UniversalLabCatalog.experiments.single { it.id == "engineering-motor" }
         assertEquals(600.0, UniversalLabEngine.evaluate(motor, 12.0, 50.0).value, 0.0001)
