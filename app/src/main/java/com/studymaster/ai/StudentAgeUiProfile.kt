@@ -21,15 +21,16 @@ fun normalizeStudentAgeInput(value: String): String {
     // (for example, "3.5" must never become "35").
     if (value.any { it in setOf('-', '+', '.', ',', '٫', '٬') }) return ""
     return buildString {
-    value.forEach { character ->
-        val normalized = when (character) {
-            in '٠'..'٩' -> '0' + (character - '٠')
-            in '۰'..'۹' -> '0' + (character - '۰')
-            else -> character
+        value.forEach { character ->
+            val normalized = when (character) {
+                in '٠'..'٩' -> '0' + (character - '٠')
+                in '۰'..'۹' -> '0' + (character - '۰')
+                else -> character
+            }
+            if (normalized in '0'..'9') append(normalized)
         }
-        if (normalized in '0'..'9') append(normalized)
-    }
-}.take(3)
+    }.take(3)
+}
 
 object StudentAgeUiProfileResolver {
     fun resolve(ageText: String): StudentAgeUiProfile {
