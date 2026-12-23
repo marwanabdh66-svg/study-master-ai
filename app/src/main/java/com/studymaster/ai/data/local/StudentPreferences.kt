@@ -49,6 +49,8 @@ class StudentPreferences(private val context: Context) {
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
+        val legacyCompanionExperience = stringPreferencesKey("companion_experience")
+        val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
@@ -93,7 +95,18 @@ class StudentPreferences(private val context: Context) {
             p[Keys.level] = profile.level
             p[Keys.semester] = profile.semester
             p[Keys.academicYear] = profile.academicYear
-            p[Keys.studentId] = profile.studentId.ifBlank { UUID.randomUUID().toString() }
+            val persistedStudentId = profile.studentId.ifBlank { UUID.randomUUID().toString() }
+            val experienceKey = scopedKey("companion_experience", persistedStudentId)
+            val rewardDayKey = scopedKey("last_companion_reward_day", persistedStudentId)
+            if (p[experienceKey] == null) {
+                p[Keys.legacyCompanionExperience]?.let { p[experienceKey] = it }
+            }
+            if (p[rewardDayKey] == null) {
+                p[Keys.legacyLastRewardDay]?.let { p[rewardDayKey] = it }
+            }
+            p[Keys.studentId] = persistedStudentId
+            p.remove(Keys.legacyCompanionExperience)
+            p.remove(Keys.legacyLastRewardDay)
         }
     }
 
