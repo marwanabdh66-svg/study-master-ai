@@ -121,7 +121,6 @@ fun PdfInteractiveBookReader(
                 page.close()
             }
         }
-        bitmap?.recycle()
         bitmap = rendered
         loading = false
     }
