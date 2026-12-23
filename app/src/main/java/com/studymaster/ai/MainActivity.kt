@@ -248,15 +248,11 @@ private fun HomeScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(24.dp),
+                AgeIllustration(
+                    style = agePresentation.illustrationStyle,
+                    emoji = agePresentation.heroEmoji,
                     modifier = Modifier.size(76.dp)
-                ) {
-                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        Text(agePresentation.heroEmoji, fontSize = if (agePresentation.illustrationStyle == "PLAYFUL") 38.sp else 34.sp)
-                    }
-                }
+                )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                     Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
