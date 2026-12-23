@@ -171,6 +171,12 @@ fun PdfInteractiveBookReader(
                 Text("صفحة ${pageIndex + 1} من $pageCount")
             }
         }
+        if (pageObjects[pageIndex].isNullOrEmpty()) {
+            Text(
+                "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         pageObjects[pageIndex].orEmpty().forEach { item ->
             if (item.bookId == bookId) {
                 BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
