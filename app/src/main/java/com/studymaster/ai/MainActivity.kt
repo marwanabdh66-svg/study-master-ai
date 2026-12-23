@@ -791,8 +791,8 @@ private fun StudySectionTitle(title: String) {
 private fun StudyTextField(
     label: String,
     value: String,
-    onValueChange: (String) -> Unit,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    onValueChange: (String) -> Unit
 ) {
     OutlinedTextField(
         value = value,
@@ -870,7 +870,7 @@ private fun ProfileField(
     keyboardType: KeyboardType = KeyboardType.Text,
     onChange: (String) -> Unit
 ) {
-    StudyTextField(label, value, onChange, keyboardType)
+    StudyTextField(label, value, keyboardType, onChange)
 }
 
 @Composable
