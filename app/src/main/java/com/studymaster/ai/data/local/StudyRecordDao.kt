@@ -16,8 +16,8 @@ interface StudyRecordDao {
         WHERE institutionId = :institutionId
           AND levelName = :level
           AND semesterName = :semester
-          AND collegeName = :college
-          AND departmentName = :department
+          AND COALESCE(collegeName, '') = :college
+          AND COALESCE(departmentName, '') = :department
           AND programName = :program
           AND (:academicYear = '' OR academicYear = :academicYear)
         ORDER BY courseName
@@ -37,8 +37,8 @@ interface StudyRecordDao {
         WHERE institutionId = :institutionId
           AND levelName = :level
           AND semesterName = :semester
-          AND collegeName = :college
-          AND departmentName = :department
+          AND COALESCE(collegeName, '') = :college
+          AND COALESCE(departmentName, '') = :department
           AND programName = :program
           AND (:academicYear = '' OR academicYear = :academicYear)
           AND (courseName LIKE '%' || :query || '%' OR courseCode LIKE '%' || :query || '%')
@@ -60,8 +60,8 @@ interface StudyRecordDao {
         WHERE institutionId = :institutionId
           AND levelName = :level
           AND semesterName = :semester
-          AND collegeName = :college
-          AND departmentName = :department
+          AND COALESCE(collegeName, '') = :college
+          AND COALESCE(departmentName, '') = :department
           AND programName = :program
           AND (:academicYear = '' OR academicYear = :academicYear)
           AND isDownloaded = 1
