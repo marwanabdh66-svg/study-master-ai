@@ -50,6 +50,7 @@ fun InteractiveBookReader(
         Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
         return
     }
+    var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys) {
         mutableStateOf(
             InteractiveBookSession(
@@ -60,7 +61,7 @@ fun InteractiveBookReader(
         )
     }
     val page = pages[session.currentPageIndex]
-    val selectedModelId = session.selectedModelId ?: page.modelId
+    val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(page.title, style = MaterialTheme.typography.titleLarge)
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -89,12 +90,12 @@ fun InteractiveBookReader(
                 models.keys.forEach { modelId ->
                     Button(
                         enabled = selectedModelId != modelId,
-                        onClick = { session = session.selectModel(modelId) }
+                        onClick = { modelHidden = false; session = session.selectModel(modelId) }
                     ) { Text(modelId) }
                 }
                 Button(
-                    enabled = session.selectedModelId != null,
-                    onClick = { session = session.selectModel(null) }
+                    enabled = selectedModelId != null,
+                    onClick = { modelHidden = true; session = session.selectModel(null) }
                 ) { Text("إخفاء المجسم") }
             }
         }
