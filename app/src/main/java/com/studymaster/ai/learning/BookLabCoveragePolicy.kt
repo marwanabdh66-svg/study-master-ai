@@ -41,7 +41,7 @@ data class BookLabBinding(
 
 enum class BookLabCoverageState {
     READY, MISSING_BINDING, DUPLICATE_BINDING, DUPLICATE_OBJECT_ID, INVALID_OBJECT, INVALID_EXPERIMENT,
-    DOMAIN_MISMATCH, MISSING_INTERACTION, SAFETY_REVIEW_REQUIRED
+    DOMAIN_MISMATCH, MISSING_INTERACTION, SAFETY_REVIEW_REQUIRED, ORPHAN_BINDING
 }
 
 data class BookLabCoverageEntry(val objectId: String, val state: BookLabCoverageState)
@@ -53,7 +53,7 @@ object BookLabCoveragePolicy {
         experiments: List<LabExperimentSpec>
     ): List<BookLabCoverageEntry> {
         val experimentById = experiments.associateBy { it.id }
-        return objects.map { item ->
+        val objectEntries = objects.map { item ->
             val matches = bindings.filter { it.objectId == item.objectId }
             val binding = matches.singleOrNull()
             val state = when {
@@ -69,6 +69,10 @@ object BookLabCoveragePolicy {
             }
             BookLabCoverageEntry(item.objectId, state)
         }
+        val knownObjectIds = objects.map { it.objectId }.toSet()
+        val orphanEntries = bindings.filter { it.objectId !in knownObjectIds }
+            .map { BookLabCoverageEntry(it.objectId, BookLabCoverageState.ORPHAN_BINDING) }
+        return objectEntries + orphanEntries
     }
 
     fun isPublishable(entry: BookLabCoverageEntry): Boolean = entry.state == BookLabCoverageState.READY
