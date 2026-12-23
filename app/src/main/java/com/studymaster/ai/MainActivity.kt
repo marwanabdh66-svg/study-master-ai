@@ -34,6 +34,7 @@ import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.catalog.InstitutionType
 import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.local.StudentPreferences
+import com.studymaster.ai.data.local.StudentProfileBackupCodec
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
@@ -523,6 +524,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
     var validationMessage by remember { mutableStateOf("") }
     var formStep by remember { mutableIntStateOf(0) }
+    var backupText by remember { mutableStateOf("") }
+    var backupMessage by remember { mutableStateOf("") }
     val stableStudentId = remember(profile.studentId) {
         profile.studentId.ifBlank { UUID.randomUUID().toString() }
     }
@@ -591,6 +594,54 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Text("آخر تحديث للملف: $updatedAt", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        StudySectionTitle("النسخ الاحتياطي للملف")
+        Text(
+            "أنشئ رمزاً نصياً للاحتفاظ بنسخة من ملفك، ويمكنك لصقه لاحقاً لاستعادته. احتفظ به في مكان خاص؛ فهو يحتوي على بياناتك الدراسية.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+        )
+        OutlinedTextField(
+            value = backupText,
+            onValueChange = { backupText = it; backupMessage = "" },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("رمز النسخة الاحتياطية") },
+            minLines = 3,
+            maxLines = 6,
+            shape = MaterialTheme.shapes.small
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    backupText = StudentProfileBackupCodec.encode(profile)
+                    backupMessage = "تم إنشاء النسخة. انسخ النص واحتفظ به بأمان."
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("إنشاء نسخة") }
+            Button(
+                onClick = {
+                    val restored = StudentProfileBackupCodec.decode(backupText)
+                    val identityError = restored?.let {
+                        StudentRegistrationValidator.validateIdentity(it.studentName, it.studentAge, it.educationTrack)
+                    }
+                    val valid = restored != null && identityError == null &&
+                        StudentExperiencePolicy.resolve(restored).isConfigured
+                    if (valid && restored != null) {
+                        onSave(restored)
+                        backupMessage = "تم التحقق من النسخة وبدء استعادة الملف."
+                    } else {
+                        backupMessage = identityError ?: "النسخة غير صالحة أو لا تحتوي على مسار دراسي مكتمل."
+                    }
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("استعادة النسخة") }
+        }
+        if (backupMessage.isNotBlank()) {
+            Text(
+                backupMessage,
+                color = if (backupMessage.startsWith("تم")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+            )
+        }
         Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(
             progress = { (formStep + 1) / 3f },
