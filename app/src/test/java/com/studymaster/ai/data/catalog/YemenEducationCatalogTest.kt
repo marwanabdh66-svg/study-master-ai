@@ -73,8 +73,11 @@ class YemenEducationCatalogTest {
     @Test
     fun instituteCandidatesRemainMarkedAsHistorical() {
         val institutes = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
-        assertTrue(institutes.isNotEmpty())
-        assertTrue(institutes.all { it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" })
+        val historical = institutes.filter {
+            it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(historical.isNotEmpty())
+        assertTrue(historical.all { it.sourceUrl == YemenEducationCatalog.instituteHistoricalSource })
     }
     @Test
     fun directorySearchNormalizesArabicAndReturnsOnlyRealCatalogEntries() {
@@ -139,6 +142,17 @@ class YemenEducationCatalogTest {
         })
         assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
         assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
+    }
+
+    @Test
+    fun governmentTechnicalInstitutesComeFromAdmissionPortalWithCautiousStatus() {
+        val entries = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE).filter {
+            it.verificationStatus == "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION"
+        }
+        assertTrue(entries.size >= 40)
+        assertTrue(entries.all { it.sourceUrl == YemenEducationCatalog.technicalInstituteDirectorySource })
+        assertTrue(entries.any { it.id == "ye-institute-dhahban-industrial" })
+        assertTrue(entries.any { it.id == "ye-institute-saada-commercial" })
     }
 
 }
