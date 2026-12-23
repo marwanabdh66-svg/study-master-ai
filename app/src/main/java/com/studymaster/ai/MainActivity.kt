@@ -74,7 +74,10 @@ class MainActivity : ComponentActivity() {
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao())
         lifecycleScope.launch {
             val savedProfile = preferences.profile.first()
-            resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(savedProfile).studentScopeId)
+            val policy = StudentExperiencePolicy.resolve(savedProfile)
+            if (policy.isConfigured) {
+                resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+            }
         }
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -218,7 +221,12 @@ private fun HomeScreen(
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)                LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
+                Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
+                LinearProgressIndicator(
+                    progress = { companion.progressToNext },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Teal
+                )
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = Muted, fontSize = 12.sp)
                 Button(onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
                     Text("مكافأة التعلم اليومية +10")
@@ -433,7 +441,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
 private fun SectionScreen(title: String, cardTitle: String, description: String, context: String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title, color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        InfoCard(cardTitle, description)        InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
+        InfoCard(cardTitle, description)
+        InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
         InfoCard("حالة التنفيذ", "هذه الواجهة جزء من البناء التدريجي؛ بعض الخدمات ومصادر المحتوى ستُستكمل لاحقاً.")
     }
 }
