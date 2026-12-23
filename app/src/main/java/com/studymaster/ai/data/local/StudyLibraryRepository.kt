@@ -137,8 +137,15 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
             "Every indexed resource must include a valid HTTPS source, publisher and edition"
         }
         val duplicateKeys = records.groupBy {
-            listOf(it.courseCode.trim(), it.academicYear.trim(), it.levelName.trim(), it.semesterName.trim())
-                .joinToString("|")
+            listOf(
+                it.collegeName.orEmpty().trim(),
+                it.departmentName.orEmpty().trim(),
+                it.programName.orEmpty().trim(),
+                it.courseCode.trim(),
+                it.academicYear.trim(),
+                it.levelName.trim(),
+                it.semesterName.trim()
+            ).joinToString("|")
         }
         require(duplicateKeys.values.none { it.size > 1 }) {
             "A resource batch cannot contain duplicate course edition and semester keys"
@@ -149,7 +156,13 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         }) {
             "Every resource must use a supported verification status and usage-rights value"
         }
-        dao.upsertAll(records)
+        dao.upsertAll(records.map { record ->
+            record.copy(
+                collegeName = record.collegeName?.trim().orEmpty(),
+                departmentName = record.departmentName?.trim().orEmpty(),
+                programName = record.programName?.trim()
+            )
+        })
     }
 
     suspend fun removeInstitutionLibrary(institutionId: String) {
