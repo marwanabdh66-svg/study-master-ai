@@ -22,11 +22,7 @@ data class DownloadSnapshot(
     val isActive: Boolean get() = status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING
 }
 
-/**
- * Uses Android's system download service. DownloadManager handles background
- * transfer and notifications; explicit pause/resume controls are not exposed
- * by Android's public DownloadManager API and remain a later enhancement.
- */
+/** App-owned downloads are tagged with the exact academic student scope. */
 class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
@@ -47,10 +43,12 @@ class ResourceDownloadManager(context: Context) {
 
         val safeCode = record.courseCode.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "resource" }
         val sourceName = Uri.parse(url).lastPathSegment.orEmpty()
-        val extension = sourceName.substringAfterLast('.', "").takeIf { it.matches(Regex("[A-Za-z0-9]{2,5}")) } ?: "bin"
+        val extension = sourceName.substringAfterLast('.', "").takeIf {
+            it.matches(Regex("[A-Za-z0-9]{2,5}"))
+        } ?: "bin"
         val request = DownloadManager.Request(Uri.parse(url))
             .setTitle(record.courseName)
-            .setDescription("student-scope:${policy.studentScopeId}:: تنزيل مورد تعليمي — ${record.institutionName}")
+            .setDescription(scopeTag(policy.studentScopeId) + " تنزيل مورد تعليمي — " + record.institutionName)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverRoaming(false)
             .setDestinationInExternalFilesDir(
@@ -61,11 +59,11 @@ class ResourceDownloadManager(context: Context) {
         return manager.enqueue(request)
     }
 
-    /**
-     * Cancel app-owned downloads that belong to a previous or unknown student scope.
-     * Downloads are tagged at enqueue time; legacy untagged downloads fail closed.
-     */
-    fun cancelDownloadsOutsideScope(studentScopeId: String): Int {
+    /** Removes only app-owned downloads outside the configured active scope. */
+    fun cancelDownloadsOutsideScope(policy: StudentExperiencePolicy): Int {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId)) {
+            "a configured student policy is required"
+        }
         val cursor = manager.query(DownloadManager.Query()) ?: return 0
         var cancelled = 0
         cursor.use { c ->
@@ -73,9 +71,7 @@ class ResourceDownloadManager(context: Context) {
             val descriptionColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION)
             while (c.moveToNext()) {
                 val description = c.getString(descriptionColumn).orEmpty()
-                val belongsToCurrent = studentScopeId.isNotBlank() &&
-                    description.startsWith("student-scope:$studentScopeId::")
-                if (!belongsToCurrent) {
+                if (!description.startsWith(scopeTag(policy.studentScopeId))) {
                     cancelled += manager.remove(c.getLong(idColumn))
                 }
             }
@@ -83,14 +79,27 @@ class ResourceDownloadManager(context: Context) {
         return cancelled
     }
 
-    fun query(downloadId: Long): DownloadSnapshot? {
+    /** A download is visible only to the student scope that created it. */
+    fun query(downloadId: Long, policy: StudentExperiencePolicy): DownloadSnapshot? {
+        if (downloadId <= 0 || !policy.isConfigured ||
+            !policy.ownsStudentScope(policy.studentScopeId)
+        ) return null
         val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return null
         return cursor.use { c ->
-            if (!c.moveToFirst()) null else c.toSnapshot(downloadId)
+            if (!c.moveToFirst()) null
+            else if (c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION))
+                    .orEmpty().startsWith(scopeTag(policy.studentScopeId))
+            ) c.toSnapshot(downloadId) else null
         }
     }
 
-    fun cancel(downloadId: Long): Boolean = manager.remove(downloadId) > 0
+    /** Prevents one student from cancelling another student's download. */
+    fun cancel(downloadId: Long, policy: StudentExperiencePolicy): Boolean {
+        if (query(downloadId, policy) == null) return false
+        return manager.remove(downloadId) > 0
+    }
+
+    private fun scopeTag(studentScopeId: String) = "student-scope:$studentScopeId::"
 
     private fun Cursor.toSnapshot(downloadId: Long): DownloadSnapshot =
         DownloadSnapshot(
