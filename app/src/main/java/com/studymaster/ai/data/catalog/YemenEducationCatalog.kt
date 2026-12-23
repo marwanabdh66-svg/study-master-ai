@@ -257,7 +257,15 @@ object YemenEducationCatalog {
     fun isHigherEducationInstitution(id: String): Boolean =
         institutionById(id)?.type?.let {
             it == InstitutionType.UNIVERSITY || it == InstitutionType.COLLEGE
-        } == true
+        } == true || id.startsWith("ye-higher-education-user-")
+
+    fun provisionalHigherEducationId(name: String): String {
+        val normalized = name.trim().lowercase()
+            .replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
+            .trim('-')
+        require(normalized.isNotBlank()) { "institution name is required" }
+        return "ye-higher-education-user-$normalized"
+    }
 
     fun isInstituteInstitution(id: String): Boolean =
         institutionById(id)?.type == InstitutionType.INSTITUTE || id.startsWith("ye-institute-user-")
