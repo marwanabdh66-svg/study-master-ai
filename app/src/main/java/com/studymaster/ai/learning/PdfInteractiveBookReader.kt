@@ -50,9 +50,14 @@ fun PdfInteractiveBookReader(
     documentUri: Uri,
     repository: BookReadingProgressRepository,
     pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
+    pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    if (pageModels.values.any { models -> models.keys.any(String::isBlank) || models.values.any { !it.isValid() } }) {
+        Text("تعذر فتح المجسم: بيانات النموذج غير صالحة.", modifier = modifier)
+        return
+    }
     if (studentScopeId.isBlank() || bookId.isBlank()) {
         Text("تعذر فتح الكتاب: نطاق الطالب أو معرف الكتاب غير صالح.", modifier = modifier)
         return
@@ -177,6 +182,10 @@ fun PdfInteractiveBookReader(
                 "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
                 color = MaterialTheme.colorScheme.error
             )
+        }
+        pageModels[pageIndex].orEmpty().forEach { (modelId, mesh) ->
+            Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
+            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
         }
         pageObjects[pageIndex].orEmpty().forEach { item ->
             if (item.bookId == bookId) {
