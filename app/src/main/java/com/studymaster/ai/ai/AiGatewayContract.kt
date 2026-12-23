@@ -24,9 +24,19 @@ data class AiRequest(
     val sourceContext: List<AiSourceReference> = emptyList()
 ) {
     fun isValid(): Boolean =
-        requestId.isNotBlank() && prompt.isNotBlank() &&
-            (institutionId == null || institutionId.isNotBlank()) &&
-            (subjectId == null || subjectId.isNotBlank())
+        requestId.length in 1..128 && requestId.isNotBlank() &&
+            prompt.length in 1..20_000 && prompt.isNotBlank() &&
+            localeTag.matches(Regex("[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")) &&
+            (institutionId == null || institutionId.length in 1..128 && institutionId.isNotBlank()) &&
+            (subjectId == null || subjectId.length in 1..128 && subjectId.isNotBlank()) &&
+            sourceContext.size <= 20 && sourceContext.all { source ->
+                source.title.isNotBlank() && source.title.length <= 500 &&
+                    (source.institutionId == null ||
+                        source.institutionId.length in 1..128 && source.institutionId.isNotBlank()) &&
+                    (source.sourceUrl == null ||
+                        source.sourceUrl.length <= 2_048 &&
+                            source.sourceUrl.startsWith("https://", ignoreCase = true))
+            }
 }
 
 sealed class AiGatewayResult {
