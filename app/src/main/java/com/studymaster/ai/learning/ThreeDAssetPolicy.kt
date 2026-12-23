@@ -1,0 +1,60 @@
+package com.studymaster.ai.learning
+
+import java.net.URI
+
+enum class ThreeDAssetFormat { OBJ, GLB, GLTF, STL }
+enum class ThreeDAssetRights { PUBLIC_DOMAIN, CC0, CC_BY, OPEN_LICENSE, PERMISSION_GRANTED, UNKNOWN, RESTRICTED }
+enum class ThreeDAssetVerification { SOURCE_CHECKED, OFFICIALLY_VERIFIED, NEEDS_VERIFICATION, REJECTED }
+
+data class ThreeDAssetDescriptor(
+    val assetId: String,
+    val title: String,
+    val sourceUrl: String,
+    val publisher: String,
+    val format: ThreeDAssetFormat,
+    val fileSizeBytes: Long,
+    val sha256: String?,
+    val rights: ThreeDAssetRights,
+    val verification: ThreeDAssetVerification,
+    val attribution: String? = null
+) {
+    fun isWellFormed(): Boolean =
+        assetId.matches(Regex("[A-Za-z0-9_-]{3,100}")) &&
+            title.isNotBlank() && title.length <= 200 &&
+            publisher.isNotBlank() && publisher.length <= 200 &&
+            sourceUrl.length <= 2_048 && validHttpsUrl(sourceUrl) &&
+            fileSizeBytes in 1..ThreeDAssetPolicy.MAX_ASSET_BYTES &&
+            (sha256 == null || sha256.matches(Regex("[A-Fa-f0-9]{64}"))) &&
+            (attribution == null || attribution.length <= 2_000)
+}
+
+object ThreeDAssetPolicy {
+    const val MAX_ASSET_BYTES = 50L * 1024L * 1024L
+
+    fun canDownload(asset: ThreeDAssetDescriptor): Boolean =
+        asset.isWellFormed() &&
+            asset.rights in setOf(
+                ThreeDAssetRights.PUBLIC_DOMAIN,
+                ThreeDAssetRights.CC0,
+                ThreeDAssetRights.CC_BY,
+                ThreeDAssetRights.OPEN_LICENSE,
+                ThreeDAssetRights.PERMISSION_GRANTED
+            ) &&
+            asset.verification in setOf(
+                ThreeDAssetVerification.SOURCE_CHECKED,
+                ThreeDAssetVerification.OFFICIALLY_VERIFIED
+            )
+
+    /** Only OBJ is currently parsed by the in-app wireframe mesh importer. */
+    fun canPreviewLocally(asset: ThreeDAssetDescriptor): Boolean =
+        canDownload(asset) && asset.format == ThreeDAssetFormat.OBJ
+
+    private fun validHttpsUrl(value: String): Boolean {
+        val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", true) &&
+            !uri.host.isNullOrBlank() &&
+            uri.userInfo == null &&
+            uri.fragment == null &&
+            uri.port in listOf(-1, 443)
+    }
+}
