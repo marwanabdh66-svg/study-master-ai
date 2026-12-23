@@ -123,7 +123,7 @@ private val StudyShapes = Shapes(
 )
 
 @Composable
-fun StudyMasterTheme(studentAge: String = "") {
+fun StudyMasterTheme(studentAge: String = "", content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = colorSchemeFor(studentAge),
         typography = StudyTypography,
