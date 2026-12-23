@@ -51,6 +51,7 @@ fun PdfInteractiveBookReader(
     repository: BookReadingProgressRepository,
     pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
+    pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -86,6 +87,7 @@ fun PdfInteractiveBookReader(
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
+    var importedModels by remember(documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
@@ -183,7 +185,12 @@ fun PdfInteractiveBookReader(
                 color = MaterialTheme.colorScheme.error
             )
         }
-        pageModels[pageIndex].orEmpty().forEach { (modelId, mesh) ->
+        pageAssets[pageIndex].orEmpty().forEach { asset ->
+            VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
+                importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
+            }
+        }
+        (pageModels[pageIndex].orEmpty() + importedModels[pageIndex].orEmpty()).forEach { (modelId, mesh) ->
             Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
             ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
         }
