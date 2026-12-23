@@ -10,7 +10,7 @@ import java.security.SecureRandom
 object StudentProfileBackupCodec {
     private const val HEADER = "STUDY_MASTER_AI_ENCRYPTED_PROFILE_V2"
     private const val PLAIN_HEADER = "STUDY_MASTER_AI_PROFILE_V1"
-    private const val FIELD_COUNT = 18
+    private const val FIELD_COUNT = 19
     private const val MAX_BACKUP_LENGTH = 32_768
     private const val ITERATIONS = 120_000
     private const val KEY_BYTES = 32
@@ -70,7 +70,7 @@ object StudentProfileBackupCodec {
             profile.institutionName, profile.schoolName, profile.college,
             profile.department, profile.program, profile.grade, profile.level,
             profile.semester, profile.academicYear, profile.companionExperience.toString(),
-            profile.studentId, profile.profileUpdatedAtEpochMillis.toString()
+            profile.studentId, profile.profileUpdatedAtEpochMillis.toString(), profile.companionGender
         )
         return PLAIN_HEADER + "\n" + fields.joinToString("\t") { escape(it) }
     }
@@ -79,7 +79,7 @@ object StudentProfileBackupCodec {
         val lines = value.trimEnd('\n', '\r').split('\n')
         if (lines.size != 2 || lines[0] != PLAIN_HEADER) return null
         val fields = lines[1].split('\t').map { unescape(it) ?: return null }
-        if (fields.size != FIELD_COUNT || fields.any { it.length > 2_000 }) return null
+        if (fields.size !in 18..FIELD_COUNT || fields.any { it.length > 2_000 }) return null
         val experience = fields[15].toIntOrNull()?.takeIf { it in 0..1_000_000 } ?: return null
         val updatedAt = fields[17].toLongOrNull()?.takeIf { it >= 0L } ?: return null
         if (fields[16].isBlank()) return null
@@ -90,7 +90,8 @@ object StudentProfileBackupCodec {
             department = fields[9], program = fields[10], grade = fields[11],
             level = fields[12], semester = fields[13], academicYear = fields[14],
             companionExperience = experience, studentId = fields[16],
-            profileUpdatedAtEpochMillis = updatedAt
+            profileUpdatedAtEpochMillis = updatedAt,
+            companionGender = fields.getOrNull(18)?.takeIf { it == "female" || it == "male" } ?: "female"
         )
     }
 
