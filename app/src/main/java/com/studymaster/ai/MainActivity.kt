@@ -1089,6 +1089,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح الخطة الدراسية 1448هـ / 2026–2027م")
                 }
                 TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaSecondSemesterTeacherPlan1448)
+                }) {
+                    Text("فتح الخطة الدراسية للمعلمين للفصل الثاني 1448هـ")
+                }
+                Text(
+                    "مرجع تنظيمي للمعلمين للفصل الثاني، وليس فهرس كتب أو بديلاً عن مقررات كل صف.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+                TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaBooksPortal)
                 }) {
                     Text("فتح بوابة الكتب الدراسية الرسمية")
