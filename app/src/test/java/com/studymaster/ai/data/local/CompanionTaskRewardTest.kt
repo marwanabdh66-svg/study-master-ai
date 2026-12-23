@@ -141,3 +141,84 @@ class CompanionDailyRewardTest {
         return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
     }
 }
+
+
+class CompanionStreakTest {
+    @Test
+    fun consecutiveDaysIncreaseCurrentAndBestStreak() {
+        val preferences = mutablePreferencesOf()
+
+        assertTrue(applyDailyCompanionReward(preferences, "2026-12-23", "student-a"))
+        assertTrue(applyDailyCompanionReward(preferences, "2026-12-24", "student-a"))
+        assertTrue(applyDailyCompanionReward(preferences, "2026-12-25", "student-a"))
+
+        assertEquals("3", preferences[streakKey("companion_streak", "student-a")])
+        assertEquals("3", preferences[streakKey("companion_best_streak", "student-a")])
+        assertEquals("30", preferences[streakExperienceKey("student-a")])
+    }
+
+    @Test
+    fun missedDayResetsCurrentStreakButPreservesBest() {
+        val preferences = mutablePreferencesOf()
+        applyDailyCompanionReward(preferences, "2026-12-20", "student-a")
+        applyDailyCompanionReward(preferences, "2026-12-21", "student-a")
+        applyDailyCompanionReward(preferences, "2026-12-22", "student-a")
+
+        assertTrue(applyDailyCompanionReward(preferences, "2026-12-24", "student-a"))
+
+        assertEquals("1", preferences[streakKey("companion_streak", "student-a")])
+        assertEquals("3", preferences[streakKey("companion_best_streak", "student-a")])
+    }
+
+    @Test
+    fun sameDayClaimDoesNotChangeStreakOrExperience() {
+        val preferences = mutablePreferencesOf()
+        applyDailyCompanionReward(preferences, "2026-12-23", "student-a")
+        applyDailyCompanionReward(preferences, "2026-12-24", "student-a")
+
+        assertFalse(applyDailyCompanionReward(preferences, "2026-12-24", "student-a"))
+        assertEquals("2", preferences[streakKey("companion_streak", "student-a")])
+        assertEquals("20", preferences[streakExperienceKey("student-a")])
+    }
+
+    @Test
+    fun streaksAreIsolatedBetweenStudents() {
+        val preferences = mutablePreferencesOf()
+        applyDailyCompanionReward(preferences, "2026-12-23", "student-a")
+        applyDailyCompanionReward(preferences, "2026-12-24", "student-a")
+        applyDailyCompanionReward(preferences, "2026-12-24", "student-b")
+
+        assertEquals("2", preferences[streakKey("companion_streak", "student-a")])
+        assertEquals("1", preferences[streakKey("companion_streak", "student-b")])
+    }
+
+    @Test
+    fun streakHandlesMonthYearAndLeapDayBoundaries() {
+        val preferences = mutablePreferencesOf()
+        assertTrue(applyDailyCompanionReward(preferences, "2024-02-28", "student-a"))
+        assertTrue(applyDailyCompanionReward(preferences, "2024-02-29", "student-a"))
+        assertTrue(applyDailyCompanionReward(preferences, "2024-03-01", "student-a"))
+        assertTrue(applyDailyCompanionReward(preferences, "2025-01-01", "student-b"))
+        assertTrue(applyDailyCompanionReward(preferences, "2025-01-02", "student-b"))
+
+        assertEquals("3", preferences[streakKey("companion_streak", "student-a")])
+        assertEquals("2", preferences[streakKey("companion_streak", "student-b")])
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun malformedRewardDayIsRejected() {
+        applyDailyCompanionReward(mutablePreferencesOf(), "2026-02-30", "student-a")
+    }
+
+    private fun streakExperienceKey(studentId: String) =
+        stringPreferencesKey("companion_experience_" + token(studentId))
+
+    private fun streakKey(prefix: String, studentId: String) =
+        stringPreferencesKey(prefix + "_" + token(studentId))
+
+    private fun token(value: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
+}
