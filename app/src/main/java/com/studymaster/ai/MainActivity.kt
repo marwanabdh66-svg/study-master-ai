@@ -152,7 +152,7 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = Canvas,
         topBar = {
-            Surface(color = Color.White, shadowElevation = 3.dp) {
+            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -185,7 +185,7 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
                 visibleTabs.forEach { (destination, tab) ->
                     NavigationBarItem(
                         selected = selectedDestination == destination,
@@ -831,10 +831,13 @@ private fun ProfileField(label: String, value: String, onChange: (String) -> Uni
         shape = MaterialTheme.shapes.small,
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Teal,
-            unfocusedBorderColor = Color(0xFFD8E0EB),
-            focusedLabelColor = Teal,
-            cursorColor = Teal
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            cursorColor = MaterialTheme.colorScheme.primary,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
         )
     )
 }
@@ -845,7 +848,7 @@ private fun InfoCard(title: String, subtitle: String) {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4E9F2)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
