@@ -561,14 +561,30 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         if (formStep == 1 && isUniversity) {
             Text("المسار الجامعي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             val universityOptions = YemenEducationCatalog.higherEducationOptions()
-            ProfileChoiceField("الجامعة أو الكلية الجامعية", institution, universityOptions.map { it.nameAr }) { selected ->
-                institution = selected
-                institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
+            ProfileChoiceField(
+                "الجامعة أو الكلية الجامعية",
+                institution,
+                universityOptions.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
+            ) { selected ->
+                if (selected == "مؤسسة أخرى (إدخال يدوي)") {
+                    institution = ""
+                    institutionId = ""
+                } else {
+                    institution = selected
+                    institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
+                }
                 college = ""
                 department = ""
                 program = ""
             }
-            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. القوائم التفصيلية متاحة حالياً لبعض الجامعات فقط.", color = Muted, fontSize = 11.sp)
+            if (institutionId.isBlank() || institutionId.startsWith("ye-higher-education-user-")) {
+                ProfileField("اسم الجامعة أو الكلية غير المدرجة", institution) {
+                    institution = it
+                    institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
+                        ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalHigherEducationId(it)
+                }
+            }
+            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. المؤسسة غير المدرجة تحصل على معرف محلي مؤقت، ولا يعني ذلك التحقق من ترخيصها.", color = Muted, fontSize = 11.sp)
             val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
             if (collegeOptions.isNotEmpty()) {
                 ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
