@@ -837,6 +837,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 }
                             }
                             val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
+                                record.verificationStatus != "REJECTED" &&
                                 ResourceDownloadUrlPolicy.isAllowed(record.sourceUrl)
                             Button(
                 shape = MaterialTheme.shapes.medium,
