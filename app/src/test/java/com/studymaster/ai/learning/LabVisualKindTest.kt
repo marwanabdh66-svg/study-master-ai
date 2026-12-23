@@ -1,0 +1,30 @@
+package com.studymaster.ai.learning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+class LabVisualKindTest {
+    @Test
+    fun everyCatalogExperimentHasADomainSpecificScene() {
+        UniversalLabCatalog.experiments.forEach { experiment ->
+            assertFalse(
+                "Unexpected generic scene for ${experiment.id}",
+                labVisualKind(experiment.id) == LabVisualKind.GENERAL_EXPERIMENT &&
+                    experiment.domain != LabDomain.GENERAL_SCIENCE
+            )
+        }
+    }
+
+    @Test
+    fun visualKindsCoverAllMajorDisciplines() {
+        assertEquals(LabVisualKind.GEOMETRY, labVisualKind("math-triangle"))
+        assertEquals(LabVisualKind.ELECTRIC_CIRCUIT, labVisualKind("physics-ohm"))
+        assertEquals(LabVisualKind.MOLECULES, labVisualKind("chemistry-molarity"))
+        assertEquals(LabVisualKind.DNA, labVisualKind("biology-genetics"))
+        assertEquals(LabVisualKind.VITAL_MONITOR, labVisualKind("medicine-vitals"))
+        assertEquals(LabVisualKind.MECHANICAL_SYSTEM, labVisualKind("engineering-gears"))
+        assertEquals(LabVisualKind.DEFENSIVE_NETWORK, labVisualKind("cyber-risk"))
+        assertEquals(LabVisualKind.EARTH_WEATHER, labVisualKind("earth-rainfall"))
+    }
+}
