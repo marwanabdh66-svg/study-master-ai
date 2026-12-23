@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                         taskRepository = taskRepository,
                         quizAttemptRepository = quizAttemptRepository,
                         onSaveTask = { task -> lifecycleScope.launch { taskRepository.save(task) } },
-                        onCompleteTask = { taskId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, true, System.currentTimeMillis()) } },
+                        onCompleteTask = { taskId, studentScopeId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, studentScopeId, true, System.currentTimeMillis()) } },
                         onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
                         onGainExperience = { lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())) } }
                     )
@@ -106,7 +106,7 @@ private fun StudyMasterApp(
     taskRepository: StudyTaskRepository,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
     onSaveTask: (StudyTaskEntity) -> Unit,
-    onCompleteTask: (String) -> Unit,
+    onCompleteTask: (String, String) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: () -> Unit
 ) {
@@ -119,10 +119,10 @@ private fun StudyMasterApp(
         3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
         4 to MainTab("حسابي", Icons.Filled.Person)
     )
-    val visibleTabs = if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[0], allTabs[4])
-    var selectedDestination by remember { mutableIntStateOf(0) }
+    val visibleTabs = if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[4])
+    var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     LaunchedEffect(experiencePolicy.isConfigured) {
-        if (!experiencePolicy.isConfigured && selectedDestination in 1..3) selectedDestination = 0
+        selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
     Scaffold(containerColor = Canvas, bottomBar = {
         NavigationBar(containerColor = Color.White) {
@@ -134,11 +134,13 @@ private fun StudyMasterApp(
         }
     }) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
-            when (selectedDestination) {
-                0 -> HomeScreen(profile, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+            if (!experiencePolicy.isConfigured) {
+                ProfileScreen(profile, onSaveProfile)
+            } else when (selectedDestination) {
+                0 -> HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> QuizScreen(profile, quizAttemptRepository)
+                3 -> QuizScreen(profile, experiencePolicy.studentScopeId, quizAttemptRepository)
                 else -> ProfileScreen(profile, onSaveProfile)
             }
         }
@@ -148,13 +150,14 @@ private fun StudyMasterApp(
 @Composable
 private fun HomeScreen(
     profile: StudentStudyProfile,
+    studentScopeId: String,
     taskRepository: StudyTaskRepository,
     onSaveTask: (StudyTaskEntity) -> Unit,
-    onCompleteTask: (String) -> Unit,
+    onCompleteTask: (String, String) -> Unit,
     onGainExperience: () -> Unit,
     onOpenProfile: () -> Unit
 ) {
-    val tasks by taskRepository.observeAll().collectAsState(initial = emptyList())
+    val tasks by taskRepository.observeAll(studentScopeId).collectAsState(initial = emptyList())
     var taskTitle by remember { mutableStateOf("") }
     var taskSubject by remember { mutableStateOf("") }
     var taskMinutes by remember { mutableStateOf("30") }
@@ -198,7 +201,7 @@ private fun HomeScreen(
         Button(onClick = {
             val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
             if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
-                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis()))
+                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId))
                 taskTitle = ""
             }
         }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = Teal)) {
@@ -210,7 +213,7 @@ private fun HomeScreen(
             tasks.forEach { task ->
                 InfoCard(task.title + " • " + task.subjectName,
                     task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId) }) { Text("تحديد كمكتملة") }
+                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId, studentScopeId) }) { Text("تحديد كمكتملة") }
             }
             Button(onClick = {
                 val plan = StudyPlanner.plan(
@@ -232,7 +235,7 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun QuizScreen(profile: StudentStudyProfile, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
+private fun QuizScreen(profile: StudentStudyProfile, studentScopeId: String, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
     val scope = rememberCoroutineScope()
     val questions = remember {
         listOf(
@@ -273,6 +276,8 @@ private fun QuizScreen(profile: StudentStudyProfile, attemptRepository: com.stud
                 attemptRepository.save(
                     attemptId = UUID.randomUUID().toString(),
                     subjectId = "math-basics",
+                    studentScopeId = studentScopeId,
+                    institutionId = profile.institutionId,
                     result = result,
                     submittedAtEpochMillis = System.currentTimeMillis()
                 )
