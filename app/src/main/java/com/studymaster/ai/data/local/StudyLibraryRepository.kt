@@ -9,67 +9,111 @@ import kotlinx.coroutines.flow.map
  */
 class StudyLibraryRepository(private val dao: StudyRecordDao) {
 
-    /**
-     * Student-scoped library stream. Unknown or incomplete profiles return an
-     * empty stream; records are filtered before reaching any UI consumer.
-     */
-    fun observeCoursesForStudent(profile: StudentStudyProfile): Flow<List<StudyRecord>> {
-        val policy = StudentExperiencePolicy.resolve(profile)
-        val institutionId = policy.contentScope.institutionId
-        if (!policy.isConfigured || institutionId.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return observeCoursesForPolicy(policy)
-    }
+    fun observeCoursesForStudent(profile: StudentStudyProfile): Flow<List<StudyRecord>> =
+        observeCoursesForPolicy(StudentExperiencePolicy.resolve(profile))
 
-    fun searchForStudent(profile: StudentStudyProfile, query: String): Flow<List<StudyRecord>> {
-        val policy = StudentExperiencePolicy.resolve(profile)
-        val institutionId = policy.contentScope.institutionId
-        if (!policy.isConfigured || institutionId.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return dao.searchInstitution(institutionId, query.trim()).map { records ->
-            records.filter(policy::allows)
-        }
-    }
+    fun searchForStudent(profile: StudentStudyProfile, query: String): Flow<List<StudyRecord>> =
+        search(StudentExperiencePolicy.resolve(profile), query)
 
-    fun observeSemester(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
-        val scope = policy.contentScope
-        if (!policy.isConfigured || scope.level.isBlank() || scope.semester.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return dao.observeSemester(scope.institutionId, scope.level, scope.semester)
-            .map { records -> records.filter(policy::allows) }
-    }
+    fun observeSemester(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> =
+        observeCoursesForPolicy(policy)
 
     fun search(policy: StudentExperiencePolicy, query: String): Flow<List<StudyRecord>> {
-        if (!policy.isConfigured || policy.contentScope.institutionId.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return dao.searchInstitution(policy.contentScope.institutionId, query.trim())
-            .map { records -> records.filter(policy::allows) }
+        val scope = queryScope(policy) ?: return kotlinx.coroutines.flow.flowOf(emptyList())
+        return dao.searchStudentScope(
+            scope.institutionId,
+            scope.level,
+            scope.semester,
+            scope.college,
+            scope.department,
+            scope.program,
+            scope.academicYear,
+            query.trim()
+        ).map { records -> records.filter(policy::allows) }
     }
 
     fun observeDownloaded(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
-        if (!policy.isConfigured || policy.contentScope.institutionId.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return dao.observeDownloaded(policy.contentScope.institutionId)
-            .map { records -> records.filter(policy::allows) }
+        val scope = queryScope(policy) ?: return kotlinx.coroutines.flow.flowOf(emptyList())
+        return dao.observeDownloadedStudentScope(
+            scope.institutionId,
+            scope.level,
+            scope.semester,
+            scope.college,
+            scope.department,
+            scope.program,
+            scope.academicYear
+        ).map { records -> records.filter(policy::allows) }
     }
 
     fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
         observeCoursesForPolicy(policy).map { it.size }
 
     private fun observeCoursesForPolicy(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
-        val institutionId = policy.contentScope.institutionId
-        if (!policy.isConfigured || institutionId.isBlank()) {
-            return kotlinx.coroutines.flow.flowOf(emptyList())
-        }
-        return dao.observeInstitutionRecords(institutionId).map { records ->
-            records.filter(policy::allows)
-        }
+        val scope = queryScope(policy) ?: return kotlinx.coroutines.flow.flowOf(emptyList())
+        return dao.observeStudentScope(
+            scope.institutionId,
+            scope.level,
+            scope.semester,
+            scope.college,
+            scope.department,
+            scope.program,
+            scope.academicYear
+        ).map { records -> records.filter(policy::allows) }
     }
+
+    private fun queryScope(policy: StudentExperiencePolicy): LibraryQueryScope? {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return null
+        val academic = policy.contentScope
+        val level: String
+        val semester: String
+        val college: String
+        val department: String
+        val program: String
+        when (policy.kind) {
+            StudentEducationKind.SCHOOL -> {
+                level = academic.grade
+                semester = ""
+                college = ""
+                department = ""
+                program = academic.schoolSystem
+            }
+            StudentEducationKind.UNIVERSITY -> {
+                level = academic.level
+                semester = academic.semester
+                college = academic.college
+                department = academic.department
+                program = academic.program
+            }
+            StudentEducationKind.INSTITUTE -> {
+                level = academic.level
+                semester = ""
+                college = ""
+                department = ""
+                program = academic.program
+            }
+            StudentEducationKind.UNSET -> return null
+        }
+        if (academic.institutionId.isBlank() || level.isBlank() || program.isBlank()) return null
+        return LibraryQueryScope(
+            institutionId = academic.institutionId,
+            level = level,
+            semester = semester,
+            college = college,
+            department = department,
+            program = program,
+            academicYear = academic.academicYear
+        )
+    }
+
+    private data class LibraryQueryScope(
+        val institutionId: String,
+        val level: String,
+        val semester: String,
+        val college: String,
+        val department: String,
+        val program: String,
+        val academicYear: String
+    )
 
     suspend fun saveInstitutionRecords(institutionId: String, records: List<StudyRecord>) {
         val stableId = institutionId.trim()
