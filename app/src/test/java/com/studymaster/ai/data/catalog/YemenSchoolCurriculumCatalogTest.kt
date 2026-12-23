@@ -29,6 +29,20 @@ class YemenSchoolCurriculumCatalogTest {
 
 
     @Test
+    fun officialElearningBooksChannelIsLinkedForTheCurrent1448Edition() {
+        assertEquals(
+            "https://t.me/Books_Yemen_new",
+            YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksChannel
+        )
+        val edition = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)
+        assertEquals("1448/2026-2027", edition?.academicYear)
+        assertEquals(
+            CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
+            edition?.verification
+        )
+    }
+
+    @Test
     fun sanaa2025BooksAreKeptAsAnOutdatedArchiveEdition() {
         val archive = YemenSchoolCurriculumCatalog.editions.single {
             it.id == "ye-school-curriculum-sanaa-2025"
