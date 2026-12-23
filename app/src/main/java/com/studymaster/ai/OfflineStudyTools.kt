@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.data.local.ReviewCardEntity
 import com.studymaster.ai.data.local.ReviewCardRepository
+import com.studymaster.ai.data.local.StudentQuestionBankRepository
+import com.studymaster.ai.data.local.StudentQuestionEntity
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyTaskEntity
@@ -62,10 +64,12 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
-    val reviewRepository = remember(context) {
-        val database = StudyMasterDatabase.getInstance(context)
-        ReviewCardRepository(database.reviewCardDao(), database)
-    }
+    val database = remember(context) { StudyMasterDatabase.getInstance(context) }
+    val reviewRepository = remember(database) { ReviewCardRepository(database.reviewCardDao(), database) }
+    val questionRepository = remember(database) { StudentQuestionBankRepository(database.studentQuestionDao()) }
+    val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId) {
+        questionRepository.observeForStudent(policy, "local-practice")
+    }.collectAsState(initial = emptyList())
     val dueCardsFlow = remember(policy.studentScopeId, policy.contentScope.institutionId) {
         reviewRepository.observeDue(policy, System.currentTimeMillis())
     }
@@ -92,6 +96,14 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var scheduleStart by remember { mutableStateOf("480") }
     var scheduleDuration by remember { mutableStateOf("45") }
     var scheduleMessage by remember { mutableStateOf("") }
+    var questionPrompt by remember { mutableStateOf("") }
+    var questionA by remember { mutableStateOf("") }
+    var questionB by remember { mutableStateOf("") }
+    var questionC by remember { mutableStateOf("") }
+    var questionD by remember { mutableStateOf("") }
+    var questionCorrect by remember { mutableStateOf("1") }
+    var questionExplanation by remember { mutableStateOf("") }
+    var questionMessage by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
