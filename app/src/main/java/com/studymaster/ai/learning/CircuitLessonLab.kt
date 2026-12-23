@@ -79,9 +79,9 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
                 drawLine(sideWire, Offset(left, top), Offset(left, size.height * 0.44f), 5f)
                 drawLine(sideWire, Offset(left, size.height * 0.56f), Offset(left, bottom), 5f)
             }
-            drawLine(wireColor, Offset(right, top), Offset(right * 0.92f, top + 22f), 5f)
-            drawLine(wireColor, Offset(right * 0.92f, top + 22f), Offset(right, top + 44f), 5f)
-            drawLine(wireColor, Offset(right, top + 44f), Offset(right, bottom), 5f)
+            drawLine(bottomWire, Offset(right, top), Offset(right * 0.92f, top + 22f), 5f)
+            drawLine(bottomWire, Offset(right * 0.92f, top + 22f), Offset(right, top + 44f), 5f)
+            drawLine(bottomWire, Offset(right, top + 44f), Offset(right, bottom), 5f)
             drawLine(Color(0xFFE8C66A), Offset(left - 13f, size.height * 0.43f), Offset(left + 13f, size.height * 0.43f), 5f)
             drawLine(Color(0xFFE8C66A), Offset(left - 22f, size.height * 0.56f), Offset(left + 22f, size.height * 0.56f), 3f)
             val bulbCenter = Offset(right, (top + bottom) / 2f)
