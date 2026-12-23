@@ -55,6 +55,10 @@ import com.studymaster.ai.learning.StudyAchievementCatalog
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
 import com.studymaster.ai.learning.ScienceLabCalculations
+import com.studymaster.ai.learning.CircuitWire
+import com.studymaster.ai.learning.CircuitSimulationInput
+import com.studymaster.ai.learning.ElectricCircuitSimulator
+import com.studymaster.ai.learning.InteractiveGeometryLab
 import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
@@ -604,6 +608,12 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     var mass by remember { mutableStateOf("100") }
     var volume by remember { mutableStateOf("20") }
     var scienceResult by remember { mutableStateOf("") }
+    var circuitSwitchClosed by remember { mutableStateOf(false) }
+    var circuitResistance by remember { mutableStateOf("6") }
+    var circuitMessage by remember { mutableStateOf("") }
+    var geometryWidth by remember { mutableStateOf("3") }
+    var geometryHeight by remember { mutableStateOf("4") }
+    var geometryMessage by remember { mutableStateOf("") }
     var speechMessage by remember { mutableStateOf("") }
     var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -629,6 +639,36 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
         if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
+        StudySectionTitle("محاكاة الدائرة الكهربائية")
+        InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
+        StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
+            circuitSwitchClosed = !circuitSwitchClosed
+            circuitMessage = runCatching {
+                val wires = listOf(
+                    CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
+                    CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
+                    CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
+                )
+                val result = ElectricCircuitSimulator.evaluate(
+                    CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
+                )
+                result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
+            }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
+        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+            Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
+        }
+        if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
+        StudySectionTitle("مختبر الهندسة التفاعلية")
+        StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
+        StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
+            geometryMessage = runCatching {
+                val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
+                "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
+            }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
+        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
+        if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
             speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
