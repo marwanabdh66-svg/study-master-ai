@@ -529,20 +529,22 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileField("اسم الطالب", name) { name = it }
             ProfileField("العمر بالأرقام", age) { age = it.filter(Char::isDigit).take(3) }
             ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
-                track = it
-                validationMessage = ""
-                region = ""
-                system = ""
-                school = ""
-                grade = ""
-                institutionId = ""
-                institution = ""
-                college = ""
-                department = ""
-                program = ""
-                level = ""
-                semester = ""
-                year = ""
+                if (it != track) {
+                    track = it
+                    validationMessage = ""
+                    region = ""
+                    system = ""
+                    school = ""
+                    grade = ""
+                    institutionId = ""
+                    institution = ""
+                    college = ""
+                    department = ""
+                    program = ""
+                    level = ""
+                    semester = ""
+                    year = ""
+                }
             }
         }
 
