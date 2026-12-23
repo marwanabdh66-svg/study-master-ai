@@ -1206,6 +1206,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }) {
                     Text("فتح فهرس كتب ومواد حضرموت")
                 }
+                val regionalBookFiles = YemenSchoolCurriculumCatalog.regionalBookFilesFor(region, grade)
+                if (regionalBookFiles.isNotEmpty()) {
+                    Text(
+                        "روابط مباشرة لبعض ملفات هذا الصف (${regionalBookFiles.size}) من البوابة الإقليمية. القائمة جزئية ولا تعني اكتمال كتب الصف، وحقوق إعادة التوزيع غير مؤكدة.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                    )
+                    regionalBookFiles.forEach { file ->
+                        TextButton(onClick = { curriculumUriHandler.openUri(file.sourceUrl) }) {
+                            Text(file.title)
+                        }
+                    }
+                }
             }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
