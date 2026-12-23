@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReviewCardDao {
-    @Query("SELECT * FROM review_cards WHERE institutionId = :institutionId AND subjectId = :subjectId ORDER BY dueAtEpochMillis ASC")
-    fun observeSubjectCards(institutionId: String, subjectId: String): Flow<List<ReviewCardEntity>>
+    @Query("SELECT * FROM review_cards WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND subjectId = :subjectId ORDER BY dueAtEpochMillis ASC")
+    fun observeSubjectCards(studentScopeId: String, institutionId: String, subjectId: String): Flow<List<ReviewCardEntity>>
 
-    @Query("SELECT * FROM review_cards WHERE institutionId = :institutionId AND dueAtEpochMillis <= :now ORDER BY dueAtEpochMillis ASC")
-    fun observeDueCards(institutionId: String, now: Long): Flow<List<ReviewCardEntity>>
+    @Query("SELECT * FROM review_cards WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND dueAtEpochMillis <= :now ORDER BY dueAtEpochMillis ASC")
+    fun observeDueCards(studentScopeId: String, institutionId: String, now: Long): Flow<List<ReviewCardEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(card: ReviewCardEntity)
 
-    @Query("DELETE FROM review_cards WHERE institutionId = :institutionId AND cardId = :cardId")
-    suspend fun delete(institutionId: String, cardId: String): Int
+    @Query("DELETE FROM review_cards WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND cardId = :cardId")
+    suspend fun delete(studentScopeId: String, institutionId: String, cardId: String): Int
 }
