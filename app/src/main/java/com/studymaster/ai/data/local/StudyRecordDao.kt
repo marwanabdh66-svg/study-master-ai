@@ -77,6 +77,9 @@ interface StudyRecordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(records: List<StudyRecord>)
 
+    @Query("UPDATE study_records SET downloadId = :downloadId WHERE id = :recordId AND institutionId = :institutionId AND verificationStatus IN ('SOURCE_CHECKED', 'OFFICIALLY_VERIFIED') AND usageRights IN ('PUBLIC_DOMAIN', 'OPEN_LICENSE', 'PERMISSION_GRANTED')")
+    suspend fun setDownloadId(recordId: Long, institutionId: String, downloadId: Long): Int
+
     @Query("UPDATE study_records SET isDownloaded = :downloaded WHERE id = :recordId AND institutionId = :institutionId AND verificationStatus != 'REJECTED' AND (:downloaded = 0 OR (usageRights IN ('PUBLIC_DOMAIN', 'OPEN_LICENSE', 'PERMISSION_GRANTED') AND verificationStatus IN ('SOURCE_CHECKED', 'OFFICIALLY_VERIFIED')))")
     suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int
 
