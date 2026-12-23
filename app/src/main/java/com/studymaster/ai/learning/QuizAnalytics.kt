@@ -1,6 +1,7 @@
 package com.studymaster.ai.learning
 
 data class SubjectPerformance(
+    val institutionId: String,
     val subjectId: String,
     val attempts: Int,
     val averagePercentage: Int,
@@ -18,11 +19,13 @@ object QuizAnalytics {
         require(attempts.map { it.attemptId }.distinct().size == attempts.size) {
             "attempt IDs must be unique"
         }
-        return attempts.groupBy { it.subjectId }.map { (subjectId, records) ->
+        return attempts.groupBy { it.institutionId to it.subjectId }.map { (identity, records) ->
+            val (institutionId, subjectId) = identity
             val chronological = records.sortedBy { it.submittedAtEpochMillis }
             val latest = chronological.last().percentage
             val first = chronological.first().percentage
             SubjectPerformance(
+                institutionId = institutionId,
                 subjectId = subjectId,
                 attempts = records.size,
                 averagePercentage = records.sumOf { it.percentage } / records.size,
@@ -30,7 +33,7 @@ object QuizAnalytics {
                 latestPercentage = latest,
                 improvement = latest - first
             )
-        }.sortedWith(compareByDescending<SubjectPerformance> { it.averagePercentage }.thenBy { it.subjectId })
+        }.sortedWith(compareByDescending<SubjectPerformance> { it.averagePercentage }.thenBy { it.institutionId }.thenBy { it.subjectId })
     }
 }
 
