@@ -160,7 +160,7 @@ private fun StudyMasterApp(
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                    else HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    else HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 else -> ProfileScreen(profile, onSaveProfile)
             }
         }
