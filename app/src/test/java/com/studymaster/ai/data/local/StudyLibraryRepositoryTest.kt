@@ -142,6 +142,8 @@ class StudyLibraryRepositoryTest {
             valid.copy(sourceUrl = "http://university.example.edu/course"),
             valid.copy(sourceUrl = "https://user:pass@university.example.edu/course"),
             valid.copy(sourceUrl = "https:///missing-host"),
+            valid.copy(sourceUrl = "https://university.example.edu/course#fragment"),
+            valid.copy(sourceUrl = "https://university.example.edu:8443/course"),
             valid.copy(sourcePublisher = ""),
             valid.copy(edition = ""),
             valid.copy(usageRights = "UNLICENSED"),
