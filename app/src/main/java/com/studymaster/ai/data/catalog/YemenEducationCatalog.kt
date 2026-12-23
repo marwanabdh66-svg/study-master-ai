@@ -1,10 +1,10 @@
 package com.studymaster.ai.data.catalog
 
 /**
- * Initial Yemen education directory.
- * Higher-education entries are directory candidates, not ministry accreditation
- * confirmations. Curriculum resources still require their own source, edition,
- * academic year and usage-rights verification before being presented as official.
+ * Multi-source Yemen education directory.
+ * Directory inclusion is not proof of current operation or program accreditation.
+ * Curriculum resources still require their own source, edition, academic year
+ * and usage-rights verification before being presented as official.
  */
 enum class EducationTrack(val labelAr: String) {
     SCHOOL("مدرسي"),
@@ -70,8 +70,8 @@ object YemenEducationCatalog {
     val primaryGrades = basicAndPreparatoryGrades.take(6)
     val schoolGrades = basicAndPreparatoryGrades + secondaryGrades
 
-    // Candidate directory compiled from the 2026 uniRank Yemen A-Z listing.
-    // Entries must be checked against the Ministry / relevant accreditation body.
+    // Initial uniRank candidates; additional Ministry and school-directory entries
+    // below retain their own source and cautious verification status.
     val institutions = listOf(
         InstitutionOption("ye-univ-al-janad", "جامعة الجند للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "تعز"),
         InstitutionOption("ye-univ-al-jazeera", "جامعة الجزيرة", InstitutionType.UNIVERSITY, "إب"),
