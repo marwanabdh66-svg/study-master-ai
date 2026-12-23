@@ -89,13 +89,22 @@ object YemenSchoolCurriculumCatalog {
 
     val editions = listOf(
         SchoolCurriculumEdition(
+            id = "ye-school-curriculum-sanaa-1448",
+            system = SchoolSystem.SANAA,
+            academicYear = "1448/2026-2027",
+            publisherLabelAr = "وزارة التربية والتعليم والبحث العلمي — صنعاء",
+            sourceUrl = sanaaCurrentSubjectPlan1448,
+            verification = CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
+            noteAr = "مصدر المقررات الرسمي للعام 1448هـ / 2026–2027م متاح، لكن فهرسة مواد وكتب كل صف داخل التطبيق لم تكتمل بعد."
+        ),
+        SchoolCurriculumEdition(
             id = "ye-school-curriculum-sanaa-2025",
             system = SchoolSystem.SANAA,
             academicYear = "2025",
             publisherLabelAr = "وزارة التربية والتعليم والبحث العلمي — صنعاء",
             sourceUrl = sanaaBooksPortal,
-            verification = CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
-            noteAr = "أُعلن رسمياً عن إتاحة كتب الصفوف من الأول الأساسي إلى الثالث الثانوي لعام 2025؛ يلزم فهرسة مواد كل صف وطبعاتها قبل عرضها كقائمة مكتملة."
+            verification = CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
+            noteAr = "إحالات كتب 2025 محفوظة للأرشيف فقط، ولا تستخدم بديلاً عن مقررات 1448 الحالية."
         ),
         SchoolCurriculumEdition(
             id = "ye-school-curriculum-aden-2023-2024",
@@ -264,10 +273,18 @@ object YemenSchoolCurriculumCatalog {
         }
         if (editions.map { it.id }.distinct().size != editions.size) add("duplicate-edition-id")
         if (editions.any { it.id.isBlank() || it.publisherLabelAr.isBlank() }) add("blank-edition-identity")
-        if (editions.filter { it.system == SchoolSystem.SANAA }.any {
-                it.sourceUrl != sanaaBooksPortal ||
-                    it.verification != CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING
-            }) add("sanaa-source-mismatch")
+        val sanaaCurrentEdition = editions.firstOrNull { it.id == "ye-school-curriculum-sanaa-1448" }
+        val sanaaArchiveEdition = editions.firstOrNull { it.id == "ye-school-curriculum-sanaa-2025" }
+        if (sanaaCurrentEdition?.system != SchoolSystem.SANAA ||
+            sanaaCurrentEdition.academicYear != "1448/2026-2027" ||
+            sanaaCurrentEdition.sourceUrl != sanaaCurrentSubjectPlan1448 ||
+            sanaaCurrentEdition.verification != CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING
+        ) add("sanaa-current-edition-mismatch")
+        if (sanaaArchiveEdition?.system != SchoolSystem.SANAA ||
+            sanaaArchiveEdition.academicYear != "2025" ||
+            sanaaArchiveEdition.sourceUrl != sanaaBooksPortal ||
+            sanaaArchiveEdition.verification != CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED
+        ) add("sanaa-archive-edition-mismatch")
         if (editions.filter { it.system == SchoolSystem.ADEN }.any {
                 it.sourceUrl != adenCurriculumPlan2023 ||
                     it.academicYear != "2023-2024" ||
