@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, STRUCTURE_BRIDGE, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -29,6 +29,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId == "biology-cell" -> LabVisualKind.CELL_MEMBRANE
     experimentId.startsWith("biology-") -> LabVisualKind.DNA
     experimentId.startsWith("medicine-") -> LabVisualKind.VITAL_MONITOR
+    experimentId == "engineering-motor" -> LabVisualKind.MOTOR
     experimentId == "engineering-bridge" -> LabVisualKind.STRUCTURE_BRIDGE
     experimentId.startsWith("engineering-") -> LabVisualKind.MECHANICAL_SYSTEM
     experimentId.startsWith("cyber-") -> LabVisualKind.DEFENSIVE_NETWORK
@@ -176,6 +177,18 @@ fun LabExperimentVisualization(
                 drawPath(triangle, gold)
                 drawCircle(teal, 24f + secondRatio * 8f, Offset(w * 0.28f, h * 0.38f), style = Stroke(5f))
                 drawCircle(violet, 18f + firstRatio * 8f, Offset(w * 0.68f, h * 0.38f), style = Stroke(5f))
+            }
+            LabVisualKind.MOTOR -> {
+                val rotorRadius = 24f + firstRatio * 18f
+                drawCircle(violet.copy(alpha = 0.18f), rotorRadius * 1.8f, Offset(cx, cy))
+                drawCircle(teal, rotorRadius, Offset(cx, cy), style = Stroke(5f))
+                drawCircle(gold, 8f + secondRatio * 8f, Offset(cx, cy))
+                for (index in 0..3) {
+                    val angle = index * (Math.PI / 2.0) + firstRatio * Math.PI
+                    val end = Offset(cx + kotlin.math.cos(angle).toFloat() * rotorRadius, cy + kotlin.math.sin(angle).toFloat() * rotorRadius)
+                    drawLine(gold, Offset(cx, cy), end, 5f, cap = StrokeCap.Round)
+                }
+                drawLine(pale, Offset(w * 0.12f, h * 0.88f), Offset(w * 0.88f, h * 0.88f), 3f)
             }
             LabVisualKind.STRUCTURE_BRIDGE -> {
                 val deckY = h * 0.62f
