@@ -24,10 +24,15 @@ data class InteractiveBookPage(
     val pageId: String,
     val title: String,
     val body: String,
-    val modelId: String? = null
+    val modelId: String? = null,
+    val learningObjects: List<BookLearningObject> = emptyList(),
+    val labBindings: Map<String, BookLabBinding> = emptyMap()
 ) {
     fun isValid(): Boolean = pageId.isNotBlank() && title.isNotBlank() &&
-        title.length <= 200 && body.length <= 30_000
+        title.length <= 200 && body.length <= 30_000 &&
+        learningObjects.all { it.isValid() && it.pageId == pageId } &&
+        learningObjects.map { it.objectId }.distinct().size == learningObjects.size &&
+        labBindings.all { (objectId, binding) -> objectId == binding.objectId && learningObjects.any { it.objectId == objectId } }
 }
 
 
@@ -42,7 +47,12 @@ object InteractiveBookPackagePolicy {
             pages.map { it.pageId }.distinct().size == pages.size &&
             models.keys.none(String::isBlank) &&
             models.values.all(ThreeDMesh::isValid) &&
-            pages.all { page -> page.modelId == null || page.modelId in models }
+            pages.all { page ->
+                (page.modelId == null || page.modelId in models) &&
+                    page.learningObjects.all { it.bookId == bookId }
+            } &&
+            pages.flatMap { it.learningObjects }.map { it.objectId }.distinct().size ==
+                pages.sumOf { it.learningObjects.size }
 }
 
 /**
@@ -93,6 +103,13 @@ fun InteractiveBookReader(
                 )
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
+        }
+        page.learningObjects.forEach { learningObject ->
+            BookObjectLabExperience(
+                item = learningObject,
+                binding = page.labBindings[learningObject.objectId],
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         if (selectedModelId != null) {
             val mesh = models[selectedModelId]
