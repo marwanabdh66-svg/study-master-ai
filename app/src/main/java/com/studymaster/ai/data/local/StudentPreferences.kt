@@ -14,6 +14,32 @@ import java.util.UUID
 
 private val Context.studentDataStore by preferencesDataStore(name = "student_preferences")
 
+/** Applies one task reward atomically to a mutable DataStore snapshot. */
+internal fun applyTaskCompanionReward(
+    preferences: MutablePreferences,
+    taskId: String,
+    studentId: String,
+    points: Int = 5
+): Boolean {
+    require(taskId.isNotBlank()) { "taskId is required" }
+    require(studentId.isNotBlank()) { "studentId is required" }
+    require(points > 0) { "points must be positive" }
+
+    fun token(value: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
+
+    val experienceKey = stringPreferencesKey("companion_experience_" + token(studentId))
+    val claimedKey = stringPreferencesKey("companion_task_reward_" + token(taskId) + "_" + token(studentId))
+    if (preferences[claimedKey] == "claimed") return false
+
+    val current = preferences[experienceKey]?.toIntOrNull() ?: 0
+    preferences[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
+    preferences[claimedKey] = "claimed"
+    return true
+}
+
 data class StudentStudyProfile(
     val studentName: String = "",
     val studentAge: String = "",
