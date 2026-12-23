@@ -163,4 +163,19 @@ class YemenEducationCatalogTest {
         assertEquals(YemenEducationCatalog.ministryCommunityCollegesSource, college?.sourceUrl)
     }
 
+    @Test
+    fun schoolDirectoryCandidatesAreSearchableAndRemainUnverified() {
+        val schools = YemenEducationCatalog.searchInstitutions(
+            "الأمجاد",
+            InstitutionType.SCHOOL,
+            "أمانة العاصمة"
+        )
+        assertTrue(schools.any { it.id == "ye-school-al-amjad-national" })
+        assertTrue(schools.all {
+            it.verificationStatus == "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION" &&
+                it.sourceUrl == YemenEducationCatalog.educationWatchSchoolDirectorySource
+        })
+        assertTrue(YemenEducationCatalog.searchInstitutions("أمشة", InstitutionType.SCHOOL, "عدن").isEmpty())
+    }
+
 }
