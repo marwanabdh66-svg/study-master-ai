@@ -751,6 +751,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val uriHandler = LocalUriHandler.current
     val recordsFlow = remember(profile) { repository.observeCoursesForStudent(profile) }
     val records by recordsFlow.collectAsState(initial = emptyList())
     val visibleRecords = records.filter { record ->
@@ -777,7 +778,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     }
                 }
             }
-            TextButton(onClick = { LocalUriHandler.current.openUri(AcademicCourseCatalog.hadhramoutBusinessAdministrationSource) }) {
+            TextButton(onClick = { uriHandler.openUri(AcademicCourseCatalog.hadhramoutBusinessAdministrationSource) }) {
                 Text("فتح الخطة الأصلية من جامعة حضرموت")
             }
         }
