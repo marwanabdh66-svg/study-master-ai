@@ -8,7 +8,7 @@ enum class LabDomain {
 enum class LabCalculation {
     ADD, MULTIPLY, DIVIDE, DENSITY, OHMS_LAW, PERCENT, LEVERAGE_RATIO,
     GENETIC_PROBABILITY, DEFENSIVE_RISK_SCORE, SPEED, FORCE, KINETIC_ENERGY,
-    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT
+    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT, MECHANICAL_POWER
 }
 
 data class LabParameter(
@@ -97,6 +97,7 @@ object UniversalLabEngine {
                 first / second * 60.0
             }
             LabCalculation.CELL_TRANSPORT -> first * second / 100.0
+            LabCalculation.MECHANICAL_POWER -> first * second
         }
         require(value.isFinite()) { "result is not finite" }
         val unit = when (spec.calculation) {
@@ -138,7 +139,7 @@ object UniversalLabCatalog {
         spec("biology-cell", LabDomain.BIOLOGY, "مختبر انتقال المواد عبر غشاء الخلية", "غيّر فرق التركيز ونفاذية الغشاء لاستكشاف انتقال افتراضي مبسط.", "غشاء خلية افتراضي", "فرق التركيز", 0f, 100f, 60f, "%", "نفاذية الغشاء", 0f, 100f, 50f, "%", LabCalculation.CELL_TRANSPORT, "مؤشر الانتقال = فرق التركيز × النفاذية ÷ 100", "نموذج تعليمي مبسط للانتشار وليس محاكاة خلوية حيوية كاملة."),\n        spec("biology-genetics", LabDomain.BIOLOGY, "مختبر الوراثة", "استكشف النسب الاحتمالية المبسطة للصفات.", "نموذج وراثي افتراضي", "احتمال الأليل الأول", 0f, 100f, 50f, "%", "احتمال الأليل الثاني", 0f, 100f, 50f, "%", LabCalculation.GENETIC_PROBABILITY, "نموذج احتمالي مبسط = النسبة الأولى × الثانية ÷ 100", "نموذج تعليمي مبسط لا يتنبأ بصفات شخص حقيقي."),
         spec("biology-growth", LabDomain.BIOLOGY, "مختبر تغير الجماعة الحيوية", "قارن حجم جماعة افتراضية قبل التغير وبعده.", "جماعة حيوية افتراضية", "الحجم الأول", 1f, 10000f, 100f, "فرد", "الحجم الثاني", 1f, 10000f, 125f, "فرد", LabCalculation.PERCENT_CHANGE, "نسبة التغير = (القيمة الجديدة − القديمة) ÷ القديمة × 100", "بيانات افتراضية وليست توقعاً بيولوجياً حقيقياً."),
         spec("medicine-heart-rate", LabDomain.MEDICINE, "مختبر معدل نبض افتراضي", "احسب معدل نبض اصطناعي من عدد النبضات ومدة القياس.", "قلب افتراضي تعليمي", "عدد النبضات", 1f, 200f, 20f, "نبضة", "مدة القياس", 1f, 60f, 15f, "ثانية", LabCalculation.HEART_RATE, "معدل النبض = عدد النبضات ÷ الزمن × 60", "بيانات اصطناعية للتعلم فقط؛ لا تستخدم للقياس الطبي أو التشخيص أو العلاج."),\n        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر معدل التدفق الافتراضي", "تدرّب على حساب معدل تدفق تعليمي ببيانات اصطناعية.", "نموذج تدفق تعليمي افتراضي", "حجم سائل افتراضي", 10f, 1000f, 120f, "مل", "الزمن", 1f, 60f, 10f, "دقيقة", LabCalculation.RATE, "المعدل = الحجم ÷ الزمن", "بيانات اصطناعية للتعلم فقط؛ ليست جرعة أو تشخيصاً أو توصية علاجية."),
-        spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
+        spec("engineering-motor", LabDomain.ENGINEERING, "مختبر المحرك الافتراضي", "استكشف أثر عزم الدوران والسرعة الزاوية على القدرة الميكانيكية.", "محرك تعليمي افتراضي", "عزم الدوران", 0.1f, 100f, 12f, "نيوتن·متر", "السرعة الزاوية", 1f, 1000f, 50f, "راديان/ث", LabCalculation.MECHANICAL_POWER, "القدرة = العزم × السرعة الزاوية", "محاكاة تعليمية؛ لا توصل محركاً أو آلة حقيقية."),\n        spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
         spec("engineering-gears", LabDomain.ENGINEERING, "مختبر التروس", "قارن عدد أسنان ترسين لفهم نسبة النقل.", "مجموعة تروس افتراضية", "أسنان الترس القائد", 4f, 120f, 20f, "سن", "أسنان الترس التابع", 4f, 120f, 40f, "سن", LabCalculation.DIVIDE, "نسبة السرعة = أسنان القائد ÷ أسنان التابع", "نموذج افتراضي؛ لا توصل آلات حقيقية."),
         spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
         spec("earth-rainfall", LabDomain.EARTH_SCIENCE, "مختبر معدل الهطول", "قارن كمية الهطول الافتراضية بالمدة الزمنية.", "محطة رصد افتراضية", "كمية الهطول", 0f, 500f, 80f, "ملم", "المدة", 1f, 120f, 10f, "ساعة", LabCalculation.RATE, "معدل الهطول = كمية الهطول ÷ المدة", "بيانات محاكاة وليست قياسات طقس حية."),
