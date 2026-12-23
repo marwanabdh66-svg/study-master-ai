@@ -52,6 +52,7 @@ import com.studymaster.ai.learning.QuizScoring
 import com.studymaster.ai.learning.StudyPlanner
 import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 private val Navy = Color(0xFF10283F)
 private val Teal = Color(0xFF159E9A)
@@ -71,6 +72,10 @@ class MainActivity : ComponentActivity() {
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val taskRepository = StudyTaskRepository(database.studyTaskDao())
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao())
+        lifecycleScope.launch {
+            val savedProfile = preferences.profile.first()
+            resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(savedProfile).studentScopeId)
+        }
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
@@ -83,7 +88,10 @@ class MainActivity : ComponentActivity() {
                         quizAttemptRepository = quizAttemptRepository,
                         onSaveTask = { task -> lifecycleScope.launch { taskRepository.save(task) } },
                         onCompleteTask = { taskId, studentScopeId -> lifecycleScope.launch { taskRepository.setCompleted(taskId, studentScopeId, true, System.currentTimeMillis()) } },
-                        onSaveProfile = { profile -> lifecycleScope.launch { preferences.saveProfile(profile) } },
+                        onSaveProfile = { profile -> lifecycleScope.launch {
+                            preferences.saveProfile(profile)
+                            resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(profile).studentScopeId)
+                        } },
                         onGainExperience = { studentScopeId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentScopeId) } }
                     )
                 }
