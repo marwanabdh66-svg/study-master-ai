@@ -4,8 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * Institution-isolated library access. Every public read/write requires the
- * stable institution ID so records from different universities cannot mix.
+ * Student-scoped library reads require the active academic policy. Catalog
+ * ingestion and maintenance writes remain institution-keyed and are not UI reads.
  */
 class StudyLibraryRepository(private val dao: StudyRecordDao) {
 
