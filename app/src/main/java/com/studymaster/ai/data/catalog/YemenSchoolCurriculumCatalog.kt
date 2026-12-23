@@ -255,6 +255,13 @@ object YemenSchoolCurriculumCatalog {
     ): Boolean = isCurriculumKeyAllowed(system, governorate, grade, resourceKey)
 
     fun integrityIssues(): List<String> = buildList {
+        if (!sanaaCurrentSubjectPlan1448.startsWith("https://t.me/yeducation2/") ||
+            !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/")) {
+            add("sanaa-current-subject-plan-source-mismatch")
+        }
+        if (!adenReadiness2026_2027.startsWith("https://moe-ye.net/")) {
+            add("aden-readiness-source-mismatch")
+        }
         if (editions.map { it.id }.distinct().size != editions.size) add("duplicate-edition-id")
         if (editions.any { it.id.isBlank() || it.publisherLabelAr.isBlank() }) add("blank-edition-identity")
         if (editions.filter { it.system == SchoolSystem.SANAA }.any {
