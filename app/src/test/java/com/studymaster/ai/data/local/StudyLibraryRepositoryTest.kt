@@ -180,6 +180,13 @@ class StudyLibraryRepositoryTest {
             listOf(valid, sameCodeInAnotherProgram)
         )
         assertEquals(2, dao.savedRecords.size)
+
+        repository.saveInstitutionRecords(
+            "ye-univ-sanaa",
+            listOf(valid.copy(collegeName = null, departmentName = null))
+        )
+        assertEquals("", dao.savedRecords.single().collegeName)
+        assertEquals("", dao.savedRecords.single().departmentName)
     }
 
 }
