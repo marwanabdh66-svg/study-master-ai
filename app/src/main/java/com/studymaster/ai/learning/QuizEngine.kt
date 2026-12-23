@@ -28,7 +28,8 @@ data class QuizQuestion(
     fun isValid(): Boolean =
         id.isNotBlank() && institutionId.isNotBlank() && subjectId.isNotBlank() &&
             prompt.isNotBlank() && options.size >= 2 &&
-            correctOptionIndex in options.indices && difficulty in 1..5
+            correctOptionIndex in options.indices && difficulty in 1..5 &&
+            (academicScope == null || (academicScope.isValid() && academicScope.institutionId == institutionId))
 }
 
 data class QuizAnswer(val questionId: String, val selectedOptionIndex: Int)
