@@ -17,11 +17,13 @@ fun BookObjectLabExperience(
     modifier: Modifier = Modifier
 ) {
     val resolvedBinding = binding ?: BookLabBindingResolver.resolve(item)
-    val coverage = resolvedBinding?.let { selectedBinding -> BookLabCoveragePolicy.audit(
-        objects = listOf(item),
-        bindings = listOf(selectedBinding),
-        experiments = UniversalLabCatalog.experiments
-    ).singleOrNull() }
+    val coverage = resolvedBinding?.let { selectedBinding ->
+        BookLabCoveragePolicy.audit(
+            objects = listOf(item),
+            bindings = listOf(selectedBinding),
+            experiments = UniversalLabCatalog.experiments
+        ).singleOrNull()
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(item.displayName, style = MaterialTheme.typography.titleMedium)
         if (coverage != null && BookLabCoveragePolicy.isPublishable(coverage)) {
@@ -31,12 +33,6 @@ fun BookObjectLabExperience(
                 "cyber-risk" -> CyberDefenseSandbox(modifier = Modifier.fillMaxWidth())
                 else -> UniversalLabWorkbench(
                     experimentId = resolvedBinding.experimentId,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        } else {
-                UniversalLabWorkbench(
-                    experimentId = resolvedBinding!!.experimentId,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
