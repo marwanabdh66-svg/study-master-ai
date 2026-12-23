@@ -102,6 +102,13 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun engineeringMotorCalculatesMechanicalPower() {
+        val motor = UniversalLabCatalog.experiments.single { it.id == "engineering-motor" }
+        assertEquals(600.0, UniversalLabEngine.evaluate(motor, 12.0, 50.0).value, 0.0001)
+        assertEquals("واط", UniversalLabEngine.evaluate(motor, 12.0, 50.0).label)
+    }
+
+    @Test
     fun topicLookupReturnsOnlyTheMatchingDomainExperiments() {
         val chemistry = UniversalLabCatalog.forTopic("الكيمياء العضوية")
         assertTrue(chemistry.isNotEmpty())
