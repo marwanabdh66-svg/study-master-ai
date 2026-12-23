@@ -172,7 +172,7 @@ private fun StudyMasterApp(
                         Text("رحلتك التعليمية الذكية", color = Muted, fontSize = 10.sp)
                     }
                     Spacer(Modifier.weight(1f))
-                    Surface(color = Color(0xFFFFF3D9), shape = RoundedCornerShape(50)) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(50)) {
                         Text(
                             text = profile.studentName.ifBlank { "طالبنا" }.take(14),
                             color = Navy,
@@ -193,11 +193,11 @@ private fun StudyMasterApp(
                         icon = { Icon(tab.icon, contentDescription = tab.title) },
                         label = { Text(tab.title, fontSize = 10.sp, fontWeight = if (selectedDestination == destination) FontWeight.Bold else FontWeight.Normal) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Teal,
-                            selectedTextColor = Navy,
-                            indicatorColor = Color(0xFFDDF5F2),
-                            unselectedIconColor = Muted,
-                            unselectedTextColor = Muted
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
@@ -243,7 +243,7 @@ private fun HomeScreen(
         Text(agePresentation.learningHint, color = Muted, fontSize = 13.sp)
         Text("STUDY MASTER AI", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
         Text("مدرستك الذكية — التعليم اليمني بين يديك", color = Teal, fontSize = 14.sp)
-        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Navy)) {
+        Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = Navy)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("رحلتك التعليمية تبدأ من هنا", color = Gold, fontWeight = FontWeight.Bold)
                 Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
@@ -264,7 +264,7 @@ private fun HomeScreen(
             else -> "أكمل بياناتك لعرض مسارك"
         }
         InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
@@ -336,7 +336,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         Text("الاختبارات والتقييم", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
         questions.forEachIndexed { index, question ->
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text((index + 1).toString() + ". " + question.prompt, color = Navy, fontWeight = FontWeight.Bold)
                     question.options.forEachIndexed { optionIndex, option ->
@@ -446,7 +446,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
             } else {
                 visibleRecords.forEach { record ->
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(record.courseName + " • " + record.courseCode, color = Navy, fontWeight = FontWeight.Bold)
@@ -711,7 +711,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 OutlinedButton(
                     onClick = { formStep--; validationMessage = "" },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = MaterialTheme.shapes.small
                 ) { Text("السابق") }
             }
             Button(
@@ -735,7 +735,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     }
                 },
                 modifier = Modifier.weight(1f).height(52.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.buttonColors(containerColor = Teal)
             ) {
                 Text(if (formStep == 2) "حفظ الملف الدراسي" else "التالي")
