@@ -9,6 +9,7 @@ package com.studymaster.ai.data.catalog
 enum class CurriculumVerification {
     OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
     OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED,
+    OFFICIAL_PUBLISHED_OUTDATED,
     OFFICIAL_SOURCE_PENDING
 }
 
@@ -59,6 +60,8 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
+    const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
+    const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
 
     private val grades = YemenEducationCatalog.schoolGrades
     private val sanaaGradeAnnouncements = listOf(
@@ -89,11 +92,11 @@ object YemenSchoolCurriculumCatalog {
         SchoolCurriculumEdition(
             id = "ye-school-curriculum-aden-pending",
             system = SchoolSystem.ADEN,
-            academicYear = "غير محدد",
-            publisherLabelAr = "جهة المناهج التابعة لنظام عدن",
-            sourceUrl = null,
-            verification = CurriculumVerification.OFFICIAL_SOURCE_PENDING,
-            noteAr = "لم يُعتمد بعد مصدر رسمي مباشر قابل للتحقق لطبعات الكتب وخطة المواد؛ لا تُستخدم كتب نظام صنعاء بديلاً."
+            academicYear = "2023-2024",
+            publisherLabelAr = "وزارة التربية والتعليم — عدن",
+            sourceUrl = adenCurriculumPlan2023,
+            verification = CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
+            noteAr = "تتوفر خطة مقررات رسمية منشورة للصفوف 1–12 للعام 2023-2024، لكنها تاريخية ولا تثبت صلاحية المواد أو الطبعات للعام الحالي. لا تُستخدم كتب نظام صنعاء بديلاً."
         )
     )
 
@@ -197,7 +200,10 @@ object YemenSchoolCurriculumCatalog {
         key: SchoolCurriculumKey
     ): Boolean {
         val edition = editionFor(system) ?: return false
-        if (system == SchoolSystem.OTHER || edition.academicYear == "غير محدد") return false
+        if (system == SchoolSystem.OTHER ||
+            edition.verification == CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED ||
+            edition.academicYear == "غير محدد"
+        ) return false
         return key.isValid() &&
             key.schoolSystem == system &&
             YemenEducationCatalog.normalizeArabic(key.governorate) ==
@@ -215,6 +221,8 @@ object YemenSchoolCurriculumCatalog {
         resourceGrade: String
     ): Boolean {
         if (system == SchoolSystem.OTHER || system != resourceSystem) return false
+        val edition = editionFor(system) ?: return false
+        if (edition.verification == CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED) return false
         val studentGrade = YemenEducationCatalog.normalizeArabic(grade)
         val itemGrade = YemenEducationCatalog.normalizeArabic(resourceGrade)
         return studentGrade.isNotBlank() && studentGrade == itemGrade &&
@@ -229,9 +237,10 @@ object YemenSchoolCurriculumCatalog {
                     it.verification != CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING
             }) add("sanaa-source-mismatch")
         if (editions.filter { it.system == SchoolSystem.ADEN }.any {
-                it.sourceUrl != null ||
-                    it.verification != CurriculumVerification.OFFICIAL_SOURCE_PENDING
-            }) add("aden-source-must-remain-pending")
+                it.sourceUrl != adenCurriculumPlan2023 ||
+                    it.academicYear != "2023-2024" ||
+                    it.verification != CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED
+            }) add("aden-historical-source-mismatch")
         if (gradeEntries.any { it.editionId !in editions.map(SchoolCurriculumEdition::id) }) {
             add("orphan-grade-edition")
         }
