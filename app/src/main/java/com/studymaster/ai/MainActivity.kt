@@ -793,6 +793,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
     }
+    val scope = rememberCoroutineScope()
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     LaunchedEffect(experiencePolicy.studentScopeId) {
         activeDownloadId = null
@@ -858,6 +859,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             record.courseCode, record.academicYear, record.edition.orEmpty()).joinToString("|").toByteArray()
                     ).toString()
                     val isPdfResource = record.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
+                    val currentDownloadId = record.downloadId ?: activeDownloadId.takeIf { activeDownloadBookId == stableBookId }
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -883,6 +885,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         activeDownloadId = id
                                         activeDownloadBookId = stableBookId
                                         activeDownloadTitle = record.courseName
+                                        scope.launch {
+                                            runCatching { repository.attachDownload(record, experiencePolicy, id) }
+                                                .onFailure { downloadMessage = it.message ?: "تعذر حفظ رقم التنزيل." }
+                                        }
                                         "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
                                     } catch (error: IllegalArgumentException) {
                                         error.message ?: "تعذر بدء التنزيل"
@@ -890,17 +896,21 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
-                            if (activeDownloadId != null && activeDownloadBookId == stableBookId && isPdfResource) {
+                            if (currentDownloadId != null && isPdfResource) {
                                 Button(
                                     shape = MaterialTheme.shapes.medium,
                                     onClick = {
-                                        val uri = downloader.completedUri(activeDownloadId!!, experiencePolicy)
+                                        val uri = downloader.completedUri(currentDownloadId, experiencePolicy)
                                         if (uri != null) {
                                             openedPdfUri = uri
                                             openedBookId = stableBookId
-                                            downloadMessage = "تم فتح الكتاب محلياً: $activeDownloadTitle"
+                                            scope.launch {
+                                                runCatching { repository.markDownloaded(record, experiencePolicy, true) }
+                                                    .onFailure { downloadMessage = it.message ?: "تعذر تحديث حالة التنزيل." }
+                                            }
+                                            downloadMessage = "تم فتح الكتاب محلياً: ${record.courseName}"
                                         } else {
-                                            val snapshot = downloader.query(activeDownloadId!!, experiencePolicy)
+                                            val snapshot = downloader.query(currentDownloadId, experiencePolicy)
                                             downloadMessage = if (snapshot?.isActive == true) {
                                                 "ما زال تنزيل الكتاب جارياً. أعد التحقق بعد اكتماله."
                                             } else {
