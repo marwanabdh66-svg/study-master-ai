@@ -777,6 +777,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             Text("تم التحقق من صلاحية الصورة وحجمها فقط؛ استخراج النص العربي وتحليل السؤال لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
+        OfflineStudyTools(profile, speech)
     }
 }
 
