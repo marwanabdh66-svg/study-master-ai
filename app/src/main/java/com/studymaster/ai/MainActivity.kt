@@ -689,17 +689,29 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             val byteSize = runCatching {
                 context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
             }.getOrDefault(-1L)
-            HomeworkImageIntakePolicy.validate(
+            val canRead = runCatching { context.contentResolver.openInputStream(uri)?.use { true } ?: false }.getOrDefault(false)
+            val intake = HomeworkImageIntakePolicy.validate(
                 HomeworkImageDescriptor(
                     contentUri = uri.toString(),
                     mimeType = mimeType,
                     byteSize = byteSize,
                     studentScopeId = policy.studentScopeId,
                     subjectId = null,
-                    hasReadPermission = true
+                    hasReadPermission = canRead
                 ),
                 policy.studentScopeId
-            ).safeReason
+            )
+            val signatureValid = runCatching {
+                val header = ByteArray(12)
+                val count = context.contentResolver.openInputStream(uri)?.use { it.read(header) } ?: -1
+                count > 0 && com.studymaster.ai.learning.HomeworkImageBytesPolicy.hasValidSignature(
+                    intake.normalizedMimeType ?: mimeType,
+                    header.copyOf(count)
+                )
+            }.getOrDefault(false)
+            if (!intake.accepted) intake.safeReason
+            else if (!signatureValid) "محتوى الملف لا يطابق صيغة الصورة المعلنة؛ تم رفضه."
+            else "تم التحقق من الملف وصيغته الفعلية. أدخل نص السؤال يدوياً في أداة حل الواجب أدناه؛ OCR العربي غير متاح بعد."
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
@@ -805,7 +817,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
         if (homeworkImageUri != null) {
             InfoCard("حالة الصورة", homeworkImageStatus)
-            Text("تم التحقق من صلاحية الصورة وحجمها فقط؛ استخراج النص العربي وتحليل السؤال لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            HomeworkImagePreview(homeworkImageUri!!)
+            Text("الصورة معروضة للمعاينة، لكن استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال في الأداة المحلية أدناه.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
         OfflineStudyTools(profile, speech)
