@@ -352,7 +352,7 @@ private fun HomeScreen(
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        StudySectionTitle((if (profile.companionGender == "male") "تنين السماء" else "ثعلبة القمر") + " • " + companion.stage.titleAr)
+                        StudySectionTitle((if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") + " • " + companion.stage.titleAr)
                         Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                     }
                 }
@@ -804,9 +804,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
         StudySectionTitle("اختر رفيقك التعليمي")
-        Text("اختر مخلوقك الخيالي: تنين السماء أو ثعلبة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Text("اختر رفيقك الخيالي: ساحر النجوم أو ساحرة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf("female" to "ثعلبة القمر", "male" to "تنين السماء").forEach { (value, label) ->
+            listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
                 val selected = companionGender == value
                 (if (selected) Button(onClick = { companionGender = value }) { Text(label) } else OutlinedButton(onClick = { companionGender = value }) { Text(label) })
             }
