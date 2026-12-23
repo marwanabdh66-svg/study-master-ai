@@ -2,13 +2,13 @@ package com.studymaster.ai.learning
 
 enum class LabDomain {
     MATHEMATICS, PHYSICS, CHEMISTRY, BIOLOGY, MEDICINE, ENGINEERING,
-    CYBERSECURITY, EARTH_SCIENCE, COMPUTER_SCIENCE, GENERAL_SCIENCE
+    CYBERSECURITY, EARTH_SCIENCE, COMPUTER_SCIENCE, ASTRONOMY, GENERAL_SCIENCE
 }
 
 enum class LabCalculation {
     ADD, MULTIPLY, DIVIDE, DENSITY, OHMS_LAW, PERCENT, LEVERAGE_RATIO,
     GENETIC_PROBABILITY, DEFENSIVE_RISK_SCORE, SPEED, FORCE, KINETIC_ENERGY,
-    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT, MECHANICAL_POWER, ATOM_BALANCE, BRIDGE_SAFETY_FACTOR
+    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT, MECHANICAL_POWER, ATOM_BALANCE, BRIDGE_SAFETY_FACTOR, ORBITAL_PERIOD
 }
 
 data class LabParameter(
@@ -99,6 +99,10 @@ object UniversalLabEngine {
             LabCalculation.CELL_TRANSPORT -> first * second / 100.0
             LabCalculation.MECHANICAL_POWER -> first * second
             LabCalculation.ATOM_BALANCE -> first - second
+            LabCalculation.ORBITAL_PERIOD -> {
+                require(second > 0.0) { "central mass must be positive" }
+                kotlin.math.sqrt(first * first * first / second)
+            }
             LabCalculation.BRIDGE_SAFETY_FACTOR -> {
                 require(second > 0.0) { "applied load must be positive" }
                 first / second
@@ -155,7 +159,7 @@ object UniversalLabCatalog {
         spec("medicine-heart-rate", LabDomain.MEDICINE, "مختبر معدل نبض افتراضي", "احسب معدل نبض اصطناعي من عدد النبضات ومدة القياس.", "قلب افتراضي تعليمي", "عدد النبضات", 1f, 200f, 20f, "نبضة", "مدة القياس", 1f, 60f, 15f, "ثانية", LabCalculation.HEART_RATE, "معدل النبض = عدد النبضات ÷ الزمن × 60", "بيانات اصطناعية للتعلم فقط؛ لا تستخدم للقياس الطبي أو التشخيص أو العلاج."),\n        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر معدل التدفق الافتراضي", "تدرّب على حساب معدل تدفق تعليمي ببيانات اصطناعية.", "نموذج تدفق تعليمي افتراضي", "حجم سائل افتراضي", 10f, 1000f, 120f, "مل", "الزمن", 1f, 60f, 10f, "دقيقة", LabCalculation.RATE, "المعدل = الحجم ÷ الزمن", "بيانات اصطناعية للتعلم فقط؛ ليست جرعة أو تشخيصاً أو توصية علاجية."),
         spec("engineering-bridge", LabDomain.ENGINEERING, "مختبر أمان الجسر الافتراضي", "قارن سعة تحمل افتراضية بحمل مطبق لفهم معامل الأمان.", "جسر تعليمي افتراضي", "سعة التحمل", 1f, 10000f, 500f, "كيلونيوتن", "الحمل المطبق", 1f, 10000f, 250f, "كيلونيوتن", LabCalculation.BRIDGE_SAFETY_FACTOR, "معامل الأمان = سعة التحمل ÷ الحمل المطبق", "محاكاة هندسية مبسطة؛ لا تستخدم لتصميم أو اعتماد منشآت حقيقية."),\n        spec("engineering-motor", LabDomain.ENGINEERING, "مختبر المحرك الافتراضي", "استكشف أثر عزم الدوران والسرعة الزاوية على القدرة الميكانيكية.", "محرك تعليمي افتراضي", "عزم الدوران", 0.1f, 100f, 12f, "نيوتن·متر", "السرعة الزاوية", 1f, 1000f, 50f, "راديان/ث", LabCalculation.MECHANICAL_POWER, "القدرة = العزم × السرعة الزاوية", "محاكاة تعليمية؛ لا توصل محركاً أو آلة حقيقية."),\n        spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
         spec("engineering-gears", LabDomain.ENGINEERING, "مختبر التروس", "قارن عدد أسنان ترسين لفهم نسبة النقل.", "مجموعة تروس افتراضية", "أسنان الترس القائد", 4f, 120f, 20f, "سن", "أسنان الترس التابع", 4f, 120f, 40f, "سن", LabCalculation.DIVIDE, "نسبة السرعة = أسنان القائد ÷ أسنان التابع", "نموذج افتراضي؛ لا توصل آلات حقيقية."),
-        spec("computer-algorithm", LabDomain.COMPUTER_SCIENCE, "مختبر تعقيد الخوارزمية", "غيّر حجم البيانات وقارن عدد العمليات التقريبي في نموذج تربيعي.", "خوارزمية فرز افتراضية", "عدد العناصر", 1f, 100f, 10f, "عنصر", "عمليات لكل زوج", 1f, 100f, 10f, "عملية", LabCalculation.MULTIPLY, "العمليات التقريبية = عدد العناصر × العمليات لكل زوج", "نموذج تعليمي مبسط للتعقيد وليس قياساً لأداء جهاز حقيقي."),\n        spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
+        spec("astronomy-orbit", LabDomain.ASTRONOMY, "مختبر المدار الكوكبي", "استكشف العلاقة المبسطة بين نصف المحور الأكبر وكتلة النجم وزمن الدورة.", "كوكب افتراضي", "نصف المحور الأكبر", 0.1f, 20f, 1f, "وحدة فلكية", "كتلة النجم", 0.1f, 20f, 1f, "كتلة شمسية", LabCalculation.ORBITAL_PERIOD, "الزمن = √(نصف المحور الأكبر³ ÷ كتلة النجم)", "نموذج مبسط لقانون كبلر وليس تنبؤاً فلكياً دقيقاً."),\n        spec("computer-algorithm", LabDomain.COMPUTER_SCIENCE, "مختبر تعقيد الخوارزمية", "غيّر حجم البيانات وقارن عدد العمليات التقريبي في نموذج تربيعي.", "خوارزمية فرز افتراضية", "عدد العناصر", 1f, 100f, 10f, "عنصر", "عمليات لكل زوج", 1f, 100f, 10f, "عملية", LabCalculation.MULTIPLY, "العمليات التقريبية = عدد العناصر × العمليات لكل زوج", "نموذج تعليمي مبسط للتعقيد وليس قياساً لأداء جهاز حقيقي."),\n        spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
         spec("earth-rainfall", LabDomain.EARTH_SCIENCE, "مختبر معدل الهطول", "قارن كمية الهطول الافتراضية بالمدة الزمنية.", "محطة رصد افتراضية", "كمية الهطول", 0f, 500f, 80f, "ملم", "المدة", 1f, 120f, 10f, "ساعة", LabCalculation.RATE, "معدل الهطول = كمية الهطول ÷ المدة", "بيانات محاكاة وليست قياسات طقس حية."),
         spec("general-scientific-method", LabDomain.GENERAL_SCIENCE, "مختبر المنهج العلمي", "غيّر متغيرين افتراضيين ولاحظ أثرهما على النتيجة قبل صياغة الفرضية.", "تجربة علمية افتراضية", "المتغير الأول", 0f, 100f, 40f, "وحدة", "معامل التأثير", 0f, 100f, 50f, "%", LabCalculation.PERCENT, "الأثر النسبي = المتغير الأول × معامل التأثير ÷ 100", "بيانات محاكاة تعليمية.")
     )
@@ -172,6 +176,7 @@ object UniversalLabCatalog {
             listOf("طب", "medicine", "تشريح", "جسم", "صحة").any { keyword -> value.contains(keyword) } -> LabDomain.MEDICINE
             listOf("هندس", "engineering", "محرك", "جسر", "آلة").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
             listOf("حاسوب", "كمبيوتر", "برمجة", "خوارزم", "computer", "programming", "algorithm").any { keyword -> value.contains(keyword) } -> LabDomain.COMPUTER_SCIENCE
+            listOf("فلك", "فضاء", "كوكب", "مدار", "astronomy", "orbit", "planet").any { keyword -> value.contains(keyword) } -> LabDomain.ASTRONOMY
             listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any { keyword -> value.contains(keyword) } -> LabDomain.CYBERSECURITY
             listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any { keyword -> value.contains(keyword) } -> LabDomain.EARTH_SCIENCE
             else -> LabDomain.GENERAL_SCIENCE
