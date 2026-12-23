@@ -13,7 +13,8 @@ class StudentProfileBackupCodecTest {
         department = "قسم الكيمياء", program = "الكيمياء", level = "الثاني",
         semester = "الفصل الأول", academicYear = "2026/2027",
         companionExperience = 120, studentId = "student-123",
-        profileUpdatedAtEpochMillis = 1_765_000_000_000L
+        profileUpdatedAtEpochMillis = 1_765_000_000_000L,
+        companionGender = "male"
     )
 
     @Test fun encryptedBackupRoundTripsArabicAndEscapedText() {
