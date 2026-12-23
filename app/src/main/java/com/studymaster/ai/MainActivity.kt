@@ -739,7 +739,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             )
             val signatureValid = runCatching {
                 val header = ByteArray(12)
-                val count = context.contentResolver.openInputStream(uri)?.use { it.read(header) } ?: -1
+                var count = 0
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    while (count < header.size) {
+                        val read = input.read(header, count, header.size - count)
+                        if (read <= 0) break
+                        count += read
+                    }
+                }
                 count > 0 && com.studymaster.ai.learning.HomeworkImageBytesPolicy.hasValidSignature(
                     intake.normalizedMimeType ?: mimeType,
                     header.copyOf(count)
