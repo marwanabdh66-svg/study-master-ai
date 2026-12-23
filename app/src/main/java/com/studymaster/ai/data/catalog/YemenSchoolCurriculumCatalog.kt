@@ -128,6 +128,7 @@ object YemenSchoolCurriculumCatalog {
         SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "اللغة العربية", "لغتي العربية — سابع أساسي (طبعة 1448/2027)", "https://t.me/yeducation2/8791", "1448/2026-2027"),
         SchoolBookReference(SchoolSystem.SANAA, "الثامن الأساسي", "التربية الإسلامية", "التربية الإسلامية — ثامن أساسي (1448هـ)", "https://t.me/yemeneducation2/44140", "1448/2026-2027"),
         SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "التربية الإسلامية", "التربية الإسلامية — تاسع أساسي، الجزء الأول (1448هـ)", "https://t.me/yemeneducation2/44141", "1448/2026-2027")
+    )
 
     fun currentBookReferencesFor(system: SchoolSystem, grade: String): List<SchoolBookReference> {
         if (system != SchoolSystem.SANAA) return emptyList()
