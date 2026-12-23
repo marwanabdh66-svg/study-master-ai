@@ -72,10 +72,9 @@ class StudentPreferences(private val context: Context) {
             academicYear = p[Keys.academicYear].orEmpty(),
             studentId = p[Keys.studentId].orEmpty()
         )
-        val scopeId = StudentExperiencePolicy.resolve(base).studentScopeId
         base.copy(
-            companionExperience = if (scopeId.isBlank()) 0
-            else p[scopedKey("companion_experience", scopeId)]?.toIntOrNull() ?: 0
+            companionExperience = if (base.studentId.isBlank()) 0
+            else p[scopedKey("companion_experience", base.studentId)]?.toIntOrNull() ?: 0
         )
     }
 
@@ -102,14 +101,14 @@ class StudentPreferences(private val context: Context) {
 
     suspend fun claimDailyCompanionExperience(
         dayKey: String,
-        studentScopeId: String,
+        studentId: String,
         points: Int = 10
     ): Boolean {
         require(dayKey.isNotBlank()) { "dayKey is required" }
-        require(studentScopeId.isNotBlank()) { "studentScopeId is required" }
-        require(points > 0) { "points must be positive" }
-        val experienceKey = scopedKey("companion_experience", studentScopeId)
-        val rewardDayKey = scopedKey("last_companion_reward_day", studentScopeId)
+        require(studentId.isNotBlank()) { "studentId is required" }
+        require(points > 0 } { "points must be positive" }
+        val experienceKey = scopedKey("companion_experience", studentId)
+        val rewardDayKey = scopedKey("last_companion_reward_day", studentId)
         var awarded = false
         context.studentDataStore.edit { p ->
             if (p[rewardDayKey] != dayKey) {
