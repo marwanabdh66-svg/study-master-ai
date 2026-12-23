@@ -19,14 +19,14 @@ class BookLabBindingResolverTest {
         assertEquals("physics-ohm", BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))?.experimentId)
         assertEquals("chemistry-molarity", BookLabBindingResolver.resolve(item("التركيز المولاري", LabDomain.CHEMISTRY))?.experimentId)
         assertEquals("biology-genetics", BookLabBindingResolver.resolve(item("الوراثة", LabDomain.BIOLOGY))?.experimentId)
+        assertEquals("biology-cell", BookLabBindingResolver.resolve(item("الخلية النباتية", LabDomain.BIOLOGY))?.experimentId)
+        assertEquals("medicine-heart-rate", BookLabBindingResolver.resolve(item("القلب البشري", LabDomain.MEDICINE))?.experimentId)
         assertEquals("engineering-gears", BookLabBindingResolver.resolve(item("التروس", LabDomain.ENGINEERING))?.experimentId)
         assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
     }
 
     @Test
     fun leavesAmbiguousObjectsPendingInsteadOfInventingAnUnrelatedLab() {
-        assertNull(BookLabBindingResolver.resolve(item("القلب البشري", LabDomain.MEDICINE)))
-        assertNull(BookLabBindingResolver.resolve(item("الخلية النباتية", LabDomain.BIOLOGY)))
         assertNull(BookLabBindingResolver.resolve(item("محرك الاحتراق", LabDomain.ENGINEERING)))
         assertNull(BookLabBindingResolver.resolve(item("التشفير", LabDomain.CYBERSECURITY)))
     }
