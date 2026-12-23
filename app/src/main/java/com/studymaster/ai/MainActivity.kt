@@ -126,6 +126,11 @@ private fun StudyMasterApp(
     onGainExperience: (String) -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
+    val savedProfiles by preferences.savedProfiles.collectAsState(initial = emptyList())
+    val profileScope = rememberCoroutineScope()
+    val switchStudentProfile: (String) -> Unit = { id ->
+        profileScope.launch { preferences.switchProfile(id) }
+    }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val allTabs = listOf(
@@ -212,7 +217,7 @@ private fun StudyMasterApp(
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
             if (!experiencePolicy.isConfigured) {
-                ProfileScreen(profile, onSaveProfile)
+                ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             } else when (selectedDestination) {
                 0 -> HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
@@ -514,7 +519,7 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit) {
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
     var track by remember(profile.educationTrack) { mutableStateOf(profile.educationTrack) }
@@ -535,8 +540,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var backupText by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
     var backupPassphrase by remember { mutableStateOf("") }
-    val stableStudentId = remember(profile.studentId) {
-        profile.studentId.ifBlank { UUID.randomUUID().toString() }
+    var stableStudentId by remember(profile.studentId) {
+        mutableStateOf(profile.studentId.ifBlank { UUID.randomUUID().toString() })
     }
     val isSchool = track == "مدرسي"
     val isUniversity = track == "جامعي"
@@ -598,6 +603,32 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
+        if (savedProfiles.isNotEmpty()) {
+            StudySectionTitle("ملفات الطلاب على هذا الجهاز")
+            Text("كل ملف يحتفظ بمساره ونقاطه بشكل مستقل. أضف ملفاً جديداً أو بدّل بين الملفات المحفوظة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            savedProfiles.forEach { saved ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                        Text(listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName }).filter(String::isNotBlank).joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    }
+                    if (saved.studentId == profile.studentId) {
+                        Text("الحالي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    } else {
+                        OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    stableStudentId = UUID.randomUUID().toString()
+                    name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
+                    school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
+                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("إضافة ملف طالب جديد") }
+        }
         if (profile.profileUpdatedAtEpochMillis > 0L) {
             val updatedAt = SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale.getDefault()).format(Date(profile.profileUpdatedAtEpochMillis))
             Text("آخر تحديث للملف: $updatedAt", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
