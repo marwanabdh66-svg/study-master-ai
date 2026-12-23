@@ -2,6 +2,8 @@ package com.studymaster.ai.data.local
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StudentSyncLedgerValidatorTest {
@@ -83,6 +85,32 @@ class StudentSyncLedgerValidatorTest {
             "عدد المحاولات غير صالح",
             StudentSyncLedgerValidator.validateDelivery("FAILED", -1)
         )
+    }
+
+    @Test
+    fun deliveryTransitionsAllowRetryAndUploadProgression() {
+        assertTrue(StudentSyncDeliveryTransitions.allows("PENDING", "UPLOADING"))
+        assertTrue(StudentSyncDeliveryTransitions.allows("FAILED", "PENDING"))
+        assertTrue(StudentSyncDeliveryTransitions.allows("UPLOADING", "FAILED"))
+    }
+
+    @Test
+    fun deliveryTransitionsRejectInvalidAndDirectSyncedState() {
+        assertFalse(StudentSyncDeliveryTransitions.allows("PENDING", "SYNCED"))
+        assertFalse(StudentSyncDeliveryTransitions.allows("SYNCED", "PENDING"))
+        assertFalse(StudentSyncDeliveryTransitions.allows("CONFLICT", "UPLOADING"))
+    }
+
+    @Test
+    fun revisionCursorIsMonotonicAndRecoversFromOutbox() {
+        assertEquals(6L, StudentSyncRevision.next(5L, 4L))
+        assertEquals(9L, StudentSyncRevision.next(3L, 8L))
+    }
+
+    @Test
+    fun revisionCursorRejectsOverflowAndNegativeValues() {
+        assertTrue(runCatching { StudentSyncRevision.next(Long.MAX_VALUE, 0L) }.isFailure)
+        assertTrue(runCatching { StudentSyncRevision.next(-1L, 0L) }.isFailure)
     }
 
     @Test
