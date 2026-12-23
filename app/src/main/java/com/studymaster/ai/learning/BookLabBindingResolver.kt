@@ -39,6 +39,7 @@ object BookLabBindingResolver {
                 else -> null
             }
             LabDomain.ENGINEERING -> when {
+                title.containsAny("محرك", "motor", "موتور") -> "engineering-motor"
                 title.containsAny("رافعة", "lever") -> "engineering-lever"
                 title.containsAny("ترس", "gear") -> "engineering-gears"
                 else -> null
