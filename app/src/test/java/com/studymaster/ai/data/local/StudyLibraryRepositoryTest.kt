@@ -40,15 +40,15 @@ class StudyLibraryRepositoryTest {
         ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
 
         override suspend fun upsertAll(records: List<StudyRecord>) { savedRecords = records }
-        override suspend fun setDownloadId(recordId: Long, institutionId: String, downloadId: Long): Int {
+        override suspend fun setDownloadId(recordId: Long, institutionId: String, studentScopeId: String, downloadId: Long): Int {
             val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
             if (index < 0) return 0
-            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(downloadId = downloadId) }
+            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(downloadId = downloadId, downloadStudentScopeId = studentScopeId) }
             return 1
         }
 
-        override suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int {
-            val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
+        override suspend fun setDownloaded(recordId: Long, institutionId: String, studentScopeId: String, downloaded: Boolean): Int {
+            val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId && it.downloadStudentScopeId == studentScopeId }
             if (index < 0) return 0
             savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(isDownloaded = downloaded) }
             return 1
@@ -178,11 +178,14 @@ class StudyLibraryRepositoryTest {
         repository.saveInstitutionRecords(record.institutionId, listOf(record))
         repository.attachDownload(record, policy, 1234L)
         assertEquals(1234L, dao.savedRecords.single().downloadId)
+        assertEquals(policy.studentScopeId, dao.savedRecords.single().downloadStudentScopeId)
         repository.markDownloaded(record, policy, true)
         assertTrue(dao.savedRecords.single().isDownloaded)
 
         val otherScope = policy.copy(contentScope = scope.copy(studentId = "other-student"))
-        assertFalse(runCatching { repository.attachDownload(record, otherScope, 5678L) }.isSuccess)
+        assertFalse(runCatching { repository.markDownloaded(record, otherScope, true) }.isSuccess)
+        repository.attachDownload(record, otherScope, 5678L)
+        assertEquals(otherScope.studentScopeId, dao.savedRecords.single().downloadStudentScopeId)
     }
 
     @Test
