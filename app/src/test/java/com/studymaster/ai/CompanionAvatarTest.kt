@@ -24,6 +24,12 @@ class CompanionAvatarTest {
     }
 
     @Test
+    fun fantasyCompanionNamesMatchTheApprovedMaleAndFemaleCharacters() {
+        assertEquals("ساحر النجوم", CompanionGender.MALE.companionNameAr)
+        assertEquals("ساحرة القمر", CompanionGender.FEMALE.companionNameAr)
+    }
+
+    @Test
     fun companionVisualEvolvesWithLearningStages() {
         val early = CompanionVisualResolver.resolve(CompanionStage.HATCHLING, CompanionGender.MALE)
         val advanced = CompanionVisualResolver.resolve(CompanionStage.MASTER, CompanionGender.MALE)
