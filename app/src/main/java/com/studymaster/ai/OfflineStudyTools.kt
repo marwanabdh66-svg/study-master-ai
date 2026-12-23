@@ -54,8 +54,8 @@ private object HomeworkExpressionParser {
         val operator = match.groupValues[2]
         val right = match.groupValues[3]
         val result = StepByStepMathSolver.solve(left, operator, right)
-        return result.steps.joinToString("\\n") { it.title + ": " + it.explanation } +
-            "\\nالناتج: " + result.result
+        return result.steps.joinToString("\n") { it.title + ": " + it.explanation } +
+            "\nالناتج: " + result.result
     }
 }
 
@@ -138,8 +138,8 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 }
                 OutlinedTextField(right, { right = it }, label = { Text("العدد الثاني") }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    mathAnswer = runCatching { StepByStepMathSolver.solve(left, operator, right).steps.joinToString("\\n") { it.title + ": " + it.explanation } +
-                        "\\nالناتج: " + StepByStepMathSolver.solve(left, operator, right).result }
+                    mathAnswer = runCatching { StepByStepMathSolver.solve(left, operator, right).steps.joinToString("\n") { it.title + ": " + it.explanation } +
+                        "\nالناتج: " + StepByStepMathSolver.solve(left, operator, right).result }
                         .getOrElse { it.message ?: "تعذر الحل." }
                 }, modifier = Modifier.fillMaxWidth()) { Text("اشرح الحل") }
                 if (mathAnswer.isNotBlank()) Text(mathAnswer, color = MaterialTheme.colorScheme.primary)
@@ -159,7 +159,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 Button(onClick = {
                     scienceAnswer = runCatching {
                         val answer = OfflineScienceAssistant.calculate(scienceType, scienceA.toDouble(), scienceB.toDouble())
-                        answer.explanation + "\\nالناتج: " + answer.result + " " + answer.unit
+                        answer.explanation + "\nالناتج: " + answer.result + " " + answer.unit
                     }.getOrElse { it.message ?: "تحقق من القيم." }
                 }, modifier = Modifier.fillMaxWidth()) { Text("احسب واشرح") }
                 if (scienceAnswer.isNotBlank()) Text(scienceAnswer, color = MaterialTheme.colorScheme.primary)
