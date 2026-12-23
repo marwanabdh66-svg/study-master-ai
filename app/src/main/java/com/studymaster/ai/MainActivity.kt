@@ -156,13 +156,18 @@ private fun StudyMasterApp(
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text("SM", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Icon(
+                                imageVector = Icons.Filled.School,
+                                contentDescription = "شعار STUDY MASTER AI",
+                                tint = MaterialTheme.colorScheme.secondaryContainer,
+                                modifier = Modifier.size(23.dp)
+                            )
                         }
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text("رحلتك التعليمية الذكية", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                        Text("STUDY MASTER AI", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text("رحلتك التعليمية الذكية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.weight(1f))
                     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(50)) {
