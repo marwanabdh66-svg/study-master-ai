@@ -39,8 +39,9 @@ class YemenSchoolCurriculumCatalogTest {
     fun adenCurriculumDoesNotFallBackToSanaaBooks() {
         val aden = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)
         assertNotNull(aden)
-        assertNull(aden?.sourceUrl)
-        assertEquals(CurriculumVerification.OFFICIAL_SOURCE_PENDING, aden?.verification)
+        assertEquals(YemenSchoolCurriculumCatalog.adenCurriculumPlan2023, aden?.sourceUrl)
+        assertEquals("2023-2024", aden?.academicYear)
+        assertEquals(CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED, aden?.verification)
         assertTrue(YemenSchoolCurriculumCatalog.subjectsFor(SchoolSystem.ADEN, "الأول الأساسي").isEmpty())
     }
 
@@ -95,7 +96,8 @@ class YemenSchoolCurriculumCatalogTest {
         assertTrue(YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.all {
             it.governorate == "حضرموت"
         })
-        assertTrue(YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.sourceUrl == null)
+        assertEquals(CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
+            YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.verification)
         assertTrue(YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)?.sourceUrl ==
             YemenSchoolCurriculumCatalog.sanaaBooksPortal)
     }
