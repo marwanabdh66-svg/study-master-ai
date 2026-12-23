@@ -8,7 +8,7 @@ enum class LabDomain {
 enum class LabCalculation {
     ADD, MULTIPLY, DIVIDE, DENSITY, OHMS_LAW, PERCENT, LEVERAGE_RATIO,
     GENETIC_PROBABILITY, DEFENSIVE_RISK_SCORE, SPEED, FORCE, KINETIC_ENERGY,
-    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT, MECHANICAL_POWER
+    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE, HEART_RATE, CELL_TRANSPORT, MECHANICAL_POWER, ATOM_BALANCE
 }
 
 data class LabParameter(
@@ -98,6 +98,7 @@ object UniversalLabEngine {
             }
             LabCalculation.CELL_TRANSPORT -> first * second / 100.0
             LabCalculation.MECHANICAL_POWER -> first * second
+            LabCalculation.ATOM_BALANCE -> first - second
         }
         require(value.isFinite()) { "result is not finite" }
         val unit = when (spec.calculation) {
@@ -117,7 +118,11 @@ object UniversalLabEngine {
             LabCalculation.RATE -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
             else -> "قيمة"
         }
-        return LabResult(value, unit, "${spec.formula} = ${"%.3f".format(java.util.Locale.US, value)} $unit")
+        val explanation = if (spec.calculation == LabCalculation.ATOM_BALANCE) {
+            if (value == 0.0) "النموذج متوازن: عدد الذرات متساوٍ في الجانبين."
+            else "يوجد فرق مقداره ${kotlin.math.abs(value).toInt()} ذرة بين الجانبين؛ راجع معاملات المعادلة."
+        } else "${spec.formula} = ${"%.3f".format(java.util.Locale.US, value)} $unit"
+        return LabResult(value, unit, explanation)
     }
 }
 
@@ -134,7 +139,7 @@ object UniversalLabCatalog {
         spec("physics-speed", LabDomain.PHYSICS, "مختبر السرعة", "غيّر المسافة والزمن ولاحظ أثرهما على السرعة.", "حركة جسم افتراضي", "المسافة", 1f, 500f, 100f, "متر", "الزمن", 1f, 120f, 10f, "ثانية", LabCalculation.SPEED, "السرعة = المسافة ÷ الزمن", "محاكاة حركة افتراضية."),
         spec("physics-force", LabDomain.PHYSICS, "مختبر القوة", "استكشف أثر الكتلة والتسارع على القوة.", "عربة افتراضية", "الكتلة", 0.5f, 100f, 5f, "كغ", "التسارع", 0.1f, 20f, 2f, "م/ث²", LabCalculation.FORCE, "القوة = الكتلة × التسارع", "محاكاة ميكانيكية؛ لا تختبر أحمالاً حقيقية."),
         spec("physics-energy", LabDomain.PHYSICS, "مختبر الطاقة الحركية", "لاحظ كيف تتغير الطاقة مع الكتلة والسرعة.", "جسم متحرك افتراضي", "الكتلة", 0.5f, 100f, 2f, "كغ", "السرعة", 0.1f, 30f, 4f, "م/ث", LabCalculation.KINETIC_ENERGY, "الطاقة = ½ × الكتلة × السرعة²", "محاكاة حسابية افتراضية."),
-        spec("chemistry-density", LabDomain.CHEMISTRY, "مختبر الكثافة", "قارن الكتلة والحجم وتأثيرهما على الكثافة.", "عينة افتراضية", "الكتلة", 1f, 500f, 18f, "غ", "الحجم", 1f, 250f, 6f, "سم³", LabCalculation.DENSITY, "الكثافة = الكتلة ÷ الحجم", "محاكاة حسابية؛ لا تخلط مواد حقيقية."),
+        spec("chemistry-reaction", LabDomain.CHEMISTRY, "مختبر اتزان الذرات في التفاعل", "قارن عدد الذرات في جانبي معادلة افتراضية للتحقق من حفظ الذرات.", "معادلة كيميائية افتراضية", "ذرات المتفاعلات", 1f, 100f, 12f, "ذرة", "ذرات النواتج", 1f, 100f, 12f, "ذرة", LabCalculation.ATOM_BALANCE, "فرق الذرات = ذرات المتفاعلات − ذرات النواتج", "موازنة رمزية افتراضية؛ لا تخلط أو تحضر مواد كيميائية فعلية."),\n        spec("chemistry-density", LabDomain.CHEMISTRY, "مختبر الكثافة", "قارن الكتلة والحجم وتأثيرهما على الكثافة.", "عينة افتراضية", "الكتلة", 1f, 500f, 18f, "غ", "الحجم", 1f, 250f, 6f, "سم³", LabCalculation.DENSITY, "الكثافة = الكتلة ÷ الحجم", "محاكاة حسابية؛ لا تخلط مواد حقيقية."),
         spec("chemistry-molarity", LabDomain.CHEMISTRY, "مختبر التركيز المولاري", "غيّر كمية المادة وحجم المحلول الافتراضي.", "محلول افتراضي", "كمية المادة", 0.1f, 5f, 1f, "مول", "حجم المحلول", 0.1f, 10f, 2f, "لتر", LabCalculation.MOLARITY, "التركيز المولاري = عدد المولات ÷ حجم المحلول", "محاكاة تعليمية؛ لا تحضّر محاليل فعلية اعتماداً عليها."),
         spec("biology-cell", LabDomain.BIOLOGY, "مختبر انتقال المواد عبر غشاء الخلية", "غيّر فرق التركيز ونفاذية الغشاء لاستكشاف انتقال افتراضي مبسط.", "غشاء خلية افتراضي", "فرق التركيز", 0f, 100f, 60f, "%", "نفاذية الغشاء", 0f, 100f, 50f, "%", LabCalculation.CELL_TRANSPORT, "مؤشر الانتقال = فرق التركيز × النفاذية ÷ 100", "نموذج تعليمي مبسط للانتشار وليس محاكاة خلوية حيوية كاملة."),\n        spec("biology-genetics", LabDomain.BIOLOGY, "مختبر الوراثة", "استكشف النسب الاحتمالية المبسطة للصفات.", "نموذج وراثي افتراضي", "احتمال الأليل الأول", 0f, 100f, 50f, "%", "احتمال الأليل الثاني", 0f, 100f, 50f, "%", LabCalculation.GENETIC_PROBABILITY, "نموذج احتمالي مبسط = النسبة الأولى × الثانية ÷ 100", "نموذج تعليمي مبسط لا يتنبأ بصفات شخص حقيقي."),
         spec("biology-growth", LabDomain.BIOLOGY, "مختبر تغير الجماعة الحيوية", "قارن حجم جماعة افتراضية قبل التغير وبعده.", "جماعة حيوية افتراضية", "الحجم الأول", 1f, 10000f, 100f, "فرد", "الحجم الثاني", 1f, 10000f, 125f, "فرد", LabCalculation.PERCENT_CHANGE, "نسبة التغير = (القيمة الجديدة − القديمة) ÷ القديمة × 100", "بيانات افتراضية وليست توقعاً بيولوجياً حقيقياً."),
