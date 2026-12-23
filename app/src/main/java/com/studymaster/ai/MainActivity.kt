@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                             preferences.saveProfile(profile)
                             resourceDownloadManager.cancelDownloadsOutsideScope(StudentExperiencePolicy.resolve(profile).studentScopeId)
                         } },
-                        onGainExperience = { studentScopeId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentScopeId) } }
+                        onGainExperience = { studentId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentId) } }
                     )
                 }
             }
@@ -198,7 +198,7 @@ private fun HomeScreen(
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)                LinearProgressIndicator(progress = { companion.progressToNext }, modifier = Modifier.fillMaxWidth(), color = Teal)
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = Muted, fontSize = 12.sp)
-                Button(onClick = { onGainExperience(studentScopeId) }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
+                Button(onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = Navy)) {
                     Text("مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = Muted, fontSize = 11.sp)
