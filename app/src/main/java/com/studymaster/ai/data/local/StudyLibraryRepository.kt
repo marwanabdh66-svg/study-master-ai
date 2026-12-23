@@ -19,9 +19,7 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         if (!policy.isConfigured || institutionId.isBlank()) {
             return kotlinx.coroutines.flow.flowOf(emptyList())
         }
-        return dao.observeInstitutionRecords(institutionId).map { records ->
-            records.filter(policy::allows)
-        }
+        return observeCoursesForPolicy(policy)
     }
 
     fun searchForStudent(profile: StudentStudyProfile, query: String): Flow<List<StudyRecord>> {
@@ -35,30 +33,42 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         }
     }
 
-    fun observeCourses(institutionId: String): Flow<List<StudyRecord>> {
-        require(institutionId.isNotBlank()) { "institutionId is required" }
-        return dao.observeInstitutionRecords(institutionId.trim())
+    fun observeSemester(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
+        val scope = policy.contentScope
+        if (!policy.isConfigured || scope.level.isBlank() || scope.semester.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.observeSemester(scope.institutionId, scope.level, scope.semester)
+            .map { records -> records.filter(policy::allows) }
     }
 
-    fun observeSemester(institutionId: String, level: String, semester: String): Flow<List<StudyRecord>> {
-        require(institutionId.isNotBlank()) { "institutionId is required" }
-        require(level.isNotBlank() && semester.isNotBlank()) { "level and semester are required" }
-        return dao.observeSemester(institutionId.trim(), level.trim(), semester.trim())
+    fun search(policy: StudentExperiencePolicy, query: String): Flow<List<StudyRecord>> {
+        if (!policy.isConfigured || policy.contentScope.institutionId.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.searchInstitution(policy.contentScope.institutionId, query.trim())
+            .map { records -> records.filter(policy::allows) }
     }
 
-    fun search(institutionId: String, query: String): Flow<List<StudyRecord>> {
-        require(institutionId.isNotBlank()) { "institutionId is required" }
-        return dao.searchInstitution(institutionId.trim(), query.trim())
+    fun observeDownloaded(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
+        if (!policy.isConfigured || policy.contentScope.institutionId.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.observeDownloaded(policy.contentScope.institutionId)
+            .map { records -> records.filter(policy::allows) }
     }
 
-    fun observeDownloaded(institutionId: String): Flow<List<StudyRecord>> {
-        require(institutionId.isNotBlank()) { "institutionId is required" }
-        return dao.observeDownloaded(institutionId.trim())
-    }
+    fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
+        observeCoursesForPolicy(policy).map { it.size }
 
-    fun observeCount(institutionId: String): Flow<Int> {
-        require(institutionId.isNotBlank()) { "institutionId is required" }
-        return dao.observeInstitutionCount(institutionId.trim())
+    private fun observeCoursesForPolicy(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
+        val institutionId = policy.contentScope.institutionId
+        if (!policy.isConfigured || institutionId.isBlank()) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return dao.observeInstitutionRecords(institutionId).map { records ->
+            records.filter(policy::allows)
+        }
     }
 
     suspend fun saveInstitutionRecords(institutionId: String, records: List<StudyRecord>) {
