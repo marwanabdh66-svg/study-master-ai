@@ -38,7 +38,19 @@ class StudyLibraryRepositoryTest {
         ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
 
         override suspend fun upsertAll(records: List<StudyRecord>) { savedRecords = records }
-        override suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int = 0
+        override suspend fun setDownloadId(recordId: Long, institutionId: String, downloadId: Long): Int {
+            val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
+            if (index < 0) return 0
+            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(downloadId = downloadId) }
+            return 1
+        }
+
+        override suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int {
+            val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
+            if (index < 0) return 0
+            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(isDownloaded = downloaded) }
+            return 1
+        }
         override suspend fun deleteInstitutionRecords(institutionId: String) = Unit
     }
 
