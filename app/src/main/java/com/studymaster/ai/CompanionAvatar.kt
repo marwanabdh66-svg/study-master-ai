@@ -35,7 +35,7 @@ data class CompanionVisual(
     val aura: Color
 )
 
-/** Original game-like fantasy creatures: a sky-drake and a moon-fox. */
+/** Original upright fantasy game companions: the Star Mage and the Moon Sorceress. */
 object CompanionVisualResolver {
     fun resolve(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE): CompanionVisual {
         val level = when (stage) {
