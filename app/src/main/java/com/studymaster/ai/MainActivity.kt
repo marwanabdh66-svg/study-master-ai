@@ -1046,6 +1046,21 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text(book.title)
                 }
             }
+            val currentCurriculumNotices = YemenSchoolCurriculumCatalog.currentNoticesFor(
+                selectedSchoolSystem, grade
+            )
+            currentCurriculumNotices.forEach { notice ->
+                Text(
+                    notice.noteAr,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(notice.sourceUrl)
+                }) {
+                    Text("فتح تعميم المقررات للفصل الدراسي الثاني")
+                }
+            }
             val regionalSubjectReference = YemenSchoolCurriculumCatalog.regionalSubjectsFor(region, grade)
             if (regionalSubjectReference != null) {
                 Text(
