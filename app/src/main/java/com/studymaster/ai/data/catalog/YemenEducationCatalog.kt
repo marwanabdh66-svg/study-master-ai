@@ -120,6 +120,11 @@ object YemenEducationCatalog {
     fun institutionsOf(type: InstitutionType): List<InstitutionOption> =
         institutions.filter { it.type == type }
 
+    fun isHigherEducationInstitution(id: String): Boolean =
+        institutionById(id)?.type?.let {
+            it == InstitutionType.UNIVERSITY || it == InstitutionType.COLLEGE
+        } == true
+
     fun schoolScopeId(region: String, system: SchoolSystem): String {
         require(region in governorates) { "unknown Yemen governorate" }
         require(system != SchoolSystem.OTHER) { "choose a recognized school system" }
