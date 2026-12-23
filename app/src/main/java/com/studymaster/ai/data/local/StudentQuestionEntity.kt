@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -36,6 +37,7 @@ data class StudentQuestionEntity(
     val explanation: String,
     val difficulty: Int,
     val sourceReference: String?,
+    @ColumnInfo(defaultValue = "'STUDENT_AUTHORED'")
     val verificationState: String = "STUDENT_AUTHORED",
     val updatedAtEpochMillis: Long
 ) {
