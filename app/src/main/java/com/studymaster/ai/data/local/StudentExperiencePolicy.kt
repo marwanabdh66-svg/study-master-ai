@@ -17,6 +17,7 @@ data class StudentContentScope(
     val studentId: String,
     val region: String,
     val schoolSystem: String,
+    val schoolName: String,
     val institutionId: String,
     val grade: String,
     val college: String,
@@ -28,7 +29,7 @@ data class StudentContentScope(
 ) {
     val stableId: String
         get() = listOf(
-            studentId, educationKind.name, institutionId, region, schoolSystem, grade,
+            studentId, educationKind.name, institutionId, region, schoolSystem, schoolName, grade,
             college, department, program, level, semester, academicYear
         ).joinToString("|") { it.trim().lowercase() }
 }
@@ -112,7 +113,8 @@ data class StudentExperiencePolicy(
             }
             val configured = when (kind) {
                 StudentEducationKind.SCHOOL -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.region in YemenEducationCatalog.governorates &&
+                    profile.studentAge.isNotBlank() && profile.schoolName.isNotBlank() &&
+                    profile.region in YemenEducationCatalog.governorates &&
                     profile.schoolSystem in setOf("صنعاء", "عدن") &&
                     profile.institutionId == YemenEducationCatalog.schoolScopeId(
                         profile.region,
@@ -143,6 +145,7 @@ data class StudentExperiencePolicy(
                     studentId = profile.studentId.trim(),
                     region = profile.region.trim(),
                     schoolSystem = profile.schoolSystem.trim(),
+                    schoolName = profile.schoolName.trim(),
                     institutionId = profile.institutionId.trim(),
                     grade = profile.grade.trim(),
                     college = profile.college.trim(),
