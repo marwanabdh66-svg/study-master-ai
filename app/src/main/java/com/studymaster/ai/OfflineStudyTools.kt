@@ -229,6 +229,78 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("بنك أسئلتك المحلي", fontWeight = FontWeight.Bold)
+                Text("يمكنك إنشاء أسئلة تدريبية خاصة بك. ستبقى موسومة بأنها من إنشاء الطالب وليست أسئلة رسمية أو موثقة من وزارة أو جامعة.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(questionPrompt, { questionPrompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نص السؤال") })
+                OutlinedTextField(questionA, { questionA = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الخيار الأول") })
+                OutlinedTextField(questionB, { questionB = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الخيار الثاني") })
+                OutlinedTextField(questionC, { questionC = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الخيار الثالث") })
+                OutlinedTextField(questionD, { questionD = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الخيار الرابع") })
+                OutlinedTextField(questionCorrect, { questionCorrect = it }, modifier = Modifier.fillMaxWidth(), label = { Text("رقم الإجابة الصحيحة من 1 إلى 4") })
+                OutlinedTextField(questionExplanation, { questionExplanation = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شرح الإجابة") })
+                Button(
+                    enabled = policy.isConfigured && questionPrompt.isNotBlank() &&
+                        listOf(questionA, questionB, questionC, questionD).all { it.isNotBlank() },
+                    onClick = {
+                        scope.launch {
+                            runCatching {
+                                val academic = policy.contentScope
+                                val correct = questionCorrect.toInt() - 1
+                                val item = StudentQuestionEntity(
+                                    questionId = UUID.randomUUID().toString(),
+                                    studentScopeId = policy.studentScopeId,
+                                    institutionId = academic.institutionId,
+                                    subjectId = "local-practice",
+                                    gradeOrLevel = academic.grade.ifBlank { academic.level },
+                                    semester = academic.semester.ifBlank { "غير محدد" },
+                                    academicYear = academic.academicYear.ifBlank { "غير محدد" },
+                                    schoolSystem = academic.schoolSystem,
+                                    college = academic.college,
+                                    department = academic.department,
+                                    program = academic.program,
+                                    prompt = questionPrompt.trim(),
+                                    optionA = questionA.trim(),
+                                    optionB = questionB.trim(),
+                                    optionC = questionC.trim(),
+                                    optionD = questionD.trim(),
+                                    correctOptionIndex = correct,
+                                    explanation = questionExplanation.trim(),
+                                    difficulty = 1,
+                                    sourceReference = null,
+                                    updatedAtEpochMillis = System.currentTimeMillis()
+                                )
+                                questionRepository.save(item, policy)
+                                questionPrompt = ""
+                                questionA = ""
+                                questionB = ""
+                                questionC = ""
+                                questionD = ""
+                                questionExplanation = ""
+                                questionCorrect = "1"
+                                questionMessage = "تم حفظ السؤال في بنكك المحلي ضمن ملفك الدراسي."
+                            }.onFailure { questionMessage = it.message ?: "تعذر حفظ السؤال." }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("حفظ السؤال في البنك المحلي") }
+                if (questionMessage.isNotBlank()) Text(questionMessage, color = MaterialTheme.colorScheme.primary)
+                Text("الأسئلة المحفوظة: " + studentQuestions.size, fontWeight = FontWeight.SemiBold)
+                studentQuestions.take(10).forEach { item ->
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(item.prompt, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text("سؤال من إنشاء الطالب • لا يحمل اعتماداً رسمياً", color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelSmall)
+                            OutlinedButton(onClick = {
+                                scope.launch { questionRepository.delete(item.questionId, policy) }
+                            }) { Text("حذف السؤال") }
+                        }
+                    }
+                }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("الجدول الأسبوعي — فحص التعارض", fontWeight = FontWeight.Bold)
                 OutlinedTextField(scheduleDay, { scheduleDay = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم من 1 إلى 7") })
                 OutlinedTextField(scheduleStart, { scheduleStart = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية الفترة بالدقائق من منتصف الليل") })
