@@ -464,8 +464,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         if (isInstitute) {
-            ProfileField("اسم المعهد", institution) { institution = it }
-            institutionId = if (institution.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(institution)
+            ProfileField("اسم المعهد", institution) {
+                institution = it
+                institutionId = if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
+            }
             Text("معرف المعهد هنا مؤقت لتخصيص بياناتك فقط، وليس دليلاً على ترخيص المعهد أو اعتماده.", color = Muted, fontSize = 11.sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, (1..6).map { "المستوى $it" }) { level = it }
