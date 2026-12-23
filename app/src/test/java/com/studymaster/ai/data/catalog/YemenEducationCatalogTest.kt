@@ -108,6 +108,20 @@ class YemenEducationCatalogTest {
     }
 
     @Test
+    fun publicUniversityDirectoryEntriesHaveExplicitVerificationAndSource() {
+        val ids = listOf(
+            "ye-univ-aden", "ye-univ-hadhramout", "ye-univ-taiz", "ye-univ-saba",
+            "ye-univ-seiyun", "ye-univ-shabwa", "ye-univ-abyan", "ye-univ-lahj",
+            "ye-univ-al-mahrah"
+        )
+        ids.forEach { id ->
+            val institution = YemenEducationCatalog.institutionById(id)
+            assertEquals("MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", institution?.verificationStatus)
+            assertTrue(YemenEducationCatalog.institutionSourceFor(id)?.startsWith("https://") == true)
+        }
+    }
+
+    @Test
     fun unlistedHigherEducationInstitutionCanUseClearlyProvisionalScope() {
         val provisional = YemenEducationCatalog.provisionalHigherEducationId("جامعة افتراضية")
         assertTrue(provisional.startsWith("ye-higher-education-user-"))
