@@ -8,6 +8,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun middleSchoolProfileOnlyAllowsSchoolResources() {
         val profile = StudentStudyProfile(
+            studentId = "student-school-1",
             studentName = "طالب تجريبي",
             studentAge = "15",
             educationTrack = "مدرسي",
@@ -29,6 +30,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun universityProfileOnlyAllowsUniversityResources() {
         val profile = StudentStudyProfile(
+            studentId = "student-university-1",
             studentName = "طالب جامعي",
             studentAge = "20",
             educationTrack = "جامعي",
@@ -77,6 +79,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun instituteProfileDoesNotEnableSchoolOrUniversityResources() {
         val profile = StudentStudyProfile(
+            studentId = "student-institute-1",
             studentName = "متدرب",
             studentAge = "19",
             educationTrack = "معهد",
@@ -95,6 +98,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun academicScopeChangesWhenStudentChangesGradeOrDepartment() {
         val base = StudentStudyProfile(
+            studentId = "student-scope-test",
             studentName = "طالب",
             studentAge = "15",
             educationTrack = "مدرسي",
