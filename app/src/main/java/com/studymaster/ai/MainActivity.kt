@@ -159,7 +159,7 @@ private fun StudyMasterApp(
                 0 -> HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> if (canShowPracticeQuiz) QuizScreen(profile, experiencePolicy.studentScopeId, quizAttemptRepository)
+                3 -> if (canShowPracticeQuiz) QuizScreen(profile, experiencePolicy, quizAttemptRepository)
                     else HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 else -> ProfileScreen(profile, onSaveProfile)
             }
@@ -263,7 +263,7 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun QuizScreen(profile: StudentStudyProfile, studentScopeId: String, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
+private fun QuizScreen(profile: StudentStudyProfile, policy: StudentExperiencePolicy, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
     val scope = rememberCoroutineScope()
     val questions = remember {
         listOf(
@@ -304,8 +304,7 @@ private fun QuizScreen(profile: StudentStudyProfile, studentScopeId: String, att
                 attemptRepository.save(
                     attemptId = UUID.randomUUID().toString(),
                     subjectId = "math-basics",
-                    studentScopeId = studentScopeId,
-                    institutionId = profile.institutionId,
+                    policy = policy,
                     result = result,
                     submittedAtEpochMillis = System.currentTimeMillis()
                 )
