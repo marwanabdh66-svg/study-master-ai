@@ -325,7 +325,7 @@ private fun HomeScreen(
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
-                Text("اضغط على الرفيق لتسمع منه تشجيعاً جديداً.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                Text("اضغط على الرفيق لتظهر لك رسالة تشجيع جديدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
