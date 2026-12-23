@@ -1136,9 +1136,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح متابعة اختبارات عدن 2026–2027 (ليست قائمة مقررات)")
                 }
             }
-            val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
+            val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.archivedGradeFor(
                 selectedSchoolSystem, grade
-            )?.grade?.archiveUrl
+            )?.archiveUrl
             if (sanaaGradeBooksUrl != null) {
                 TextButton(onClick = { curriculumUriHandler.openUri(sanaaGradeBooksUrl) }) {
                     Text("فتح إعلان كتب 2025 (أرشيف)")
