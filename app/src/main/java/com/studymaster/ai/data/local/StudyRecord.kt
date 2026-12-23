@@ -32,5 +32,6 @@ data class StudyRecord(
     val usageRights: String = "UNKNOWN",
     val isDownloaded: Boolean = false,
     val updatedAtEpochMillis: Long,
-    val downloadId: Long? = null
+    val downloadId: Long? = null,
+    val downloadStudentScopeId: String? = null
 )
