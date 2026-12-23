@@ -996,6 +996,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح بوابة الكتب الدراسية الرسمية")
                 }
                 TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksChannel)
+                }) {
+                    Text("متابعة قناة الكتب الرسمية للعام 1448هـ")
+                }
+                TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448)
                 }) {
                     Text("فتح المقررات الدراسية لجميع المواد 1448هـ")
