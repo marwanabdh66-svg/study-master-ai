@@ -85,6 +85,18 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun secondSemesterTeacherPlanDoesNotCompleteStudentBookIndex() {
+        assertEquals(
+            "https://t.me/yeducation2/8877",
+            YemenSchoolCurriculumCatalog.sanaaSecondSemesterTeacherPlan1448
+        )
+        assertEquals(
+            CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
+            YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)?.verification
+        )
+    }
+
+    @Test
     fun officialSanaaGradeAnnouncementLinksMatchThePublishedGradeOrder() {
         val expected = listOf(
             "https://t.me/yemeneducation2/42096?single",
