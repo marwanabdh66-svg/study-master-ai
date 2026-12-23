@@ -23,8 +23,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.learning.CompanionStage
-import kotlin.math.cos
-import kotlin.math.sin
 
 enum class CompanionGender(val labelAr: String) { FEMALE("أنثى"), MALE("ذكر") }
 
