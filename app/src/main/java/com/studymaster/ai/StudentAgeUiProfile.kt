@@ -16,9 +16,20 @@ data class StudentAgeUiProfile(
     val navigationLabelSp: Float
 )
 
+fun normalizeStudentAgeInput(value: String): String = buildString {
+    value.forEach { character ->
+        val normalized = when (character) {
+            in '٠'..'٩' -> '0' + (character - '٠')
+            in '۰'..'۹' -> '0' + (character - '۰')
+            else -> character
+        }
+        if (normalized in '0'..'9') append(normalized)
+    }
+}.take(3)
+
 object StudentAgeUiProfileResolver {
     fun resolve(ageText: String): StudentAgeUiProfile {
-        val age = ageText.toIntOrNull()
+        val age = normalizeStudentAgeInput(ageText).toIntOrNull()
         return when {
             age != null && age in 4..9 -> StudentAgeUiProfile(
                 modeId = "CHILD",
