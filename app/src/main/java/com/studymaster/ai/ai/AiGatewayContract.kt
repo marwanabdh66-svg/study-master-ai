@@ -33,9 +33,13 @@ data class AiRequest(
                 source.title.isNotBlank() && source.title.length <= 500 &&
                     (source.institutionId == null ||
                         source.institutionId.length in 1..128 && source.institutionId.isNotBlank()) &&
-                    (source.sourceUrl == null ||
-                        source.sourceUrl.length <= 2_048 &&
-                            source.sourceUrl.startsWith("https://", ignoreCase = true))
+                    (source.institutionId == null || source.institutionId == institutionId) &&
+                    (source.sourceUrl == null || source.sourceUrl.length <= 2_048 &&
+                        runCatching { java.net.URI(source.sourceUrl) }.getOrNull()?.let { uri ->
+                            uri.scheme.equals("https", ignoreCase = true) &&
+                                !uri.host.isNullOrBlank() && uri.userInfo == null &&
+                                uri.fragment == null && uri.port in listOf(-1, 443)
+                        } == true)
             }
 }
 
