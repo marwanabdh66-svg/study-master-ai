@@ -97,6 +97,22 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun currentBookReferenceCountsStayScopedToTheSelectedSanaaGrade() {
+        assertEquals(2, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.SANAA, "التاسع الأساسي"
+        ).size)
+        assertEquals(1, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.SANAA, "السابع الأساسي"
+        ).size)
+        assertTrue(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.ADEN, "التاسع الأساسي"
+        ).isEmpty())
+        assertTrue(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.OTHER, "التاسع الأساسي"
+        ).isEmpty())
+    }
+
+    @Test
     fun currentSanaaGradesNeverExposeArchived2025BookLinks() {
         assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).all { it.archiveUrl == null })
     }
