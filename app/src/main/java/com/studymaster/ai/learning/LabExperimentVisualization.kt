@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, VITAL_MONITOR, MECHANICAL_SYSTEM, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -26,6 +26,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId == "physics-force" -> LabVisualKind.FORCE_VECTOR
     experimentId == "physics-energy" -> LabVisualKind.ENERGY
     experimentId.startsWith("chemistry-") -> LabVisualKind.MOLECULES
+    experimentId == "biology-cell" -> LabVisualKind.CELL_MEMBRANE
     experimentId.startsWith("biology-") -> LabVisualKind.DNA
     experimentId.startsWith("medicine-") -> LabVisualKind.VITAL_MONITOR
     experimentId.startsWith("engineering-") -> LabVisualKind.MECHANICAL_SYSTEM
@@ -136,6 +137,18 @@ fun LabExperimentVisualization(
                 }
                 drawPath(pathA, teal, style = Stroke(4f))
                 drawPath(pathB, violet, style = Stroke(4f))
+            }
+            LabVisualKind.CELL_MEMBRANE -> {
+                drawCircle(teal.copy(alpha = 0.16f), h * 0.34f, Offset(cx, cy))
+                drawCircle(teal, h * 0.34f, Offset(cx, cy), style = Stroke(5f))
+                drawCircle(violet.copy(alpha = 0.65f), h * 0.13f, Offset(cx, cy))
+                for (index in 0..10) {
+                    val angle = index * (Math.PI / 5.5) + firstRatio * 0.8
+                    val start = Offset(cx + kotlin.math.cos(angle).toFloat() * h * 0.39f, cy + kotlin.math.sin(angle).toFloat() * h * 0.39f)
+                    val end = Offset(cx + kotlin.math.cos(angle).toFloat() * h * 0.27f, cy + kotlin.math.sin(angle).toFloat() * h * 0.27f)
+                    drawCircle(gold, 4f + secondRatio * 4f, start)
+                    drawLine(gold, start, end, 2.5f, cap = StrokeCap.Round)
+                }
             }
             LabVisualKind.VITAL_MONITOR -> {
                 drawLine(pale.copy(alpha = 0.35f), Offset(w * 0.08f, cy), Offset(w * 0.92f, cy), 1.5f)
