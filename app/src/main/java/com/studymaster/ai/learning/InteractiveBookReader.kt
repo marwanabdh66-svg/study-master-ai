@@ -130,7 +130,12 @@ fun InteractiveBookReader(
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
         }
-        if (page.learningObjects.isNotEmpty()) {
+        if (page.learningObjects.isEmpty()) {
+            Text(
+                "لم تُفهرس عناصر هذه الصفحة بعد؛ لا تُعد الصفحة مكتملة المختبرات حتى تُراجع عناصرها.",
+                color = MaterialTheme.colorScheme.error
+            )
+        } else {
             val coverage = BookPageLabCoverage.summarize(page)
             Text(
                 "مختبرات عناصر الصفحة: ${coverage.readyCount} من ${coverage.totalCount} جاهزة" +
