@@ -30,6 +30,21 @@ data class InteractiveBookPage(
         title.length <= 200 && body.length <= 30_000
 }
 
+
+object InteractiveBookPackagePolicy {
+    fun isValid(
+        bookId: String,
+        pages: List<InteractiveBookPage>,
+        models: Map<String, ThreeDMesh>
+    ): Boolean =
+        bookId.isNotBlank() && pages.isNotEmpty() && pages.size <= 20_000 &&
+            pages.all(InteractiveBookPage::isValid) &&
+            pages.map { it.pageId }.distinct().size == pages.size &&
+            models.keys.none(String::isBlank) &&
+            models.values.all(ThreeDMesh::isValid) &&
+            pages.all { page -> page.modelId == null || page.modelId in models }
+}
+
 /**
  * Lightweight in-app book reader. Page content is supplied by the caller from a
  * permitted local book package; optional OBJ-imported meshes can be shown inline.
@@ -42,10 +57,7 @@ fun InteractiveBookReader(
     modifier: Modifier = Modifier,
     onPageChanged: (Int) -> Unit = {}
 ) {
-    val valid = bookId.isNotBlank() && pages.isNotEmpty() &&
-        pages.size <= 20_000 && pages.all(InteractiveBookPage::isValid) &&
-        pages.map { it.pageId }.distinct().size == pages.size &&
-        models.keys.none(String::isBlank) && models.values.all(ThreeDMesh::isValid)
+    val valid = InteractiveBookPackagePolicy.isValid(bookId, pages, models)
     if (!valid) {
         Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
         return
