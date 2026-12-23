@@ -462,10 +462,30 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileChoiceField("الجامعة", institution, universityOptions.map { it.nameAr }) { selected ->
                 institution = selected
                 institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
+                college = ""
+                department = ""
+                program = ""
             }
-            Text("دليل المؤسسات الحالي أولي ويشمل المؤسسات التي أضيفت بمعرفات ثابتة فقط؛ لا نعرضه كقائمة اعتماد رسمية مكتملة.", color = Muted, fontSize = 11.sp)
-            ProfileField("الكلية", college) { college = it }
-            ProfileField("القسم", department) { department = it }
+            Text("دليل الجامعات مرجعي أولي وليس بديلاً عن تأكيد الاعتماد من الوزارة. الكليات والأقسام المتاحة بالقوائم موثقة من مواقع الجامعات، وما لا يتوفر له مصدر يبقى إدخالاً يدوياً.", color = Muted, fontSize = 11.sp)
+            val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
+            if (collegeOptions.isNotEmpty()) {
+                ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
+                    college = it
+                    department = ""
+                    program = ""
+                }
+            } else {
+                ProfileField("الكلية", college) { college = it }
+            }
+            val departmentOptions = YemenEducationCatalog.departmentsFor(institutionId, college)
+            if (departmentOptions.isNotEmpty()) {
+                ProfileChoiceField("القسم", department, departmentOptions) {
+                    department = it
+                    program = ""
+                }
+            } else {
+                ProfileField("القسم", department) { department = it }
+            }
             ProfileField("التخصص", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, (1..8).map { "المستوى $it" }) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
