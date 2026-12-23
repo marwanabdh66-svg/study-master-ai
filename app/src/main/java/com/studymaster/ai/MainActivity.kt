@@ -1166,6 +1166,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
             }
+            if (selectedSchoolSystem == SchoolSystem.SANAA) {
+                Text(
+                    "إحالات الكتب التي أمكن توثيقها لهذا الصف: ${currentBookReferences.size}. هذا عدد المراجع المتاحة فقط، وليس دليلاً على اكتمال قائمة مواد الصف أو مقرراته.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+            }
             currentBookReferences.forEach { book ->
                 TextButton(onClick = { curriculumUriHandler.openUri(book.sourceUrl) }) {
                     Text(book.title)
