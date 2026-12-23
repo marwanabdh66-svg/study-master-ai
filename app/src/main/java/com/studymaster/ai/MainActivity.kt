@@ -281,9 +281,9 @@ private fun HomeScreen(
             }
         }
         Text("خطة مذاكرتي", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        OutlinedTextField(taskTitle, { taskTitle = it }, label = { Text("المهمة الدراسية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(taskSubject, { taskSubject = it }, label = { Text("المادة") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(taskMinutes, { taskMinutes = it.filter { char -> char.isDigit() } }, label = { Text("المدة بالدقائق") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
+        StudyTextField("المادة", taskSubject) { taskSubject = it }
+        StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
         Button(onClick = {
             val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
             if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
@@ -391,15 +391,15 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         Text("مختبر الرياضيات", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        OutlinedTextField(expression, { expression = it }, label = { Text("عملية حسابية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        StudyTextField("عملية حسابية", expression) { expression = it }
         Button(onClick = {
             mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
                 .getOrElse { it.message ?: "تعذر حساب التعبير" }
         }, colors = ButtonDefaults.buttonColors(containerColor = Teal)) { Text("احسب") }
         if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
         Text("مختبر العلوم — الكثافة", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        OutlinedTextField(mass, { mass = it }, label = { Text("الكتلة بالجرام") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(volume, { volume = it }, label = { Text("الحجم بالسنتيمتر المكعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        StudyTextField("الكتلة بالجرام", mass) { mass = it }
+        StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
         Button(onClick = {
             scienceResult = runCatching {
                 val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
@@ -440,12 +440,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         Text("المواد والمكتبة", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
-            OutlinedTextField(
-                value = query, onValueChange = { query = it },
-                label = { Text("ابحث باسم المادة أو رمزها") },
-                modifier = Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(14.dp)
-            )
+            StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
             Text("عدد المقررات المسجلة: " + records.size.toString(), color = Muted, fontSize = 12.sp)
             if (visibleRecords.isEmpty()) {
                 InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
@@ -748,6 +743,33 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+
+@Composable
+private fun StudyTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = MaterialTheme.shapes.small,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            cursorColor = MaterialTheme.colorScheme.primary,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+        )
+    )
 }
 
 @Composable
