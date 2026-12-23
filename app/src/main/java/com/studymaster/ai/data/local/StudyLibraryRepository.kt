@@ -20,16 +20,17 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
 
     fun search(policy: StudentExperiencePolicy, query: String): Flow<List<StudyRecord>> {
         val scope = queryScope(policy) ?: return kotlinx.coroutines.flow.flowOf(emptyList())
-        return dao.searchStudentScope(
+        return dao.observeStudentScope(
             scope.institutionId,
             scope.level,
             scope.semester,
             scope.college,
             scope.department,
             scope.program,
-            scope.academicYear,
-            query.trim()
-        ).map { records -> records.filter(policy::allows) }
+            scope.academicYear
+        ).map { records ->
+            records.filter { policy.allows(it) && StudyLibrarySearch.matches(it, query) }
+        }
     }
 
     fun observeDownloaded(policy: StudentExperiencePolicy): Flow<List<StudyRecord>> {
