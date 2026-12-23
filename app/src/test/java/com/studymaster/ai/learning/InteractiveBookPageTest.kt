@@ -24,6 +24,23 @@ class InteractiveBookPageTest {
     }
 
     @Test
+    fun bookPageCarriesInlineObjectLabAndRejectsCrossPageOrCrossBookObjects() {
+        val objectItem = BookLearningObject(
+            objectId = "object-circuit-1",
+            bookId = "book-1",
+            pageId = "p-1",
+            domain = LabDomain.PHYSICS,
+            displayName = "الدائرة الكهربائية",
+            sourceReference = "https://example.edu/books/book-1/p-1"
+        )
+        val page = InteractiveBookPage("p-1", "الدوائر", "محتوى الدرس", learningObjects = listOf(objectItem))
+        assertTrue(InteractiveBookPackagePolicy.isValid("book-1", listOf(page), emptyMap()))
+        assertEquals("physics-ohm", BookLabBindingResolver.resolve(objectItem)?.experimentId)
+        assertFalse(InteractiveBookPackagePolicy.isValid("book-1", listOf(page.copy(learningObjects = listOf(objectItem.copy(pageId = "p-2")))), emptyMap()))
+        assertFalse(InteractiveBookPackagePolicy.isValid("book-2", listOf(page), emptyMap()))
+    }
+
+    @Test
     fun sessionNavigationAndZoomStayWithinBookBounds() {
         var session = InteractiveBookSession("book-1", 3)
         session = session.previousPage()
