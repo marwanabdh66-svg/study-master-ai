@@ -22,6 +22,7 @@ class LabVisualKindTest {
         assertEquals(LabVisualKind.ELECTRIC_CIRCUIT, labVisualKind("physics-ohm"))
         assertEquals(LabVisualKind.MOLECULES, labVisualKind("chemistry-molarity"))
         assertEquals(LabVisualKind.DNA, labVisualKind("biology-genetics"))
+        assertEquals(LabVisualKind.CELL_MEMBRANE, labVisualKind("biology-cell"))
         assertEquals(LabVisualKind.VITAL_MONITOR, labVisualKind("medicine-vitals"))
         assertEquals(LabVisualKind.MECHANICAL_SYSTEM, labVisualKind("engineering-gears"))
         assertEquals(LabVisualKind.DEFENSIVE_NETWORK, labVisualKind("cyber-risk"))
