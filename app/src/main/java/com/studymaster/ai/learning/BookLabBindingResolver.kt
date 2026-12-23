@@ -28,11 +28,13 @@ object BookLabBindingResolver {
                 else -> null
             }
             LabDomain.BIOLOGY -> when {
+                title.containsAny("خلية", "غشاء", "cell", "membrane") -> "biology-cell"
                 title.containsAny("وراث", "جين", "genetic", "dna") -> "biology-genetics"
                 title.containsAny("جماعة", "نمو", "population", "growth") -> "biology-growth"
                 else -> null
             }
             LabDomain.MEDICINE -> when {
+                title.containsAny("قلب", "نبض", "heart", "pulse") -> "medicine-heart-rate"
                 title.containsAny("تدفق", "معدل", "flow rate") -> "medicine-vitals"
                 else -> null
             }
