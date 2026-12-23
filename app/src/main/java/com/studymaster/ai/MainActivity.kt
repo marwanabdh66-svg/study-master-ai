@@ -67,6 +67,7 @@ import com.studymaster.ai.learning.educationalCubeMesh
 import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.ChemistryBiologyLab
+import com.studymaster.ai.learning.UniversalLabWorkbench
 import com.studymaster.ai.learning.InteractiveLesson
 import com.studymaster.ai.learning.LessonStep
 import com.studymaster.ai.learning.LessonProgress
@@ -670,6 +671,12 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
+        StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
+        InfoCard(
+            "من الفكرة إلى التجربة",
+            "اختر تجربة من الرياضيات أو الفيزياء أو الكيمياء أو الأحياء أو الطب أو الهندسة أو الأمن السيبراني، ثم غيّر المتغيرات وشاهد أثرها. هذه نماذج أولية قابلة للتوسع وربطها بأجهزة وموضوعات كل درس."
+        )
+        UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الرياضيات")
         StudyTextField("عملية حسابية", expression) { expression = it }
         Button(shape = MaterialTheme.shapes.medium, onClick = {
