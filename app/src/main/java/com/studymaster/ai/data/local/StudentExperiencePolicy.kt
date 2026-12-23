@@ -106,6 +106,11 @@ data class StudentExperiencePolicy(
     }
 
     companion object {
+        private fun hasValidStudentIdentity(profile: StudentStudyProfile): Boolean =
+            profile.studentId.isNotBlank() &&
+                profile.studentName.isNotBlank() &&
+                profile.studentAge.toIntOrNull()?.let { it in 3..100 } == true
+
         fun resolve(profile: StudentStudyProfile): StudentExperiencePolicy {
             val track = profile.educationTrack.trim().lowercase()
             val kind = when {
@@ -119,22 +124,19 @@ data class StudentExperiencePolicy(
                 else -> StudentEducationKind.UNSET
             }
             val configured = when (kind) {
-                StudentEducationKind.SCHOOL -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.schoolName.isNotBlank() &&
+                StudentEducationKind.SCHOOL -> hasValidStudentIdentity(profile) && profile.schoolName.isNotBlank() &&
                     profile.region in YemenEducationCatalog.governorates &&
                     profile.schoolSystem in setOf("صنعاء", "عدن") &&
                     profile.institutionId == YemenEducationCatalog.schoolScopeId(
                         profile.region,
                         if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
                     ) && profile.grade in YemenEducationCatalog.schoolGrades
-                StudentEducationKind.UNIVERSITY -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() &&
+                StudentEducationKind.UNIVERSITY -> hasValidStudentIdentity(profile) &&
                     YemenEducationCatalog.isHigherEducationInstitution(profile.institutionId) &&
                     profile.college.isNotBlank() && profile.department.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank() &&
                     profile.semester.isNotBlank()
-                StudentEducationKind.INSTITUTE -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && YemenEducationCatalog.isInstituteInstitution(profile.institutionId) &&
+                StudentEducationKind.INSTITUTE -> hasValidStudentIdentity(profile) && YemenEducationCatalog.isInstituteInstitution(profile.institutionId) &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
             }
