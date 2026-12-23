@@ -129,7 +129,15 @@ private fun StudyMasterApp(
     val savedProfiles by preferences.savedProfiles.collectAsState(initial = emptyList())
     val profileScope = rememberCoroutineScope()
     val switchStudentProfile: (String) -> Unit = { id ->
-        profileScope.launch { preferences.switchProfile(id) }
+        profileScope.launch {
+            if (preferences.switchProfile(id)) {
+                val activeProfile = preferences.profile.first()
+                val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
+                if (activePolicy.isConfigured) {
+                    resourceDownloadManager.cancelDownloadsOutsideScope(activePolicy)
+                }
+            }
+        }
     }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
