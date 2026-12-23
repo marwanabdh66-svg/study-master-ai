@@ -279,7 +279,7 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals("https://e-learning-moe.edu.ye/book.php", YemenSchoolCurriculumCatalog.sanaaBooksPortal)
         assertEquals("https://t.me/yemeneducation2/43613", YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
         assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
-        assertEquals(10, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
+        assertEquals(9, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
         assertEquals(
             listOf(
                 "https://t.me/yeducation2/8784",
@@ -290,7 +290,6 @@ class YemenSchoolCurriculumCatalogTest {
                 "https://t.me/yeducation2/8789",
                 "https://t.me/yeducation2/8790",
                 "https://t.me/yeducation2/8791",
-                "https://t.me/yemeneducation2/44140",
                 "https://t.me/yemeneducation2/44141"
             ),
             YemenSchoolCurriculumCatalog.currentSanaaBookReferences.map { it.sourceUrl }
@@ -302,6 +301,13 @@ class YemenSchoolCurriculumCatalogTest {
                     it.sourceUrl.startsWith("https://t.me/yemeneducation2/")) &&
                 it.usageRights == ContentUsageRights.UNKNOWN
         })
+    }
+
+    @Test
+    fun unverifiedGradeEightIslamicBookIsNotPresentedAsCurrent() {
+        assertTrue(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.SANAA, "الثامن الأساسي"
+        ).none { it.subject == "التربية الإسلامية" })
     }
 
     @Test
