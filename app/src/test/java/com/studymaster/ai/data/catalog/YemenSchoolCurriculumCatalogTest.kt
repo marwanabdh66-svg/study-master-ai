@@ -73,6 +73,7 @@ class YemenSchoolCurriculumCatalogTest {
         )
         assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
         assertEquals("2026-10-27", YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlanReleaseDate)
+        assertTrue(YemenSchoolCurriculumCatalog.integrityIssues().isEmpty())
     }
 
     @Test
