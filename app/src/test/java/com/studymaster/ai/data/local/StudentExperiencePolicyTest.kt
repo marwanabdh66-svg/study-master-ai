@@ -15,7 +15,7 @@ class StudentExperiencePolicyTest {
             region = "صنعاء",
             schoolSystem = "صنعاء",
             institutionId = "ye-school-صنعاء-صنعاء",
-            grade = "الثاني الإعدادي"
+            grade = "الثامن الأساسي"
         )
 
         val policy = StudentExperiencePolicy.resolve(profile)
@@ -54,7 +54,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun incompleteOrUnknownProfileIsNotConfigured() {
         val incompleteSchool = StudentExperiencePolicy.resolve(
-            StudentStudyProfile(educationTrack = "مدرسي", grade = "الثالث الإعدادي")
+            StudentStudyProfile(educationTrack = "مدرسي", grade = "التاسع الأساسي")
         )
         val unknown = StudentExperiencePolicy.resolve(StudentStudyProfile())
 
@@ -105,10 +105,10 @@ class StudentExperiencePolicyTest {
             region = "صنعاء",
             schoolSystem = "صنعاء",
             institutionId = "ye-school-صنعاء-صنعاء",
-            grade = "الثاني الإعدادي"
+            grade = "الثامن الأساسي"
         )
         val first = StudentExperiencePolicy.resolve(base).studentScopeId
-        val nextGrade = StudentExperiencePolicy.resolve(base.copy(grade = "الثالث الإعدادي")).studentScopeId
+        val nextGrade = StudentExperiencePolicy.resolve(base.copy(grade = "التاسع الأساسي")).studentScopeId
         assertTrue(first.isNotBlank())
         assertFalse(first == nextGrade)
     }
@@ -122,7 +122,7 @@ class StudentExperiencePolicyTest {
             region = "صنعاء",
             schoolSystem = "صنعاء",
             institutionId = "ye-school-صنعاء-صنعاء",
-            grade = "الثاني الإعدادي"
+            grade = "الثامن الأساسي"
         )
         val policy = StudentExperiencePolicy.resolve(profile)
         fun resource(grade: String, system: String) = StudyRecord(
@@ -138,9 +138,9 @@ class StudentExperiencePolicyTest {
             updatedAtEpochMillis = 1L
         )
 
-        assertTrue(policy.allows(resource("الثاني الإعدادي", "صنعاء")))
+        assertTrue(policy.allows(resource("الثامن الأساسي", "صنعاء")))
         assertFalse(policy.allows(resource("الأول الثانوي", "صنعاء")))
-        assertFalse(policy.allows(resource("الثاني الإعدادي", "عدن")))
+        assertFalse(policy.allows(resource("الثامن الأساسي", "عدن")))
     }
 
     @Test
