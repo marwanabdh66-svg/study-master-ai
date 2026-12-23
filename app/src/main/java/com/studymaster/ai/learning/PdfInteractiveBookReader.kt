@@ -1,0 +1,167 @@
+package com.studymaster.ai.learning
+
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.studymaster.ai.data.local.BookReadingProgressEntity
+import com.studymaster.ai.data.local.BookReadingProgressRepository
+
+/**
+ * Offline PDF page reader for a permitted local book file. Page-specific learning
+ * objects are supplied from a verified manifest and rendered below their PDF page.
+ */
+@Composable
+fun PdfInteractiveBookReader(
+    studentScopeId: String,
+    bookId: String,
+    documentUri: Uri,
+    repository: BookReadingProgressRepository,
+    pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val progress by repository.observe(studentScopeId, bookId).collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+    var descriptor by remember(documentUri) { mutableStateOf<ParcelFileDescriptor?>(null) }
+    var renderer by remember(documentUri) { mutableStateOf<PdfRenderer?>(null) }
+    var openError by remember(documentUri) { mutableStateOf("") }
+
+    DisposableEffect(documentUri) {
+        val opened = runCatching { context.contentResolver.openFileDescriptor(documentUri, "r") }.getOrNull()
+        val pdf = runCatching { opened?.let { PdfRenderer(it) } }.getOrNull()
+        descriptor = opened
+        renderer = pdf
+        openError = if (pdf == null) "تعذر فتح ملف PDF المحلي." else ""
+        onDispose {
+            runCatching { renderer?.close() }
+            runCatching { descriptor?.close() }
+            renderer = null
+            descriptor = null
+        }
+    }
+
+    val pageCount = renderer?.pageCount ?: 0
+    var pageIndex by remember(bookId, documentUri) { mutableIntStateOf(0) }
+    var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
+    var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
+    var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
+    var loading by remember(documentUri) { mutableStateOf(false) }
+
+    LaunchedEffect(progress, pageCount) {
+        if (!isRestored && pageCount > 0) {
+            pageIndex = progress?.currentPageIndex?.takeIf { it in 0 until pageCount } ?: 0
+            zoom = progress?.zoom?.takeIf { it.isFinite() }?.coerceIn(1f, 3f) ?: 1f
+            isRestored = true
+        }
+    }
+
+    LaunchedEffect(renderer, pageIndex, zoom) {
+        val pdf = renderer ?: return@LaunchedEffect
+        if (pageIndex !in 0 until pdf.pageCount) return@LaunchedEffect
+        loading = true
+        val rendered = withContext(Dispatchers.IO) {
+            val page = pdf.openPage(pageIndex)
+            try {
+                val scale = (960f / page.width).coerceAtMost(2f)
+                val width = (page.width * scale).toInt().coerceAtLeast(1)
+                val height = (page.height * scale).toInt().coerceAtLeast(1)
+                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { target ->
+                    page.render(target, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                }
+            } finally {
+                page.close()
+            }
+        }
+        bitmap?.recycle()
+        bitmap = rendered
+        loading = false
+    }
+
+    DisposableEffect(bitmap) {
+        onDispose { bitmap?.recycle() }
+    }
+
+    LaunchedEffect(pageIndex, zoom, isRestored, pageCount) {
+        if (isRestored && pageCount > 0 && pageIndex in 0 until pageCount) {
+            repository.save(
+                BookReadingProgressEntity(
+                    studentScopeId = studentScopeId.trim(),
+                    bookId = bookId.trim(),
+                    currentPageIndex = pageIndex,
+                    zoom = zoom,
+                    updatedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                )
+            )
+        }
+    }
+
+    if (renderer == null) {
+        Text(openError.ifBlank { "جارٍ فتح الكتاب..." }, modifier = modifier)
+        return
+    }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleLarge)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap!!.asImageBitmap(),
+                        contentDescription = "صفحة من الكتاب",
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
+                            .graphicsLayer {
+                                scaleX = zoom
+                                scaleY = zoom
+                            },
+                        contentScale = ContentScale.Fit
+                    )
+                } else {
+                    Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
+                }
+                Text("صفحة ${pageIndex + 1} من $pageCount")
+            }
+        }
+        pageObjects[pageIndex].orEmpty().forEach { item ->
+            if (item.bookId == bookId) {
+                BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text("السابق") }
+            Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text("التالي") }
+            Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
+            Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
+        }
+    }
+}
