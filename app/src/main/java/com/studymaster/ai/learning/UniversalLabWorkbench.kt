@@ -59,6 +59,12 @@ fun UniversalLabWorkbench(
         }
         Text(selected.objectName, style = MaterialTheme.typography.titleMedium)
         Text(selected.learningGoal)
+        LabExperimentVisualization(
+            spec = selected,
+            first = first,
+            second = second,
+            modifier = Modifier.fillMaxWidth()
+        )
         Text("${selected.firstParameter.label}: ${String.format(Locale.US, "%.1f", first)} ${selected.firstParameter.unit}")
         Slider(
             value = first,
