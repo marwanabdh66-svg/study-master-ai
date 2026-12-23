@@ -10,9 +10,6 @@ import org.junit.Test
 
 class StudyLibraryRepositoryTest {
     private class FakeStudyRecordDao(private val records: List<StudyRecord>) : StudyRecordDao {
-        override fun observeInstitutionRecords(institutionId: String): Flow<List<StudyRecord>> =
-            flowOf(records.filter { it.institutionId == institutionId })
-
         override fun observeStudentScope(
             institutionId: String, level: String, semester: String, college: String,
             department: String, program: String, academicYear: String
@@ -38,23 +35,6 @@ class StudyLibraryRepositoryTest {
         ): Flow<List<StudyRecord>> = observeStudentScope(
             institutionId, level, semester, college, department, program, academicYear
         ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
-
-        override fun observeSemester(institutionId: String, level: String, semester: String): Flow<List<StudyRecord>> =
-            flowOf(records.filter {
-                it.institutionId == institutionId && it.levelName == level && it.semesterName == semester
-            })
-
-        override fun searchInstitution(institutionId: String, query: String): Flow<List<StudyRecord>> =
-            flowOf(records.filter {
-                it.institutionId == institutionId &&
-                    (it.courseName.contains(query, true) || it.courseCode.contains(query, true))
-            })
-
-        override fun observeDownloaded(institutionId: String): Flow<List<StudyRecord>> =
-            flowOf(records.filter { it.institutionId == institutionId && it.isDownloaded })
-
-        override fun observeInstitutionCount(institutionId: String): Flow<Int> =
-            flowOf(records.count { it.institutionId == institutionId })
 
         override suspend fun upsertAll(records: List<StudyRecord>) = Unit
         override suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int = 0
