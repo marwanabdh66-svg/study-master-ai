@@ -721,6 +721,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var institution by remember(profile.institutionName) { mutableStateOf(profile.institutionName) }
     var institutionSearchQuery by remember { mutableStateOf("") }
     var instituteSearchQuery by remember { mutableStateOf("") }
+    var schoolSearchQuery by remember { mutableStateOf("") }
     var school by remember(profile.schoolName) { mutableStateOf(profile.schoolName) }
     var college by remember(profile.college) { mutableStateOf(profile.college) }
     var department by remember(profile.department) { mutableStateOf(profile.department) }
@@ -831,7 +832,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""
+                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
@@ -923,6 +924,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     system = ""
                     institutionSearchQuery = ""
                     instituteSearchQuery = ""
+                    schoolSearchQuery = ""
                     school = ""
                     grade = ""
                     institutionId = ""
@@ -941,6 +943,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             StudySectionTitle("المسار المدرسي")
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
+            ProfileField("ابحث عن المدرسة", schoolSearchQuery) {
+                schoolSearchQuery = it
+            }
+            val schoolOptions = YemenEducationCatalog.searchInstitutions(
+                schoolSearchQuery,
+                InstitutionType.SCHOOL,
+                region
+            )
+            if (schoolOptions.isNotEmpty()) {
+                ProfileChoiceField("نتائج دليل المدارس", school, schoolOptions.map { it.nameAr }) {
+                    school = it
+                }
+            }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
