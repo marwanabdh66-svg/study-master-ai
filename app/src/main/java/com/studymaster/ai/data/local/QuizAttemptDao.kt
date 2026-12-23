@@ -11,9 +11,9 @@ interface QuizAttemptDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(attempt: QuizAttemptEntity)
 
-    @Query("SELECT * FROM quiz_attempts WHERE institutionId = :institutionId AND subjectId = :subjectId ORDER BY submittedAtEpochMillis DESC")
-    fun observeSubjectAttempts(institutionId: String, subjectId: String): Flow<List<QuizAttemptEntity>>
+    @Query("SELECT * FROM quiz_attempts WHERE studentScopeId = :studentScopeId AND subjectId = :subjectId ORDER BY submittedAtEpochMillis DESC")
+    fun observeSubjectAttempts(studentScopeId: String, subjectId: String): Flow<List<QuizAttemptEntity>>
 
-    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE institutionId = :institutionId")
-    fun observeAttemptCount(institutionId: String): Flow<Int>
+    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE studentScopeId = :studentScopeId")
+    fun observeAttemptCount(studentScopeId: String): Flow<Int>
 }
