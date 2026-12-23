@@ -215,20 +215,13 @@ object YemenSchoolCurriculumCatalog {
             key.academicYear == edition.academicYear
     }
 
+    /** A resource is usable only when every curriculum identity field matches exactly. */
     fun isResourceAllowed(
         system: SchoolSystem,
+        governorate: String,
         grade: String,
-        resourceSystem: SchoolSystem,
-        resourceGrade: String
-    ): Boolean {
-        if (system == SchoolSystem.OTHER || system != resourceSystem) return false
-        val edition = editionFor(system) ?: return false
-        if (edition.verification == CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED) return false
-        val studentGrade = YemenEducationCatalog.normalizeArabic(grade)
-        val itemGrade = YemenEducationCatalog.normalizeArabic(resourceGrade)
-        return studentGrade.isNotBlank() && studentGrade == itemGrade &&
-            curriculumFor(system, grade) != null
-    }
+        resourceKey: SchoolCurriculumKey
+    ): Boolean = isCurriculumKeyAllowed(system, governorate, grade, resourceKey)
 
     fun integrityIssues(): List<String> = buildList {
         if (editions.map { it.id }.distinct().size != editions.size) add("duplicate-edition-id")
