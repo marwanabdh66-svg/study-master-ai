@@ -77,31 +77,37 @@ class StudentPreferences(private val context: Context) {
     suspend fun saveProfile(profile: StudentStudyProfile) {
         context.studentDataStore.edit { p ->
             val previousId = p[Keys.studentId].orEmpty()
+            val previousProfile = if (previousId.isNotBlank()) readActiveProfile(p) else null
             val persistedStudentId = profile.studentId.ifBlank { UUID.randomUUID().toString() }
-            val updated = profile.copy(
-                studentId = persistedStudentId,
-                profileUpdatedAtEpochMillis = System.currentTimeMillis()
-            )
-            writeActiveProfile(p, updated)
-            saveSnapshot(p, updated)
-            val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).toMutableList()
-            if (previousId.isNotBlank() && previousId !in ids) {
-                val previous = readActiveProfile(p).takeIf { it.studentId == previousId }
-                if (previous != null) {
-                    saveSnapshot(p, previous)
-                    ids.add(previousId)
-                }
-            }
-            if (persistedStudentId !in ids) ids.add(persistedStudentId)
-            p[Keys.savedProfileIds] = ids.distinct().joinToString("|")
             val experienceKey = scopedKey("companion_experience", persistedStudentId)
             val rewardDayKey = scopedKey("last_companion_reward_day", persistedStudentId)
-            if (p[experienceKey] == null && (previousId.isBlank() || previousId == persistedStudentId)) {
-                p[Keys.legacyCompanionExperience]?.let { p[experienceKey] = it }
+            if (p[experienceKey] == null) {
+                val canMigrateLegacy = previousId.isBlank() || previousId == persistedStudentId
+                val initialExperience = if (canMigrateLegacy) {
+                    p[Keys.legacyCompanionExperience]?.toIntOrNull()
+                } else null
+                p[experienceKey] = (initialExperience ?: profile.companionExperience.coerceIn(0, 1_000_000)).toString()
             }
             if (p[rewardDayKey] == null && (previousId.isBlank() || previousId == persistedStudentId)) {
                 p[Keys.legacyLastRewardDay]?.let { p[rewardDayKey] = it }
             }
+            val updated = profile.copy(
+                studentId = persistedStudentId,
+                companionExperience = p[experienceKey]?.toIntOrNull() ?: 0,
+                profileUpdatedAtEpochMillis = System.currentTimeMillis()
+            )
+            if (previousId.isNotBlank() && previousId != persistedStudentId) {
+                val idsBefore = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank)
+                if (previousId !in idsBefore && previousProfile != null) {
+                    saveSnapshot(p, previousProfile)
+                    p[Keys.savedProfileIds] = (idsBefore + previousId).distinct().joinToString("|")
+                }
+            }
+            writeActiveProfile(p, updated)
+            saveSnapshot(p, updated)
+            val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).toMutableList()
+            if (persistedStudentId !in ids) ids.add(persistedStudentId)
+            p[Keys.savedProfileIds] = ids.distinct().joinToString("|")
             p.remove(Keys.legacyCompanionExperience)
             p.remove(Keys.legacyLastRewardDay)
         }
