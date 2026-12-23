@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -52,7 +53,7 @@ internal fun applyDailyCompanionReward(
     studentId: String,
     points: Int = 10
 ): Boolean {
-    require(dayKey.isNotBlank()) { "dayKey is required" }
+    require(dayKey.isNotBlank() && parseDayKey(dayKey) != null) { "dayKey must use yyyy-MM-dd" }
     require(studentId.isNotBlank()) { "studentId is required" }
     require(points > 0) { "points must be positive" }
 
@@ -83,18 +84,20 @@ internal fun applyDailyCompanionReward(
     return true
 }
 
-private fun isPreviousCalendarDay(previousDay: String, currentDay: String): Boolean {
+private fun parseDayKey(value: String): Date? {
     val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
         isLenient = false
         timeZone = TimeZone.getTimeZone("UTC")
     }
-    return try {
-        val previous = formatter.parse(previousDay) ?: return false
-        val current = formatter.parse(currentDay) ?: return false
-        current.time - previous.time == 86_400_000L
-    } catch (_: IllegalArgumentException) {
-        false
-    }
+    val position = ParsePosition(0)
+    val parsed = formatter.parse(value, position) ?: return null
+    return parsed.takeIf { position.index == value.length && formatter.format(it) == value }
+}
+
+private fun isPreviousCalendarDay(previousDay: String, currentDay: String): Boolean {
+    val previous = parseDayKey(previousDay) ?: return false
+    val current = parseDayKey(currentDay) ?: return false
+    return current.time - previous.time == 86_400_000L
 }
 
 data class StudentStudyProfile(
