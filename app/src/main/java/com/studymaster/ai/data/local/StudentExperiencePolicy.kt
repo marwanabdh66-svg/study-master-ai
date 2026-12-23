@@ -15,6 +15,7 @@ enum class StudentEducationKind {
 
 data class StudentContentScope(
     val educationKind: StudentEducationKind,
+    val studentId: String,
     val region: String,
     val schoolSystem: String,
     val institutionId: String,
@@ -28,7 +29,7 @@ data class StudentContentScope(
 ) {
     val stableId: String
         get() = listOf(
-            educationKind.name, institutionId, region, schoolSystem, grade,
+            studentId, educationKind.name, institutionId, region, schoolSystem, grade,
             college, department, program, level, semester, academicYear
         ).joinToString("|") { it.trim().lowercase() }
 }
@@ -45,7 +46,7 @@ data class StudentExperiencePolicy(
     val contentScope: StudentContentScope
 ) {
     val studentScopeId: String
-        get() = if (isConfigured) contentScope.stableId else ""
+        get() = if (isConfigured && contentScope.studentId.isNotBlank()) contentScope.stableId else ""
 
     fun allows(resourceKind: StudentEducationKind): Boolean {
         return when (resourceKind) {
@@ -111,20 +112,20 @@ data class StudentExperiencePolicy(
                 else -> StudentEducationKind.UNSET
             }
             val configured = when (kind) {
-                StudentEducationKind.SCHOOL -> profile.studentName.isNotBlank() &&
+                StudentEducationKind.SCHOOL -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
                     profile.studentAge.isNotBlank() && profile.region in YemenEducationCatalog.governorates &&
                     profile.schoolSystem in setOf("صنعاء", "عدن") &&
                     profile.institutionId == YemenEducationCatalog.schoolScopeId(
                         profile.region,
                         if (profile.schoolSystem == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
                     ) && profile.grade in YemenEducationCatalog.schoolGrades
-                StudentEducationKind.UNIVERSITY -> profile.studentName.isNotBlank() &&
+                StudentEducationKind.UNIVERSITY -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
                     profile.studentAge.isNotBlank() &&
                     YemenEducationCatalog.institutionById(profile.institutionId)?.type == InstitutionType.UNIVERSITY &&
                     profile.college.isNotBlank() && profile.department.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank() &&
                     profile.semester.isNotBlank()
-                StudentEducationKind.INSTITUTE -> profile.studentName.isNotBlank() &&
+                StudentEducationKind.INSTITUTE -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
                     profile.studentAge.isNotBlank() && profile.institutionId.startsWith("ye-institute-user-") &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
@@ -140,6 +141,7 @@ data class StudentExperiencePolicy(
                 allowInstituteResources = kind == StudentEducationKind.INSTITUTE,
                 contentScope = StudentContentScope(
                     educationKind = kind,
+                    studentId = profile.studentId.trim(),
                     region = profile.region.trim(),
                     schoolSystem = profile.schoolSystem.trim(),
                     institutionId = profile.institutionId.trim(),
