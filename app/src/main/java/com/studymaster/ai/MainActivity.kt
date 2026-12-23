@@ -1294,6 +1294,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             } else {
                 ProfileField("الكلية", college) { college = it }
             }
+            val collegeSource = YemenEducationCatalog.collegeSourceFor(institutionId, college)
+            if (collegeSource != null) {
+                TextButton(onClick = { curriculumUriHandler.openUri(collegeSource) }) {
+                    Text("عرض صفحة الكلية الرسمية والأقسام المنشورة")
+                }
+            }
             val departmentOptions = YemenEducationCatalog.departmentsFor(institutionId, college)
             if (departmentOptions.isNotEmpty()) {
                 ProfileChoiceField("القسم", department, departmentOptions) {
