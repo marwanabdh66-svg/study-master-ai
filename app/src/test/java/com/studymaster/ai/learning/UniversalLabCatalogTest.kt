@@ -55,6 +55,8 @@ class UniversalLabCatalogTest {
     fun mathematicsExperimentsCalculateTriangleAreaAndHypotenuse() {
         val triangle = UniversalLabCatalog.experiments.single { it.id == "math-triangle" }
         assertEquals(20.0, UniversalLabEngine.evaluate(triangle, 8.0, 5.0).value, 0.0001)
+        val rectangle = UniversalLabCatalog.experiments.single { it.id == "math-area" }
+        assertEquals("سم²", UniversalLabEngine.evaluate(rectangle, 5.0, 3.0).label)
         val pythagoras = UniversalLabCatalog.experiments.single { it.id == "math-pythagoras" }
         assertEquals(5.0, UniversalLabEngine.evaluate(pythagoras, 3.0, 4.0).value, 0.0001)
     }
@@ -64,6 +66,8 @@ class UniversalLabCatalogTest {
         val speed = UniversalLabCatalog.experiments.single { it.id == "physics-speed" }
         assertEquals(10.0, UniversalLabEngine.evaluate(speed, 100.0, 10.0).value, 0.0001)
         assertEquals("متر/ثانية", UniversalLabEngine.evaluate(speed, 100.0, 10.0).label)
+        val gears = UniversalLabCatalog.experiments.single { it.id == "engineering-gears" }
+        assertEquals("نسبة", UniversalLabEngine.evaluate(gears, 20.0, 40.0).label)
         val force = UniversalLabCatalog.experiments.single { it.id == "physics-force" }
         assertEquals(10.0, UniversalLabEngine.evaluate(force, 5.0, 2.0).value, 0.0001)
         val energy = UniversalLabCatalog.experiments.single { it.id == "physics-energy" }
