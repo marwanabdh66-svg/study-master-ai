@@ -82,6 +82,27 @@ class StudyLibraryRepositoryTest {
     }
 
     @Test
+    fun studentLibrarySearchNormalizesArabicDiacriticsAndTatweel() = runBlocking {
+        val record = schoolRecord("الثامن الأساسي", "اللُّغَة العَرَبِيَّة")
+        val profile = StudentStudyProfile(
+            studentId = "student-arabic-search",
+            studentName = "طالب",
+            studentAge = "15",
+            educationTrack = "مدرسي",
+            region = "صنعاء",
+            schoolSystem = "صنعاء",
+            schoolName = "مدرسة تجريبية",
+            institutionId = "ye-school-صنعاء-صنعاء",
+            grade = "الثامن الأساسي"
+        )
+        val repository = StudyLibraryRepository(FakeStudyRecordDao(listOf(record)))
+        assertEquals(
+            listOf(record.courseName),
+            repository.searchForStudent(profile, "اللغة العربية").first().map { it.courseName }
+        )
+    }
+
+    @Test
     fun incompleteProfileCannotReadLibraryOrSearchResults() = runBlocking {
         val repository = StudyLibraryRepository(
             FakeStudyRecordDao(listOf(schoolRecord("الثامن الأساسي", "رياضيات")))
