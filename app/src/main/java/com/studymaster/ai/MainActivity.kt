@@ -468,7 +468,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         if (isUniversity) {
             val universityOptions = YemenEducationCatalog.higherEducationOptions()
-            ProfileChoiceField("الجامعة", institution, universityOptions.map { it.nameAr }) { selected ->
+            ProfileChoiceField("الجامعة أو الكلية الجامعية", institution, universityOptions.map { it.nameAr }) { selected ->
                 institution = selected
                 institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
                 college = ""
