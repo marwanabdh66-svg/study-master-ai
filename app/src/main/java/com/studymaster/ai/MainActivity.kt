@@ -665,6 +665,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         backupMessage = "اكتب كلمة مرور لا تقل عن 10 أحرف."
                     } else {
                         backupText = StudentProfileBackupCodec.encode(profile, backupPassphrase.toCharArray())
+                        backupPassphrase = ""
                         backupMessage = "تم إنشاء نسخة مشفرة. انسخ النص واحفظ كلمة المرور بشكل منفصل."
                     }
                 },
@@ -673,6 +674,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Button(
                 onClick = {
                     val restored = if (backupPassphrase.length < 10) null else StudentProfileBackupCodec.decode(backupText, backupPassphrase.toCharArray())
+                    backupPassphrase = ""
                     val identityError = restored?.let {
                         StudentRegistrationValidator.validateIdentity(it.studentName, it.studentAge, it.educationTrack)
                     }
