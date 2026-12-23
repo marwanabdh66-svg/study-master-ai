@@ -20,7 +20,7 @@ data class TimedQuizSession(
     fun remainingSeconds(nowEpochMillis: Long): Long {
         require(nowEpochMillis >= 0)
         val remainingMillis = (deadlineEpochMillis - nowEpochMillis).coerceAtLeast(0L)
-        return (remainingMillis + 999L) / 1000L
+        return remainingMillis / 1000L + if (remainingMillis % 1000L == 0L) 0L else 1L
     }
 
     fun isExpired(nowEpochMillis: Long): Boolean = nowEpochMillis >= deadlineEpochMillis
