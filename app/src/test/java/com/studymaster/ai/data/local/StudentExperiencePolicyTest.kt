@@ -93,8 +93,27 @@ class StudentExperiencePolicyTest {
     }
 
     @Test
+    fun academicScopeChangesWhenStudentChangesGradeOrDepartment() {
+        val base = StudentStudyProfile(
+            studentName = "طالب",
+            studentAge = "15",
+            educationTrack = "مدرسي",
+            region = "صنعاء",
+            schoolSystem = "صنعاء",
+            institutionId = "ye-school-صنعاء-صنعاء",
+            grade = "الثاني الإعدادي"
+        )
+        val first = StudentExperiencePolicy.resolve(base).studentScopeId
+        val nextGrade = StudentExperiencePolicy.resolve(base.copy(grade = "الثالث الإعدادي")).studentScopeId
+        assertTrue(first.isNotBlank())
+        assertFalse(first == nextGrade)
+    }
+
+    @Test
     fun schoolResourcesMustMatchSchoolScopeGradeAndSystem() {
         val profile = StudentStudyProfile(
+            studentName = "طالب تجريبي",
+            studentAge = "15",
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
@@ -123,9 +142,12 @@ class StudentExperiencePolicyTest {
     @Test
     fun universityResourcesMustMatchInstitutionLevelAndSemester() {
         val profile = StudentStudyProfile(
+            studentName = "طالب جامعي",
+            studentAge = "20",
             educationTrack = "جامعي",
             institutionId = "ye-univ-sanaa",
             college = "الطب",
+            department = "الطب البشري",
             program = "طب عام",
             level = "الأول",
             semester = "الأول"
