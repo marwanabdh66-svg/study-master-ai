@@ -102,6 +102,13 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun economicsLabCalculatesSimpleAnnualInterest() {
+        val economics = UniversalLabCatalog.experiments.single { it.id == "economics-simple-interest" }
+        assertEquals(50.0, UniversalLabEngine.evaluate(economics, 1000.0, 5.0).value, 0.0001)
+        assertEquals("عائد سنوي افتراضي", UniversalLabEngine.evaluate(economics, 1000.0, 5.0).label)
+    }
+
+    @Test
     fun geographyMapScaleConvertsMapDistanceToGroundDistance() {
         val map = UniversalLabCatalog.experiments.single { it.id == "geography-map-scale" }
         assertEquals(5.0, UniversalLabEngine.evaluate(map, 5.0, 100_000.0).value, 0.0001)
