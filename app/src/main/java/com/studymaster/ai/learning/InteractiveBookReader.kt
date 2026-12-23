@@ -55,7 +55,10 @@ fun InteractiveBookReader(
     pages: List<InteractiveBookPage>,
     models: Map<String, ThreeDMesh> = emptyMap(),
     modifier: Modifier = Modifier,
-    onPageChanged: (Int) -> Unit = {}
+    initialPageIndex: Int = 0,
+    initialZoom: Float = 1f,
+    onPageChanged: (Int) -> Unit = {},
+    onProgressChanged: (pageIndex: Int, zoom: Float) -> Unit = { _, _ -> }
 ) {
     val valid = InteractiveBookPackagePolicy.isValid(bookId, pages, models)
     if (!valid) {
@@ -68,6 +71,10 @@ fun InteractiveBookReader(
             InteractiveBookSession(
                 bookId = bookId,
                 pageCount = pages.size,
+                currentPageIndex = initialPageIndex.takeIf { it in pages.indices } ?: 0,
+                zoom = initialZoom.takeIf { it.isFinite() }?.coerceIn(
+                    InteractiveBookSession.MIN_ZOOM, InteractiveBookSession.MAX_ZOOM
+                ) ?: InteractiveBookSession.MIN_ZOOM,
                 availableModelIds = models.keys
             )
         )
@@ -120,6 +127,8 @@ fun InteractiveBookReader(
                 onClick = {
                     session = session.previousPage()
                     onPageChanged(session.currentPageIndex)
+                    onProgressChanged(session.currentPageIndex, session.zoom)
+                    onProgressChanged(session.currentPageIndex, session.zoom)
                 }
             ) { Text("السابق") }
             Button(
@@ -131,11 +140,11 @@ fun InteractiveBookReader(
             ) { Text("التالي") }
             Button(
                 enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
-                onClick = { session = session.zoomOut() }
+                onClick = { session = session.zoomOut(); onProgressChanged(session.currentPageIndex, session.zoom) }
             ) { Text("−") }
             Button(
                 enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
-                onClick = { session = session.zoomIn() }
+                onClick = { session = session.zoomIn(); onProgressChanged(session.currentPageIndex, session.zoom) }
             ) { Text("+") }
         }
     }
