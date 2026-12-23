@@ -1108,6 +1108,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }) {
                     Text("فتح مقررات الكتب المطورة 1448هـ")
                 }
+                if (grade == "الثالث الثانوي") {
+                    Text(
+                        "تتوفر معاينة مستقلة لوثيقة توزيع مقررات الصف الثالث الثانوي 1448. النسخة مستضافة على Scribd وليست على خادم الوزارة؛ تحمل الصفحات ترويسة الوزارة والإدارة العامة للتوجيه، لكن جهة الرفع وحقوق إعادة النشر غير متحققة. لا تُعامل كنسخة رسمية معتمدة.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                    )
+                    TextButton(onClick = {
+                        curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaGrade12SyllabusMirror1448)
+                    }) {
+                        Text("معاينة توزيع مقررات الثالث الثانوي 1448 (نسخة مستقلة)")
+                    }
+                }
             }
             if (selectedSchoolSystem == SchoolSystem.ADEN) {
                 Text(
