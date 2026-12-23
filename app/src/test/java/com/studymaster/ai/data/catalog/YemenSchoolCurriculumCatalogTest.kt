@@ -392,6 +392,21 @@ class YemenSchoolCurriculumCatalogTest {
         ).isEmpty())
     }
 
+
+    @Test
+    fun adenIndependentBookIndexIsClearlySeparatedFromOfficialCurriculumEvidence() {
+        assertEquals(
+            "https://yembooks.com/",
+            YemenSchoolCurriculumCatalog.adenIndependentBookIndex
+        )
+        val aden = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)
+        assertEquals("2023-2024", aden?.academicYear)
+        assertEquals(CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED, aden?.verification)
+        assertTrue(YemenSchoolCurriculumCatalog.subjectsFor(
+            SchoolSystem.ADEN, "الثاني الثانوي"
+        ).isEmpty())
+    }
+
     @Test
     fun adenPrintingEvidenceDoesNotPromoteHistoricalCurriculumToCurrent() {
         assertEquals(
