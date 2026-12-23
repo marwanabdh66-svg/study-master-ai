@@ -22,6 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -595,7 +597,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         if (formStep == 0) {
             StudySectionTitle("بيانات الطالب")
             ProfileField("اسم الطالب", name) { name = it }
-            ProfileField("العمر بالأرقام", age) { age = normalizeStudentAgeInput(it) }
+            ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
             ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                 if (it != track) {
                     track = it
@@ -731,12 +733,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Button(
                 onClick = {
                     validationMessage = when (formStep) {
-                        0 -> when {
-                            name.isBlank() -> "أدخل اسم الطالب."
-                            age.toIntOrNull()?.let { it in 3..100 } != true -> "أدخل عمراً صحيحاً بين 3 و100."
-                            track !in listOf("مدرسي", "جامعي", "معهد") -> "اختر نوع التعليم."
-                            else -> ""
-                        }
+                        0 -> StudentRegistrationValidator.validateIdentity(name, age, track).orEmpty()
                         1 -> pathError(buildCandidate())
                         else -> pathError(buildCandidate())
                     }
@@ -794,11 +791,13 @@ private fun StudySectionTitle(title: String) {
 private fun StudyTextField(
     label: String,
     value: String,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    keyboardType: KeyboardType = KeyboardType.Text
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
         modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
         singleLine = true,
@@ -865,8 +864,13 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
 }
 
 @Composable
-private fun ProfileField(label: String, value: String, onChange: (String) -> Unit) {
-    StudyTextField(label, value, onChange)
+private fun ProfileField(
+    label: String,
+    value: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    onChange: (String) -> Unit
+) {
+    StudyTextField(label, value, onChange, keyboardType)
 }
 
 @Composable
