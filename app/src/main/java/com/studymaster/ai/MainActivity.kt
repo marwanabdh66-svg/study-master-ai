@@ -974,7 +974,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_SOURCE_PENDING ->
                         "سيتم عرض كتب نظام عدن بعد التحقق من مصادرها الرسمية، ولن تختلط بكتب نظام صنعاء."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED ->
-                        "خطة عدن الرسمية المتاحة تعود إلى 2023–2024؛ وأخبار الطباعة المنشورة في 2026 لا تتضمن فهرساً حديثاً للمواد والكتب، لذلك لن تُعرض كمنهج حالي."
+                        "خطة عدن الرسمية المفهرسة المتاحة تعود إلى 2023–2024. يتوفر تقويم مدرسي ومتابعة اختبارات للعام 2026–2027، لكنهما لا يتضمنان فهرس المواد والكتب لكل صف؛ لذلك لن تُعرض كمنهج حالي."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED ->
                         "تتوفر بيانات مواد من مصدر تعليمي إقليمي، وتخضع مطابقتها لنظام مدرستك للتحقق."
                 }
