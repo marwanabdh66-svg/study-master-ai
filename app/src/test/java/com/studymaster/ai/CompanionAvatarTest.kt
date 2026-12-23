@@ -27,6 +27,8 @@ class CompanionAvatarTest {
     fun fantasyCompanionNamesMatchTheApprovedMaleAndFemaleCharacters() {
         assertEquals("ساحر النجوم", CompanionGender.MALE.companionNameAr)
         assertEquals("ساحرة القمر", CompanionGender.FEMALE.companionNameAr)
+        assertEquals("ساحر النجوم الخيالي", CompanionGender.MALE.companionDescriptionAr)
+        assertEquals("ساحرة القمر الخيالية", CompanionGender.FEMALE.companionDescriptionAr)
     }
 
     @Test
