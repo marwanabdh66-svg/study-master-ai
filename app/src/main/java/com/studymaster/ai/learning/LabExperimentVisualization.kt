@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, ALGORITHM_FLOW, ORBITAL_SYSTEM, MAP_SCALE, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, ALGORITHM_FLOW, ORBITAL_SYSTEM, MAP_SCALE, ECONOMIC_CHART, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -35,6 +35,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId.startsWith("computer-") -> LabVisualKind.ALGORITHM_FLOW
     experimentId.startsWith("astronomy-") -> LabVisualKind.ORBITAL_SYSTEM
     experimentId.startsWith("geography-") -> LabVisualKind.MAP_SCALE
+    experimentId.startsWith("economics-") -> LabVisualKind.ECONOMIC_CHART
     experimentId.startsWith("cyber-") -> LabVisualKind.DEFENSIVE_NETWORK
     experimentId.startsWith("earth-") -> LabVisualKind.EARTH_WEATHER
     else -> LabVisualKind.GENERAL_EXPERIMENT
@@ -215,6 +216,13 @@ fun LabExperimentVisualization(
                 val loadWidth = 18f + secondRatio * 30f
                 drawRect(gold, Offset(cx - loadWidth / 2f, h * (0.2f + firstRatio * 0.08f)), Size(loadWidth, deckY - h * (0.2f + firstRatio * 0.08f)))
                 drawLine(violet, Offset(leftSupport, h * 0.9f), Offset(rightSupport, h * 0.9f), 2f)
+            }
+            LabVisualKind.ECONOMIC_CHART -> {
+                val principalHeight = h * 0.48f
+                val interestHeight = h * (0.08f + secondRatio * 0.55f)
+                drawRect(teal, Offset(w * 0.25f, h * 0.86f - principalHeight), Size(w * 0.18f, principalHeight))
+                drawRect(gold, Offset(w * 0.57f, h * 0.86f - interestHeight), Size(w * 0.18f, interestHeight))
+                drawLine(pale, Offset(w * 0.12f, h * 0.88f), Offset(w * 0.88f, h * 0.88f), 3f)
             }
             LabVisualKind.MAP_SCALE -> {
                 for (index in 0..5) {
