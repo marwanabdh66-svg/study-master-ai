@@ -102,11 +102,13 @@ interface StudentSyncDao {
     @Transaction
     suspend fun acknowledgeRemoteBatch(
         studentScopeId: String,
+        remoteStudentScopeId: String,
         throughRevision: Long,
         remoteRevision: Long,
         acknowledgedAtEpochMillis: Long
     ): Int {
         require(studentScopeId.isNotBlank())
+        require(remoteStudentScopeId == studentScopeId)
         require(throughRevision > 0L && remoteRevision >= throughRevision)
         require(acknowledgedAtEpochMillis > 0L)
         val current = getState(studentScopeId) ?: return 0
