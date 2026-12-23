@@ -30,6 +30,15 @@ data class CollegeOption(
     val departments: List<String> = emptyList()
 )
 
+data class AcademicProgramReference(
+    val institutionId: String,
+    val collegeNameAr: String,
+    val programNameAr: String,
+    val academicYearLabel: String,
+    val sourceUrl: String,
+    val departmentNameAr: String? = null
+)
+
 data class InstitutionOption(
     val id: String,
     val nameAr: String,
@@ -354,7 +363,39 @@ object YemenEducationCatalog {
         }
     }
 
+    private val sourcedAcademicPrograms = listOf(
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "الطب العام والجراحة", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "طب وجراحة الفم والأسنان", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "الصيدلة", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "المختبرات الطبية", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "التمريض العالي", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "الطب البشري", "برامج الكلية المنشورة", ibbOfficialUniversitySource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "المختبرات الطبية", "برامج الكلية المنشورة", ibbOfficialUniversitySource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "التغذية السريرية والحميات", "برامج الكلية المنشورة", ibbOfficialUniversitySource)
+    )
+
+    fun programReferencesFor(
+        institutionId: String,
+        collegeName: String,
+        departmentName: String = ""
+    ): List<AcademicProgramReference> = sourcedAcademicPrograms.filter { reference ->
+        reference.institutionId == institutionId &&
+            reference.collegeNameAr == collegeName &&
+            (reference.departmentNameAr == null || reference.departmentNameAr == departmentName)
+    }
+
+    fun programReferenceFor(
+        institutionId: String,
+        collegeName: String,
+        programName: String,
+        departmentName: String = ""
+    ): AcademicProgramReference? = programReferencesFor(institutionId, collegeName, departmentName)
+        .firstOrNull { it.programNameAr == programName }
+
     fun programsFor(institutionId: String, collegeName: String, departmentName: String): List<String> {
+        val sourcedPrograms = programReferencesFor(institutionId, collegeName, departmentName)
+            .map { it.programNameAr }
+        if (sourcedPrograms.isNotEmpty()) return sourcedPrograms
         if (institutionId == "ye-univ-sanaa" && collegeName == "كلية العلوم") {
             return when (departmentName) {
                 "قسم الفيزياء" -> listOf("الفيزياء")
