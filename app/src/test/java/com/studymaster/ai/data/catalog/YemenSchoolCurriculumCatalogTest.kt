@@ -239,14 +239,14 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals(10, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
         assertEquals(
             listOf(
-                "https://t.me/yeducation2/8784",
-                "https://t.me/yeducation2/8785",
-                "https://t.me/yeducation2/8786",
-                "https://t.me/yeducation2/8787",
-                "https://t.me/yeducation2/8788",
-                "https://t.me/yeducation2/8789",
-                "https://t.me/yeducation2/8790",
-                "https://t.me/yeducation2/8791",
+                "https://t.me/yeducation2/44009",
+                "https://t.me/yeducation2/44010",
+                "https://t.me/yeducation2/44011",
+                "https://t.me/yeducation2/44012",
+                "https://t.me/yeducation2/44013",
+                "https://t.me/yeducation2/44014",
+                "https://t.me/yeducation2/44015",
+                "https://t.me/yeducation2/44016",
                 "https://t.me/yemeneducation2/44140",
                 "https://t.me/yemeneducation2/44141"
             ),
