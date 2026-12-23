@@ -243,12 +243,27 @@ private fun HomeScreen(
         Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
         Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("خصص التطبيق حسب مدرستك أو جامعتك وتخصصك، لتظهر لك المواد المناسبة دون خلط بين المؤسسات.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = 14.sp)
-                Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
-                    Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.size(76.dp)
+                ) {
+                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Text(agePresentation.heroEmoji, fontSize = if (agePresentation.illustrationStyle == "PLAYFUL") 38.sp else 34.sp)
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
+                    Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = 13.sp)
+                    Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
+                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
+                    }
                 }
             }
         }
@@ -265,7 +280,7 @@ private fun HomeScreen(
         InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                StudySectionTitle(companion.stage.emoji + "  " + companion.stage.titleAr)
+                StudySectionTitle(agePresentation.mascotEmoji + "  " + companion.stage.titleAr)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
@@ -274,7 +289,7 @@ private fun HomeScreen(
                 )
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("مكافأة التعلم اليومية +10")
+                    Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
