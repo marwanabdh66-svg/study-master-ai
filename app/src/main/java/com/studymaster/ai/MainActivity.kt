@@ -1022,6 +1022,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(regionalSubjectReference.sourceUrl)
+                }) {
+                    Text("فتح فهرس كتب ومواد حضرموت")
+                }
             }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
