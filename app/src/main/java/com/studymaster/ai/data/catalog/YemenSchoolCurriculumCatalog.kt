@@ -375,6 +375,7 @@ object YemenSchoolCurriculumCatalog {
 
     fun integrityIssues(): List<String> = buildList {
         if (!sanaaCurrentSubjectPlan1448.startsWith("https://t.me/yeducation2/") ||
+            sanaaCurrentSubjectPlanReleaseDate != "2026-10-27" ||
             !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/") ||
             !sanaaHistorySecondSemesterNotice.startsWith("https://t.me/yeducation2/") ||
             sanaaOfficial1448BooksChannel != "https://t.me/Books_Yemen_new") {
