@@ -8,13 +8,15 @@ class QuizAttemptRepository(private val dao: QuizAttemptDao) {
     suspend fun save(
         attemptId: String,
         subjectId: String,
-        studentScopeId: String,
-        institutionId: String,
+        policy: StudentExperiencePolicy,
         result: QuizResult,
         submittedAtEpochMillis: Long
     ) {
         require(attemptId.isNotBlank() && subjectId.isNotBlank())
-        require(studentScopeId.isNotBlank() && institutionId.isNotBlank())
+        require(policy.isConfigured && policy.kind != StudentEducationKind.UNSET)
+        val studentScopeId = policy.studentScopeId
+        val institutionId = policy.contentScope.institutionId
+        require(policy.ownsInstitutionScope(studentScopeId, institutionId))
         require(submittedAtEpochMillis >= 0)
         require(result.totalQuestions >= 0 && result.answeredQuestions in 0..result.totalQuestions)
         require(result.correctAnswers in 0..result.answeredQuestions)
