@@ -2,6 +2,7 @@ package com.studymaster.ai.data.local
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +29,8 @@ data class StudentStudyProfile(
     val semester: String = "",
     val academicYear: String = "",
     val companionExperience: Int = 0,
-    val studentId: String = ""
+    val studentId: String = "",
+    val profileUpdatedAtEpochMillis: Long = 0L
 )
 
 class StudentPreferences(private val context: Context) {
@@ -49,6 +51,7 @@ class StudentPreferences(private val context: Context) {
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
+        val profileUpdatedAt = longPreferencesKey("profile_updated_at")
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
@@ -70,7 +73,8 @@ class StudentPreferences(private val context: Context) {
             level = p[Keys.level].orEmpty(),
             semester = p[Keys.semester].orEmpty(),
             academicYear = p[Keys.academicYear].orEmpty(),
-            studentId = p[Keys.studentId].orEmpty()
+            studentId = p[Keys.studentId].orEmpty(),
+            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L
         )
         base.copy(
             companionExperience = if (base.studentId.isBlank()) 0
@@ -95,6 +99,7 @@ class StudentPreferences(private val context: Context) {
             p[Keys.level] = profile.level
             p[Keys.semester] = profile.semester
             p[Keys.academicYear] = profile.academicYear
+            p[Keys.profileUpdatedAt] = System.currentTimeMillis()
             val persistedStudentId = profile.studentId.ifBlank { UUID.randomUUID().toString() }
             val experienceKey = scopedKey("companion_experience", persistedStudentId)
             val rewardDayKey = scopedKey("last_companion_reward_day", persistedStudentId)
