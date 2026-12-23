@@ -45,6 +45,7 @@ object YemenEducationCatalog {
     const val sanaaAcademicDirectorySource = "https://su.edu.ye/wp-content/uploads/2025/11/YearlyReport2025-1.pdf"
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
     const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
+    const val adenEngineeringDepartmentsSource = "https://www.aden-univ.net/pag/20"
     const val instituteHistoricalSource = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"
 
     val governorates = listOf(
@@ -154,14 +155,7 @@ object YemenEducationCatalog {
         ),
         "ye-univ-aden" to listOf(
             CollegeOption("كلية التربية - عدن"),
-            CollegeOption("كلية ناصر للعلوم الزراعية"),
-            CollegeOption("كلية الطب والعلوم الصحية", listOf(
-                "العلوم المورفولوجية", "العلوم الفسيولوجية", "الباراكلينيك", "الجراحة العامة وفروعها",
-                "الأمراض الباطنية", "طب المجتمع والصحة العامة", "العلوم السلوكية", "الأمراض الجلدية",
-                "أمراض النساء والتوليد", "أمراض الأطفال", "الطب النفسي"
-            )),
-            CollegeOption("كلية الصيدلة"),
-            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية الطب والعلوم الصحية"),
             CollegeOption("كلية العلوم الإدارية"),
             CollegeOption("كلية الاقتصاد والعلوم السياسية"),
             CollegeOption("كلية الهندسة", listOf(
@@ -170,21 +164,16 @@ object YemenEducationCatalog {
                 "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات"
             )),
             CollegeOption("كلية الحقوق"),
-            CollegeOption("كلية التربية - صبر"),
-            CollegeOption("كلية التربية - زنجبار"),
-            CollegeOption("كلية التربية - شبوة"),
             CollegeOption("كلية الآداب"),
-            CollegeOption("كلية النفط والمعادن"),
-            CollegeOption("كلية التربية - يافع"),
-            CollegeOption("كلية التربية - الضالع"),
-            CollegeOption("كلية التربية - لودر"),
-            CollegeOption("كلية التربية - ردفان"),
-            CollegeOption("كلية التربية - طور الباحة"),
-            CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
+            CollegeOption("كلية الضالع الجامعية"),
+            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية الصيدلة"),
             CollegeOption("كلية اللغات والترجمة"),
             CollegeOption("كلية العلوم"),
             CollegeOption("كلية التمريض"),
+            CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
             CollegeOption("كلية التربية الرياضية والتغذية العلاجية"),
+            CollegeOption("كلية العلوم الاجتماعية والإنسانية - التعليم عن بعد"),
             CollegeOption("كلية الإعلام")
         )
     )
