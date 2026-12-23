@@ -54,11 +54,11 @@ import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
-private val Navy = Color(0xFF10283F)
-private val Teal = Color(0xFF159E9A)
-private val Gold = Color(0xFFE3B65C)
-private val Canvas = Color(0xFFF3F7FA)
-private val Muted = Color(0xFF687D8C)
+private val Navy = Color(0xFF101B35)
+private val Teal = Color(0xFF18A6A0)
+private val Gold = Color(0xFFE8C477)
+private val Canvas = Color(0xFFF4F6FB)
+private val Muted = Color(0xFF718096)
 
 class MainActivity : ComponentActivity() {
     private lateinit var speechController: ArabicSpeechController
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Gold, background = Canvas, surface = Color.White)) {
+                StudyMasterTheme {
                     StudyMasterApp(
                         preferences = preferences,
                         libraryRepository = libraryRepository,
