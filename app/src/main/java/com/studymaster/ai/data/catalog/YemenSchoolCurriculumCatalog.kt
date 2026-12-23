@@ -69,6 +69,16 @@ data class RegionalSchoolSubjectIndex(
     val academicYear: String? = null
 )
 
+data class RegionalSchoolBookFileReference(
+    val governorate: String,
+    val grade: String,
+    val subject: String,
+    val title: String,
+    val sourceUrl: String,
+    val indexUrl: String,
+    val usageRights: ContentUsageRights = ContentUsageRights.UNKNOWN
+)
+
 object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     /** Ministry e-learning administration's official school-books Telegram channel. */
@@ -220,6 +230,37 @@ object YemenSchoolCurriculumCatalog {
         RegionalSchoolSubjectIndex("حضرموت", "الثاني الثانوي", listOf("الأحياء", "اللغة الإنجليزية", "الاقتصاد", "الإيمان", "التاريخ", "الحديث والفقه", "الحاسوب", "الجغرافيا", "الرياضيات الأدبية", "الرياضيات العلمية", "السيرة النبوية", "الفيزياء", "القرآن الكريم", "القراءة", "الكيمياء", "النحو والصرف", "النصوص", "علم الاجتماع"), 32, hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
         RegionalSchoolSubjectIndex("حضرموت", "الثالث الثانوي", listOf("الأحياء", "اللغة الإنجليزية", "الإيمان", "التاريخ", "الجغرافيا", "الحديث والفقه", "الرياضيات العلمية", "الرياضيات الأدبية", "السيرة النبوية", "الفلسفة", "القرآن الكريم", "الفيزياء", "القراءة", "الكيمياء", "المنطق", "النحو والصرف", "النصوص", "علم النفس", "علم الخرائط"), 25, hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED)
     )
+
+    /** Partial, directly-linked sample from the Hadhramout Ministry portal; not a complete grade index. */
+    val hadhramoutBookFileReferences: List<RegionalSchoolBookFileReference> = listOf(
+        RegionalSchoolBookFileReference("حضرموت", "الأول الأساسي", "الرياضيات", "رياضيات الصف الأول — الجزء 1", "https://drive.google.com/file/d/1xJkSA2DpeSCgrPFsMtQbJj2hRQXmj3M3/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الأساسي", "الرياضيات", "رياضيات الصف الأول — الجزء 2", "https://drive.google.com/file/d/1UdG6cV4385urOv48pAvQZ_g7NW-sG5O0/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الأساسي", "اللغة العربية", "اللغة العربية الصف الأول — الجزء 2", "https://drive.google.com/file/d/1d05t6o7aHsZch0uYp1yE5L_tvPo5YIX3/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الأساسي", "القرآن الكريم والتربية الإسلامية", "القرآن والتربية الإسلامية الصف الأول — الجزء 2", "https://drive.google.com/file/d/1ZMxUYU1Nw8W5FK40PJy7NlUCZk3EnQs_/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الأساسي", "العلوم", "العلوم الصف الأول — الجزء 1", "https://drive.google.com/file/d/1898BWc7pl1SZtqlUD1iuM6CthHjBBkv6/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "الأحياء", "الأحياء — أول ثانوي", "https://drive.google.com/file/d/1aDRGUJs_6TYQ_J39o2AswgttMwNQL1cq/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "اللغة الإنجليزية", "اللغة الإنجليزية — أول ثانوي (دروس)", "https://drive.google.com/file/d/1UvTqbrXbwCiBQkxPMZV6mf1NcFWtYWC_/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "اللغة الإنجليزية", "اللغة الإنجليزية — أول ثانوي (تمارين)", "https://drive.google.com/file/d/1emcAfkFpdbpW-dDyQh593_2xITz-Rt1Z/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "الحاسوب", "الحاسوب — أول ثانوي", "https://drive.google.com/file/d/1XeRFrPdEJ1C1u9wqaXoXkbE7cmdhAg7Y/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "الرياضيات", "الرياضيات — أول ثانوي (الجزء 1)", "https://drive.google.com/file/d/1jJbmTmfpqYoBsq2g807p2z6bIY2gEPSn/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "الفيزياء", "الفيزياء — أول ثانوي", "https://drive.google.com/file/d/1TiWLxHNKz1fzMfF99YS4siST6_J38FBd/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الأول الثانوي", "الكيمياء", "الكيمياء — أول ثانوي", "https://drive.google.com/file/d/1KfIIjE-LNtP5hvi5jAvckbCHzyP4Tb0R/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "الأحياء", "الأحياء — ثالث ثانوي", "https://drive.google.com/file/d/1cepZh1qgFrP-rznAolw3MZY7Gm0WhsT0/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "اللغة الإنجليزية", "اللغة الإنجليزية — ثالث ثانوي (دروس)", "https://drive.google.com/file/d/1AmLdjzla_l5z3NR6aitntb9PGvmMR2EK/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "التاريخ", "التاريخ — ثالث ثانوي", "https://drive.google.com/file/d/139EXpEr5zouCCJNPM_jp7hZJOiAAcQh6/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "الرياضيات العلمية", "الرياضيات العلمية — ثالث ثانوي", "https://drive.google.com/file/d/18HbXPe3TERHKEVBXe-Zv9o6_wlJ2HhEU/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "الفيزياء", "الفيزياء — ثالث ثانوي", "https://drive.google.com/file/d/1qFQXBy4KyMCt9Si1P27Wt7y_y7oMywBw/view", hadhramoutSubjectsPortal),
+        RegionalSchoolBookFileReference("حضرموت", "الثالث الثانوي", "الكيمياء", "الكيمياء — ثالث ثانوي", "https://drive.google.com/file/d/1KrBQDHT91MPE4hYFJK_2MRRHNR7MibpC/view", hadhramoutSubjectsPortal)
+    )
+
+    fun regionalBookFilesFor(governorate: String, grade: String): List<RegionalSchoolBookFileReference> {
+        val region = YemenEducationCatalog.normalizeArabic(governorate)
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return hadhramoutBookFileReferences.filter {
+            YemenEducationCatalog.normalizeArabic(it.governorate) == region &&
+                YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
+        }
+    }
 
     fun regionalSubjectsFor(governorate: String, grade: String): RegionalSchoolSubjectIndex? {
         val region = YemenEducationCatalog.normalizeArabic(governorate)
@@ -393,6 +434,15 @@ object YemenSchoolCurriculumCatalog {
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
             add("complete-subject-index-is-empty")
         }
+        if (hadhramoutBookFileReferences.size != 18 ||
+            hadhramoutBookFileReferences.any {
+                it.governorate != "حضرموت" ||
+                    it.indexUrl != hadhramoutSubjectsPortal ||
+                    !it.sourceUrl.startsWith("https://drive.google.com/file/d/") ||
+                    it.usageRights != ContentUsageRights.UNKNOWN
+            } ||
+            hadhramoutBookFileReferences.map { it.sourceUrl }.distinct().size != hadhramoutBookFileReferences.size
+        ) add("hadhramout-book-file-reference-invalid")
         if (hadhramoutSubjectIndex.size != 12 ||
             hadhramoutSubjectIndex.map { it.grade }.distinct().size != 12 ||
             hadhramoutSubjectIndex.any {
