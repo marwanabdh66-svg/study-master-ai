@@ -1018,7 +1018,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (regionalSubjectReference != null) {
                 Text(
                     "مواد ظاهرة في مرجع حضرموت الإقليمي: " + regionalSubjectReference.subjects.joinToString("، ") +
-                        ". هذا مرجع إقليمي منفصل وليس بديلاً عن تحديد نظام المنهج.",
+                        ". وتعرض البوابة " + regionalSubjectReference.listedPdfCount + " ملف PDF لهذا الصف (قد تشمل نسخاً وأنشطة متعددة). هذا مرجع إقليمي منفصل وليس بديلاً عن تحديد نظام المنهج.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
