@@ -857,7 +857,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             record.courseCode, record.academicYear, record.edition.orEmpty()).joinToString("|").toByteArray()
                     ).toString()
                     val isPdfResource = record.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
-                    val currentDownloadId = record.downloadId ?: activeDownloadId.takeIf { activeDownloadBookId == stableBookId }
+                    val currentDownloadId = record.downloadId.takeIf { record.downloadStudentScopeId == experiencePolicy.studentScopeId }
+                        ?: activeDownloadId.takeIf { activeDownloadBookId == stableBookId }
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
