@@ -248,7 +248,7 @@ private fun HomeScreen(
                 Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                 Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("خصص التطبيق حسب مدرستك أو جامعتك وتخصصك، لتظهر لك المواد المناسبة دون خلط بين المؤسسات.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = 14.sp)
-                Button(onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
                 }
             }
@@ -274,7 +274,7 @@ private fun HomeScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                Button(onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text("مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
@@ -284,7 +284,7 @@ private fun HomeScreen(
         StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
         StudyTextField("المادة", taskSubject) { taskSubject = it }
         StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
             if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
                 onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId), policy)
@@ -299,9 +299,9 @@ private fun HomeScreen(
             tasks.forEach { task ->
                 InfoCard(task.title + " • " + task.subjectName,
                     task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
+                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.medium, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
             }
-            Button(onClick = {
+            Button(shape = MaterialTheme.shapes.medium, onClick = {
                 val plan = StudyPlanner.plan(
                     tasks.map { StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
                     60
@@ -351,7 +351,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
             }
         }
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             val result = QuizScoring.evaluate(
                 "general-practice", questions,
                 answers.map { QuizAnswer(it.key, it.value) }
@@ -392,7 +392,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         StudySectionTitle("مختبر الرياضيات")
         StudyTextField("عملية حسابية", expression) { expression = it }
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
                 .getOrElse { it.message ?: "تعذر حساب التعبير" }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب") }
@@ -400,21 +400,21 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         StudySectionTitle("مختبر العلوم — الكثافة")
         StudyTextField("الكتلة بالجرام", mass) { mass = it }
         StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             scienceResult = runCatching {
                 val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
                 result.value.toString() + " " + result.unit + "\n" + result.formula
             }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
         if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
             speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
                 else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اقرأ النتيجة بالعربية") }
         if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         StudySectionTitle("حل الواجبات بالصور")
-        Button(onClick = {
+        Button(shape = MaterialTheme.shapes.medium, onClick = {
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
         if (homeworkImageUri != null) {
@@ -455,6 +455,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
                                 record.sourceUrl?.startsWith("https://", ignoreCase = true) == true
                             Button(
+                shape = MaterialTheme.shapes.medium,
                                 enabled = canDownload,
                                 onClick = {
                                     downloadMessage = try {
@@ -709,12 +710,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (formStep > 0) {
                 OutlinedButton(
+                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.medium,
                     onClick = { formStep--; validationMessage = "" },
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small
                 ) { Text("السابق") }
             }
             Button(
+                shape = MaterialTheme.shapes.medium,
                 onClick = {
                     validationMessage = when (formStep) {
                         0 -> when {
@@ -813,6 +817,8 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
         )
         Box {
             OutlinedButton(
+                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.medium,
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.small,
