@@ -363,6 +363,35 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
 
+
+    @Test
+    fun officialHistoryCircularLimitsTheTwoNewBooksToSemesterTwo() {
+        assertEquals(
+            "https://t.me/yeducation2/8877",
+            YemenSchoolCurriculumCatalog.sanaaHistorySecondSemesterNotice
+        )
+        assertEquals(
+            listOf("السادس الأساسي", "الأول الثانوي"),
+            YemenSchoolCurriculumCatalog.currentSanaaCurriculumNotices.map { it.grade }
+        )
+        assertTrue(YemenSchoolCurriculumCatalog.currentSanaaCurriculumNotices.all {
+            it.system == SchoolSystem.SANAA &&
+                it.subject == "التاريخ" &&
+                it.semester == "الفصل الدراسي الثاني" &&
+                it.sourceDate == "2026-10-21" &&
+                it.sourceUrl == YemenSchoolCurriculumCatalog.sanaaHistorySecondSemesterNotice
+        })
+        assertTrue(YemenSchoolCurriculumCatalog.currentNoticesFor(
+            SchoolSystem.SANAA, "السادس الأساسي"
+        ).single().noteAr.contains("الفصل الدراسي الثاني"))
+        assertTrue(YemenSchoolCurriculumCatalog.currentNoticesFor(
+            SchoolSystem.ADEN, "السادس الأساسي"
+        ).isEmpty())
+        assertTrue(YemenSchoolCurriculumCatalog.currentNoticesFor(
+            SchoolSystem.SANAA, "صف غير معروف"
+        ).isEmpty())
+    }
+
     @Test
     fun adenPrintingEvidenceDoesNotPromoteHistoricalCurriculumToCurrent() {
         assertEquals(
