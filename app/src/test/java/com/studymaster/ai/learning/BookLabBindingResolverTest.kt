@@ -18,6 +18,7 @@ class BookLabBindingResolverTest {
     fun resolvesRecognizedObjectsToDomainMatchingExperiments() {
         assertEquals("physics-ohm", BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))?.experimentId)
         assertEquals("chemistry-molarity", BookLabBindingResolver.resolve(item("التركيز المولاري", LabDomain.CHEMISTRY))?.experimentId)
+        assertEquals("chemistry-reaction", BookLabBindingResolver.resolve(item("التفاعلات الكيميائية", LabDomain.CHEMISTRY))?.experimentId)
         assertEquals("biology-genetics", BookLabBindingResolver.resolve(item("الوراثة", LabDomain.BIOLOGY))?.experimentId)
         assertEquals("biology-cell", BookLabBindingResolver.resolve(item("الخلية النباتية", LabDomain.BIOLOGY))?.experimentId)
         assertEquals("medicine-heart-rate", BookLabBindingResolver.resolve(item("القلب البشري", LabDomain.MEDICINE))?.experimentId)
