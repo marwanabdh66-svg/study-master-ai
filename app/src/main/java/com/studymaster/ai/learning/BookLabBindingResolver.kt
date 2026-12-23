@@ -47,6 +47,10 @@ object BookLabBindingResolver {
                 title.containsAny("ترس", "gear") -> "engineering-gears"
                 else -> null
             }
+            LabDomain.ASTRONOMY -> when {
+                title.containsAny("مدار", "كوكب", "فلك", "orbit", "planet") -> "astronomy-orbit"
+                else -> null
+            }
             LabDomain.COMPUTER_SCIENCE -> when {
                 title.containsAny("خوارزم", "فرز", "ترتيب", "algorithm", "sort") -> "computer-algorithm"
                 else -> null
