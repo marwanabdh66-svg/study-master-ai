@@ -361,6 +361,24 @@ object YemenEducationCatalog {
         return institutions.firstOrNull { normalizeArabic(it.nameAr) == normalized }
     }
 
+    fun institutionVerificationMessageAr(id: String): String? =
+        when (institutionById(id)?.verificationStatus) {
+            "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION" ->
+                "مدرجة في دليل وزارة التعليم العالي؛ الإدراج لا يثبت الاعتماد البرامجي أو استمرار تشغيل كل برنامج."
+            "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION" ->
+                "مدرجة في بوابة القبول الحكومية؛ يلزم تأكيد استمرار فتح المعهد والبرامج في العام الحالي."
+            "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" ->
+                "هذا مرجع تاريخي فقط، ويحتاج إلى تحقق حديث قبل اعتماده."
+            "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION" ->
+                "مرشح من دليل مدارس مستقل، ويحتاج إلى تأكيد مباشر من المدرسة والجهة التعليمية."
+            "NEEDS_MINISTRY_VERIFICATION" ->
+                "مرشح من دليل مؤسسات مستقل؛ يلزم التحقق من إدراجه الحالي لدى الوزارة."
+            else -> null
+        }
+
+    fun institutionSourceFor(id: String): String? =
+        institutionById(id)?.sourceUrl?.takeIf { it.startsWith("https://") }
+
     fun canonicalInstitutionId(name: String): String? =
         institutionByName(name)?.id
 
