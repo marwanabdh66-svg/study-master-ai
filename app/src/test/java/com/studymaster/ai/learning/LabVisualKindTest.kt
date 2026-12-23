@@ -26,6 +26,7 @@ class LabVisualKindTest {
         assertEquals(LabVisualKind.VITAL_MONITOR, labVisualKind("medicine-vitals"))
         assertEquals(LabVisualKind.MECHANICAL_SYSTEM, labVisualKind("engineering-gears"))
         assertEquals(LabVisualKind.STRUCTURE_BRIDGE, labVisualKind("engineering-bridge"))
+        assertEquals(LabVisualKind.MOTOR, labVisualKind("engineering-motor"))
         assertEquals(LabVisualKind.DEFENSIVE_NETWORK, labVisualKind("cyber-risk"))
         assertEquals(LabVisualKind.EARTH_WEATHER, labVisualKind("earth-rainfall"))
     }
