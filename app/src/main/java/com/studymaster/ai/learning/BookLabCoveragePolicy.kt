@@ -1,0 +1,83 @@
+package com.studymaster.ai.learning
+
+enum class BookLabInteractionMode {
+    ROTATE_3D, ZOOM_3D, ADJUST_PARAMETERS, CONNECT_COMPONENTS, DISCONNECT_COMPONENTS,
+    OBSERVE_SIMULATION, ANNOTATE_PARTS, RUN_VIRTUAL_SCENARIO, STEP_BY_STEP_PRACTICE,
+    MEASURE_AND_COMPARE, DEFENSIVE_SANDBOX
+}
+
+enum class BookLabSafetyClass {
+    LOW_RISK_SIMULATION, EDUCATIONAL_ONLY, CLINICAL_EDUCATION_ONLY, DEFENSIVE_SANDBOX
+}
+
+data class BookLearningObject(
+    val objectId: String,
+    val bookId: String,
+    val pageId: String,
+    val domain: LabDomain,
+    val displayName: String,
+    val sourceReference: String
+) {
+    fun isValid(): Boolean = objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
+        bookId.isNotBlank() && bookId.length <= 160 &&
+        pageId.isNotBlank() && pageId.length <= 160 &&
+        displayName.isNotBlank() && displayName.length <= 200 &&
+        sourceReference.length <= 2_048 &&
+        runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
+            it.scheme.equals("https", true) && !it.host.isNullOrBlank() &&
+                it.userInfo == null && it.fragment == null && it.port in listOf(-1, 443)
+        } == true
+}
+
+data class BookLabBinding(
+    val objectId: String,
+    val experimentId: String,
+    val interactionModes: Set<BookLabInteractionMode>,
+    val safetyClass: BookLabSafetyClass
+) {
+    fun isValid(): Boolean = objectId.isNotBlank() && experimentId.isNotBlank() &&
+        interactionModes.isNotEmpty()
+}
+
+enum class BookLabCoverageState {
+    READY, MISSING_BINDING, DUPLICATE_BINDING, INVALID_OBJECT, INVALID_EXPERIMENT,
+    DOMAIN_MISMATCH, MISSING_INTERACTION, SAFETY_REVIEW_REQUIRED
+}
+
+data class BookLabCoverageEntry(val objectId: String, val state: BookLabCoverageState)
+
+object BookLabCoveragePolicy {
+    fun audit(
+        objects: List<BookLearningObject>,
+        bindings: List<BookLabBinding>,
+        experiments: List<LabExperimentSpec>
+    ): List<BookLabCoverageEntry> {
+        val experimentById = experiments.associateBy { it.id }
+        return objects.map { item ->
+            val matches = bindings.filter { it.objectId == item.objectId }
+            val binding = matches.singleOrNull()
+            val state = when {
+                !item.isValid() -> BookLabCoverageState.INVALID_OBJECT
+                matches.isEmpty() -> BookLabCoverageState.MISSING_BINDING
+                matches.size > 1 -> BookLabCoverageState.DUPLICATE_BINDING
+                binding == null || !binding.isValid() -> BookLabCoverageState.MISSING_INTERACTION
+                experimentById[binding.experimentId] == null -> BookLabCoverageState.INVALID_EXPERIMENT
+                experimentById.getValue(binding.experimentId).domain != item.domain -> BookLabCoverageState.DOMAIN_MISMATCH
+                !hasRequiredSafety(item.domain, binding.safetyClass) -> BookLabCoverageState.SAFETY_REVIEW_REQUIRED
+                else -> BookLabCoverageState.READY
+            }
+            BookLabCoverageEntry(item.objectId, state)
+        }
+    }
+
+    fun isPublishable(entry: BookLabCoverageEntry): Boolean = entry.state == BookLabCoverageState.READY
+
+    private fun hasRequiredSafety(domain: LabDomain, safety: BookLabSafetyClass): Boolean =
+        when (domain) {
+            LabDomain.MEDICINE -> safety == BookLabSafetyClass.CLINICAL_EDUCATION_ONLY
+            LabDomain.CYBERSECURITY -> safety == BookLabSafetyClass.DEFENSIVE_SANDBOX
+            LabDomain.CHEMISTRY -> safety == BookLabSafetyClass.EDUCATIONAL_ONLY
+            else -> safety == BookLabSafetyClass.LOW_RISK_SIMULATION ||
+                safety == BookLabSafetyClass.EDUCATIONAL_ONLY
+        }
+}
