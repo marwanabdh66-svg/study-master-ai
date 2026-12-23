@@ -84,4 +84,18 @@ class StudyAchievementCatalogTest {
         assertEquals(0, achievements.first { it.id == "streak_3" }.progress)
     }
 
+    @Test
+    fun longTermMilestonesUnlockAtOneHundredTasksAndTwoThousandFiveHundredXp() {
+        val achievements = StudyAchievementCatalog.evaluate(
+            completedTasks = 100,
+            experience = 2500,
+            completedSubjects = 10
+        )
+        listOf("hundred_tasks", "ten_subjects", "xp_1000", "xp_2500").forEach { id ->
+            assertTrue(achievements.first { it.id == id }.unlocked)
+        }
+        assertEquals(100, achievements.first { it.id == "hundred_tasks" }.progress)
+        assertEquals(2500, achievements.first { it.id == "xp_2500" }.progress)
+    }
+
 }
