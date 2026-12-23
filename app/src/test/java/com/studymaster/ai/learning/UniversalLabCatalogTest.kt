@@ -102,6 +102,14 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun bridgeLabCalculatesSyntheticSafetyFactor() {
+        val bridge = UniversalLabCatalog.experiments.single { it.id == "engineering-bridge" }
+        assertEquals(2.0, UniversalLabEngine.evaluate(bridge, 500.0, 250.0).value, 0.0001)
+        assertEquals("معامل أمان افتراضي", UniversalLabEngine.evaluate(bridge, 500.0, 250.0).label)
+        assertFalse(runCatching { UniversalLabEngine.evaluate(bridge, 500.0, 0.0) }.isSuccess)
+    }
+
+    @Test
     fun chemicalReactionLabChecksAtomConservation() {
         val reaction = UniversalLabCatalog.experiments.single { it.id == "chemistry-reaction" }
         val balanced = UniversalLabEngine.evaluate(reaction, 12.0, 12.0)
