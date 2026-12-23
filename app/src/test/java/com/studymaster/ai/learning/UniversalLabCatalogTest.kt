@@ -162,6 +162,10 @@ class UniversalLabCatalogTest {
         val cyber = UniversalLabCatalog.forTopic("الأمن السيبراني")
         assertTrue(cyber.isNotEmpty())
         assertTrue(cyber.all { it.domain == LabDomain.CYBERSECURITY })
+        assertEquals(LabDomain.ASTRONOMY, UniversalLabCatalog.forTopic("علم الفلك").single().domain)
+        assertEquals(LabDomain.GEOGRAPHY, UniversalLabCatalog.forTopic("الجغرافيا والخرائط").single().domain)
+        assertEquals(LabDomain.ECONOMICS, UniversalLabCatalog.forTopic("الاقتصاد والادخار").single().domain)
+        assertEquals(LabDomain.COMPUTER_SCIENCE, UniversalLabCatalog.forTopic("علوم الحاسوب والبرمجة").single().domain)
     }
 
     @Test
