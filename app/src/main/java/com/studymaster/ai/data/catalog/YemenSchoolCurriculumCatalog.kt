@@ -90,7 +90,7 @@ object YemenSchoolCurriculumCatalog {
             noteAr = "أُعلن رسمياً عن إتاحة كتب الصفوف من الأول الأساسي إلى الثالث الثانوي لعام 2025؛ يلزم فهرسة مواد كل صف وطبعاتها قبل عرضها كقائمة مكتملة."
         ),
         SchoolCurriculumEdition(
-            id = "ye-school-curriculum-aden-pending",
+            id = "ye-school-curriculum-aden-2023-2024",
             system = SchoolSystem.ADEN,
             academicYear = "2023-2024",
             publisherLabelAr = "وزارة التربية والتعليم — عدن",
@@ -253,7 +253,7 @@ object YemenSchoolCurriculumCatalog {
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-sanaa-2025" }.any {
                 it.announcementUrl?.startsWith("https://t.me/") != true
             }) add("sanaa-grade-announcement-missing")
-        if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-pending" }.any {
+        if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-2023-2024" }.any {
                 it.announcementUrl != null
             }) add("aden-must-not-use-sanaa-announcements")
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
