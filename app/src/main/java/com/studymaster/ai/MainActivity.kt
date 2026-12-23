@@ -598,7 +598,30 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             delay(1000)
             remainingSeconds -= 1
         }
-        if (remainingSeconds == 0) submitted = true
+        if (remainingSeconds == 0 && !submitted) {
+            val result = QuizScoring.evaluate(
+                quizInstitutionId, questions,
+                answers.map { QuizAnswer(it.key, it.value) }
+            )
+            resultText = "انتهى الوقت. النتيجة: " + result.correctAnswers + " من " +
+                result.totalQuestions + " — " + result.percentage + "%."
+            resultFeedback = result.feedback.map { feedback ->
+                val question = questions.first { it.id == feedback.questionId }
+                (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
+                    "\\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
+                    (if (feedback.explanation.isBlank()) "" else "\\nالتفسير: " + feedback.explanation)
+            }
+            submitted = true
+            scope.launch {
+                attemptRepository.save(
+                    attemptId = UUID.randomUUID().toString(),
+                    subjectId = "math-basics",
+                    policy = policy,
+                    result = result,
+                    submittedAtEpochMillis = System.currentTimeMillis()
+                )
+            }
+        }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
