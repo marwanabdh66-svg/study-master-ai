@@ -12,6 +12,32 @@ class StudyLibraryRepositoryTest {
         override fun observeInstitutionRecords(institutionId: String): Flow<List<StudyRecord>> =
             flowOf(records.filter { it.institutionId == institutionId })
 
+        override fun observeStudentScope(
+            institutionId: String, level: String, semester: String, college: String,
+            department: String, program: String, academicYear: String
+        ): Flow<List<StudyRecord>> = flowOf(records.filter {
+            it.institutionId == institutionId && it.levelName == level &&
+                it.semesterName == semester && (it.collegeName ?: "") == college &&
+                (it.departmentName ?: "") == department && (it.programName ?: "") == program &&
+                (academicYear.isBlank() || it.academicYear == academicYear)
+        })
+
+        override fun searchStudentScope(
+            institutionId: String, level: String, semester: String, college: String,
+            department: String, program: String, academicYear: String, query: String
+        ): Flow<List<StudyRecord>> = observeStudentScope(
+            institutionId, level, semester, college, department, program, academicYear
+        ).let { source -> kotlinx.coroutines.flow.map(source) { rows ->
+            rows.filter { it.courseName.contains(query, true) || it.courseCode.contains(query, true) }
+        } }
+
+        override fun observeDownloadedStudentScope(
+            institutionId: String, level: String, semester: String, college: String,
+            department: String, program: String, academicYear: String
+        ): Flow<List<StudyRecord>> = observeStudentScope(
+            institutionId, level, semester, college, department, program, academicYear
+        ).let { source -> kotlinx.coroutines.flow.map(source) { rows -> rows.filter { it.isDownloaded } } }
+
         override fun observeSemester(institutionId: String, level: String, semester: String): Flow<List<StudyRecord>> =
             flowOf(records.filter {
                 it.institutionId == institutionId && it.levelName == level && it.semesterName == semester
