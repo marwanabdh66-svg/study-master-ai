@@ -108,6 +108,37 @@ class YemenEducationCatalogTest {
     }
 
     @Test
+    fun sourceBackedProgramsStayScopedToTheirUniversityAndCollege() {
+        val taiz = YemenEducationCatalog.programsFor(
+            "ye-univ-taiz", "كلية الطب والعلوم الصحية", ""
+        )
+        assertTrue(taiz.containsAll(listOf(
+            "الطب العام والجراحة", "طب وجراحة الفم والأسنان", "الصيدلة",
+            "المختبرات الطبية", "التمريض العالي"
+        )))
+        val ibb = YemenEducationCatalog.programsFor(
+            "ye-univ-ibb", "كلية الطب والعلوم الصحية", ""
+        )
+        assertTrue(ibb.containsAll(listOf(
+            "الطب البشري", "المختبرات الطبية", "التغذية السريرية والحميات"
+        )))
+        assertTrue(
+            YemenEducationCatalog.programsFor("ye-univ-taiz", "كلية العلوم الإدارية", "")
+                .isEmpty()
+        )
+        val reference = YemenEducationCatalog.programReferenceFor(
+            "ye-univ-taiz", "كلية الطب والعلوم الصحية", "الطب العام والجراحة"
+        )
+        assertEquals("قبول 2026/2027", reference?.academicYearLabel)
+        assertEquals(YemenEducationCatalog.taizOfficialStudentAffairsSource, reference?.sourceUrl)
+        assertTrue(
+            YemenEducationCatalog.programReferenceFor(
+                "ye-univ-ibb", "كلية الطب والعلوم الصحية", "برنامج غير موجود"
+            ) == null
+        )
+    }
+
+    @Test
     fun publicUniversityDirectoryEntriesHaveExplicitVerificationAndSource() {
         val ids = listOf(
             "ye-univ-aden", "ye-univ-hadhramout", "ye-univ-taiz", "ye-univ-saba",
