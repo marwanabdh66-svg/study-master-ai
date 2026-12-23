@@ -404,6 +404,12 @@ class YemenSchoolCurriculumCatalogTest {
         assertTrue(YemenSchoolCurriculumCatalog.currentNoticesFor(
             SchoolSystem.SANAA, "صف غير معروف"
         ).isEmpty())
+        assertFalse(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.SANAA, "السادس الأساسي"
+        ).any { it.subject == "التاريخ" })
+        assertFalse(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+            SchoolSystem.SANAA, "الأول الثانوي"
+        ).any { it.subject == "التاريخ" })
     }
 
 
