@@ -55,10 +55,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 private val Navy = Color(0xFF101B35)
-private val Teal = Color(0xFF18A6A0)
+private val Teal = Color(0xFF087F79)
 private val Gold = Color(0xFFE8C477)
 private val Canvas = Color(0xFFF4F6FB)
-private val Muted = Color(0xFF718096)
+private val Muted = Color(0xFF58677F)
 
 class MainActivity : ComponentActivity() {
     private lateinit var speechController: ArabicSpeechController
