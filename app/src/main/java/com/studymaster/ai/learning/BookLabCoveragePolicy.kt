@@ -40,7 +40,7 @@ data class BookLabBinding(
 }
 
 enum class BookLabCoverageState {
-    READY, MISSING_BINDING, DUPLICATE_BINDING, INVALID_OBJECT, INVALID_EXPERIMENT,
+    READY, MISSING_BINDING, DUPLICATE_BINDING, DUPLICATE_OBJECT_ID, INVALID_OBJECT, INVALID_EXPERIMENT,
     DOMAIN_MISMATCH, MISSING_INTERACTION, SAFETY_REVIEW_REQUIRED
 }
 
@@ -58,6 +58,7 @@ object BookLabCoveragePolicy {
             val binding = matches.singleOrNull()
             val state = when {
                 !item.isValid() -> BookLabCoverageState.INVALID_OBJECT
+                objects.count { it.objectId == item.objectId } > 1 -> BookLabCoverageState.DUPLICATE_OBJECT_ID
                 matches.isEmpty() -> BookLabCoverageState.MISSING_BINDING
                 matches.size > 1 -> BookLabCoverageState.DUPLICATE_BINDING
                 binding == null || !binding.isValid() -> BookLabCoverageState.MISSING_INTERACTION
