@@ -49,6 +49,7 @@ import com.studymaster.ai.data.local.StudyRecord
 import com.studymaster.ai.data.local.StudyTaskEntity
 import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
+import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.CompanionDialogue
@@ -830,13 +831,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 .filter { !it.isNullOrBlank() }.joinToString(" • "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                            if (record.sourceUrl?.startsWith("https://", ignoreCase = true) == true) {
+                            if (ResourceDownloadUrlPolicy.isAllowed(record.sourceUrl)) {
                                 TextButton(onClick = { uriHandler.openUri(record.sourceUrl) }) {
                                     Text("فتح المصدر الأصلي")
                                 }
                             }
                             val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
-                                record.sourceUrl?.startsWith("https://", ignoreCase = true) == true
+                                ResourceDownloadUrlPolicy.isAllowed(record.sourceUrl)
                             Button(
                 shape = MaterialTheme.shapes.medium,
                                 enabled = canDownload,
