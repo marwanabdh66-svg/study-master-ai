@@ -266,7 +266,7 @@ private fun HomeScreen(
         InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                StudySectionTitle(companion.stage.emoji + "  " + companion.stage.titleAr)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
@@ -313,7 +313,7 @@ private fun HomeScreen(
             }
             if (dailyPlan.isNotBlank()) InfoCard("خطة اليوم المقترحة", dailyPlan)
         }
-        Text("مكتبتك التعليمية", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        StudySectionTitle("مكتبتك التعليمية")
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("أدوات التعلم", "المعلم والمختبر وأدوات المذاكرة المتاحة لمسارك. ستظهر الاختبارات والمراجعة عند توفر محتوى موثق مناسب لمرحلتك.")
         Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = Muted, fontSize = 11.sp)
@@ -388,7 +388,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         homeworkImageUri = uri
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Text("المعلم الذكي والمختبر", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        StudyScreenTitle("المعلم الذكي والمختبر")
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         StudySectionTitle("مختبر الرياضيات")
         StudyTextField("عملية حسابية", expression) { expression = it }
