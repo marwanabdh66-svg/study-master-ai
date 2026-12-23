@@ -14,6 +14,7 @@ class StudentExperiencePolicyTest {
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
+            schoolName = "مدرسة تجريبية",
             institutionId = "ye-school-صنعاء-صنعاء",
             grade = "الثامن الأساسي"
         )
@@ -138,6 +139,7 @@ class StudentExperiencePolicyTest {
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
+            schoolName = "مدرسة تجريبية",
             institutionId = "ye-school-صنعاء-صنعاء",
             grade = "الثامن الأساسي"
         )
@@ -158,6 +160,7 @@ class StudentExperiencePolicyTest {
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
+            schoolName = "مدرسة تجريبية",
             institutionId = "ye-school-صنعاء-صنعاء",
             grade = "الثامن الأساسي"
         )
