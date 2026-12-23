@@ -41,7 +41,10 @@ class ResourceDownloadManager(context: Context) {
             "only secure HTTPS resource URLs are accepted"
         }
 
-        val safeCode = record.courseCode.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "resource" }
+        val safeInstitution = record.institutionId.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(80).ifBlank { "institution" }
+        val safeCode = record.courseCode.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(80).ifBlank { "resource" }
         val sourceName = Uri.parse(url).lastPathSegment.orEmpty()
         val extension = sourceName.substringAfterLast('.', "").takeIf {
             it.matches(Regex("[A-Za-z0-9]{2,5}"))
@@ -54,7 +57,7 @@ class ResourceDownloadManager(context: Context) {
             .setDestinationInExternalFilesDir(
                 appContext,
                 Environment.DIRECTORY_DOWNLOADS,
-                "${record.institutionId}_${safeCode}.${extension}"
+                "${safeInstitution}_${safeCode}.${extension}"
             )
         return manager.enqueue(request)
     }
