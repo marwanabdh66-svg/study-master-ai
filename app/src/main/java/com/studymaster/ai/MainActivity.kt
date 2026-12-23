@@ -576,8 +576,20 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     }
     val answers = remember { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
+    var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
+    var remainingSeconds by remember { mutableIntStateOf(300) }
+    var submitted by remember { mutableStateOf(false) }
+    val savedAttempts by attemptRepository.observeSubject(policy, "math-basics").collectAsState(initial = emptyList())
+    LaunchedEffect(submitted) {
+        while (!submitted && remainingSeconds > 0) {
+            delay(1000)
+            remainingSeconds -= 1
+        }
+        if (remainingSeconds == 0) submitted = true
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
+        InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
         InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
         questions.forEachIndexed { index, question ->
             Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -586,8 +598,10 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     question.options.forEachIndexed { optionIndex, option ->
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             RadioButton(selected = answers[question.id] == optionIndex, onClick = {
-                                answers[question.id] = optionIndex
-                                resultText = ""
+                                if (!submitted && remainingSeconds > 0) {
+                                    answers[question.id] = optionIndex
+                                    resultText = ""
+                                }
                             })
                             Text(option, color = MaterialTheme.colorScheme.onSurface)
                         }
@@ -595,13 +609,20 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
             }
         }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
+        Button(shape = MaterialTheme.shapes.medium, enabled = !submitted, onClick = {
             val result = QuizScoring.evaluate(
                 "general-practice", questions,
                 answers.map { QuizAnswer(it.key, it.value) }
             )
+            submitted = true
             resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
                 " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
+            resultFeedback = result.feedback.map { feedback ->
+                val question = questions.first { it.id == feedback.questionId }
+                (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
+                    "\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
+                    (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
+            }
             scope.launch {
                 attemptRepository.save(
                     attemptId = UUID.randomUUID().toString(),
@@ -612,9 +633,18 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 )
             }
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text("تصحيح الاختبار")
+            Text(if (submitted) "انتهى الاختبار" else "إنهاء الاختبار وتصحيحه")
         }
-        if (resultText.isNotBlank()) InfoCard("نتيجة التدريب", resultText)
+        if (resultText.isNotBlank()) {
+            InfoCard("نتيجة التدريب", resultText)
+            resultFeedback.forEachIndexed { index, feedback -> InfoCard("مراجعة السؤال ${index + 1}", feedback) }
+        }
+        if (savedAttempts.isNotEmpty()) {
+            StudySectionTitle("سجل محاولاتك المحفوظة")
+            savedAttempts.take(5).forEach { attempt ->
+                InfoCard("محاولة • " + attempt.percentage + "%", "الصحيح: ${attempt.correctAnswers} من ${attempt.totalQuestions} • التاريخ: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(attempt.submittedAtEpochMillis))}")
+            }
+        }
         InfoCard("اختبارات منهجك", "سيتم تفعيل الأسئلة المرتبطة بجامعتك أو نظامك المدرسي بعد إدخال مصادر موثقة ومراجعتها.")
     }
 }
