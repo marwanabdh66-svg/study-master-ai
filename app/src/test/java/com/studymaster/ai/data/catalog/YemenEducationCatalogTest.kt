@@ -155,4 +155,12 @@ class YemenEducationCatalogTest {
         assertTrue(entries.any { it.id == "ye-institute-saada-commercial" })
     }
 
+    @Test
+    fun ministryCommunityCollegeEntryHasItsOwnSourceAndStableIdentity() {
+        val college = YemenEducationCatalog.institutionById("ye-college-community-seiyun")
+        assertEquals("كلية المجتمع سيئون", college?.nameAr)
+        assertEquals(InstitutionType.COLLEGE, college?.type)
+        assertEquals(YemenEducationCatalog.ministryCommunityCollegesSource, college?.sourceUrl)
+    }
+
 }
