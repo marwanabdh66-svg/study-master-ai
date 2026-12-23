@@ -19,6 +19,16 @@ class QuizAnalyticsTest {
         assertEquals(40, math.improvement)
     }
 
+    @Test fun keepsSameSubjectSeparateAcrossInstitutions() {
+        val result = QuizAnalytics.summarize(listOf(
+            QuizAttemptSnapshot("a", "uni-a", "math", 90, 100),
+            QuizAttemptSnapshot("b", "uni-b", "math", 30, 200)
+        ))
+        assertEquals(2, result.size)
+        assertEquals(setOf("uni-a", "uni-b"), result.map { it.institutionId }.toSet())
+        assertEquals(setOf(90, 30), result.map { it.averagePercentage }.toSet())
+    }
+
     @Test fun returnsEmptyForNoAttempts() {
         assertEquals(emptyList<SubjectPerformance>(), QuizAnalytics.summarize(emptyList()))
     }
