@@ -20,7 +20,10 @@ object StudentProfileBackupCodec {
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
     fun encode(profile: StudentStudyProfile, passphrase: CharArray): String {
-        require(passphrase.size >= 10) { "Passphrase must contain at least 10 characters" }
+        if (passphrase.size < 10) {
+            passphrase.fill('\u0000')
+            throw IllegalArgumentException("Passphrase must contain at least 10 characters")
+        }
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
         val nonce = ByteArray(NONCE_BYTES).also { SecureRandom().nextBytes(it) }
         val key = deriveKey(passphrase, salt)
