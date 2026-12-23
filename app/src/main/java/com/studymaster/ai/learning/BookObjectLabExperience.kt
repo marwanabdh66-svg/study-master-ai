@@ -25,9 +25,16 @@ fun BookObjectLabExperience(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(item.displayName, style = MaterialTheme.typography.titleMedium)
         if (coverage != null && BookLabCoveragePolicy.isPublishable(coverage)) {
-            if (item.domain == LabDomain.CYBERSECURITY) {
-                CyberDefenseSandbox(modifier = Modifier.fillMaxWidth())
-            } else {
+            when (resolvedBinding!!.experimentId) {
+                "math-functions" -> FunctionGraphLab(modifier = Modifier.fillMaxWidth())
+                "physics-ohm" -> CircuitLessonLab(modifier = Modifier.fillMaxWidth())
+                "cyber-risk" -> CyberDefenseSandbox(modifier = Modifier.fillMaxWidth())
+                else -> UniversalLabWorkbench(
+                    experimentId = resolvedBinding.experimentId,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        } else {
                 UniversalLabWorkbench(
                     experimentId = resolvedBinding!!.experimentId,
                     modifier = Modifier.fillMaxWidth()
