@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -526,6 +527,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var formStep by remember { mutableIntStateOf(0) }
     var backupText by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
+    var backupPassphrase by remember { mutableStateOf("") }
     val stableStudentId = remember(profile.studentId) {
         profile.studentId.ifBlank { UUID.randomUUID().toString() }
     }
@@ -596,9 +598,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         StudySectionTitle("النسخ الاحتياطي للملف")
         Text(
-            "أنشئ رمزاً نصياً للاحتفاظ بنسخة من ملفك، ويمكنك لصقه لاحقاً لاستعادته. احتفظ به في مكان خاص؛ فهو يحتوي على بياناتك الدراسية.",
+            "تُشفّر النسخة بكلمة مرور تختارها. استخدم كلمة مرور قوية واحفظها في مكان منفصل؛ لا يمكن استعادة النسخة دونها.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+        )
+        OutlinedTextField(
+            value = backupPassphrase,
+            onValueChange = { backupPassphrase = it; backupMessage = "" },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("كلمة مرور النسخة (10 أحرف على الأقل)") },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+            shape = MaterialTheme.shapes.small
         )
         OutlinedTextField(
             value = backupText,
@@ -612,14 +623,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {
-                    backupText = StudentProfileBackupCodec.encode(profile)
-                    backupMessage = "تم إنشاء النسخة. انسخ النص واحتفظ به بأمان."
+                    if (backupPassphrase.length < 10) {
+                        backupMessage = "اكتب كلمة مرور لا تقل عن 10 أحرف."
+                    } else {
+                        backupText = StudentProfileBackupCodec.encode(profile, backupPassphrase.toCharArray())
+                        backupMessage = "تم إنشاء نسخة مشفرة. انسخ النص واحفظ كلمة المرور بشكل منفصل."
+                    }
                 },
                 modifier = Modifier.weight(1f)
             ) { Text("إنشاء نسخة") }
             Button(
                 onClick = {
-                    val restored = StudentProfileBackupCodec.decode(backupText)
+                    val restored = if (backupPassphrase.length < 10) null else StudentProfileBackupCodec.decode(backupText, backupPassphrase.toCharArray())
                     val identityError = restored?.let {
                         StudentRegistrationValidator.validateIdentity(it.studentName, it.studentAge, it.educationTrack)
                     }
@@ -629,7 +644,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         onSave(restored)
                         backupMessage = "تم التحقق من النسخة وبدء استعادة الملف."
                     } else {
-                        backupMessage = identityError ?: "النسخة غير صالحة أو لا تحتوي على مسار دراسي مكتمل."
+                        backupMessage = identityError ?: "تعذر فك النسخة. تحقق من النص وكلمة المرور والمسار الدراسي."
                     }
                 },
                 modifier = Modifier.weight(1f)
