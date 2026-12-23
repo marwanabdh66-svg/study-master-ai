@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
                         onSaveTask = { task, policy -> lifecycleScope.launch { taskRepository.save(task, policy) } },
                         onCompleteTask = { taskId, policy -> lifecycleScope.launch {
                             taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis())
-                            preferences.claimTaskCompanionExperience(taskId, policy.studentScopeId)
+                            preferences.claimTaskCompanionExperience(taskId, policy.contentScope.studentId)
                         } },
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
