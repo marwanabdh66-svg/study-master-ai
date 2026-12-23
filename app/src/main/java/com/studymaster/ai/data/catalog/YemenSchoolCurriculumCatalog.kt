@@ -27,7 +27,8 @@ data class SchoolGradeCurriculum(
     val grade: String,
     val gradeOrder: Int,
     val subjects: List<String> = emptyList(),
-    val subjectIndexComplete: Boolean = false
+    val subjectIndexComplete: Boolean = false,
+    val announcementUrl: String? = null
 )
 
 data class SchoolCurriculumMatch(
@@ -41,6 +42,20 @@ object YemenSchoolCurriculumCatalog {
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
 
     private val grades = YemenEducationCatalog.schoolGrades
+    private val sanaaGradeAnnouncements = listOf(
+        "https://t.me/yemeneducation2/42096?single",
+        "https://t.me/yemeneducation2/42086?single",
+        "https://t.me/yemeneducation2/42067?single",
+        "https://t.me/yemeneducation2/42040?single",
+        "https://t.me/yemeneducation2/42030?single",
+        "https://t.me/yemeneducation2/41998?single",
+        "https://t.me/yemeneducation2/41991?single",
+        "https://t.me/yemeneducation2/41982?single",
+        "https://t.me/yemeneducation2/41973?single",
+        "https://t.me/yemeneducation2/42184",
+        "https://t.me/yemeneducation2/42199?single",
+        "https://t.me/yemeneducation2/42210?single"
+    )
 
     val editions = listOf(
         SchoolCurriculumEdition(
@@ -68,7 +83,10 @@ object YemenSchoolCurriculumCatalog {
             SchoolGradeCurriculum(
                 editionId = edition.id,
                 grade = grade,
-                gradeOrder = index + 1
+                gradeOrder = index + 1,
+                announcementUrl = if (edition.system == SchoolSystem.SANAA) {
+                    sanaaGradeAnnouncements[index]
+                } else null
             )
         }
     }
@@ -129,6 +147,12 @@ object YemenSchoolCurriculumCatalog {
         if (gradeEntries.any { it.gradeOrder !in 1..12 || it.grade !in grades }) {
             add("invalid-school-grade")
         }
+        if (gradeEntries.filter { it.editionId == "ye-school-curriculum-sanaa-2025" }.any {
+                it.announcementUrl?.startsWith("https://t.me/") != true
+            }) add("sanaa-grade-announcement-missing")
+        if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-pending" }.any {
+                it.announcementUrl != null
+            }) add("aden-must-not-use-sanaa-announcements")
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
             add("complete-subject-index-is-empty")
         }
