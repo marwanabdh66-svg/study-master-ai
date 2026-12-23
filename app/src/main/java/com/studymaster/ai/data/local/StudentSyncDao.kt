@@ -24,6 +24,9 @@ interface StudentSyncDao {
     @Query("SELECT * FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND deliveryState = 'PENDING' ORDER BY revision ASC LIMIT :limit")
     suspend fun pendingChanges(studentScopeId: String, limit: Int = 100): List<StudentSyncChangeEntity>
 
+    @Query("SELECT * FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND changeId = :changeId LIMIT 1")
+    suspend fun getChange(studentScopeId: String, changeId: String): StudentSyncChangeEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putState(state: StudentSyncStateEntity)
 
@@ -41,8 +44,7 @@ interface StudentSyncDao {
         require(validationError == null) { validationError ?: "Invalid sync change" }
         val current = getState(change.studentScopeId)
         val latestRecorded = latestRecordedRevision(change.studentScopeId)
-        val nextRevision = maxOf(current?.localRevision ?: 0L, latestRecorded) + 1L
-        require(nextRevision > 0L) { "Local revision overflow" }
+        val nextRevision = StudentSyncRevision.next(current?.localRevision ?: 0L, latestRecorded)
         val stampedChange = change.copy(revision = nextRevision, deliveryState = "PENDING")
         putState(
             StudentSyncStateEntity(
@@ -77,6 +79,10 @@ interface StudentSyncDao {
         require(studentScopeId.isNotBlank() && changeId.isNotBlank())
         val validationError = StudentSyncLedgerValidator.validateDelivery(state, retryCount)
         require(validationError == null) { validationError ?: "Invalid delivery state" }
+        val current = getChange(studentScopeId, changeId) ?: return 0
+        require(StudentSyncDeliveryTransitions.allows(current.deliveryState, state)) {
+            "Illegal sync delivery transition"
+        }
         return updateChangeDeliveryInternal(studentScopeId, changeId, state, retryCount, errorCode)
     }
 
@@ -85,6 +91,9 @@ interface StudentSyncDao {
 
     @Query("UPDATE student_sync_changes SET deliveryState = 'SYNCED', lastErrorCode = NULL WHERE studentScopeId = :studentScopeId AND revision <= :throughRevision AND deliveryState = 'UPLOADING'")
     suspend fun markUploadingAsSynced(studentScopeId: String, throughRevision: Long): Int
+
+    @Query("SELECT COUNT(*) FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND revision > :afterRevision AND revision <= :throughRevision AND deliveryState NOT IN ('UPLOADING', 'SYNCED')")
+    suspend fun countUnreadyChanges(studentScopeId: String, afterRevision: Long, throughRevision: Long): Int
 
     /**
      * May be called only after a backend has acknowledged the exact student
@@ -102,6 +111,10 @@ interface StudentSyncDao {
         require(acknowledgedAtEpochMillis > 0L)
         val current = getState(studentScopeId) ?: return 0
         require(throughRevision <= current.localRevision)
+        require(remoteRevision >= (current.remoteRevision ?: 0L))
+        require(countUnreadyChanges(studentScopeId, current.lastSyncedRevision ?: 0L, throughRevision) == 0) {
+            "Cannot acknowledge a batch with unready changes"
+        }
         val acknowledged = markUploadingAsSynced(studentScopeId, throughRevision)
         if (acknowledged > 0) {
             putState(
@@ -120,7 +133,7 @@ interface StudentSyncDao {
         return acknowledged
     }
 
-    @Query("DELETE FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND revision <= :throughRevision AND deliveryState = 'SYNCED'")
+    @Query("DELETE FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND revision <= :throughRevision AND deliveryState = 'SYNCED' AND revision < (SELECT MAX(revision) FROM student_sync_changes WHERE studentScopeId = :studentScopeId)")
     suspend fun pruneSyncedChanges(studentScopeId: String, throughRevision: Long): Int
 
     @Query("SELECT COUNT(*) FROM student_sync_changes WHERE studentScopeId = :studentScopeId AND deliveryState IN ('PENDING', 'UPLOADING', 'FAILED', 'CONFLICT')")
