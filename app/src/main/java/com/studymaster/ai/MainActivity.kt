@@ -257,6 +257,13 @@ private fun HomeScreen(
     var dailyPlan by remember { mutableStateOf("") }
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
+    var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
+    val companionGreetings = listOf(
+        "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
+        "كل خطوة صغيرة تقربك من هدفك.",
+        "أنا فخور باستمرارك، واصل التقدم!",
+        "اختر مهمة دراسية وسننجزها معاً."
+    )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         Spacer(Modifier.height(4.dp))
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
@@ -298,12 +305,27 @@ private fun HomeScreen(
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CompanionAvatar(stage = companion.stage, gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 84.dp)
+                    IconButton(
+                        onClick = { companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size },
+                        modifier = Modifier.size(88.dp)
+                    ) {
+                        CompanionAvatar(
+                            stage = companion.stage,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 80.dp
+                        )
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         StudySectionTitle(companion.stage.titleAr)
                         Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                     }
                 }
+                Text(
+                    companionGreetings[companionGreetingIndex],
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+                Text("اضغط على الرفيق لتسمع منه تشجيعاً جديداً.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
