@@ -2,10 +2,21 @@ package com.studymaster.ai
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,9 +43,39 @@ object CompanionVisualResolver {
 
 /** Original lightweight vector companion, drawn locally without remote assets. */
 @Composable
-fun CompanionAvatar(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE, modifier: Modifier = Modifier, size: Dp = 92.dp) {
+fun CompanionAvatar(
+    stage: CompanionStage,
+    gender: CompanionGender = CompanionGender.FEMALE,
+    modifier: Modifier = Modifier,
+    size: Dp = 92.dp,
+    motionEnabled: Boolean = true
+) {
     val visual = CompanionVisualResolver.resolve(stage, gender)
-    Canvas(modifier = modifier.size(size)) {
+    val transition = rememberInfiniteTransition(label = "companion_idle")
+    val bob by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = if (motionEnabled) -3.5f else 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "companion_bob"
+    )
+    val breathing by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (motionEnabled) 1.025f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "companion_breathe"
+    )
+    Canvas(modifier = modifier.size(size).offset(y = bob.dp).graphicsLayer {
+        scaleX = breathing
+        scaleY = breathing
+    }.semantics {
+        contentDescription = "الرفيق التعليمي ${gender.labelAr}، ${stage.titleAr}"
+    }) {
         val w = this.size.width
         val h = this.size.height
         val cx = w / 2f
