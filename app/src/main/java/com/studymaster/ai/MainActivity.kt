@@ -996,6 +996,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح بوابة الكتب الدراسية الرسمية")
                 }
             }
+            if (selectedSchoolSystem == SchoolSystem.ADEN) {
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenReadiness2026_2027)
+                }) {
+                    Text("فتح خبر الاستعداد للعام الدراسي 2026–2027 (ليس فهرس مناهج)")
+                }
+            }
             val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
                 selectedSchoolSystem, grade
             )?.grade?.announcementUrl
