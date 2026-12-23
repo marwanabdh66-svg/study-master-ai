@@ -49,8 +49,6 @@ class StudentPreferences(private val context: Context) {
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
-        val companionExperience = stringPreferencesKey("companion_experience")
-        val lastCompanionRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
@@ -106,7 +104,7 @@ class StudentPreferences(private val context: Context) {
     ): Boolean {
         require(dayKey.isNotBlank()) { "dayKey is required" }
         require(studentId.isNotBlank()) { "studentId is required" }
-        require(points > 0 } { "points must be positive" }
+        require(points > 0) { "points must be positive" }
         val experienceKey = scopedKey("companion_experience", studentId)
         val rewardDayKey = scopedKey("last_companion_reward_day", studentId)
         var awarded = false
@@ -121,8 +119,8 @@ class StudentPreferences(private val context: Context) {
         return awarded
     }
 
-    private fun scopedKey(prefix: String, studentScopeId: String) =
-        stringPreferencesKey(prefix + "_" + scopeToken(studentScopeId))
+    private fun scopedKey(prefix: String, studentKey: String) =
+        stringPreferencesKey(prefix + "_" + scopeToken(studentKey))
 
     private fun scopeToken(value: String): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
