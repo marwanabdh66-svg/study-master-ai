@@ -113,7 +113,7 @@ class YemenSchoolCurriculumCatalogTest {
             it.governorate == "حضرموت" &&
                 it.sourceUrl == YemenSchoolCurriculumCatalog.hadhramoutSubjectsPortal &&
                 it.verification == CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED &&
-                it.subjects.isNotEmpty()
+                it.subjects.isNotEmpty() && it.listedPdfCount > 0
         })
         assertTrue(YemenSchoolCurriculumCatalog.regionalSubjectsFor(
             "حضرموت", "الأول الثانوي"
@@ -124,6 +124,19 @@ class YemenSchoolCurriculumCatalogTest {
         assertTrue(YemenSchoolCurriculumCatalog.regionalSubjectsFor(
             "حضرموت", "صف غير معروف"
         ) == null)
+    }
+
+
+    @Test
+    fun hadhramoutPdfCountsMatchTheTwelveGradePortalListing() {
+        assertEquals(
+            listOf(8, 7, 8, 9, 11, 11, 14, 15, 15, 26, 32, 25),
+            YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.map { it.listedPdfCount }
+        )
+        assertTrue(YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.all {
+            it.sourceUrl == YemenSchoolCurriculumCatalog.hadhramoutSubjectsPortal &&
+                it.listedPdfCount > 0
+        })
     }
 
     @Test
