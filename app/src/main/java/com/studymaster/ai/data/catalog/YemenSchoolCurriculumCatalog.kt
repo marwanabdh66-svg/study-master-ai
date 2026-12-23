@@ -142,7 +142,7 @@ object YemenSchoolCurriculumCatalog {
                 editionId = edition.id,
                 grade = grade,
                 gradeOrder = index + 1,
-                archiveUrl = if (edition.system == SchoolSystem.SANAA) {
+                archiveUrl = if (edition.id == "ye-school-curriculum-sanaa-2025") {
                     sanaaArchiveBookLinks[index]
                 } else null
             )
@@ -268,6 +268,21 @@ object YemenSchoolCurriculumCatalog {
         return gradeEntries.filter { it.editionId == edition.id }.sortedBy { it.gradeOrder }
     }
 
+    /** Archived editions are queried explicitly so historical links never leak into the current grade view. */
+    fun archivedGradesFor(system: SchoolSystem): List<SchoolGradeCurriculum> {
+        if (system != SchoolSystem.SANAA) return emptyList()
+        return gradeEntries
+            .filter { it.editionId == "ye-school-curriculum-sanaa-2025" }
+            .sortedBy { it.gradeOrder }
+    }
+
+    fun archivedGradeFor(system: SchoolSystem, grade: String): SchoolGradeCurriculum? {
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return archivedGradesFor(system).firstOrNull {
+            YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
+        }
+    }
+
     /** Exact system + edition lookup; never falls back to the other administration. */
     fun curriculumFor(system: SchoolSystem, grade: String): SchoolCurriculumMatch? {
         if (system == SchoolSystem.OTHER) return null
@@ -367,6 +382,9 @@ object YemenSchoolCurriculumCatalog {
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-sanaa-2025" }.any {
                 it.archiveUrl?.startsWith("https://t.me/") != true
             }) add("sanaa-grade-announcement-missing")
+        if (gradeEntries.filter { it.editionId == "ye-school-curriculum-sanaa-1448" }.any {
+                it.archiveUrl != null
+            }) add("current-sanaa-edition-must-not-expose-2025-archive-links")
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-2023-2024" }.any {
                 it.archiveUrl != null
             }) add("aden-must-not-use-sanaa-announcements")
