@@ -743,7 +743,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
     fun buildCandidate(): StudentStudyProfile {
         val schoolScopeId = if (
-            isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")
+            isSchool && region in YemenEducationCatalog.governorates &&
+                system in setOf("صنعاء", "عدن") && school.trim().length in 2..120
         ) {
             YemenEducationCatalog.schoolInstitutionId(
                 region,
