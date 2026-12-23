@@ -165,6 +165,25 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         })
     }
 
+    suspend fun attachDownload(record: StudyRecord, policy: StudentExperiencePolicy, downloadId: Long) {
+        require(downloadId > 0L && policy.isConfigured && policy.allows(record)) {
+            "download does not belong to the active student scope"
+        }
+        require(ResourceDownloadUrlPolicy.canDownload(record)) {
+            "download provenance and usage rights are not approved"
+        }
+        val changed = dao.setDownloadId(record.id, record.institutionId, downloadId)
+        require(changed == 1) { "resource download record could not be saved" }
+    }
+
+    suspend fun markDownloaded(record: StudyRecord, policy: StudentExperiencePolicy, downloaded: Boolean) {
+        require(policy.isConfigured && policy.allows(record)) {
+            "resource is outside the active student scope"
+        }
+        val changed = dao.setDownloaded(record.id, record.institutionId, downloaded)
+        require(changed == 1) { "resource download state could not be saved" }
+    }
+
     suspend fun removeInstitutionLibrary(institutionId: String) {
         require(institutionId.isNotBlank()) { "institutionId is required" }
         dao.deleteInstitutionRecords(institutionId.trim())
