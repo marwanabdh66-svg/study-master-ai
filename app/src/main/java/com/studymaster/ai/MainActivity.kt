@@ -121,6 +121,7 @@ private fun StudyMasterApp(
     onGainExperience: (String) -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
+    val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val allTabs = listOf(
         0 to MainTab("الرئيسية", Icons.Filled.Home),
@@ -143,6 +144,7 @@ private fun StudyMasterApp(
     LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
+    CompositionLocalProvider(LocalStudentAgeUiProfile provides ageUiProfile) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -190,7 +192,7 @@ private fun StudyMasterApp(
                         selected = selectedDestination == destination,
                         onClick = { selectedDestination = destination },
                         icon = { Icon(tab.icon, contentDescription = tab.title) },
-                        label = { Text(tab.title, fontSize = 10.sp, fontWeight = if (selectedDestination == destination) FontWeight.Bold else FontWeight.Normal) },
+                        label = { Text(tab.title, fontSize = LocalStudentAgeUiProfile.current.navigationLabelSp.sp, fontWeight = if (selectedDestination == destination) FontWeight.Bold else FontWeight.Normal) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -216,6 +218,7 @@ private fun StudyMasterApp(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -236,7 +239,7 @@ private fun HomeScreen(
     var dailyPlan by remember { mutableStateOf("") }
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         Spacer(Modifier.height(4.dp))
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
         Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
@@ -342,7 +345,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     }
     val answers = remember { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
         InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
         questions.forEachIndexed { index, question ->
@@ -397,7 +400,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         StudySectionTitle("مختبر الرياضيات")
@@ -446,7 +449,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         record.courseName.contains(query, ignoreCase = true) ||
             record.courseCode.contains(query, ignoreCase = true)
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
@@ -491,7 +494,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
 
 @Composable
 private fun SectionScreen(title: String, cardTitle: String, description: String, context: String) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle(title)
         InfoCard(cardTitle, description)
         InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
@@ -797,7 +800,7 @@ private fun StudyTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
         singleLine = true,
         shape = MaterialTheme.shapes.small,
         textStyle = MaterialTheme.typography.bodyLarge,
@@ -825,7 +828,7 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
                 shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.onSurface
