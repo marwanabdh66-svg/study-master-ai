@@ -63,6 +63,13 @@ class YemenEducationCatalogTest {
     }
 
     @Test
+    fun unlistedHigherEducationInstitutionCanUseClearlyProvisionalScope() {
+        val provisional = YemenEducationCatalog.provisionalHigherEducationId("جامعة افتراضية")
+        assertTrue(provisional.startsWith("ye-higher-education-user-"))
+        assertTrue(YemenEducationCatalog.isHigherEducationInstitution(provisional))
+    }
+
+    @Test
     fun instituteCandidatesRemainMarkedAsHistorical() {
         val institutes = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
         assertTrue(institutes.isNotEmpty())
