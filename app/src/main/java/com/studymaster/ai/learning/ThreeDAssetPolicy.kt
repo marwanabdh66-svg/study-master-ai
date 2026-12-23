@@ -24,7 +24,7 @@ data class ThreeDAssetDescriptor(
             publisher.isNotBlank() && publisher.length <= 200 &&
             sourceUrl.length <= 2_048 && validHttpsUrl(sourceUrl) &&
             fileSizeBytes in 1..ThreeDAssetPolicy.MAX_ASSET_BYTES &&
-            (sha256 == null || sha256.matches(Regex("[A-Fa-f0-9]{64}"))) &&
+            sha256?.matches(Regex("[A-Fa-f0-9]{64}")) == true &&
             (attribution == null || attribution.length <= 2_000)
 }
 
