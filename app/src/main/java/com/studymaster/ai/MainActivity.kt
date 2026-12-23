@@ -178,7 +178,7 @@ private fun StudyMasterApp(
                             text = profile.studentName.ifBlank { "طالبنا" }.take(14),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 11.sp,
+                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
                         )
                     }
@@ -241,10 +241,10 @@ private fun HomeScreen(
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         Spacer(Modifier.height(4.dp))
-        Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
-        Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
+        Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
+        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = (14f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -258,8 +258,8 @@ private fun HomeScreen(
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                    Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = 13.sp)
+                    Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = (20f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.Bold)
+                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                     Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
                         Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
                     }
@@ -280,17 +280,17 @@ private fun HomeScreen(
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StudySectionTitle(agePresentation.mascotEmoji + "  " + companion.stage.titleAr)
-                Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 LinearProgressIndicator(
                     progress = { companion.progressToNext },
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
                 }
-                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             }
         }
         StudySectionTitle("خطة مذاكرتي")
@@ -307,7 +307,7 @@ private fun HomeScreen(
             Text("إضافة إلى خطة المذاكرة")
         }
         if (tasks.isEmpty()) {
-            Text("لم تضف مهاماً بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("لم تضف مهاماً بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         } else {
             tasks.forEach { task ->
                 InfoCard(task.title + " • " + task.subjectName,
@@ -329,7 +329,7 @@ private fun HomeScreen(
         StudySectionTitle("مكتبتك التعليمية")
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
         InfoCard("أدوات التعلم", "المعلم والمختبر وأدوات المذاكرة المتاحة لمسارك. ستظهر الاختبارات والمراجعة عند توفر محتوى موثق مناسب لمرحلتك.")
-        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
     }
 }
 
@@ -425,14 +425,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
                 else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اقرأ النتيجة بالعربية") }
-        if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         StudySectionTitle("حل الواجبات بالصور")
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
         if (homeworkImageUri != null) {
             InfoCard("تم اختيار صورة الواجب", homeworkImageUri.toString())
-            Text("تم تجهيز اختيار الصورة فقط؛ استخراج النص العربي وحل الصورة لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text("تم تجهيز اختيار الصورة فقط؛ استخراج النص العربي وحل الصورة لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
     }
@@ -454,7 +454,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
-            Text("عدد المقررات المسجلة: " + records.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("عدد المقررات المسجلة: " + records.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             if (visibleRecords.isEmpty()) {
                 InfoCard("لا توجد مقررات مسجلة بعد", "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.")
             } else {
@@ -464,7 +464,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(record.courseName + " • " + record.courseCode, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                             Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                                .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                                .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                             val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
                                 record.sourceUrl?.startsWith("https://", ignoreCase = true) == true
                             Button(
@@ -479,11 +479,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
-                            if (!canDownload) Text("التنزيل غير متاح حتى يتم التحقق من المصدر وحقوق الاستخدام.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            if (!canDownload) Text("التنزيل غير متاح حتى يتم التحقق من المصدر وحقوق الاستخدام.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                         }
                     }
                 }
-                if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             }
         } else {
             InfoCard("أكمل إعداد مسارك الدراسي", "لن نعرض أو ننزّل أي مقررات حتى تحدد نوع التعليم والصف أو المستوى والمؤسسة والنظام الدراسي المطلوب.")
@@ -584,8 +584,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
-        Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(
             progress = { (formStep + 1) / 3f },
             modifier = Modifier.fillMaxWidth(),
@@ -622,7 +622,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
             ProfileField("اسم المدرسة", school) { school = it }
             ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
-            Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
 
         if (formStep == 1 && isUniversity) {
@@ -651,7 +651,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalHigherEducationId(it)
                 }
             }
-            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. المؤسسة غير المدرجة تحصل على معرف محلي مؤقت، ولا يعني ذلك التحقق من ترخيصها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text("الدليل مرجعي أولي وليس تأكيداً للاعتماد من الوزارة. المؤسسة غير المدرجة تحصل على معرف محلي مؤقت، ولا يعني ذلك التحقق من ترخيصها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
             if (collegeOptions.isNotEmpty()) {
                 ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
@@ -696,7 +696,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
                     ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
             }
-            Text("بيانات المعاهد تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text("بيانات المعاهد تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.instituteLevels) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
@@ -717,7 +717,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
 
         if (validationMessage.isNotBlank()) {
-            Text(validationMessage, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+            Text(validationMessage, color = MaterialTheme.colorScheme.error, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
