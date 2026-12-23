@@ -69,12 +69,12 @@ class YemenSchoolCurriculumCatalogTest {
         )
         assertEquals(
             expected,
-            YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).map { it.announcementUrl }
+            YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).map { it.archiveUrl }
         )
     }
 
     @Test
-    fun eachSanaaGradeHasItsOwnOfficial2025AnnouncementLink() {
+    fun eachSanaaGradeHasItsOwnArchived2025BookLink() {
         val sanaaGrades = YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA)
         assertTrue(sanaaGrades.all { it.announcementUrl?.startsWith("https://t.me/yemeneducation2/") == true })
         assertEquals(12, sanaaGrades.map { it.announcementUrl }.distinct().size)
@@ -293,6 +293,7 @@ class YemenSchoolCurriculumCatalogTest {
         val adenId = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.id
         assertTrue(sanaaId != adenId)
         assertEquals(12, YemenSchoolCurriculumCatalog.gradeEntries.count { it.editionId == sanaaId })
+        assertEquals(12, YemenSchoolCurriculumCatalog.gradeEntries.count { it.editionId == "ye-school-curriculum-sanaa-2025" })
         assertEquals(12, YemenSchoolCurriculumCatalog.gradeEntries.count { it.editionId == adenId })
     }
 
