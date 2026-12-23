@@ -21,7 +21,7 @@ object SpacedRepetition {
     ): ReviewSchedule {
         require(quality in 0..5) { "quality must be between 0 and 5" }
         require(reviewedAtEpochMillis >= 0) { "review time must be non-negative" }
-        require(previous.repetitionCount >= 0 && previous.intervalDays >= 0) {
+        require(previous.repetitionCount in 0 until Int.MAX_VALUE && previous.intervalDays >= 0) {
             "previous repetition state must be non-negative"
         }
         require(previous.easeFactor.isFinite() && previous.easeFactor >= 1.3) {
