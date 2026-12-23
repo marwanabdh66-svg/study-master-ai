@@ -124,6 +124,21 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         require(records.all { it.courseCode.isNotBlank() && it.courseName.isNotBlank() }) {
             "Every course must have a code and a name"
         }
+        require(records.all { it.levelName.isNotBlank() && it.programName?.isNotBlank() == true }) {
+            "Every resource must have a complete academic scope"
+        }
+        require(records.all {
+            it.sourceUrl?.startsWith("https://", ignoreCase = true) == true &&
+                it.sourcePublisher?.isNotBlank() == true && it.edition?.isNotBlank() == true
+        }) {
+            "Every indexed resource must include an HTTPS source, publisher and edition"
+        }
+        require(records.all {
+            it.verificationStatus in setOf("UNVERIFIED", "SOURCE_CHECKED", "OFFICIALLY_VERIFIED", "OUTDATED", "REJECTED") &&
+                it.usageRights in setOf("UNKNOWN", "RESTRICTED", "PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED")
+        }) {
+            "Every resource must use a supported verification status and usage-rights value"
+        }
         dao.upsertAll(records)
     }
 
