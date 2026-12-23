@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class, BookReadingProgressEntity::class],
-    version = 10,
+    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class, BookReadingProgressEntity::class, StudentQuestionEntity::class],
+    version = 11,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -19,6 +19,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun quizAttemptDao(): QuizAttemptDao
     abstract fun studentSyncDao(): StudentSyncDao
     abstract fun bookReadingProgressDao(): BookReadingProgressDao
+    abstract fun studentQuestionDao(): StudentQuestionDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -160,6 +161,30 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS student_question_bank (" +
+                        "questionId TEXT NOT NULL, studentScopeId TEXT NOT NULL, institutionId TEXT NOT NULL, " +
+                        "subjectId TEXT NOT NULL, gradeOrLevel TEXT NOT NULL, semester TEXT NOT NULL, " +
+                        "academicYear TEXT NOT NULL, schoolSystem TEXT NOT NULL, college TEXT NOT NULL, " +
+                        "department TEXT NOT NULL, program TEXT NOT NULL, prompt TEXT NOT NULL, " +
+                        "optionA TEXT NOT NULL, optionB TEXT NOT NULL, optionC TEXT NOT NULL, optionD TEXT NOT NULL, " +
+                        "correctOptionIndex INTEGER NOT NULL, explanation TEXT NOT NULL, difficulty INTEGER NOT NULL, " +
+                        "sourceReference TEXT, verificationState TEXT NOT NULL DEFAULT 'STUDENT_AUTHORED', " +
+                        "updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(questionId))"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_student_question_bank_studentScopeId_institutionId_subjectId_gradeOrLevel_semester_academicYear " +
+                        "ON student_question_bank(studentScopeId, institutionId, subjectId, gradeOrLevel, semester, academicYear)"
+                )
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_student_question_bank_studentScopeId_institutionId_subjectId_questionId " +
+                        "ON student_question_bank(studentScopeId, institutionId, subjectId, questionId)"
+                )
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -168,7 +193,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build().also { instance = it }
             }
     }
 }
