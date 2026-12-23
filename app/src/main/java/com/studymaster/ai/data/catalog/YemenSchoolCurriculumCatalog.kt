@@ -308,7 +308,7 @@ object YemenSchoolCurriculumCatalog {
                 it.archiveUrl?.startsWith("https://t.me/") != true
             }) add("sanaa-grade-announcement-missing")
         if (gradeEntries.filter { it.editionId == "ye-school-curriculum-aden-2023-2024" }.any {
-                it.announcementUrl != null
+                it.archiveUrl != null
             }) add("aden-must-not-use-sanaa-announcements")
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
             add("complete-subject-index-is-empty")
