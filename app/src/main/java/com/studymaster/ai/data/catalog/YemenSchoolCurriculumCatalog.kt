@@ -64,6 +64,7 @@ object YemenSchoolCurriculumCatalog {
     const val hadhramoutSubjectsPortal = "https://meoh.gov.ye/services/subjects/"
     const val adenCurriculumPlan2023 = "https://www.moe-ye.net/23399"
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
+    const val adenBookPrintingAnnouncement2026 = "https://moe-ye.net/34787"
 
     private val grades = YemenEducationCatalog.schoolGrades
     private val sanaaGradeAnnouncements = listOf(
@@ -98,7 +99,7 @@ object YemenSchoolCurriculumCatalog {
             publisherLabelAr = "وزارة التربية والتعليم — عدن",
             sourceUrl = adenCurriculumPlan2023,
             verification = CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
-            noteAr = "تتوفر خطة مقررات رسمية منشورة للصفوف 1–12 للعام 2023-2024، لكنها تاريخية ولا تثبت صلاحية المواد أو الطبعات للعام الحالي. لا تُستخدم كتب نظام صنعاء بديلاً."
+            noteAr = "تتوفر خطة مقررات رسمية منشورة للصفوف 1–12 للعام 2023-2024، لكنها تاريخية. توجد أخبار رسمية في 2026 عن خطة طباعة تستهدف الصفوف 5–8 وبعض عناوين الثانوية، لكنها لا تنشر فهرس المواد أو طبعات الكتب؛ لذلك لا تثبت خطة عدن الحالية. لا تُستخدم كتب نظام صنعاء بديلاً."
         )
     )
 
