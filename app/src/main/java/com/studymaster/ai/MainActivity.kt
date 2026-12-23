@@ -129,10 +129,19 @@ private fun StudyMasterApp(
         3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
         4 to MainTab("حسابي", Icons.Filled.Person)
     )
-    val visibleTabs = if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[4])
+    val canShowPracticeQuiz = experiencePolicy.kind.name == "SCHOOL" &&
+        profile.grade in YemenEducationCatalog.primaryGrades
+    val visibleTabs = when {
+        !experiencePolicy.isConfigured -> listOf(allTabs[4])
+        canShowPracticeQuiz -> allTabs
+        else -> allTabs.filter { it.first != 3 }
+    }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
+    }
+    LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
+        if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
     Scaffold(containerColor = Canvas, bottomBar = {
         NavigationBar(containerColor = Color.White) {
@@ -150,7 +159,8 @@ private fun StudyMasterApp(
                 0 -> HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> QuizScreen(profile, experiencePolicy.studentScopeId, quizAttemptRepository)
+                3 -> if (canShowPracticeQuiz) QuizScreen(profile, experiencePolicy.studentScopeId, quizAttemptRepository)
+                    else HomeScreen(profile, experiencePolicy.studentScopeId, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 else -> ProfileScreen(profile, onSaveProfile)
             }
         }
