@@ -586,6 +586,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
+        if (profile.profileUpdatedAtEpochMillis > 0L) {
+            val updatedAt = SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale.getDefault()).format(Date(profile.profileUpdatedAtEpochMillis))
+            Text("آخر تحديث للملف: $updatedAt", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        }
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(
