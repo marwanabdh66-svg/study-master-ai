@@ -1,0 +1,129 @@
+package com.studymaster.ai.learning
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+data class InteractiveBookPage(
+    val pageId: String,
+    val title: String,
+    val body: String,
+    val modelId: String? = null
+) {
+    fun isValid(): Boolean = pageId.isNotBlank() && title.isNotBlank() &&
+        title.length <= 200 && body.length <= 30_000
+}
+
+/**
+ * Lightweight in-app book reader. Page content is supplied by the caller from a
+ * permitted local book package; optional OBJ-imported meshes can be shown inline.
+ */
+@Composable
+fun InteractiveBookReader(
+    bookId: String,
+    pages: List<InteractiveBookPage>,
+    models: Map<String, ThreeDMesh> = emptyMap(),
+    modifier: Modifier = Modifier,
+    onPageChanged: (Int) -> Unit = {}
+) {
+    val valid = bookId.isNotBlank() && pages.isNotEmpty() &&
+        pages.size <= 20_000 && pages.all(InteractiveBookPage::isValid) &&
+        pages.map { it.pageId }.distinct().size == pages.size &&
+        models.keys.none(String::isBlank) && models.values.all(ThreeDMesh::isValid)
+    if (!valid) {
+        Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
+        return
+    }
+    var session by remember(bookId, pages.size, models.keys) {
+        mutableStateOf(
+            InteractiveBookSession(
+                bookId = bookId,
+                pageCount = pages.size,
+                availableModelIds = models.keys
+            )
+        )
+    }
+    val page = pages[session.currentPageIndex]
+    val selectedModelId = session.selectedModelId ?: page.modelId
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(page.title, style = MaterialTheme.typography.titleLarge)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    page.body,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = (16f * session.zoom).sp,
+                    lineHeight = (25f * session.zoom).sp
+                )
+                Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
+            }
+        }
+        if (selectedModelId != null) {
+            val mesh = models[selectedModelId]
+            if (mesh != null) {
+                Text("مجسم تفاعلي مرتبط بالصفحة", style = MaterialTheme.typography.titleMedium)
+                ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(230.dp))
+            }
+        }
+        if (models.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                models.keys.forEach { modelId ->
+                    Button(
+                        enabled = selectedModelId != modelId,
+                        onClick = { session = session.selectModel(modelId) }
+                    ) { Text(modelId) }
+                }
+                Button(
+                    enabled = session.selectedModelId != null,
+                    onClick = { session = session.selectModel(null) }
+                ) { Text("إخفاء المجسم") }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Button(
+                enabled = session.currentPageIndex > 0,
+                onClick = {
+                    session = session.previousPage()
+                    onPageChanged(session.currentPageIndex)
+                }
+            ) { Text("السابق") }
+            Button(
+                enabled = session.currentPageIndex < pages.lastIndex,
+                onClick = {
+                    session = session.nextPage()
+                    onPageChanged(session.currentPageIndex)
+                }
+            ) { Text("التالي") }
+            Button(
+                enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
+                onClick = { session = session.zoomOut() }
+            ) { Text("−") }
+            Button(
+                enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
+                onClick = { session = session.zoomIn() }
+            ) { Text("+") }
+        }
+    }
+}
