@@ -92,6 +92,16 @@ class UniversalLabCatalogTest {
     }
 
     @Test
+    fun cellTransportAndSyntheticHeartRateUseDedicatedModels() {
+        val cell = UniversalLabCatalog.experiments.single { it.id == "biology-cell" }
+        assertEquals(30.0, UniversalLabEngine.evaluate(cell, 60.0, 50.0).value, 0.0001)
+        val heart = UniversalLabCatalog.experiments.single { it.id == "medicine-heart-rate" }
+        assertEquals(80.0, UniversalLabEngine.evaluate(heart, 20.0, 15.0).value, 0.0001)
+        assertEquals("نبضة/دقيقة", UniversalLabEngine.evaluate(heart, 20.0, 15.0).label)
+        assertFalse(runCatching { UniversalLabEngine.evaluate(heart, 20.0, 0.0) }.isSuccess)
+    }
+
+    @Test
     fun topicLookupReturnsOnlyTheMatchingDomainExperiments() {
         val chemistry = UniversalLabCatalog.forTopic("الكيمياء العضوية")
         assertTrue(chemistry.isNotEmpty())
