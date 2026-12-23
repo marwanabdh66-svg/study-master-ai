@@ -8,12 +8,21 @@ import org.junit.Test
 class UniversalLabCatalogTest {
     @Test
     fun allStarterExperimentsHaveValidBoundedSpecifications() {
-        assertTrue(UniversalLabCatalog.experiments.size >= 8)
+        assertTrue(UniversalLabCatalog.experiments.size >= 15)
         assertTrue(UniversalLabCatalog.experiments.all { it.isValid() })
         assertEquals(
             UniversalLabCatalog.experiments.map { it.id }.distinct().size,
             UniversalLabCatalog.experiments.size
         )
+    }
+
+    @Test
+    fun everyDomainHasAtLeastOneValidExperiment() {
+        LabDomain.values().forEach { domain ->
+            val experiments = UniversalLabCatalog.forDomain(domain)
+            assertTrue("Missing experiment for $domain", experiments.isNotEmpty())
+            assertTrue(experiments.all(LabExperimentSpec::isValid))
+        }
     }
 
     @Test
@@ -25,19 +34,55 @@ class UniversalLabCatalogTest {
         assertEquals(LabDomain.MEDICINE, UniversalLabCatalog.resolveDomain("الطب والتشريح"))
         assertEquals(LabDomain.ENGINEERING, UniversalLabCatalog.resolveDomain("الهندسة الميكانيكية"))
         assertEquals(LabDomain.CYBERSECURITY, UniversalLabCatalog.resolveDomain("الأمن السيبراني"))
+        assertEquals(LabDomain.EARTH_SCIENCE, UniversalLabCatalog.resolveDomain("علوم الأرض"))
+        assertEquals(LabDomain.GENERAL_SCIENCE, UniversalLabCatalog.resolveDomain("علوم عامة"))
     }
 
     @Test
-    fun evaluatesAdjustableExperimentsAndRejectsInvalidInputs() {
-        val ohm = UniversalLabCatalog.experiments.first { it.id == "physics-ohm" }
+    fun evaluatesExistingElectricalDensityAndCyberExperiments() {
+        val ohm = UniversalLabCatalog.experiments.single { it.id == "physics-ohm" }
         assertEquals(2.0, UniversalLabEngine.evaluate(ohm, 12.0, 6.0).value, 0.0001)
-        val density = UniversalLabCatalog.experiments.first { it.id == "chemistry-density" }
+        val density = UniversalLabCatalog.experiments.single { it.id == "chemistry-density" }
         assertEquals(3.0, UniversalLabEngine.evaluate(density, 18.0, 6.0).value, 0.0001)
-        val cyber = UniversalLabCatalog.experiments.first { it.id == "cyber-risk" }
+        val cyber = UniversalLabCatalog.experiments.single { it.id == "cyber-risk" }
         assertEquals(58.0, UniversalLabEngine.evaluate(cyber, 70.0, 40.0).value, 0.0001)
         assertFalse(runCatching { UniversalLabEngine.evaluate(ohm, 12.0, 0.0) }.isSuccess)
         assertFalse(runCatching { UniversalLabEngine.evaluate(ohm, Double.NaN, 6.0) }.isSuccess)
         assertFalse(runCatching { UniversalLabEngine.evaluate(ohm, 30.0, 6.0) }.isSuccess)
+    }
+
+    @Test
+    fun mathematicsExperimentsCalculateTriangleAreaAndHypotenuse() {
+        val triangle = UniversalLabCatalog.experiments.single { it.id == "math-triangle" }
+        assertEquals(20.0, UniversalLabEngine.evaluate(triangle, 8.0, 5.0).value, 0.0001)
+        val pythagoras = UniversalLabCatalog.experiments.single { it.id == "math-pythagoras" }
+        assertEquals(5.0, UniversalLabEngine.evaluate(pythagoras, 3.0, 4.0).value, 0.0001)
+    }
+
+    @Test
+    fun physicsExperimentsCalculateSpeedForceAndKineticEnergy() {
+        val speed = UniversalLabCatalog.experiments.single { it.id == "physics-speed" }
+        assertEquals(10.0, UniversalLabEngine.evaluate(speed, 100.0, 10.0).value, 0.0001)
+        val force = UniversalLabCatalog.experiments.single { it.id == "physics-force" }
+        assertEquals(10.0, UniversalLabEngine.evaluate(force, 5.0, 2.0).value, 0.0001)
+        val energy = UniversalLabCatalog.experiments.single { it.id == "physics-energy" }
+        assertEquals(16.0, UniversalLabEngine.evaluate(energy, 2.0, 4.0).value, 0.0001)
+    }
+
+    @Test
+    fun chemistryMolarityRejectsZeroVolume() {
+        val spec = UniversalLabCatalog.experiments.single { it.id == "chemistry-molarity" }
+        assertEquals(0.5, UniversalLabEngine.evaluate(spec, 1.0, 2.0).value, 0.0001)
+        assertFalse(runCatching { UniversalLabEngine.evaluate(spec, 1.0, 0.0) }.isSuccess)
+    }
+
+    @Test
+    fun biologyPercentageChangeAndMedicalRateUseSyntheticInputs() {
+        val growth = UniversalLabCatalog.experiments.single { it.id == "biology-growth" }
+        assertEquals(25.0, UniversalLabEngine.evaluate(growth, 100.0, 125.0).value, 0.0001)
+        val medical = UniversalLabCatalog.experiments.single { it.id == "medicine-vitals" }
+        assertEquals(12.0, UniversalLabEngine.evaluate(medical, 120.0, 10.0).value, 0.0001)
+        assertTrue(medical.safetyNote.contains("ليست"))
     }
 
     @Test
