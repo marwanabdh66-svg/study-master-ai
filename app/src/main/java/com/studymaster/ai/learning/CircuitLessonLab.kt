@@ -70,18 +70,30 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
             val topWire = if (state.isWireConnected(1)) connectedColor else disconnectedColor
             val sideWire = if (state.isWireConnected(2)) connectedColor else disconnectedColor
             val bottomWire = if (state.isWireConnected(3)) connectedColor else disconnectedColor
-            drawLine(topWire, Offset(left, top), Offset(size.width * 0.43f, top), 5f)
-            drawLine(topWire, Offset(size.width * 0.57f, top), Offset(right, top), 5f)
-            drawLine(bottomWire, Offset(left, bottom), Offset(right, bottom), 5f)
+            if (state.isWireConnected(1)) {
+                drawLine(topWire, Offset(left, top), Offset(size.width * 0.43f, top), 5f)
+                drawLine(topWire, Offset(size.width * 0.57f, top), Offset(right, top), 5f)
+            } else {
+                drawLine(topWire, Offset(left, top), Offset(size.width * 0.31f, top), 5f)
+                drawLine(topWire, Offset(size.width * 0.37f, top), Offset(size.width * 0.43f, top), 5f)
+                drawLine(topWire, Offset(size.width * 0.57f, top), Offset(size.width * 0.63f, top), 5f)
+                drawLine(topWire, Offset(size.width * 0.69f, top), Offset(right, top), 5f)
+            }
+            if (state.isWireConnected(3)) {
+                drawLine(bottomWire, Offset(left, bottom), Offset(right, bottom), 5f)
+                drawLine(bottomWire, Offset(right, top), Offset(right, bottom), 5f)
+            } else {
+                drawLine(bottomWire, Offset(left, bottom), Offset(size.width * 0.43f, bottom), 5f)
+                drawLine(bottomWire, Offset(size.width * 0.57f, bottom), Offset(right, bottom), 5f)
+                drawLine(bottomWire, Offset(right, top), Offset(right, size.height * 0.43f), 5f)
+                drawLine(bottomWire, Offset(right, size.height * 0.57f), Offset(right, bottom), 5f)
+            }
             if (state.isWireConnected(2)) {
                 drawLine(sideWire, Offset(left, top), Offset(left, bottom), 5f)
             } else {
                 drawLine(sideWire, Offset(left, top), Offset(left, size.height * 0.44f), 5f)
                 drawLine(sideWire, Offset(left, size.height * 0.56f), Offset(left, bottom), 5f)
             }
-            drawLine(bottomWire, Offset(right, top), Offset(right * 0.92f, top + 22f), 5f)
-            drawLine(bottomWire, Offset(right * 0.92f, top + 22f), Offset(right, top + 44f), 5f)
-            drawLine(bottomWire, Offset(right, top + 44f), Offset(right, bottom), 5f)
             drawLine(Color(0xFFE8C66A), Offset(left - 13f, size.height * 0.43f), Offset(left + 13f, size.height * 0.43f), 5f)
             drawLine(Color(0xFFE8C66A), Offset(left - 22f, size.height * 0.56f), Offset(left + 22f, size.height * 0.56f), 3f)
             val bulbCenter = Offset(right, (top + bottom) / 2f)
