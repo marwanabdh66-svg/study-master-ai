@@ -999,7 +999,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح إعلان كتب 2025 (أرشيف)")
                 }
             }
-            YemenSchoolCurriculumCatalog.currentBookReferencesFor(selectedSchoolSystem, grade).forEach { book ->
+            val currentBookReferences = YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+                selectedSchoolSystem, grade
+            )
+            if (selectedSchoolSystem == SchoolSystem.SANAA && currentBookReferences.isEmpty()) {
+                Text(
+                    "لم تُفهرس بعد إحالات كتب موثقة لهذا الصف للعام 1448هـ / 2026–2027م؛ ولن تُعرض كتب 2025 كبديل.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+            }
+            currentBookReferences.forEach { book ->
                 TextButton(onClick = { curriculumUriHandler.openUri(book.sourceUrl) }) {
                     Text(book.title)
                 }
