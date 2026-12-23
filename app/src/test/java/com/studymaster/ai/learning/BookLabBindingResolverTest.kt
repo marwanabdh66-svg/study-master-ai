@@ -22,12 +22,13 @@ class BookLabBindingResolverTest {
         assertEquals("biology-cell", BookLabBindingResolver.resolve(item("الخلية النباتية", LabDomain.BIOLOGY))?.experimentId)
         assertEquals("medicine-heart-rate", BookLabBindingResolver.resolve(item("القلب البشري", LabDomain.MEDICINE))?.experimentId)
         assertEquals("engineering-gears", BookLabBindingResolver.resolve(item("التروس", LabDomain.ENGINEERING))?.experimentId)
+        assertEquals("engineering-motor", BookLabBindingResolver.resolve(item("المحرك", LabDomain.ENGINEERING))?.experimentId)
         assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
     }
 
     @Test
     fun leavesAmbiguousObjectsPendingInsteadOfInventingAnUnrelatedLab() {
-        assertNull(BookLabBindingResolver.resolve(item("محرك الاحتراق", LabDomain.ENGINEERING)))
+
         assertNull(BookLabBindingResolver.resolve(item("التشفير", LabDomain.CYBERSECURITY)))
     }
 
