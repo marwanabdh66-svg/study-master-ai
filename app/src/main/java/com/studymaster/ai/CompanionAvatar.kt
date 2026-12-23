@@ -18,9 +18,10 @@ data class CompanionVisual(
 )
 
 enum class CompanionAccessory { NONE, SPARK, LEARNER_CAP, MASTER_CROWN }
+enum class CompanionGender(val labelAr: String) { FEMALE("أنثى"), MALE("ذكر") }
 
 object CompanionVisualResolver {
-    fun resolve(stage: CompanionStage): CompanionVisual = when (stage) {
+    fun resolve(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE): CompanionVisual = when (stage) {
         CompanionStage.EGG -> CompanionVisual(Color(0xFFFFD76A), Color(0xFFFFE9A8), CompanionAccessory.NONE)
         CompanionStage.HATCHLING -> CompanionVisual(Color(0xFFFFC85A), Color(0xFFFFE29A), CompanionAccessory.SPARK)
         CompanionStage.EXPLORER -> CompanionVisual(Color(0xFFFFB84D), Color(0xFFFFD28A), CompanionAccessory.SPARK)
@@ -31,8 +32,8 @@ object CompanionVisualResolver {
 
 /** Original lightweight vector companion, drawn locally without remote assets. */
 @Composable
-fun CompanionAvatar(stage: CompanionStage, modifier: Modifier = Modifier, size: Dp = 92.dp) {
-    val visual = CompanionVisualResolver.resolve(stage)
+fun CompanionAvatar(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE, modifier: Modifier = Modifier, size: Dp = 92.dp) {
+    val visual = CompanionVisualResolver.resolve(stage, gender)
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
@@ -46,6 +47,26 @@ fun CompanionAvatar(stage: CompanionStage, modifier: Modifier = Modifier, size: 
             close()
         }
         drawPath(body, visual.body)
+        if (gender == CompanionGender.FEMALE) {
+            val ribbon = Path().apply {
+                moveTo(cx + w * 0.18f, cy - h * 0.34f)
+                lineTo(cx + w * 0.30f, cy - h * 0.45f)
+                lineTo(cx + w * 0.29f, cy - h * 0.30f)
+                lineTo(cx + w * 0.42f, cy - h * 0.33f)
+                lineTo(cx + w * 0.30f, cy - h * 0.22f)
+                close()
+            }
+            drawPath(ribbon, Color(0xFFFF80AB))
+            drawCircle(Color(0xFFFFD1E0), w * 0.035f, androidx.compose.ui.geometry.Offset(cx + w * 0.29f, cy - h * 0.33f))
+        } else {
+            val tuft = Path().apply {
+                moveTo(cx - w * 0.20f, cy - h * 0.30f)
+                cubicTo(cx - w * 0.23f, cy - h * 0.50f, cx - w * 0.02f, cy - h * 0.48f, cx + w * 0.02f, cy - h * 0.36f)
+                cubicTo(cx + w * 0.13f, cy - h * 0.47f, cx + w * 0.24f, cy - h * 0.40f, cx + w * 0.20f, cy - h * 0.28f)
+                close()
+            }
+            drawPath(tuft, Color(0xFF315B78))
+        }
         drawOval(visual.wing, androidx.compose.ui.geometry.Offset(w * 0.13f, cy - h * 0.03f), androidx.compose.ui.geometry.Size(w * 0.30f, h * 0.24f))
         drawOval(visual.wing, androidx.compose.ui.geometry.Offset(w * 0.57f, cy - h * 0.03f), androidx.compose.ui.geometry.Size(w * 0.30f, h * 0.24f))
         drawCircle(Color.White, w * 0.115f, androidx.compose.ui.geometry.Offset(cx - w * 0.13f, cy - h * 0.09f))
