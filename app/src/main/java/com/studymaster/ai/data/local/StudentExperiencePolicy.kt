@@ -19,8 +19,15 @@ data class StudentContentScope(
     val department: String,
     val program: String,
     val level: String,
-    val semester: String
-)
+    val semester: String,
+    val academicYear: String
+) {
+    val stableId: String
+        get() = listOf(
+            educationKind.name, institutionId, region, schoolSystem, grade,
+            college, department, program, level, semester, academicYear
+        ).joinToString("|") { it.trim().lowercase() }
+}
 
 data class StudentExperiencePolicy(
     val kind: StudentEducationKind,
@@ -33,6 +40,9 @@ data class StudentExperiencePolicy(
     val allowInstituteResources: Boolean,
     val contentScope: StudentContentScope
 ) {
+    val studentScopeId: String
+        get() = if (isConfigured) contentScope.stableId else ""
+
     fun allows(resourceKind: StudentEducationKind): Boolean {
         return when (resourceKind) {
             StudentEducationKind.SCHOOL -> allowSchoolResources
@@ -123,7 +133,8 @@ data class StudentExperiencePolicy(
                     department = profile.department.trim(),
                     program = profile.program.trim(),
                     level = profile.level.trim(),
-                    semester = profile.semester.trim()
+                    semester = profile.semester.trim(),
+                    academicYear = profile.academicYear.trim()
                 )
             )
         }
