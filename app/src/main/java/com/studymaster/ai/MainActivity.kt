@@ -980,6 +980,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
             }
+            val regionalSubjectReference = YemenSchoolCurriculumCatalog.regionalSubjectsFor(region, grade)
+            if (regionalSubjectReference != null) {
+                Text(
+                    "مواد ظاهرة في مرجع حضرموت الإقليمي: " + regionalSubjectReference.subjects.joinToString("، ") +
+                        ". هذا مرجع إقليمي منفصل وليس بديلاً عن تحديد نظام المنهج.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+            }
             Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
 
