@@ -37,14 +37,12 @@ class ResourceDownloadManager(context: Context) {
         }
         require(record.verificationStatus != "REJECTED") { "rejected resources cannot be downloaded" }
         val url = record.sourceUrl?.trim().orEmpty()
-        require(url.startsWith("https://", ignoreCase = true)) {
-            "only secure HTTPS resource URLs are accepted"
+        require(ResourceDownloadUrlPolicy.isAllowed(url)) {
+            "only valid secure HTTPS resource URLs on the standard port are accepted"
         }
 
-        val safeInstitution = record.institutionId.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            .take(80).ifBlank { "institution" }
-        val safeCode = record.courseCode.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            .take(80).ifBlank { "resource" }
+        val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
+        val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
         val sourceName = Uri.parse(url).lastPathSegment.orEmpty()
         val extension = sourceName.substringAfterLast('.', "").takeIf {
             it.matches(Regex("[A-Za-z0-9]{2,5}"))
