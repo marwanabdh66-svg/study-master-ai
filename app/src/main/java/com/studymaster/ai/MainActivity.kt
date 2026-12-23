@@ -344,7 +344,12 @@ private fun HomeScreen(
                 StudySectionTitle("إنجازاتي التعليمية")
                 val achievements = StudyAchievementCatalog.evaluate(
                     completedTasks = tasks.count { it.isCompleted },
-                    experience = profile.companionExperience
+                    experience = profile.companionExperience,
+                    completedSubjects = tasks.filter { it.isCompleted }
+                        .map { it.subjectName.trim() }
+                        .filter(String::isNotBlank)
+                        .distinctBy { it.lowercase(Locale.ROOT) }
+                        .size
                 )
                 achievements.forEach { achievement ->
                     Card(
