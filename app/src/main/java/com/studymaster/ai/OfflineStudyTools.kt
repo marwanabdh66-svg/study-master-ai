@@ -261,13 +261,22 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                             Text(card.prompt, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                             if (card.cardId in revealedCardIds) {
                                 Text(card.expectedAnswer, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                                Button(onClick = {
-                                    scope.launch {
-                                        runCatching { reviewRepository.grade(card, policy, 5, System.currentTimeMillis()) }
-                                            .onSuccess { revealedCardIds = revealedCardIds - card.cardId }
-                                            .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
-                                    }
-                                }) { Text("تذكرتها — جدولة المراجعة التالية") }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedButton(onClick = {
+                                        scope.launch {
+                                            runCatching { reviewRepository.grade(card, policy, 1, System.currentTimeMillis()) }
+                                                .onSuccess { revealedCardIds = revealedCardIds - card.cardId }
+                                                .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
+                                        }
+                                    }) { Text("نسيتها") }
+                                    Button(onClick = {
+                                        scope.launch {
+                                            runCatching { reviewRepository.grade(card, policy, 5, System.currentTimeMillis()) }
+                                                .onSuccess { revealedCardIds = revealedCardIds - card.cardId }
+                                                .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
+                                        }
+                                    }) { Text("تذكرتها") }
+                                }
                             } else {
                                 OutlinedButton(onClick = { revealedCardIds = revealedCardIds + card.cardId }) {
                                     Text("إظهار الإجابة")
