@@ -719,6 +719,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var system by remember(profile.schoolSystem) { mutableStateOf(profile.schoolSystem) }
     var institutionId by remember(profile.institutionId) { mutableStateOf(profile.institutionId) }
     var institution by remember(profile.institutionName) { mutableStateOf(profile.institutionName) }
+    var institutionSearchQuery by remember { mutableStateOf("") }
+    var instituteSearchQuery by remember { mutableStateOf("") }
     var school by remember(profile.schoolName) { mutableStateOf(profile.schoolName) }
     var college by remember(profile.college) { mutableStateOf(profile.college) }
     var department by remember(profile.department) { mutableStateOf(profile.department) }
@@ -942,11 +944,20 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         if (formStep == 1 && isUniversity) {
             StudySectionTitle("المسار الجامعي")
-            val universityOptions = YemenEducationCatalog.higherEducationOptions()
+            ProfileField("ابحث عن الجامعة أو الكلية", institutionSearchQuery) {
+                institutionSearchQuery = it
+            }
+            val universityOptions = YemenEducationCatalog.searchInstitutions(
+                institutionSearchQuery,
+                InstitutionType.UNIVERSITY
+            ) + YemenEducationCatalog.searchInstitutions(
+                institutionSearchQuery,
+                InstitutionType.COLLEGE
+            )
             ProfileChoiceField(
-                "الجامعة أو الكلية الجامعية",
+                "نتائج دليل الجامعات والكليات",
                 institution,
-                universityOptions.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
+                universityOptions.distinctBy { it.id }.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
             ) { selected ->
                 if (selected == "مؤسسة أخرى (إدخال يدوي)") {
                     institution = ""
@@ -999,9 +1010,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         if (formStep == 1 && isInstitute) {
             StudySectionTitle("مسار المعهد")
-            val instituteOptions = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
+            ProfileField("ابحث عن المعهد", instituteSearchQuery) {
+                instituteSearchQuery = it
+            }
+            val instituteOptions = YemenEducationCatalog.searchInstitutions(
+                instituteSearchQuery,
+                InstitutionType.INSTITUTE
+            )
             if (instituteOptions.isNotEmpty()) {
-                ProfileChoiceField("معهد من الدليل المرجعي", institution, instituteOptions.map { it.nameAr }) { selected ->
+                ProfileChoiceField("نتائج دليل المعاهد", institution, instituteOptions.map { it.nameAr }) { selected ->
                     institution = selected
                     institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
                 }
