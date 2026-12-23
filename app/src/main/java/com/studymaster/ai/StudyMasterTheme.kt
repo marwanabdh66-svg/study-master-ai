@@ -13,43 +13,88 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val StudyNavy = Color(0xFF101B35)
-private val StudyTeal = Color(0xFF087F79)
-private val StudyGold = Color(0xFF805A16)
-private val StudyCanvas = Color(0xFFF4F6FB)
-private val StudySurface = Color(0xFFFFFFFF)
-private val StudyInk = Color(0xFF26344D)
-private val StudyMuted = Color(0xFF58677F)
-private val StudyBorder = Color(0xFFE4E9F2)
-private val StudyPurple = Color(0xFF7765C8)
-
-private val StudyColorScheme = lightColorScheme(
-    primary = StudyTeal,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDDF5F2),
-    onPrimaryContainer = Color(0xFF075B58),
-    secondary = StudyGold,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFF2D7),
-    onSecondaryContainer = Color(0xFF6D4D12),
-    tertiary = StudyPurple,
-    onTertiary = Color.White,
-    background = StudyCanvas,
-    onBackground = StudyInk,
-    surface = StudySurface,
-    onSurface = StudyInk,
-    surfaceVariant = Color(0xFFEDF1F7),
-    onSurfaceVariant = StudyMuted,
-    outline = StudyBorder,
-    outlineVariant = Color(0xFFD8E0EB),
-    surfaceTint = StudyTeal,
-    inverseSurface = StudyNavy,
-    inverseOnSurface = Color(0xFFF4F6FB),
-    inversePrimary = Color(0xFF8DE0D9),
-    scrim = Color(0x990B1428),
-    error = Color(0xFFB3261E),
-    onError = Color.White
+private data class AgePalette(
+    val primary: Color,
+    val onPrimary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val secondary: Color,
+    val onSecondary: Color,
+    val secondaryContainer: Color,
+    val onSecondaryContainer: Color,
+    val tertiary: Color,
+    val background: Color,
+    val surface: Color,
+    val ink: Color,
+    val muted: Color,
+    val border: Color,
+    val surfaceVariant: Color,
+    val outlineVariant: Color,
+    val inversePrimary: Color
 )
+
+private fun paletteForAge(ageText: String): AgePalette {
+    val age = ageText.toIntOrNull()
+    return when {
+        age != null && age in 4..9 -> AgePalette(
+            primary = Color(0xFF087F79), onPrimary = Color.White,
+            primaryContainer = Color(0xFFD9F4EF), onPrimaryContainer = Color(0xFF075B56),
+            secondary = Color(0xFF805A16), onSecondary = Color.White,
+            secondaryContainer = Color(0xFFFFEFC9), onSecondaryContainer = Color(0xFF62430D),
+            tertiary = Color(0xFF6955B5), background = Color(0xFFFFFAF2),
+            surface = Color.White, ink = Color(0xFF29364A), muted = Color(0xFF59677B),
+            border = Color(0xFFE8E3D9), surfaceVariant = Color(0xFFF1F4FA),
+            outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFF8DE0D9)
+        )
+        age != null && age in 10..12 -> AgePalette(
+            primary = Color(0xFF176B83), onPrimary = Color.White,
+            primaryContainer = Color(0xFFDDF3F7), onPrimaryContainer = Color(0xFF104E61),
+            secondary = Color(0xFF6652A3), onSecondary = Color.White,
+            secondaryContainer = Color(0xFFEEE8FF), onSecondaryContainer = Color(0xFF493879),
+            tertiary = Color(0xFF9A594A), background = Color(0xFFF5F9FC),
+            surface = Color.White, ink = Color(0xFF26364A), muted = Color(0xFF586A80),
+            border = Color(0xFFE0E8EF), surfaceVariant = Color(0xFFEAF1F7),
+            outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFF91D6E2)
+        )
+        age != null && age in 13..17 -> AgePalette(
+            primary = Color(0xFF2456A6), onPrimary = Color.White,
+            primaryContainer = Color(0xFFE1EBFF), onPrimaryContainer = Color(0xFF173D7B),
+            secondary = Color(0xFF087F79), onSecondary = Color.White,
+            secondaryContainer = Color(0xFFDDF5F2), onSecondaryContainer = Color(0xFF075B58),
+            tertiary = Color(0xFF7656B8), background = Color(0xFFF3F6FC),
+            surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
+            border = Color(0xFFE1E7F1), surfaceVariant = Color(0xFFEBF0F8),
+            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFA8C5FF)
+        )
+        else -> AgePalette(
+            primary = Color(0xFF087F79), onPrimary = Color.White,
+            primaryContainer = Color(0xFFDDF5F2), onPrimaryContainer = Color(0xFF075B58),
+            secondary = Color(0xFF805A16), onSecondary = Color.White,
+            secondaryContainer = Color(0xFFFFF2D7), onSecondaryContainer = Color(0xFF6D4D12),
+            tertiary = Color(0xFF7765C8), background = Color(0xFFF4F6FB),
+            surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
+            border = Color(0xFFE4E9F2), surfaceVariant = Color(0xFFEDF1F7),
+            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFF8DE0D9)
+        )
+    }
+}
+
+private fun colorSchemeFor(ageText: String) = paletteForAge(ageText).let { p ->
+    lightColorScheme(
+        primary = p.primary, onPrimary = p.onPrimary,
+        primaryContainer = p.primaryContainer, onPrimaryContainer = p.onPrimaryContainer,
+        secondary = p.secondary, onSecondary = p.onSecondary,
+        secondaryContainer = p.secondaryContainer, onSecondaryContainer = p.onSecondaryContainer,
+        tertiary = p.tertiary, onTertiary = Color.White,
+        background = p.background, onBackground = p.ink,
+        surface = p.surface, onSurface = p.ink,
+        surfaceVariant = p.surfaceVariant, onSurfaceVariant = p.muted,
+        outline = p.border, outlineVariant = p.outlineVariant,
+        surfaceTint = p.primary, inverseSurface = Color(0xFF101B35),
+        inverseOnSurface = Color(0xFFF4F6FB), inversePrimary = p.inversePrimary,
+        scrim = Color(0x990B1428), error = Color(0xFFB3261E), onError = Color.White
+    )
+}
 
 private val StudyTypography = Typography(
     displayLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, lineHeight = 42.sp),
@@ -78,11 +123,12 @@ private val StudyShapes = Shapes(
 )
 
 @Composable
-fun StudyMasterTheme(content: @Composable () -> Unit) {
+fun StudyMasterTheme(studentAge: String = "") {
     MaterialTheme(
-        colorScheme = StudyColorScheme,
+        colorScheme = colorSchemeFor(studentAge),
         typography = StudyTypography,
-        shapes = StudyShapes,
-        content = content
-    )
+        shapes = StudyShapes
+    ) {
+        content()
+    }
 }
