@@ -151,6 +151,13 @@ class YemenEducationCatalogTest {
             "إدارة الأعمال", "المستوى 1", "الفصل الثاني"
         )
         assertEquals(7, secondSemester.size)
+        val fourthYearSecond = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 4", "الفصل الثاني"
+        )
+        assertEquals(5, fourthYearSecond.size)
+        assertTrue(fourthYearSecond.any { it.courseCode == "ADM 425" && it.creditHours == 2 })
+        assertEquals(49, AcademicCourseCatalog.allReferences().size)
         assertTrue(AcademicCourseCatalog.coursesFor(
             "ye-univ-taiz", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
             "إدارة الأعمال", "المستوى 1", "الفصل الأول"
