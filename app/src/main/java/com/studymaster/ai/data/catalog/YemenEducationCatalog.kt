@@ -281,7 +281,7 @@ object YemenEducationCatalog {
         require(system != SchoolSystem.OTHER) { "choose a recognized school system" }
         val normalizedName = normalizeArabic(schoolName)
         require(normalizedName.length in 2..120) { "school name must contain 2 to 120 characters" }
-        require(normalizedName.none(Char::isISOControl)) { "school name contains invalid characters" }
+        require(normalizedName.none { it.code < 0x20 || it.code == 0x7f }) { "school name contains invalid characters" }
         val regionKey = normalizeArabic(region).replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-").trim('-')
         val schoolKey = normalizedName.replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-").trim('-')
         val systemKey = if (system == SchoolSystem.SANAA) "sanaa" else "aden"
