@@ -250,7 +250,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                                     questionId = UUID.randomUUID().toString(),
                                     studentScopeId = policy.studentScopeId,
                                     institutionId = academic.institutionId,
-                                    subjectId = "local-practice",
+                                    subjectId = "math-basics",
                                     gradeOrLevel = academic.grade.ifBlank { academic.level },
                                     semester = academic.semester.ifBlank { "غير محدد" },
                                     academicYear = academic.academicYear.ifBlank { "غير محدد" },
