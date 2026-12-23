@@ -68,7 +68,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     val reviewRepository = remember(database) { ReviewCardRepository(database.reviewCardDao(), database) }
     val questionRepository = remember(database) { StudentQuestionBankRepository(database.studentQuestionDao()) }
     val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId) {
-        questionRepository.observeForStudent(policy, "local-practice")
+        questionRepository.observeForStudent(policy, "math-basics")
     }.collectAsState(initial = emptyList())
     val dueCardsFlow = remember(policy.studentScopeId, policy.contentScope.institutionId) {
         reviewRepository.observeDue(policy, System.currentTimeMillis())
