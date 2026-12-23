@@ -2,6 +2,7 @@ package com.studymaster.ai.data.local
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,9 +49,7 @@ class BookReadingProgressRepositoryTest {
         assertFalse(runCatching {
             repository.save(BookReadingProgressEntity("student-1", "book-1", -1, 1f, 10L))
         }.isSuccess)
-        assertEquals(null, repository.observe(" ", "book-1").let { flow ->
-            kotlinx.coroutines.flow.first(flow)
-        })
+        assertEquals(null, repository.observe(" ", "book-1").first())
     }
 
     @Test
