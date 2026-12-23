@@ -195,6 +195,49 @@ object YemenEducationCatalog {
     fun departmentsFor(institutionId: String, collegeName: String): List<String> =
         collegesFor(institutionId).firstOrNull { it.nameAr == collegeName }?.departments.orEmpty()
 
+    fun programsFor(institutionId: String, collegeName: String, departmentName: String): List<String> {
+        if (institutionId == "ye-univ-sanaa" && collegeName == "كلية العلوم") {
+            return when (departmentName) {
+                "قسم الفيزياء" -> listOf("الفيزياء")
+                "قسم الكيمياء" -> listOf("الكيمياء")
+                "قسم الرياضيات" -> listOf("الرياضيات")
+                "قسم العلوم الحياتية" -> listOf("العلوم الحياتية")
+                else -> emptyList()
+            }
+        }
+        if (institutionId == "ye-univ-sanaa" && collegeName == "كلية الآداب والعلوم الإنسانية") {
+            return when (departmentName) {
+                "قسم اللغة العربية وآدابها" -> listOf("اللغة العربية وآدابها")
+                "قسم الآثار والسياحة" -> listOf("الآثار", "السياحة")
+                "قسم التاريخ والعلاقات الدولية" -> listOf("التاريخ", "العلاقات الدولية")
+                "قسم الجغرافيا والجيوإنفورماتكس" -> listOf("الجغرافيا ونظم المعلومات الجغرافية")
+                "قسم الخدمة الاجتماعية" -> listOf("الخدمة الاجتماعية")
+                "قسم الدراسات الإسلامية" -> listOf("الدراسات الإسلامية")
+                "قسم الفلسفة" -> listOf("الفلسفة")
+                "قسم اللغة الإنجليزية وآدابها" -> listOf("اللغة الإنجليزية وآدابها")
+                "قسم اللغة الفرنسية وآدابها" -> listOf("اللغة الفرنسية وآدابها")
+                "قسم علم الاجتماع" -> listOf("علم الاجتماع")
+                "قسم علم النفس" -> listOf("علم النفس")
+                "قسم المكتبات وعلم المعلومات" -> listOf("المكتبات وعلم المعلومات")
+                "قسم الدراسات الأفريقية" -> listOf("الدراسات الأفريقية")
+                else -> emptyList()
+            }
+        }
+        if (institutionId == "ye-univ-aden" && collegeName == "كلية الهندسة") {
+            return when (departmentName) {
+                "قسم الهندسة المدنية" -> listOf("الهندسة المدنية")
+                "قسم الهندسة الميكانيكية" -> listOf("الهندسة الميكانيكية")
+                "قسم الهندسة الكهربائية" -> listOf("الهندسة الكهربائية")
+                "قسم الهندسة المعمارية" -> listOf("الهندسة المعمارية")
+                "قسم علوم وهندسة الحاسوب" -> listOf("علوم وهندسة الحاسوب")
+                "قسم الهندسة الإلكترونية والاتصالات" -> listOf("الهندسة الإلكترونية والاتصالات")
+                "قسم تكنولوجيا المعلومات" -> listOf("تكنولوجيا المعلومات")
+                else -> emptyList()
+            }
+        }
+        return emptyList()
+    }
+
     val universityLevels = (1..8).map { "المستوى $it" }
     val instituteLevels = (1..6).map { "المستوى $it" }
     val semesters = listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")
