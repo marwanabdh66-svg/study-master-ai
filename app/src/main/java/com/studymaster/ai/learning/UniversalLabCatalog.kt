@@ -143,14 +143,14 @@ object UniversalLabCatalog {
     fun resolveDomain(subjectOrTopic: String): LabDomain {
         val value = subjectOrTopic.lowercase()
         return when {
-            listOf("رياض", "math", "هندسة تحليلية").any(value::contains) -> LabDomain.MATHEMATICS
-            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any(value::contains) -> LabDomain.PHYSICS
-            listOf("كيمياء", "chem", "تفاعل", "ذرة").any(value::contains) -> LabDomain.CHEMISTRY
-            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any(value::contains) -> LabDomain.BIOLOGY
-            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any(value::contains) -> LabDomain.MEDICINE
-            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any(value::contains) -> LabDomain.ENGINEERING
-            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any(value::contains) -> LabDomain.CYBERSECURITY
-            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any(value::contains) -> LabDomain.EARTH_SCIENCE
+            listOf("رياض", "math", "هندسة تحليلية").any { keyword -> value.contains(keyword) } -> LabDomain.MATHEMATICS
+            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any { keyword -> value.contains(keyword) } -> LabDomain.PHYSICS
+            listOf("كيمياء", "chem", "تفاعل", "ذرة").any { keyword -> value.contains(keyword) } -> LabDomain.CHEMISTRY
+            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any { keyword -> value.contains(keyword) } -> LabDomain.BIOLOGY
+            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any { keyword -> value.contains(keyword) } -> LabDomain.MEDICINE
+            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
+            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any { keyword -> value.contains(keyword) } -> LabDomain.CYBERSECURITY
+            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any { keyword -> value.contains(keyword) } -> LabDomain.EARTH_SCIENCE
             else -> LabDomain.GENERAL_SCIENCE
         }
     }
