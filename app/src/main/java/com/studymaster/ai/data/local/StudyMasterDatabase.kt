@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -80,6 +80,31 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("DROP INDEX IF EXISTS index_review_cards_institutionId_subjectId_dueAtEpochMillis")
+                database.execSQL("DROP INDEX IF EXISTS index_review_cards_institutionId_cardId")
+                database.execSQL("ALTER TABLE review_cards RENAME TO review_cards_legacy")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS review_cards (" +
+                        "cardId TEXT NOT NULL, institutionId TEXT NOT NULL, subjectId TEXT NOT NULL, " +
+                        "prompt TEXT NOT NULL, expectedAnswer TEXT NOT NULL, repetitionCount INTEGER NOT NULL, " +
+                        "intervalDays INTEGER NOT NULL, easeFactor REAL NOT NULL, dueAtEpochMillis INTEGER NOT NULL, " +
+                        "lastReviewedAtEpochMillis INTEGER, updatedAtEpochMillis INTEGER NOT NULL, " +
+                        "studentScopeId TEXT NOT NULL DEFAULT '', PRIMARY KEY(cardId, institutionId, studentScopeId))"
+                )
+                database.execSQL(
+                    "INSERT INTO review_cards (cardId, institutionId, subjectId, prompt, expectedAnswer, repetitionCount, " +
+                        "intervalDays, easeFactor, dueAtEpochMillis, lastReviewedAtEpochMillis, updatedAtEpochMillis, studentScopeId) " +
+                        "SELECT cardId, institutionId, subjectId, prompt, expectedAnswer, repetitionCount, intervalDays, " +
+                        "easeFactor, dueAtEpochMillis, lastReviewedAtEpochMillis, updatedAtEpochMillis, '' FROM review_cards_legacy"
+                )
+                database.execSQL("DROP TABLE review_cards_legacy")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_review_cards_studentScopeId_institutionId_subjectId_dueAtEpochMillis ON review_cards(studentScopeId, institutionId, subjectId, dueAtEpochMillis)")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_cards_studentScopeId_institutionId_cardId ON review_cards(studentScopeId, institutionId, cardId)")
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -88,7 +113,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
             }
     }
 }
