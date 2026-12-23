@@ -1,6 +1,7 @@
 package com.studymaster.ai.learning
 
 import java.net.URI
+import java.security.MessageDigest
 
 enum class ThreeDAssetFormat { OBJ, GLB, GLTF, STL }
 enum class ThreeDAssetRights { PUBLIC_DOMAIN, CC0, CC_BY, OPEN_LICENSE, PERMISSION_GRANTED, UNKNOWN, RESTRICTED }
@@ -48,6 +49,11 @@ object ThreeDAssetPolicy {
     /** Only OBJ is currently parsed by the in-app wireframe mesh importer. */
     fun canPreviewLocally(asset: ThreeDAssetDescriptor): Boolean =
         canDownload(asset) && asset.format == ThreeDAssetFormat.OBJ
+
+    fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { byte ->
+            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+        }
 
     private fun validHttpsUrl(value: String): Boolean {
         val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
