@@ -109,17 +109,19 @@ fun PdfInteractiveBookReader(
         if (pageIndex !in 0 until pdf.pageCount) return@LaunchedEffect
         loading = true
         val rendered = withContext(Dispatchers.IO) {
-            val page = pdf.openPage(pageIndex)
-            try {
-                val scale = (960f / page.width).coerceAtMost(2f)
-                val width = (page.width * scale).toInt().coerceAtLeast(1)
-                val height = (page.height * scale).toInt().coerceAtLeast(1)
-                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { target ->
-                    page.render(target, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            runCatching {
+                val page = pdf.openPage(pageIndex)
+                try {
+                    val scale = (960f / page.width).coerceAtMost(2f)
+                    val width = (page.width * scale).toInt().coerceAtLeast(1)
+                    val height = (page.height * scale).toInt().coerceAtLeast(1)
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { target ->
+                        page.render(target, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    }
+                } finally {
+                    page.close()
                 }
-            } finally {
-                page.close()
-            }
+            }.getOrNull()
         }
         bitmap = rendered
         loading = false
