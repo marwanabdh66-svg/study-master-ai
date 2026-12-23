@@ -16,7 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
-import java.security.MessageDigest
 
 /** Imports a user-selected OBJ only when the manifest's rights and SHA-256 match. */
 @Composable
@@ -41,8 +40,7 @@ fun VerifiedObjModelImportControl(
                             it.readBounded(ThreeDAssetPolicy.MAX_ASSET_BYTES)
                         } ?: error("تعذر قراءة الملف.")
                         require(bytes.size.toLong() == asset.fileSizeBytes) { "حجم الملف لا يطابق البيان." }
-                        val digest = MessageDigest.getInstance("SHA-256")
-                            .digest(bytes).joinToString("") { byte -> "%02x".format(byte) }
+                        val digest = ThreeDAssetPolicy.sha256Hex(bytes)
                         require(digest.equals(asset.sha256, ignoreCase = true)) { "بصمة الملف لا تطابق المصدر المتحقق." }
                         val source = bytes.toString(Charsets.UTF_8)
                         ObjMeshImporter.parse(source) ?: error("صيغة OBJ غير صالحة أو تتجاوز الحدود.")
