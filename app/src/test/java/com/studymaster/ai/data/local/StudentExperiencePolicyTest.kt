@@ -104,6 +104,24 @@ class StudentExperiencePolicyTest {
     }
 
     @Test
+    fun invalidStudentAgeDoesNotEnableAnyAcademicTrack() {
+        val invalidAge = StudentStudyProfile(
+            studentId = "student-invalid-age",
+            studentName = "طالب",
+            studentAge = "101",
+            educationTrack = "مدرسي",
+            region = "صنعاء",
+            schoolSystem = "صنعاء",
+            schoolName = "مدرسة تجريبية",
+            institutionId = "ye-school-صنعاء-صنعاء",
+            grade = "الثامن الأساسي"
+        )
+        assertFalse(StudentExperiencePolicy.resolve(invalidAge).isConfigured)
+        assertFalse(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "abc")).isConfigured)
+        assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "15")).isConfigured)
+    }
+
+    @Test
     fun incompleteOrUnknownProfileIsNotConfigured() {
         val incompleteSchool = StudentExperiencePolicy.resolve(
             StudentStudyProfile(educationTrack = "مدرسي", grade = "التاسع الأساسي")
