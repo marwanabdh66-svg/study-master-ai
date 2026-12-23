@@ -210,6 +210,24 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun hadhramoutDirectPdfReferencesArePartialScopedAndRightsUnknown() {
+        val primary = YemenSchoolCurriculumCatalog.regionalBookFilesFor("حضرموت", "الأول الأساسي")
+        val secondary = YemenSchoolCurriculumCatalog.regionalBookFilesFor("حضرموت", "الأول الثانوي")
+        val finalYear = YemenSchoolCurriculumCatalog.regionalBookFilesFor("حضرموت", "الثالث الثانوي")
+        assertEquals(5, primary.size)
+        assertEquals(7, secondary.size)
+        assertEquals(6, finalYear.size)
+        assertTrue((primary + secondary + finalYear).all {
+            it.sourceUrl.startsWith("https://drive.google.com/file/d/") &&
+                it.indexUrl == YemenSchoolCurriculumCatalog.hadhramoutSubjectsPortal &&
+                it.usageRights == ContentUsageRights.UNKNOWN
+        })
+        assertTrue(YemenSchoolCurriculumCatalog.regionalBookFilesFor("عدن", "الأول الثانوي").isEmpty())
+        assertTrue(YemenSchoolCurriculumCatalog.regionalBookFilesFor("حضرموت", "صف غير معروف").isEmpty())
+        assertEquals(18, (primary + secondary + finalYear).map { it.sourceUrl }.distinct().size)
+    }
+
+    @Test
     fun hadramoutRegionalPortalIndexesAllTwelveSchoolGrades() {
         assertEquals(12, YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.size)
         assertTrue(YemenSchoolCurriculumCatalog.hadhramoutSubjectIndex.all {
