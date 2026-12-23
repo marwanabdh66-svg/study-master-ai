@@ -126,7 +126,7 @@ data class StudentExperiencePolicy(
                     profile.program.isNotBlank() && profile.level.isNotBlank() &&
                     profile.semester.isNotBlank()
                 StudentEducationKind.INSTITUTE -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
-                    profile.studentAge.isNotBlank() && profile.institutionId.startsWith("ye-institute-user-") &&
+                    profile.studentAge.isNotBlank() && YemenEducationCatalog.isInstituteInstitution(profile.institutionId) &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
             }
