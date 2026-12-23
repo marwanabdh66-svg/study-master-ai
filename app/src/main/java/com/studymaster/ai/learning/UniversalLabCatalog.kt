@@ -100,7 +100,8 @@ object UniversalLabEngine {
             LabCalculation.PERCENT, LabCalculation.GENETIC_PROBABILITY,
             LabCalculation.DEFENSIVE_RISK_SCORE, LabCalculation.PERCENT_CHANGE -> "%"
             LabCalculation.LEVERAGE_RATIO -> "نسبة"
-            LabCalculation.DIVIDE -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
+            LabCalculation.DIVIDE -> if (spec.firstParameter.unit == spec.secondParameter.unit) "نسبة" else "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
+            LabCalculation.MULTIPLY -> if (spec.firstParameter.unit == spec.secondParameter.unit) "${spec.firstParameter.unit}²" else "${spec.firstParameter.unit}·${spec.secondParameter.unit}"
             LabCalculation.SPEED -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
             LabCalculation.FORCE -> "نيوتن"
             LabCalculation.KINETIC_ENERGY -> "جول"
