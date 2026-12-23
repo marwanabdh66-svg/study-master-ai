@@ -76,9 +76,9 @@ class YemenSchoolCurriculumCatalogTest {
     @Test
     fun eachSanaaGradeHasItsOwnArchived2025BookLink() {
         val sanaaGrades = YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA)
-        assertTrue(sanaaGrades.all { it.announcementUrl?.startsWith("https://t.me/yemeneducation2/") == true })
-        assertEquals(12, sanaaGrades.map { it.announcementUrl }.distinct().size)
-        assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.ADEN).all { it.announcementUrl == null })
+        assertTrue(sanaaGrades.all { it.archiveUrl?.startsWith("https://t.me/yemeneducation2/") == true })
+        assertEquals(12, sanaaGrades.map { it.archiveUrl }.distinct().size)
+        assertTrue(YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.ADEN).all { it.archiveUrl == null })
     }
 
     @Test
