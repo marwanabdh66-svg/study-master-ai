@@ -123,7 +123,7 @@ class StudyLibraryRepositoryTest {
             valid.copy(sourceUrl = "https:///missing-host"),
             valid.copy(sourcePublisher = ""),
             valid.copy(edition = ""),
-            valid.copy(usageRights = "UNKNOWN"),
+            valid.copy(usageRights = "UNLICENSED"),
             valid.copy(verificationStatus = "UNCONFIRMED")
         )
         invalidRecords.forEach { invalid ->
@@ -148,6 +148,17 @@ class StudyLibraryRepositoryTest {
         } catch (_: IllegalArgumentException) {
             // Expected: duplicate course/edition/semester keys are rejected.
         }
+
+        val sameCodeInAnotherProgram = valid.copy(
+            collegeName = "كلية الحاسبات",
+            departmentName = "قسم تقنية المعلومات",
+            programName = "تقنية المعلومات"
+        )
+        repository.saveInstitutionRecords(
+            "ye-univ-sanaa",
+            listOf(valid, sameCodeInAnotherProgram)
+        )
+        assertEquals(2, dao.savedRecords.size)
     }
 
 }
