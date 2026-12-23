@@ -61,6 +61,11 @@ import com.studymaster.ai.learning.CircuitWire
 import com.studymaster.ai.learning.CircuitSimulationInput
 import com.studymaster.ai.learning.ElectricCircuitSimulator
 import com.studymaster.ai.learning.InteractiveGeometryLab
+import com.studymaster.ai.learning.ThreeDMeshViewer
+import com.studymaster.ai.learning.educationalCubeMesh
+import com.studymaster.ai.learning.CircuitLessonLab
+import com.studymaster.ai.learning.CoordinatePlaneLab
+import com.studymaster.ai.learning.ChemistryBiologyLab
 import com.studymaster.ai.learning.InteractiveLesson
 import com.studymaster.ai.learning.LessonStep
 import com.studymaster.ai.learning.LessonProgress
@@ -682,6 +687,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
         if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
         StudySectionTitle("محاكاة الدائرة الكهربائية")
+        CircuitLessonLab(Modifier.fillMaxWidth())
         InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
         StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
         Button(shape = MaterialTheme.shapes.medium, onClick = {
@@ -701,6 +707,13 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
         }
         if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
+        StudySectionTitle("عارض المجسمات التعليمية ثلاثية الأبعاد")
+        ThreeDMeshViewer(
+            mesh = remember { educationalCubeMesh() },
+            modifier = Modifier.fillMaxWidth().height(250.dp)
+        )
+        StudySectionTitle("المستوى الإحداثي التفاعلي")
+        CoordinatePlaneLab(Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الهندسة التفاعلية")
         StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
         StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
@@ -711,12 +724,16 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
         if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
+        ChemistryBiologyLab(Modifier.fillMaxWidth())
         StudySectionTitle("درس تفاعلي داخل المختبر")
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
         val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
         InfoCard("تقدم الدرس", "${lessonProgressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
         if (nextLessonStep != null) {
             InfoCard(nextLessonStep.title, nextLessonStep.body)
+            if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
+                CircuitLessonLab(Modifier.fillMaxWidth())
+            }
             Button(shape = MaterialTheme.shapes.medium, onClick = {
                 lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id)
             }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
