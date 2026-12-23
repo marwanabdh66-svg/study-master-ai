@@ -42,7 +42,8 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
             scope.college,
             scope.department,
             scope.program,
-            scope.academicYear
+            scope.academicYear,
+            policy.studentScopeId
         ).map { records -> records.filter(policy::allows) }
     }
 
