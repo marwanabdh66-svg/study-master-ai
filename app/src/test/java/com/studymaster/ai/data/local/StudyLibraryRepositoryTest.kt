@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class StudyLibraryRepositoryTest {
@@ -123,6 +125,66 @@ class StudyLibraryRepositoryTest {
         assertEquals(0, repository.observeCoursesForStudent(incomplete).first().size)
         assertEquals(0, repository.searchForStudent(incomplete, "رياضيات").first().size)
     }
+    @Test
+    fun downloadIdAndCompletionArePersistedOnlyWithinStudentScope() = runBlocking {
+        val dao = FakeStudyRecordDao(emptyList())
+        val repository = StudyLibraryRepository(dao)
+        val scope = StudentContentScope(
+            educationKind = StudentEducationKind.UNIVERSITY,
+            studentId = "student-download",
+            region = "صنعاء",
+            schoolSystem = "",
+            schoolName = "",
+            institutionId = "ye-univ-sanaa",
+            grade = "",
+            college = "كلية العلوم",
+            department = "قسم الكيمياء",
+            program = "الكيمياء",
+            level = "المستوى الأول",
+            semester = "الفصل الأول",
+            academicYear = "2026-2027"
+        )
+        val policy = StudentExperiencePolicy(
+            kind = StudentEducationKind.UNIVERSITY,
+            isConfigured = true,
+            showSchoolFields = false,
+            showUniversityFields = true,
+            showInstituteFields = false,
+            allowSchoolResources = false,
+            allowUniversityResources = true,
+            allowInstituteResources = false,
+            contentScope = scope
+        )
+        val record = StudyRecord(
+            id = 7L,
+            institutionId = "ye-univ-sanaa",
+            institutionName = "جامعة صنعاء",
+            educationTrack = "جامعي",
+            collegeName = "كلية العلوم",
+            departmentName = "قسم الكيمياء",
+            programName = "الكيمياء",
+            levelName = "المستوى الأول",
+            semesterName = "الفصل الأول",
+            academicYear = "2026-2027",
+            courseCode = "CHEM101",
+            courseName = "الكيمياء العامة",
+            sourceUrl = "https://university.example.edu/course.pdf",
+            sourcePublisher = "الجامعة",
+            edition = "2026",
+            verificationStatus = "SOURCE_CHECKED",
+            usageRights = "OPEN_LICENSE",
+            updatedAtEpochMillis = 1L
+        )
+        repository.saveInstitutionRecords(record.institutionId, listOf(record))
+        repository.attachDownload(record, policy, 1234L)
+        assertEquals(1234L, dao.savedRecords.single().downloadId)
+        repository.markDownloaded(record, policy, true)
+        assertTrue(dao.savedRecords.single().isDownloaded)
+
+        val otherScope = policy.copy(contentScope = scope.copy(studentId = "other-student"))
+        assertFalse(runCatching { repository.attachDownload(record, otherScope, 5678L) }.isSuccess)
+    }
+
     @Test
     fun resourceIndexingRequiresTraceableSourceEditionAndRightsMetadata() = runBlocking {
         val dao = FakeStudyRecordDao(emptyList())
