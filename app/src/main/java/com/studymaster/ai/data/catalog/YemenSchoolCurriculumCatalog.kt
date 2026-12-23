@@ -86,6 +86,8 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
     const val sanaaAcademicPlan1448 = "https://t.me/yemeneducation2/43613"
     const val sanaaCurrentSubjectPlan1448 = "https://t.me/yeducation2/8881"
+    /** Corrected ministry guidance file was re-published after a typo notice on 2026-10-27. */
+    const val sanaaCurrentSubjectPlanReleaseDate = "2026-10-27"
     const val sanaaDevelopedCurricula1448 = "https://t.me/yeducation2/8891"
     /** Third-party Scribd copy of a document bearing Ministry/General Supervision headers; not an official-hosted file. */
     const val sanaaGrade12SyllabusMirror1448 = "https://www.scribd.com/document/1092262834/%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D9%81-%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%88%D9%8A-1448-2027%D9%85-%D8%B9%D9%84%D9%85%D9%8A-%D8%A7%D8%AF%D8%A8%D9%8A-pdf"
