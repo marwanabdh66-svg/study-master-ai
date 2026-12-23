@@ -153,7 +153,7 @@ private fun StudyMasterApp(
                 ) {
                     Surface(
                         color = MaterialTheme.colorScheme.onSurface,
-                        shape = RoundedCornerShape(13.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -777,7 +777,7 @@ private fun StudySectionTitle(title: String) {
         Surface(
             modifier = Modifier.size(width = 4.dp, height = 24.dp),
             color = MaterialTheme.colorScheme.primary,
-            shape = RoundedCornerShape(4.dp)
+            shape = MaterialTheme.shapes.extraSmall
         ) {}
         Text(
             text = title,
