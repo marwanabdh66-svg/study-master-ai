@@ -492,11 +492,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         if (isInstitute) {
+            val instituteOptions = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
+            if (instituteOptions.isNotEmpty()) {
+                ProfileChoiceField("معهد من الدليل المرجعي", institution, instituteOptions.map { it.nameAr }) { selected ->
+                    institution = selected
+                    institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
+                }
+            }
             ProfileField("اسم المعهد", institution) {
                 institution = it
-                institutionId = if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
+                institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
+                    ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
             }
-            Text("معرف المعهد هنا مؤقت لتخصيص بياناتك فقط، وليس دليلاً على ترخيص المعهد أو اعتماده.", color = Muted, fontSize = 11.sp)
+            Text("بيانات المعاهد المتاحة مرجعية تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده لدى الجهة المختصة. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = Muted, fontSize = 11.sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
             ProfileChoiceField("المستوى الدراسي", level, (1..6).map { "المستوى $it" }) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
