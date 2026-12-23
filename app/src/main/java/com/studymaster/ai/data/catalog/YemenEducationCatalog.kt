@@ -234,8 +234,11 @@ object YemenEducationCatalog {
     fun institutionById(id: String): InstitutionOption? =
         institutions.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 
-    fun institutionByName(name: String): InstitutionOption? =
-        institutions.firstOrNull { it.nameAr.trim() == name.trim() }
+    fun institutionByName(name: String): InstitutionOption? {
+        val normalized = normalizeArabic(name)
+        if (normalized.isBlank()) return null
+        return institutions.firstOrNull { normalizeArabic(it.nameAr) == normalized }
+    }
 
     fun canonicalInstitutionId(name: String): String? =
         institutionByName(name)?.id
