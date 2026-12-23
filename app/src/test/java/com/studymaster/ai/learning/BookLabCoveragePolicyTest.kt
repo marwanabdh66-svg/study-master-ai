@@ -52,6 +52,20 @@ class BookLabCoveragePolicyTest {
     }
 
     @Test
+    fun specializedFunctionGraphLabPassesDomainCoverageAudit() {
+        val item = objectItem("function-graph", LabDomain.MATHEMATICS)
+        val binding = BookLabBinding(
+            item.objectId, "math-functions",
+            setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.MEASURE_AND_COMPARE),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        assertEquals(
+            BookLabCoverageState.READY,
+            BookLabCoveragePolicy.audit(listOf(item), listOf(binding), UniversalLabCatalog.experiments).single().state
+        )
+    }
+
+    @Test
     fun medicineAndCybersecurityRequireDedicatedSafeEnvironments() {
         val medicine = objectItem("anatomy-heart", LabDomain.MEDICINE)
         val medicineBinding = BookLabBinding(
