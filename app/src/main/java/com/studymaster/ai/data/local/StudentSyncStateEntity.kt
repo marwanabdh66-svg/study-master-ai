@@ -73,3 +73,24 @@ object StudentSyncLedgerValidator {
         else -> null
     }
 }
+
+object StudentSyncRevision {
+    fun next(localRevision: Long, latestRecordedRevision: Long): Long {
+        require(localRevision >= 0L && latestRecordedRevision >= 0L)
+        val highest = maxOf(localRevision, latestRecordedRevision)
+        require(highest < Long.MAX_VALUE) { "Local revision overflow" }
+        return highest + 1L
+    }
+}
+
+object StudentSyncDeliveryTransitions {
+    private val transitions = mapOf(
+        "PENDING" to setOf("UPLOADING", "FAILED", "CONFLICT"),
+        "UPLOADING" to setOf("PENDING", "FAILED", "CONFLICT"),
+        "FAILED" to setOf("PENDING", "UPLOADING", "CONFLICT"),
+        "CONFLICT" to setOf("PENDING")
+    )
+
+    fun allows(from: String, to: String): Boolean =
+        to != "SYNCED" && transitions[from]?.contains(to) == true
+}
