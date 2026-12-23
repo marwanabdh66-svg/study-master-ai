@@ -36,7 +36,7 @@ class QuestionBankSelectorTest {
 
     @Test fun strictSelectionNeverFallsBackAcrossGradeSystemOrAcademicYear() {
         val requested = QuizQuestionScope(
-            "school-sanaa", "SANAA", "الثامن الأساسي",
+            "school-sanaa", "science", "SANAA", "الثامن الأساسي",
             null, null, null, "الفصل الأول", "1448"
         )
         fun scoped(id: String, scope: QuizQuestionScope?) =
@@ -48,6 +48,7 @@ class QuestionBankSelectorTest {
                 scoped("other-grade", requested.copy(gradeOrLevel = "التاسع الأساسي")),
                 scoped("other-system", requested.copy(schoolSystem = "ADEN")),
                 scoped("old-year", requested.copy(academicYear = "1447")),
+                scoped("other-subject", requested.copy(subjectId = "math")),
                 scoped("unscoped", null)
             ),
             limit = 20
@@ -58,7 +59,7 @@ class QuestionBankSelectorTest {
     @Test(expected = IllegalArgumentException::class)
     fun strictSelectionRejectsInvalidAcademicScope() {
         QuestionBankSelector.selectScoped(
-            QuizQuestionScope("", "SANAA", "الثامن", null, null, null, "الأول", "1448"),
+            QuizQuestionScope("", "science", "SANAA", "الثامن", null, null, null, "الأول", "1448"),
             emptyList(),
             limit = 5
         )
