@@ -486,7 +486,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
                 institution.trim(), school.trim(), college.trim(), department.trim(),
                 program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
-                profile.companionExperience
+                profile.companionExperience,
+                profile.studentId.ifBlank { UUID.randomUUID().toString() }
             )
             val policy = StudentExperiencePolicy.resolve(candidate)
             val missing = when (track) {
