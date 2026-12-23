@@ -36,6 +36,16 @@ data class SchoolCurriculumMatch(
     val grade: SchoolGradeCurriculum
 )
 
+data class SchoolBookReference(
+    val system: SchoolSystem,
+    val grade: String,
+    val subject: String,
+    val title: String,
+    val sourceUrl: String,
+    val academicYear: String,
+    val usageRights: ContentUsageRights = ContentUsageRights.UNKNOWN
+)
+
 object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
@@ -88,6 +98,37 @@ object YemenSchoolCurriculumCatalog {
                     sanaaGradeAnnouncements[index]
                 } else null
             )
+        }
+    }
+
+    /** Official-channel references indexed by subject; links are external and rights remain unconfirmed. */
+    val bookReferences = listOf(
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الأدب والنصوص", "الأدب والنصوص — أول ثانوي", "https://t.me/yemeneducation2/42274", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الفقه", "الفقه — أول ثانوي", "https://t.me/yemeneducation2/42275", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الأدب والنصوص", "الأدب والنصوص 1 — أول ثانوي", "https://t.me/yemeneducation2/42276", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "الأدب والنصوص", "الأدب والنصوص — ثاني ثانوي", "https://t.me/yemeneducation2/42277", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "الرياضيات", "الرياضيات — أول ثانوي", "https://t.me/yemeneducation2/42278", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الأدب والنصوص", "الأدب والنصوص — ثالث ثانوي", "https://t.me/yemeneducation2/42279", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الرياضيات", "الرياضيات — ثالث ثانوي", "https://t.me/yemeneducation2/42281", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "الفقه", "الفقه — ثاني ثانوي", "https://t.me/yemeneducation2/42282", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "اللغة الإنجليزية", "اللغة الإنجليزية (Course) — أول ثانوي", "https://t.me/yemeneducation2/42284", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "اللغة الإنجليزية", "اللغة الإنجليزية (Workbook) — ثاني ثانوي", "https://t.me/yemeneducation2/42285", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الفقه", "الفقه — ثالث ثانوي", "https://t.me/yemeneducation2/42291", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "السيرة", "السيرة — ثالث ثانوي", "https://t.me/yemeneducation2/42292", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "النحو والصرف", "النحو والصرف — أول ثانوي", "https://t.me/yemeneducation2/42418", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الأول الثانوي", "السيرة", "السيرة — أول ثانوي", "https://t.me/yemeneducation2/42419", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "السيرة", "السيرة — ثاني ثانوي", "https://t.me/yemeneducation2/42420", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثاني الثانوي", "النحو والصرف", "النحو والصرف — ثاني ثانوي", "https://t.me/yemeneducation2/42421", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "الأدب والنصوص والنقد", "الأدب والنصوص والنقد — ثالث ثانوي", "https://t.me/yemeneducation2/42442", "2025"),
+        SchoolBookReference(SchoolSystem.SANAA, "الثالث الثانوي", "القراءة", "القراءة — ثالث ثانوي", "https://t.me/yemeneducation2/42448", "2025")
+    )
+
+    fun bookReferencesFor(system: SchoolSystem, grade: String): List<SchoolBookReference> {
+        if (system != SchoolSystem.SANAA) return emptyList()
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return bookReferences.filter {
+            it.system == system &&
+                YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
         }
     }
 
@@ -174,6 +215,15 @@ object YemenSchoolCurriculumCatalog {
             }) add("aden-must-not-use-sanaa-announcements")
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
             add("complete-subject-index-is-empty")
+        }
+        if (bookReferences.any {
+                it.system != SchoolSystem.SANAA ||
+                    it.academicYear != "2025" ||
+                    !it.sourceUrl.startsWith("https://t.me/yemeneducation2/") ||
+                    it.usageRights != ContentUsageRights.UNKNOWN
+            }) add("book-reference-provenance-mismatch")
+        if (bookReferences.any { curriculumFor(it.system, it.grade) == null }) {
+            add("book-reference-grade-missing")
         }
     }
 }
