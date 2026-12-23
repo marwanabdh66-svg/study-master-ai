@@ -44,6 +44,7 @@ object YemenEducationCatalog {
     const val higherEducationDirectorySource = "https://www.unirank.org/ye/a-z/"
     const val ministryPublicUniversitiesSource = "https://moheye.net/public-universities/"
     const val ministryPrivateUniversitiesSource = "https://moheye.net/private-universities/"
+    const val ministryCommunityCollegesSource = "https://www.moheye.net/community-colleges/"
     const val technicalInstituteDirectorySource = "https://www.tanseek.net/gateig.php"
     const val sanaaAcademicDirectorySource = "https://su.edu.ye/wp-content/uploads/2025/11/YearlyReport2025-1.pdf"
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
@@ -187,6 +188,7 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-yemen", "جامعة اليمن", InstitutionType.UNIVERSITY, "أمانة العاصمة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
         InstitutionOption("ye-univ-wasatia", "جامعة الوسطية الشرعية للعلوم الإسلامية", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
         InstitutionOption("ye-univ-islamic-world", "الجامعة الإسلامية العالمية", InstitutionType.UNIVERSITY, "لحج", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
+        InstitutionOption("ye-college-community-seiyun", "كلية المجتمع سيئون", InstitutionType.COLLEGE, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryCommunityCollegesSource),
         InstitutionOption("ye-univ-gulf-aden", "جامعة خليج عدن الدولية", InstitutionType.UNIVERSITY, "الضالع", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource),
         InstitutionOption("ye-college-radfan-quran", "كلية ردفان للقرآن وعلومه", InstitutionType.COLLEGE, "لحج", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPrivateUniversitiesSource)
     )
