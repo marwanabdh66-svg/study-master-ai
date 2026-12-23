@@ -20,6 +20,7 @@ interface StudentQuestionDao {
           AND college = :college
           AND department = :department
           AND program = :program
+          AND verificationState = 'STUDENT_AUTHORED'
         ORDER BY difficulty ASC, updatedAtEpochMillis DESC
     """)
     fun observeExactScope(
