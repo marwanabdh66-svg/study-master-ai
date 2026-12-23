@@ -745,9 +745,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val schoolScopeId = if (
             isSchool && region in YemenEducationCatalog.governorates && system in setOf("صنعاء", "عدن")
         ) {
-            YemenEducationCatalog.schoolScopeId(
+            YemenEducationCatalog.schoolInstitutionId(
                 region,
-                if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN,
+                school
             )
         } else institutionId.trim()
         return StudentStudyProfile(
@@ -762,7 +763,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val policy = StudentExperiencePolicy.resolve(candidate)
         val missing = when (track) {
             "مدرسي" -> when {
-                school.isBlank() -> "أدخل اسم المدرسة."
+                school.trim().length !in 2..120 -> "أدخل اسم المدرسة بشكل صحيح (من حرفين إلى 120 حرفاً)."
                 region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
                 system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
                 grade !in YemenEducationCatalog.schoolGrades -> "اختر الصف الدراسي."
