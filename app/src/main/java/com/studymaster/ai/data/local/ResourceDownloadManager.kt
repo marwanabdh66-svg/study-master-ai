@@ -90,6 +90,13 @@ class ResourceDownloadManager(context: Context) {
         }
     }
 
+    /** Returns a local content URI only after a completed download owned by this student. */
+    fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {
+        val snapshot = query(downloadId, policy) ?: return null
+        if (!snapshot.isComplete) return null
+        return runCatching { manager.getUriForDownloadedFile(downloadId) }.getOrNull()
+    }
+
     /** Prevents one student from cancelling another student's download. */
     fun cancel(downloadId: Long, policy: StudentExperiencePolicy): Boolean {
         if (query(downloadId, policy) == null) return false
