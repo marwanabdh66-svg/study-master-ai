@@ -1,15 +1,69 @@
 package com.studymaster.ai.data.local
 
-/**
- * Human-copyable, versioned backup for one local student profile.
- * This is an export format, not an encrypted or cloud-synced account.
- */
-object StudentProfileBackupCodec {
-    private const val HEADER = "STUDY_MASTER_AI_PROFILE_V1"
-    private const val FIELD_COUNT = 18
-    private const val MAX_BACKUP_LENGTH = 16_384
+import javax.crypto.Cipher
+import javax.crypto.Mac
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+import java.security.SecureRandom
 
-    fun encode(profile: StudentStudyProfile): String {
+/** Password-encrypted, versioned profile export. No profile fields are stored in clear text. */
+object StudentProfileBackupCodec {
+    private const val HEADER = "STUDY_MASTER_AI_ENCRYPTED_PROFILE_V2"
+    private const val PLAIN_HEADER = "STUDY_MASTER_AI_PROFILE_V1"
+    private const val FIELD_COUNT = 18
+    private const val MAX_BACKUP_LENGTH = 32_768
+    private const val ITERATIONS = 120_000
+    private const val KEY_BYTES = 32
+    private const val SALT_BYTES = 16
+    private const val NONCE_BYTES = 12
+    private const val TAG_BITS = 128
+    private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+    fun encode(profile: StudentStudyProfile, passphrase: CharArray): String {
+        require(passphrase.size >= 10) { "Passphrase must contain at least 10 characters" }
+        val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
+        val nonce = ByteArray(NONCE_BYTES).also { SecureRandom().nextBytes(it) }
+        val key = deriveKey(passphrase, salt)
+        return try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
+            cipher.updateAAD(HEADER.toByteArray(Charsets.UTF_8))
+            val encrypted = cipher.doFinal(serialize(profile).toByteArray(Charsets.UTF_8))
+            listOf(HEADER, base64(salt), base64(nonce), base64(encrypted)).joinToString("\n")
+        } finally {
+            key.fill(0)
+            passphrase.fill('\u0000')
+        }
+    }
+
+    fun decode(value: String, passphrase: CharArray): StudentStudyProfile? {
+        if (value.length !in 1..MAX_BACKUP_LENGTH) {
+            passphrase.fill('\u0000')
+            return null
+        }
+        val lines = value.trimEnd('\n', '\r').split('\n')
+        if (lines.size != 4 || lines[0] != HEADER) {
+            passphrase.fill('\u0000')
+            return null
+        }
+        val salt = unbase64(lines[1])?.takeIf { it.size == SALT_BYTES } ?: run { passphrase.fill('\u0000'); return null }
+        val nonce = unbase64(lines[2])?.takeIf { it.size == NONCE_BYTES } ?: run { passphrase.fill('\u0000'); return null }
+        val encrypted = unbase64(lines[3])?.takeIf { it.size in 17..MAX_BACKUP_LENGTH } ?: run { passphrase.fill('\u0000'); return null }
+        val key = deriveKey(passphrase, salt)
+        return try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
+            cipher.updateAAD(HEADER.toByteArray(Charsets.UTF_8))
+            parse(cipher.doFinal(encrypted).toString(Charsets.UTF_8))
+        } catch (_: Exception) {
+            null
+        } finally {
+            key.fill(0)
+            passphrase.fill('\u0000')
+        }
+    }
+
+    private fun serialize(profile: StudentStudyProfile): String {
         val fields = listOf(
             profile.studentName, profile.studentAge, profile.educationTrack,
             profile.region, profile.schoolSystem, profile.institutionId,
@@ -18,19 +72,17 @@ object StudentProfileBackupCodec {
             profile.semester, profile.academicYear, profile.companionExperience.toString(),
             profile.studentId, profile.profileUpdatedAtEpochMillis.toString()
         )
-        return HEADER + "\n" + fields.joinToString("\t") { escape(it) }
+        return PLAIN_HEADER + "\n" + fields.joinToString("\t") { escape(it) }
     }
 
-    fun decode(value: String): StudentStudyProfile? {
-        if (value.length !in 1..MAX_BACKUP_LENGTH) return null
+    private fun parse(value: String): StudentStudyProfile? {
         val lines = value.trimEnd('\n', '\r').split('\n')
-        if (lines.size != 2 || lines[0] != HEADER) return null
+        if (lines.size != 2 || lines[0] != PLAIN_HEADER) return null
         val fields = lines[1].split('\t').map { unescape(it) ?: return null }
-        if (fields.size != FIELD_COUNT) return null
+        if (fields.size != FIELD_COUNT || fields.any { it.length > 2_000 }) return null
         val experience = fields[15].toIntOrNull()?.takeIf { it in 0..1_000_000 } ?: return null
         val updatedAt = fields[17].toLongOrNull()?.takeIf { it >= 0L } ?: return null
         if (fields[16].isBlank()) return null
-        if (fields.any { it.length > 2_000 }) return null
         return StudentStudyProfile(
             studentName = fields[0], studentAge = fields[1], educationTrack = fields[2],
             region = fields[3], schoolSystem = fields[4], institutionId = fields[5],
@@ -42,22 +94,64 @@ object StudentProfileBackupCodec {
         )
     }
 
-    private fun escape(value: String): String = value
-        .replace("%", "%25")
-        .replace("\t", "%09")
-        .replace("\n", "%0A")
-        .replace("\r", "%0D")
+    private fun deriveKey(password: CharArray, salt: ByteArray): ByteArray {
+        val mac = Mac.getInstance("HmacSHA256")
+        val passwordBytes = String(password).toByteArray(Charsets.UTF_8)
+        mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+        passwordBytes.fill(0)
+        var u = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+        val result = u.copyOf()
+        repeat(ITERATIONS - 1) {
+            u = mac.doFinal(u)
+            for (i in result.indices) result[i] = (result[i].toInt() xor u[i].toInt()).toByte()
+        }
+        u.fill(0)
+        return result.copyOf(KEY_BYTES).also { result.fill(0) }
+    }
 
+    private fun base64(input: ByteArray): String {
+        val out = StringBuilder((input.size + 2) / 3 * 4)
+        var i = 0
+        while (i < input.size) {
+            val a = input[i].toInt() and 255
+            val hasB = i + 1 < input.size
+            val hasC = i + 2 < input.size
+            val b = if (hasB) input[i + 1].toInt() and 255 else 0
+            val c = if (hasC) input[i + 2].toInt() and 255 else 0
+            out.append(ALPHABET[a ushr 2])
+            out.append(ALPHABET[((a and 3) shl 4) or (b ushr 4)])
+            out.append(if (hasB) ALPHABET[((b and 15) shl 2) or (c ushr 6)] else '=')
+            out.append(if (hasC) ALPHABET[c and 63] else '=')
+            i += 3
+        }
+        return out.toString()
+    }
+
+    private fun unbase64(value: String): ByteArray? {
+        if (value.isEmpty() || value.length % 4 != 0) return null
+        val out = ArrayList<Byte>(value.length * 3 / 4)
+        var i = 0
+        while (i < value.length) {
+            val chars = value.substring(i, i + 4)
+            val a = ALPHABET.indexOf(chars[0])
+            val b = ALPHABET.indexOf(chars[1])
+            val c = if (chars[2] == '=') 0 else ALPHABET.indexOf(chars[2])
+            val d = if (chars[3] == '=') 0 else ALPHABET.indexOf(chars[3])
+            if (a < 0 || b < 0 || c < 0 || d < 0 || (chars[2] == '=' && chars[3] != '=')) return null
+            out.add(((a shl 2) or (b ushr 4)).toByte())
+            if (chars[2] != '=') out.add((((b and 15) shl 4) or (c ushr 2)).toByte())
+            if (chars[3] != '=') out.add((((c and 3) shl 6) or d).toByte())
+            i += 4
+        }
+        return out.toByteArray()
+    }
+
+    private fun escape(value: String): String = value.replace("%", "%25").replace("\t", "%09").replace("\n", "%0A").replace("\r", "%0D")
     private fun unescape(value: String): String? {
         val output = StringBuilder()
         var index = 0
         while (index < value.length) {
-            val char = value[index]
-            if (char != '%') {
-                output.append(char)
-                index++
-                continue
-            }
+            if (value[index] != '%') { output.append(value[index++]); continue }
             if (index + 2 >= value.length) return null
             when (value.substring(index + 1, index + 3)) {
                 "25" -> output.append('%')
