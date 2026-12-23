@@ -17,6 +17,13 @@ class CompanionAvatarTest {
     }
 
     @Test
+    fun companionGenderChoicesHaveDistinctArabicNames() {
+        assertEquals("ذكر", CompanionGender.MALE.labelAr)
+        assertEquals("أنثى", CompanionGender.FEMALE.labelAr)
+        assertNotEquals(CompanionGender.MALE.labelAr, CompanionGender.FEMALE.labelAr)
+    }
+
+    @Test
     fun companionVisualEvolvesWithLearningStages() {
         val early = CompanionVisualResolver.resolve(CompanionStage.HATCHLING, CompanionGender.MALE)
         val advanced = CompanionVisualResolver.resolve(CompanionStage.MASTER, CompanionGender.MALE)
