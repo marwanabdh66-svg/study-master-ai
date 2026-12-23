@@ -12,6 +12,8 @@ object LanguageAnswerNormalizer {
         val decomposed = Normalizer.normalize(value.trim(), Normalizer.Form.NFKC)
         return decomposed
             .lowercase(Locale.ROOT)
+            .replace("ـ", "")
+            .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
             .replace(Regex("\\s+"), " ")
             .replace(Regex("^[\\p{P}]+|[\\p{P}]+$"), "")
             .trim()
