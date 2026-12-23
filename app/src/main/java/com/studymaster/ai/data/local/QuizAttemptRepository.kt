@@ -30,12 +30,14 @@ class QuizAttemptRepository(private val dao: QuizAttemptDao) {
         ))
     }
 
-    fun observeSubject(studentScopeId: String, subjectId: String): Flow<List<QuizAttemptEntity>> {
-        if (studentScopeId.isBlank() || subjectId.isBlank()) return emptyFlow()
-        return dao.observeSubjectAttempts(studentScopeId.trim(), subjectId.trim())
+    fun observeSubject(policy: StudentExperiencePolicy, subjectId: String): Flow<List<QuizAttemptEntity>> {
+        if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
+            subjectId.isBlank()
+        ) return emptyFlow()
+        return dao.observeSubjectAttempts(policy.studentScopeId, subjectId.trim())
     }
 
-    fun observeCount(studentScopeId: String): Flow<Int> =
-        if (studentScopeId.isBlank()) kotlinx.coroutines.flow.flowOf(0)
-        else dao.observeAttemptCount(studentScopeId.trim())
+    fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
+        if (!policy.ownsStudentScope(policy.studentScopeId)) kotlinx.coroutines.flow.flowOf(0)
+        else dao.observeAttemptCount(policy.studentScopeId)
 }
