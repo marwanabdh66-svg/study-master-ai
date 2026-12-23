@@ -24,7 +24,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.learning.CompanionStage
 
-enum class CompanionGender(val labelAr: String) { FEMALE("أنثى"), MALE("ذكر") }
+enum class CompanionGender(val labelAr: String, val companionNameAr: String) {
+    FEMALE("أنثى", "ساحرة القمر"),
+    MALE("ذكر", "ساحر النجوم")
+}
 
 data class CompanionVisual(
     val body: Color,
@@ -75,7 +78,7 @@ fun CompanionAvatar(
         infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
 
     Canvas(modifier.size(size).offset(y = bob.dp).graphicsLayer { scaleX = breathe; scaleY = breathe }.semantics {
-        val creature = if (gender == CompanionGender.MALE) "ساحر النجوم الخيالي" else "ساحرة القمر الخيالية"
+        val creature = "${gender.companionNameAr} الخيالية"
         contentDescription = "$creature، الرفيق ${gender.labelAr}، ${stage.titleAr}"
     }) {
         val w = this.size.width
