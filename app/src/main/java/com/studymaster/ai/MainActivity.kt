@@ -769,12 +769,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var downloadMessage by remember { mutableStateOf("") }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val uriHandler = LocalUriHandler.current
-    val recordsFlow = remember(profile) { repository.observeCoursesForStudent(profile) }
-    val records by recordsFlow.collectAsState(initial = emptyList())
-    val visibleRecords = records.filter { record ->
-        record.courseName.contains(query, ignoreCase = true) ||
-            record.courseCode.contains(query, ignoreCase = true)
-    }
+    val recordsFlow = remember(profile, query) { repository.searchForStudent(profile, query) }
+    val visibleRecords by recordsFlow.collectAsState(initial = emptyList())
+    val recordsCount by remember(profile) {
+        repository.observeCount(StudentExperiencePolicy.resolve(profile))
+    }.collectAsState(initial = 0)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
@@ -813,7 +812,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
-            Text("عدد المقررات المسجلة: " + records.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            Text("عدد المقررات المسجلة: " + recordsCount.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             if (visibleRecords.isEmpty()) {
                 InfoCard(
                     if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
