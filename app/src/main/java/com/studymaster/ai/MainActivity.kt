@@ -520,7 +520,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 ProfileField("التخصص", program) { program = it }
             }
             ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.universityLevels) { level = it }
-            ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
+            ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         if (isInstitute) {
@@ -538,7 +538,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
             Text("بيانات المعاهد المتاحة مرجعية تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده لدى الجهة المختصة. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = Muted, fontSize = 11.sp)
             ProfileField("البرنامج التدريبي", program) { program = it }
-            ProfileChoiceField("المستوى الدراسي", level, (1..6).map { "المستوى $it" }) { level = it }
+            ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.instituteLevels) { level = it }
             ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
