@@ -46,6 +46,15 @@ data class SchoolBookReference(
     val usageRights: ContentUsageRights = ContentUsageRights.UNKNOWN
 )
 
+data class RegionalSchoolSubjectIndex(
+    val governorate: String,
+    val grade: String,
+    val subjects: List<String>,
+    val sourceUrl: String,
+    val verification: CurriculumVerification,
+    val academicYear: String? = null
+)
+
 object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
@@ -98,6 +107,31 @@ object YemenSchoolCurriculumCatalog {
                     sanaaGradeAnnouncements[index]
                 } else null
             )
+        }
+    }
+
+    /** Subject index transcribed from the Ministry Education Office portal in Hadramout. */
+    val hadhramoutSubjectIndex: List<RegionalSchoolSubjectIndex> = listOf(
+        RegionalSchoolSubjectIndex("حضرموت", "الأول الأساسي", listOf("الرياضيات", "اللغة العربية", "القرآن الكريم والتربية الإسلامية", "العلوم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الثاني الأساسي", listOf("الرياضيات", "اللغة العربية", "القرآن الكريم والتربية الإسلامية", "العلوم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الثالث الأساسي", listOf("الاجتماعيات", "الرياضيات", "اللغة العربية", "العلوم", "القرآن الكريم والتربية الإسلامية"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الرابع الأساسي", listOf("الاجتماعيات", "التربية الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الخامس الأساسي", listOf("التربية الإسلامية", "التاريخ", "الرياضيات", "الجغرافيا", "اللغة العربية", "العلوم", "التربية الوطنية", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "السادس الأساسي", listOf("التربية الإسلامية", "التاريخ", "الرياضيات", "الجغرافيا", "اللغة العربية", "العلوم", "التربية الوطنية", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "السابع الأساسي", listOf("التربية الإسلامية", "التاريخ", "اللغة الإنجليزية", "الجغرافيا", "الرياضيات", "اللغة العربية", "العلوم", "التربية الوطنية", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الثامن الأساسي", listOf("التربية الإسلامية", "التاريخ", "اللغة الإنجليزية", "الجغرافيا", "الرياضيات", "اللغة العربية", "العلوم", "التربية الوطنية", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "التاسع الأساسي", listOf("التربية الإسلامية", "التاريخ", "اللغة الإنجليزية", "الجغرافيا", "الرياضيات", "اللغة العربية", "العلوم", "التربية الوطنية", "القرآن الكريم"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الأول الثانوي", listOf("الأحياء", "اللغة الإنجليزية", "الإيمان", "الجغرافيا", "التاريخ", "الحاسوب", "الرياضيات", "الفقه والحديث", "السيرة النبوية", "الفيزياء", "القرآن الكريم", "الكيمياء", "القراءة", "المجتمع اليمني", "النحو والصرف", "النصوص"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الثاني الثانوي", listOf("الأحياء", "اللغة الإنجليزية", "الاقتصاد", "الإيمان", "التاريخ", "الحديث والفقه", "الحاسوب", "الجغرافيا", "الرياضيات الأدبية", "الرياضيات العلمية", "السيرة النبوية", "الفيزياء", "القرآن الكريم", "القراءة", "الكيمياء", "النحو والصرف", "النصوص", "علم الاجتماع"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED),
+        RegionalSchoolSubjectIndex("حضرموت", "الثالث الثانوي", listOf("الأحياء", "اللغة الإنجليزية", "الإيمان", "التاريخ", "الجغرافيا", "الحديث والفقه", "الرياضيات العلمية", "الرياضيات الأدبية", "السيرة النبوية", "الفلسفة", "القرآن الكريم", "الفيزياء", "القراءة", "الكيمياء", "المنطق", "النحو والصرف", "النصوص", "علم النفس", "علم الخرائط"), hadhramoutSubjectsPortal, CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED)
+    )
+
+    fun regionalSubjectsFor(governorate: String, grade: String): RegionalSchoolSubjectIndex? {
+        val region = YemenEducationCatalog.normalizeArabic(governorate)
+        val normalizedGrade = YemenEducationCatalog.normalizeArabic(grade)
+        return hadhramoutSubjectIndex.firstOrNull {
+            YemenEducationCatalog.normalizeArabic(it.governorate) == region &&
+                YemenEducationCatalog.normalizeArabic(it.grade) == normalizedGrade
         }
     }
 
@@ -216,6 +250,14 @@ object YemenSchoolCurriculumCatalog {
         if (gradeEntries.any { it.subjectIndexComplete && it.subjects.isEmpty() }) {
             add("complete-subject-index-is-empty")
         }
+        if (hadhramoutSubjectIndex.size != 12 ||
+            hadhramoutSubjectIndex.map { it.grade }.distinct().size != 12 ||
+            hadhramoutSubjectIndex.any {
+                it.governorate != "حضرموت" ||
+                    it.sourceUrl != hadhramoutSubjectsPortal ||
+                    it.verification != CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED ||
+                    it.subjects.isEmpty()
+            }) add("hadhramout-regional-index-invalid")
         if (bookReferences.any {
                 it.system != SchoolSystem.SANAA ||
                     it.academicYear != "2025" ||
