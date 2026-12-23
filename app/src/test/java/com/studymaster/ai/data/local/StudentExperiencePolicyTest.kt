@@ -67,9 +67,13 @@ class StudentExperiencePolicyTest {
     @Test
     fun universityProfileWithoutSemesterIsNotConfigured() {
         val profile = StudentStudyProfile(
+            studentId = "student-incomplete-university",
+            studentName = "طالب جامعي",
+            studentAge = "20",
             educationTrack = "جامعي",
             institutionId = "ye-univ-sanaa",
             college = "الطب",
+            department = "الطب البشري",
             program = "طب عام",
             level = "الأول"
         )
@@ -93,6 +97,36 @@ class StudentExperiencePolicyTest {
         assertTrue(policy.allows(StudentEducationKind.INSTITUTE))
         assertFalse(policy.allows(StudentEducationKind.SCHOOL))
         assertFalse(policy.allows(StudentEducationKind.UNIVERSITY))
+    }
+
+    @Test
+    fun instituteResourceMustMatchInstituteProgramAndLevel() {
+        val profile = StudentStudyProfile(
+            studentId = "student-institute-resource",
+            studentName = "متدرب",
+            studentAge = "19",
+            educationTrack = "معهد",
+            institutionId = "ye-institute-user-معهد-تجريبي",
+            institutionName = "معهد تجريبي",
+            program = "شبكات",
+            level = "المستوى 1"
+        )
+        val policy = StudentExperiencePolicy.resolve(profile)
+        val resource = StudyRecord(
+            institutionId = profile.institutionId,
+            institutionName = profile.institutionName,
+            educationTrack = "معهد",
+            programName = "شبكات",
+            levelName = "المستوى 1",
+            semesterName = "",
+            academicYear = "2026",
+            courseCode = "NET101",
+            courseName = "أساسيات الشبكات",
+            updatedAtEpochMillis = 1L
+        )
+        assertTrue(policy.allows(resource))
+        assertFalse(policy.allows(resource.copy(programName = "محاسبة")))
+        assertFalse(policy.allows(resource.copy(levelName = "المستوى 2")))
     }
 
     @Test
@@ -178,11 +212,13 @@ class StudentExperiencePolicyTest {
         val wrongInstitution = matching.copy(institutionId = "ye-univ-aden")
         val wrongLevel = matching.copy(levelName = "الثاني")
         val wrongDepartment = matching.copy(departmentName = "قسم آخر")
+        val wrongProgram = matching.copy(programName = "برنامج آخر")
 
         assertTrue(policy.allows(matching))
         assertFalse(policy.allows(wrongInstitution))
         assertFalse(policy.allows(wrongLevel))
         assertFalse(policy.allows(wrongDepartment))
+        assertFalse(policy.allows(wrongProgram))
     }
 
 }
