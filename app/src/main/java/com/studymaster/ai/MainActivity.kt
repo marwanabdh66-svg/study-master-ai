@@ -458,7 +458,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Text("سيتم عزل مكتبتك حسب النظام والصف المحددين.", color = Muted, fontSize = 12.sp)
         }
         if (isUniversity) {
-            val universityOptions = YemenEducationCatalog.institutionOptions(InstitutionType.UNIVERSITY)
+            val universityOptions = YemenEducationCatalog.higherEducationOptions()
             ProfileChoiceField("الجامعة", institution, universityOptions.map { it.nameAr }) { selected ->
                 institution = selected
                 institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
@@ -510,7 +510,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 "جامعي" -> when {
                     name.isBlank() -> "أدخل اسم الطالب."
                     institution.isBlank() || institutionId.isBlank() -> "أدخل اسم الجامعة ومعرفها الثابت."
-                    YemenEducationCatalog.institutionById(institutionId)?.type != InstitutionType.UNIVERSITY -> "اختر جامعة من الدليل المتاح."
+                    YemenEducationCatalog.institutionById(institutionId)?.type !in setOf(InstitutionType.UNIVERSITY, InstitutionType.COLLEGE) -> "اختر جامعة من الدليل المتاح."
                     college.isBlank() -> "أدخل الكلية."
                     department.isBlank() -> "أدخل القسم."
                     program.isBlank() -> "أدخل التخصص."
