@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
@@ -62,6 +63,8 @@ import com.studymaster.ai.learning.InteractiveGeometryLab
 import com.studymaster.ai.learning.InteractiveLesson
 import com.studymaster.ai.learning.LessonStep
 import com.studymaster.ai.learning.LessonProgress
+import com.studymaster.ai.learning.HomeworkImageDescriptor
+import com.studymaster.ai.learning.HomeworkImageIntakePolicy
 import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
@@ -634,8 +637,28 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     var lessonProgress by remember { mutableStateOf(LessonProgress("embedded-circuit-intro", emptySet())) }
     var speechMessage by remember { mutableStateOf("") }
     var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
+    var homeworkImageStatus by remember { mutableStateOf("") }
+    val context = LocalContext.current
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
+        homeworkImageStatus = if (uri == null) "" else {
+            val policy = StudentExperiencePolicy.resolve(profile)
+            val mimeType = context.contentResolver.getType(uri).orEmpty()
+            val byteSize = runCatching {
+                context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+            }.getOrDefault(-1L)
+            HomeworkImageIntakePolicy.validate(
+                HomeworkImageDescriptor(
+                    contentUri = uri.toString(),
+                    mimeType = mimeType,
+                    byteSize = byteSize,
+                    studentScopeId = policy.studentScopeId,
+                    subjectId = null,
+                    hasReadPermission = true
+                ),
+                policy.studentScopeId
+            ).safeReason
+        }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
@@ -715,8 +738,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
         if (homeworkImageUri != null) {
-            InfoCard("تم اختيار صورة الواجب", homeworkImageUri.toString())
-            Text("تم تجهيز اختيار الصورة فقط؛ استخراج النص العربي وحل الصورة لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            InfoCard("حالة الصورة", homeworkImageStatus)
+            Text("تم التحقق من صلاحية الصورة وحجمها فقط؛ استخراج النص العربي وتحليل السؤال لم يُفعّلا بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
     }
