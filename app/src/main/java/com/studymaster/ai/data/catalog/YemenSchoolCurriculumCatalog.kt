@@ -83,6 +83,8 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaBooksPortal = "https://e-learning-moe.edu.ye/book.php"
     /** Ministry e-learning administration's official school-books Telegram channel. */
     const val sanaaOfficial1448BooksChannel = "https://t.me/Books_Yemen_new"
+    /** Official e-learning books channel post announcing 1448 books on the ministry portal. */
+    const val sanaaOfficial1448BooksAnnouncement = "https://t.me/Books_Yemen_new/1316"
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
     const val sanaaAcademicPlan1448 = "https://t.me/yemeneducation2/43613"
     const val sanaaCurrentSubjectPlan1448 = "https://t.me/yeducation2/8881"
@@ -378,7 +380,8 @@ object YemenSchoolCurriculumCatalog {
             sanaaCurrentSubjectPlanReleaseDate != "2026-10-27" ||
             !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/") ||
             !sanaaHistorySecondSemesterNotice.startsWith("https://t.me/yeducation2/") ||
-            sanaaOfficial1448BooksChannel != "https://t.me/Books_Yemen_new") {
+            sanaaOfficial1448BooksChannel != "https://t.me/Books_Yemen_new" ||
+            sanaaOfficial1448BooksAnnouncement != "https://t.me/Books_Yemen_new/1316") {
             add("sanaa-current-subject-plan-source-mismatch")
         }
         if (currentSanaaCurriculumNotices.size != 2 ||
