@@ -88,7 +88,7 @@ object YemenSchoolCurriculumCatalog {
     const val sanaaOfficialAnnouncement = "https://t.me/yemeneducationc/25335"
     const val sanaaAcademicPlan1448 = "https://t.me/yemeneducation2/43613"
     /** Official teacher timetable for semester two of the 1448/2026-2027 school year. */
-    const val sanaaSecondSemesterTeacherPlan1448 = "https://t.me/yeducation2/8879"
+    const val sanaaSecondSemesterTeacherPlan1448 = "https://t.me/yeducation2/8877"
     const val sanaaCurrentSubjectPlan1448 = "https://t.me/yeducation2/8881"
     /** Corrected ministry guidance file was re-published after a typo notice on 2026-10-27. */
     const val sanaaCurrentSubjectPlanReleaseDate = "2026-10-27"
@@ -384,7 +384,7 @@ object YemenSchoolCurriculumCatalog {
             !sanaaHistorySecondSemesterNotice.startsWith("https://t.me/yeducation2/") ||
             sanaaOfficial1448BooksChannel != "https://t.me/Books_Yemen_new" ||
             sanaaOfficial1448BooksAnnouncement != "https://t.me/Books_Yemen_new/1316" ||
-            sanaaSecondSemesterTeacherPlan1448 != "https://t.me/yeducation2/8879") {
+            sanaaSecondSemesterTeacherPlan1448 != "https://t.me/yeducation2/8877") {
             add("sanaa-current-subject-plan-source-mismatch")
         }
         if (currentSanaaCurriculumNotices.size != 2 ||
