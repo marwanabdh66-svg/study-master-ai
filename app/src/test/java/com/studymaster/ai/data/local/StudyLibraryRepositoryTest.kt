@@ -10,6 +10,7 @@ import org.junit.Test
 
 class StudyLibraryRepositoryTest {
     private class FakeStudyRecordDao(private val records: List<StudyRecord>) : StudyRecordDao {
+        var savedRecords: List<StudyRecord> = emptyList()
         override fun observeStudentScope(
             institutionId: String, level: String, semester: String, college: String,
             department: String, program: String, academicYear: String
@@ -36,7 +37,7 @@ class StudyLibraryRepositoryTest {
             institutionId, level, semester, college, department, program, academicYear
         ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
 
-        override suspend fun upsertAll(records: List<StudyRecord>) = Unit
+        override suspend fun upsertAll(records: List<StudyRecord>) { savedRecords = records }
         override suspend fun setDownloaded(recordId: Long, institutionId: String, downloaded: Boolean): Int = 0
         override suspend fun deleteInstitutionRecords(institutionId: String) = Unit
     }
@@ -89,4 +90,48 @@ class StudyLibraryRepositoryTest {
         assertEquals(0, repository.observeCoursesForStudent(incomplete).first().size)
         assertEquals(0, repository.searchForStudent(incomplete, "رياضيات").first().size)
     }
+    @Test
+    fun resourceIndexingRequiresTraceableSourceEditionAndRightsMetadata() = runBlocking {
+        val dao = FakeStudyRecordDao(emptyList())
+        val repository = StudyLibraryRepository(dao)
+        val valid = StudyRecord(
+            institutionId = "ye-univ-sanaa",
+            institutionName = "جامعة صنعاء",
+            educationTrack = "جامعي",
+            collegeName = "كلية العلوم",
+            departmentName = "قسم الكيمياء",
+            programName = "الكيمياء",
+            levelName = "المستوى الأول",
+            semesterName = "الفصل الأول",
+            academicYear = "2026-2027",
+            courseCode = "CHEM101",
+            courseName = "الكيمياء العامة",
+            sourceUrl = "https://university.example.edu/course",
+            sourcePublisher = "الجامعة",
+            edition = "2026",
+            verificationStatus = "SOURCE_CHECKED",
+            usageRights = "OPEN_LICENSE",
+            updatedAtEpochMillis = 1L
+        )
+
+        repository.saveInstitutionRecords("ye-univ-sanaa", listOf(valid))
+        assertEquals(listOf(valid), dao.savedRecords)
+
+        val invalidRecords = listOf(
+            valid.copy(sourceUrl = "http://university.example.edu/course"),
+            valid.copy(sourcePublisher = ""),
+            valid.copy(edition = ""),
+            valid.copy(usageRights = "UNKNOWN"),
+            valid.copy(verificationStatus = "UNCONFIRMED")
+        )
+        invalidRecords.forEach { invalid ->
+            try {
+                repository.saveInstitutionRecords("ye-univ-sanaa", listOf(invalid))
+                throw AssertionError("Invalid resource metadata was accepted")
+            } catch (_: IllegalArgumentException) {
+                // Expected: incomplete provenance or unsafe rights must not enter the index.
+            }
+        }
+    }
+
 }
