@@ -80,7 +80,7 @@ class StudentExperiencePolicyTest {
             studentName = "متدرب",
             studentAge = "19",
             educationTrack = "معهد",
-            institutionId = "ye-institute-demo",
+            institutionId = "ye-institute-user-معهد-تجريبي",
             institutionName = "معهد تجريبي",
             program = "شبكات",
             level = "الأول"
