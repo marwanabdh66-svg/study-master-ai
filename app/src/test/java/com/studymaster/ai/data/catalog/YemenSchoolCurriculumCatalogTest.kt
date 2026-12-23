@@ -69,6 +69,11 @@ class YemenSchoolCurriculumCatalogTest {
                 SchoolSystem.SANAA, "الأول الأساسي", SchoolSystem.SANAA, "الثاني الأساسي"
             )
         )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isResourceAllowed(
+                SchoolSystem.ADEN, "الأول الأساسي", SchoolSystem.ADEN, "الأول الأساسي"
+            )
+        )
     }
 
     @Test
