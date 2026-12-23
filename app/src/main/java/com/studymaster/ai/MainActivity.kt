@@ -970,7 +970,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (curriculumEdition != null) {
                 val curriculumMessage = when (curriculumEdition.verification) {
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING ->
-                        "تتوفر كتب عام 2025 عبر بوابة التعليم الإلكتروني، ويجري استكمال فهرسة مواد كل صف."
+                        "تتوفر إحالات رسمية محددة للعام 1448هـ / 2026–2027م، وما زالت فهرسة مواد وكتب بقية الصفوف قيد الاستكمال."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_SOURCE_PENDING ->
                         "سيتم عرض كتب نظام عدن بعد التحقق من مصادرها الرسمية، ولن تختلط بكتب نظام صنعاء."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED ->
@@ -984,15 +984,22 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
             }
+            if (selectedSchoolSystem == SchoolSystem.SANAA) {
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
+                }) {
+                    Text("فتح الخطة الدراسية 1448هـ / 2026–2027م")
+                }
+            }
             val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
                 selectedSchoolSystem, grade
             )?.grade?.announcementUrl
             if (sanaaGradeBooksUrl != null) {
                 TextButton(onClick = { curriculumUriHandler.openUri(sanaaGradeBooksUrl) }) {
-                    Text("فتح كتب هذا الصف")
+                    Text("فتح إعلان كتب 2025 (أرشيف)")
                 }
             }
-            YemenSchoolCurriculumCatalog.bookReferencesFor(selectedSchoolSystem, grade).forEach { book ->
+            YemenSchoolCurriculumCatalog.currentBookReferencesFor(selectedSchoolSystem, grade).forEach { book ->
                 TextButton(onClick = { curriculumUriHandler.openUri(book.sourceUrl) }) {
                     Text(book.title)
                 }
