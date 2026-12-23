@@ -85,7 +85,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var scienceB by remember { mutableStateOf("20") }
     var scienceType by remember { mutableStateOf("density") }
     var scienceAnswer by remember { mutableStateOf("") }
-    var languagePrompt by remember { mutableStateOf("Write the opposite of hot.") }
+    var languagePrompt by remember { mutableStateOf("اكتب عكس كلمة hot باللغة الإنجليزية.") }
     var languageExpected by remember { mutableStateOf("cold") }
     var languageInput by remember { mutableStateOf("") }
     var languageResult by remember { mutableStateOf("") }
@@ -95,6 +95,8 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var scheduleDay by remember { mutableStateOf("1") }
     var scheduleStart by remember { mutableStateOf("480") }
     var scheduleDuration by remember { mutableStateOf("45") }
+    var scheduleSecondStart by remember { mutableStateOf("540") }
+    var scheduleSecondDuration by remember { mutableStateOf("30") }
     var scheduleMessage by remember { mutableStateOf("") }
     var questionPrompt by remember { mutableStateOf("") }
     var questionA by remember { mutableStateOf("") }
@@ -304,13 +306,18 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 Text("الجدول الأسبوعي — فحص التعارض", fontWeight = FontWeight.Bold)
                 OutlinedTextField(scheduleDay, { scheduleDay = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم من 1 إلى 7") })
                 OutlinedTextField(scheduleStart, { scheduleStart = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية الفترة بالدقائق من منتصف الليل") })
-                OutlinedTextField(scheduleDuration, { scheduleDuration = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مدة الفترة بالدقائق") })
+                OutlinedTextField(scheduleDuration, { scheduleDuration = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مدة الفترة الأولى بالدقائق") })
+                OutlinedTextField(scheduleSecondStart, { scheduleSecondStart = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية الفترة الثانية بالدقائق") })
+                OutlinedTextField(scheduleSecondDuration, { scheduleSecondDuration = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مدة الفترة الثانية بالدقائق") })
                 Button(onClick = {
                     scheduleMessage = runCatching {
-                        val slot = WeeklyStudySlot(scheduleDay.toInt(), scheduleStart.toInt(), scheduleDuration.toInt(), "local-slot")
-                        if (WeeklyStudySchedulePolicy.validate(listOf(slot))) "الفترة صحيحة ولا تتجاوز حدود اليوم. أضف بقية الفترات للتحقق من التعارض بينها." else "الفترة غير صالحة أو تتجاوز نهاية اليوم."
+                        val slots = listOf(
+                            WeeklyStudySlot(scheduleDay.toInt(), scheduleStart.toInt(), scheduleDuration.toInt(), "local-slot-a"),
+                            WeeklyStudySlot(scheduleDay.toInt(), scheduleSecondStart.toInt(), scheduleSecondDuration.toInt(), "local-slot-b")
+                        )
+                        if (WeeklyStudySchedulePolicy.validate(slots)) "الفترتان صحيحتان ولا تتداخلان في اليوم المحدد." else "يوجد تداخل بين الفترتين أو أن إحدى الفترتين خارج حدود اليوم."
                     }.getOrElse { "أدخل أرقاماً صحيحة." }
-                }, modifier = Modifier.fillMaxWidth()) { Text("تحقق من الفترة") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("تحقق من الفترتين") }
                 if (scheduleMessage.isNotBlank()) Text(scheduleMessage, color = MaterialTheme.colorScheme.primary)
             }
         }
