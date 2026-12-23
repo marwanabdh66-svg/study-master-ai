@@ -3,6 +3,7 @@ package com.studymaster.ai.data.local
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,7 +28,7 @@ class StudyLibraryRepositoryTest {
             department: String, program: String, academicYear: String, query: String
         ): Flow<List<StudyRecord>> = observeStudentScope(
             institutionId, level, semester, college, department, program, academicYear
-        ).let { source -> kotlinx.coroutines.flow.map(source) { rows ->
+        ).let { source -> source.map { rows ->
             rows.filter { it.courseName.contains(query, true) || it.courseCode.contains(query, true) }
         } }
 
@@ -36,7 +37,7 @@ class StudyLibraryRepositoryTest {
             department: String, program: String, academicYear: String
         ): Flow<List<StudyRecord>> = observeStudentScope(
             institutionId, level, semester, college, department, program, academicYear
-        ).let { source -> kotlinx.coroutines.flow.map(source) { rows -> rows.filter { it.isDownloaded } } }
+        ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
 
         override fun observeSemester(institutionId: String, level: String, semester: String): Flow<List<StudyRecord>> =
             flowOf(records.filter {
