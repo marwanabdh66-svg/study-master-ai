@@ -35,21 +35,21 @@ class StudentProfileBackupCodecTest {
     @Test
     fun malformedOrUnsupportedBackupIsRejected() {
         assertNull(StudentProfileBackupCodec.decode(""))
-        assertNull(StudentProfileBackupCodec.decode("OTHER_FORMAT\\nfield"))
-        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\\nonly-one"))
+        assertNull(StudentProfileBackupCodec.decode("OTHER_FORMAT\nfield"))
+        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\nonly-one"))
         assertNull(StudentProfileBackupCodec.decode(
-            "STUDY_MASTER_AI_PROFILE_V1\\n" + List(18) { "%ZZ" }.joinToString("\\t")
+            "STUDY_MASTER_AI_PROFILE_V1\n" + List(18) { "%ZZ" }.joinToString("\t")
         ))
     }
 
     @Test
     fun backupWithInvalidCountersOrMissingIdentityIsRejected() {
         val encoded = StudentProfileBackupCodec.encode(sample)
-        val fields = encoded.substringAfter('\\n').split('\\t').toMutableList()
+        val fields = encoded.substringAfter('\n').split('\t').toMutableList()
         fields[15] = "-1"
-        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\\n" + fields.joinToString("\\t")))
+        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\n" + fields.joinToString("\t")))
         fields[15] = "120"
         fields[16] = ""
-        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\\n" + fields.joinToString("\\t")))
+        assertNull(StudentProfileBackupCodec.decode("STUDY_MASTER_AI_PROFILE_V1\n" + fields.joinToString("\t")))
     }
 }
