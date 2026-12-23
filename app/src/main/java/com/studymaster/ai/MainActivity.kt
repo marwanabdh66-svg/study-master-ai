@@ -510,7 +510,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 "جامعي" -> when {
                     name.isBlank() -> "أدخل اسم الطالب."
                     institution.isBlank() || institutionId.isBlank() -> "أدخل اسم الجامعة ومعرفها الثابت."
-                    YemenEducationCatalog.institutionById(institutionId)?.type !in setOf(InstitutionType.UNIVERSITY, InstitutionType.COLLEGE) -> "اختر جامعة من الدليل المتاح."
+                    !YemenEducationCatalog.isHigherEducationInstitution(institutionId) -> "اختر جامعة من الدليل المتاح."
                     college.isBlank() -> "أدخل الكلية."
                     department.isBlank() -> "أدخل القسم."
                     program.isBlank() -> "أدخل التخصص."
