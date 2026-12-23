@@ -971,6 +971,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "تتوفر كتب عام 2025 عبر بوابة التعليم الإلكتروني، ويجري استكمال فهرسة مواد كل صف."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_SOURCE_PENDING ->
                         "سيتم عرض كتب نظام عدن بعد التحقق من مصادرها الرسمية، ولن تختلط بكتب نظام صنعاء."
+                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED ->
+                        "تتوفر خطة مقررات رسمية قديمة لعام 2023–2024، وتحتاج إلى تحديث قبل اعتمادها للعام الحالي."
                     com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED ->
                         "تتوفر بيانات مواد من مصدر تعليمي إقليمي، وتخضع مطابقتها لنظام مدرستك للتحقق."
                 }
