@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -65,6 +65,21 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE study_tasks ADD COLUMN studentScopeId TEXT NOT NULL DEFAULT ''")
+                database.execSQL("DROP INDEX IF EXISTS index_study_tasks_dueAtEpochMillis")
+                database.execSQL("DROP INDEX IF EXISTS index_study_tasks_isCompleted")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_study_tasks_studentScopeId_dueAtEpochMillis ON study_tasks(studentScopeId, dueAtEpochMillis)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_study_tasks_studentScopeId_isCompleted ON study_tasks(studentScopeId, isCompleted)")
+
+                database.execSQL("ALTER TABLE quiz_attempts ADD COLUMN studentScopeId TEXT NOT NULL DEFAULT ''")
+                database.execSQL("DROP INDEX IF EXISTS index_quiz_attempts_institutionId_subjectId_submittedAtEpochMillis")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_quiz_attempts_studentScopeId_subjectId_submittedAtEpochMillis ON quiz_attempts(studentScopeId, subjectId, submittedAtEpochMillis)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_quiz_attempts_institutionId_subjectId_submittedAtEpochMillis ON quiz_attempts(institutionId, subjectId, submittedAtEpochMillis)")
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -73,7 +88,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
             }
     }
 }
