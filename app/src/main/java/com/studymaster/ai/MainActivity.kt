@@ -150,7 +150,7 @@ private fun StudyMasterApp(
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
     Scaffold(
-        containerColor = Canvas,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
                 Row(
@@ -204,7 +204,7 @@ private fun StudyMasterApp(
             }
         }
     ) { padding ->
-        Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
+        Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
             if (!experiencePolicy.isConfigured) {
                 ProfileScreen(profile, onSaveProfile)
             } else when (selectedDestination) {
@@ -264,7 +264,7 @@ private fun HomeScreen(
             else -> "أكمل بياناتك لعرض مسارك"
         }
         InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
-        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(companion.stage.emoji + "  " + companion.stage.titleAr, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("نقاط التعلم: " + companion.experience.toString(), color = Muted, fontSize = 13.sp)
@@ -336,7 +336,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         StudyScreenTitle("الاختبارات والتقييم")
         InfoCard("تدريب عام تجريبي", "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي.")
         questions.forEachIndexed { index, question ->
-            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text((index + 1).toString() + ". " + question.prompt, color = Navy, fontWeight = FontWeight.Bold)
                     question.options.forEachIndexed { optionIndex, option ->
@@ -447,7 +447,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             } else {
                 visibleRecords.forEach { record ->
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(record.courseName + " • " + record.courseCode, color = Navy, fontWeight = FontWeight.Bold)
                             Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
@@ -821,7 +821,7 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 ),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (expanded) MaterialTheme.colorScheme.primary else Color(0xFFD8E0EB)
+                    if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                 )
             ) {
                 Text(
