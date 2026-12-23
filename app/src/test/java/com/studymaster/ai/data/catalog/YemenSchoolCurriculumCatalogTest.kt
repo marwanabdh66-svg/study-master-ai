@@ -28,6 +28,28 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun officialSanaaGradeAnnouncementLinksMatchThePublishedGradeOrder() {
+        val expected = listOf(
+            "https://t.me/yemeneducation2/42096?single",
+            "https://t.me/yemeneducation2/42086?single",
+            "https://t.me/yemeneducation2/42067?single",
+            "https://t.me/yemeneducation2/42040?single",
+            "https://t.me/yemeneducation2/42030?single",
+            "https://t.me/yemeneducation2/41998?single",
+            "https://t.me/yemeneducation2/41991?single",
+            "https://t.me/yemeneducation2/41982?single",
+            "https://t.me/yemeneducation2/41973?single",
+            "https://t.me/yemeneducation2/42184",
+            "https://t.me/yemeneducation2/42199?single",
+            "https://t.me/yemeneducation2/42210?single"
+        )
+        assertEquals(
+            expected,
+            YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).map { it.announcementUrl }
+        )
+    }
+
+    @Test
     fun eachSanaaGradeHasItsOwnOfficial2025AnnouncementLink() {
         val sanaaGrades = YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA)
         assertTrue(sanaaGrades.all { it.announcementUrl?.startsWith("https://t.me/yemeneducation2/") == true })
