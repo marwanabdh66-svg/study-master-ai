@@ -567,14 +567,27 @@ private fun HomeScreen(
 @Composable
 private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
     val scope = rememberCoroutineScope()
-    val questions = remember {
+    val context = LocalContext.current
+    val questionBank = remember(context) {
+        com.studymaster.ai.data.local.StudentQuestionBankRepository(
+            StudyMasterDatabase.getInstance(context).studentQuestionDao()
+        )
+    }
+    val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId) {
+        questionBank.observeForStudent(policy, "math-basics")
+    }.collectAsState(initial = emptyList())
+    val demoQuestions = remember {
         listOf(
             QuizQuestion("practice-1", "general-practice", "math-basics", "ما ناتج 5 + 3؟", listOf("6", "8", "9", "10"), 1, "نجمع 5 و3 فيكون الناتج 8."),
             QuizQuestion("practice-2", "general-practice", "math-basics", "ما ناتج 4 × 2؟", listOf("6", "8", "10", "12"), 1, "4 مضروبة في 2 تساوي 8."),
             QuizQuestion("practice-3", "general-practice", "math-basics", "ما ناتج 10 ÷ 2؟", listOf("2", "4", "5", "8"), 2, "10 مقسومة على 2 تساوي 5.")
         )
     }
-    val answers = remember { mutableStateMapOf<String, Int>() }
+    val questions = remember(studentQuestions, demoQuestions) {
+        if (studentQuestions.isNotEmpty()) studentQuestions.map(questionBank::toQuizQuestion) else demoQuestions
+    }
+    val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
+    val answers = remember(questions) { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
@@ -611,7 +624,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         }
         Button(shape = MaterialTheme.shapes.medium, enabled = !submitted, onClick = {
             val result = QuizScoring.evaluate(
-                "general-practice", questions,
+                quizInstitutionId, questions,
                 answers.map { QuizAnswer(it.key, it.value) }
             )
             submitted = true
