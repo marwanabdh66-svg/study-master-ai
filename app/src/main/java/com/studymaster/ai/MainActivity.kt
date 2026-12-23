@@ -753,20 +753,45 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 @Composable
 private fun ProfileChoiceField(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Column {
-        Text(label, color = Navy, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge
+        )
         Box {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)) {
-                Text(value.ifBlank { "اختر $label" }, modifier = Modifier.weight(1f))
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (expanded) MaterialTheme.colorScheme.primary else Color(0xFFD8E0EB)
+                )
+            ) {
+                Text(
+                    value.ifBlank { "اختر $label" },
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = "فتح الخيارات")
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = MaterialTheme.shapes.medium
+            ) {
                 options.forEach { option ->
-                    DropdownMenuItem(text = { Text(option) }, onClick = {
-                        onChange(option)
-                        expanded = false
-                    })
+                    DropdownMenuItem(
+                        text = { Text(option, style = MaterialTheme.typography.bodyMedium) },
+                        onClick = {
+                            onChange(option)
+                            expanded = false
+                        }
+                    )
                 }
             }
         }
