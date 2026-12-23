@@ -101,6 +101,14 @@ class YemenSchoolCurriculumCatalogTest {
             "https://moe-ye.net/37121",
             YemenSchoolCurriculumCatalog.adenReadiness2026_2027
         )
+        assertEquals(
+            "https://moe-ye.net/36921",
+            YemenSchoolCurriculumCatalog.adenSchoolCalendar2026_2027
+        )
+        assertEquals(
+            "https://media.aden-gov.net/news/2639",
+            YemenSchoolCurriculumCatalog.adenCurrentExamReadiness2026_2027
+        )
         assertTrue(YemenSchoolCurriculumCatalog.subjectsFor(
             SchoolSystem.ADEN, "الأول الأساسي"
         ).isEmpty())
