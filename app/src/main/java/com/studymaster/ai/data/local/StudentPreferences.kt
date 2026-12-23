@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
+import java.util.UUID
 
 private val Context.studentDataStore by preferencesDataStore(name = "student_preferences")
 
@@ -26,7 +27,8 @@ data class StudentStudyProfile(
     val level: String = "",
     val semester: String = "",
     val academicYear: String = "",
-    val companionExperience: Int = 0
+    val companionExperience: Int = 0,
+    val studentId: String = ""
 )
 
 class StudentPreferences(private val context: Context) {
@@ -46,6 +48,7 @@ class StudentPreferences(private val context: Context) {
         val level = stringPreferencesKey("level")
         val semester = stringPreferencesKey("semester")
         val academicYear = stringPreferencesKey("academic_year")
+        val studentId = stringPreferencesKey("student_id")
         val companionExperience = stringPreferencesKey("companion_experience")
         val lastCompanionRewardDay = stringPreferencesKey("last_companion_reward_day")
     }
@@ -66,7 +69,8 @@ class StudentPreferences(private val context: Context) {
             grade = p[Keys.grade].orEmpty(),
             level = p[Keys.level].orEmpty(),
             semester = p[Keys.semester].orEmpty(),
-            academicYear = p[Keys.academicYear].orEmpty()
+            academicYear = p[Keys.academicYear].orEmpty(),
+            studentId = p[Keys.studentId].orEmpty()
         )
         val scopeId = StudentExperiencePolicy.resolve(base).studentScopeId
         base.copy(
@@ -92,6 +96,7 @@ class StudentPreferences(private val context: Context) {
             p[Keys.level] = profile.level
             p[Keys.semester] = profile.semester
             p[Keys.academicYear] = profile.academicYear
+            p[Keys.studentId] = profile.studentId.ifBlank { UUID.randomUUID().toString() }
         }
     }
 
