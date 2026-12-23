@@ -1,6 +1,5 @@
 package com.studymaster.ai.data.local
 
-import com.studymaster.ai.data.catalog.InstitutionType
 import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 
