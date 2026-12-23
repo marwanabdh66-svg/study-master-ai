@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,6 +25,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import com.studymaster.ai.data.local.BookReadingProgressEntity
+import com.studymaster.ai.data.local.BookReadingProgressRepository
 
 data class InteractiveBookPage(
     val pageId: String,
@@ -180,4 +183,40 @@ fun InteractiveBookReader(
             ) { Text("+") }
         }
     }
+}
+
+
+/** Connects the reader to Room so page and zoom progress persist offline per student and book. */
+@Composable
+fun PersistedInteractiveBookReader(
+    studentScopeId: String,
+    bookId: String,
+    pages: List<InteractiveBookPage>,
+    repository: BookReadingProgressRepository,
+    models: Map<String, ThreeDMesh> = emptyMap(),
+    modifier: Modifier = Modifier
+) {
+    val progress by repository.observe(studentScopeId, bookId).collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+    InteractiveBookReader(
+        bookId = bookId,
+        pages = pages,
+        models = models,
+        modifier = modifier,
+        initialPageIndex = progress?.currentPageIndex ?: 0,
+        initialZoom = progress?.zoom ?: 1f,
+        onProgressChanged = { pageIndex, zoom ->
+            scope.launch {
+                repository.save(
+                    BookReadingProgressEntity(
+                        studentScopeId = studentScopeId.trim(),
+                        bookId = bookId.trim(),
+                        currentPageIndex = pageIndex,
+                        zoom = zoom,
+                        updatedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                    )
+                )
+            }
+        }
+    )
 }
