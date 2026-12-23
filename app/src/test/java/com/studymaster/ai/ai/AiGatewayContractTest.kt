@@ -36,6 +36,22 @@ class AiGatewayContractTest {
         }).isValid())
     }
 
+    @Test fun rejectsCrossInstitutionAndMalformedSourceUrls() {
+        assertFalse(request().copy(sourceContext = listOf(
+            AiSourceReference("مصدر جامعة أخرى", "https://example.org/book", "another-school")
+        )).isValid())
+        listOf(
+            "https:///missing-host",
+            "https://user:pass@example.org/book",
+            "https://example.org:9443/book",
+            "https://example.org/book#fragment"
+        ).forEach { url ->
+            assertFalse(request().copy(sourceContext = listOf(
+                AiSourceReference("مصدر", url, "school-sanaa")
+            )).isValid())
+        }
+    }
+
     @Test fun unavailableGatewayDoesNotPretendToAnswer() {
         kotlinx.coroutines.runBlocking {
             assertTrue(NotConfiguredAiGateway().execute(request()) is AiGatewayResult.Unavailable)
