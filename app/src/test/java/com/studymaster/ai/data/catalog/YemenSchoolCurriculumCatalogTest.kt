@@ -19,14 +19,24 @@ class YemenSchoolCurriculumCatalogTest {
     fun sanaaEditionIsTiedToItsOfficialBooksPortalAndYearAnnouncement() {
         val edition = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)
         assertNotNull(edition)
-        assertEquals("2025", edition?.academicYear)
-        assertEquals(YemenSchoolCurriculumCatalog.sanaaBooksPortal, edition?.sourceUrl)
+        assertEquals("1448/2026-2027", edition?.academicYear)
+        assertEquals(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448, edition?.sourceUrl)
         assertEquals(
             CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING,
             edition?.verification
         )
     }
 
+
+    @Test
+    fun sanaa2025BooksAreKeptAsAnOutdatedArchiveEdition() {
+        val archive = YemenSchoolCurriculumCatalog.editions.single {
+            it.id == "ye-school-curriculum-sanaa-2025"
+        }
+        assertEquals("2025", archive.academicYear)
+        assertEquals(YemenSchoolCurriculumCatalog.sanaaBooksPortal, archive.sourceUrl)
+        assertEquals(CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED, archive.verification)
+    }
 
     @Test
     fun sanaaCurrentYearOfficialSubjectPlansAreLinkedSeparately() {
@@ -107,7 +117,7 @@ class YemenSchoolCurriculumCatalogTest {
     fun studentResourcesCannotCrossSystemsOrGrades() {
         val sanaaKey = SchoolCurriculumKey(
             SchoolSystem.SANAA, "صنعاء", "الأول الأساسي", "الرياضيات",
-            "ye-school-curriculum-sanaa-2025", "2025"
+            "ye-school-curriculum-sanaa-1448", "1448/2026-2027"
         )
         val adenHistoricalKey = SchoolCurriculumKey(
             SchoolSystem.ADEN, "عدن", "الأول الأساسي", "الرياضيات",
@@ -176,7 +186,7 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals(CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED,
             YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)?.verification)
         assertTrue(YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.SANAA)?.sourceUrl ==
-            YemenSchoolCurriculumCatalog.sanaaBooksPortal)
+            YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448)
     }
 
     @Test
@@ -224,8 +234,8 @@ class YemenSchoolCurriculumCatalogTest {
             governorate = "صنعاء",
             grade = "الأول الأساسي",
             subject = "الرياضيات",
-            edition = "ye-school-curriculum-sanaa-2025",
-            academicYear = "2025"
+            edition = "ye-school-curriculum-sanaa-1448",
+            academicYear = "1448/2026-2027"
         )
         assertTrue(
             YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
