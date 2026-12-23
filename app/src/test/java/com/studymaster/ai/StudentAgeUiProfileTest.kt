@@ -63,6 +63,16 @@ class StudentAgeUiProfileTest {
     }
 
     @Test
+    fun arabicAndPersianNumeralsNormalizeForRegistration() {
+        assertEquals("18", normalizeStudentAgeInput("١٨"))
+        assertEquals("27", normalizeStudentAgeInput("۲۷"))
+        assertEquals("105", normalizeStudentAgeInput("١٠٥"))
+        assertEquals("18", normalizeStudentAgeInput(" ١٨ سنة "))
+        assertEquals("ADULT", StudentAgeUiProfileResolver.resolve("١٨").modeId)
+        assertEquals("CHILD", StudentAgeUiProfileResolver.resolve("٧").modeId)
+    }
+
+    @Test
     fun childControlsAreNeverSmallerThanOlderAgeControls() {
         val child = StudentAgeUiProfileResolver.resolve("7")
         val preteen = StudentAgeUiProfileResolver.resolve("11")
