@@ -114,6 +114,25 @@ object YemenSchoolCurriculumCatalog {
     fun subjectsFor(system: SchoolSystem, grade: String): List<String> =
         curriculumFor(system, grade)?.grade?.subjects.orEmpty()
 
+    /** Exact key gate for school resources; requires a known edition and never crosses systems. */
+    fun isCurriculumKeyAllowed(
+        system: SchoolSystem,
+        governorate: String,
+        grade: String,
+        key: SchoolCurriculumKey
+    ): Boolean {
+        val edition = editionFor(system) ?: return false
+        if (system == SchoolSystem.OTHER || edition.academicYear == "غير محدد") return false
+        return key.isValid() &&
+            key.schoolSystem == system &&
+            YemenEducationCatalog.normalizeArabic(key.governorate) ==
+                YemenEducationCatalog.normalizeArabic(governorate) &&
+            YemenEducationCatalog.normalizeArabic(key.grade) ==
+                YemenEducationCatalog.normalizeArabic(grade) &&
+            key.edition == edition.id &&
+            key.academicYear == edition.academicYear
+    }
+
     fun isResourceAllowed(
         system: SchoolSystem,
         grade: String,
