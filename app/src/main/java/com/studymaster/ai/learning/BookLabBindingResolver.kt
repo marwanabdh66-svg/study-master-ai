@@ -10,6 +10,7 @@ object BookLabBindingResolver {
         val title = item.displayName.lowercase()
         val experimentId = when (item.domain) {
             LabDomain.MATHEMATICS -> when {
+                title.containsAny("دالة", "رسم بياني", "graph", "function") -> "math-functions"
                 title.containsAny("فيثاغورس", "وتر", "pythagoras") -> "math-pythagoras"
                 title.containsAny("مثلث", "triangle") -> "math-triangle"
                 title.containsAny("مساحة", "مستطيل", "area", "rectangle") -> "math-area"
