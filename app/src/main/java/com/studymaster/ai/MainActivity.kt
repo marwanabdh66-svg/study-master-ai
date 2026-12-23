@@ -726,6 +726,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         )
         StudySectionTitle("المستوى الإحداثي التفاعلي")
         CoordinatePlaneLab(Modifier.fillMaxWidth())
+        StudySectionTitle("مختبر رسم الدوال")
+        FunctionGraphLab(Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الهندسة التفاعلية")
         StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
         StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
