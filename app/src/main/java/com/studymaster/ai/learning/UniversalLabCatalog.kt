@@ -7,7 +7,8 @@ enum class LabDomain {
 
 enum class LabCalculation {
     ADD, MULTIPLY, DIVIDE, DENSITY, OHMS_LAW, PERCENT, LEVERAGE_RATIO,
-    GENETIC_PROBABILITY, DEFENSIVE_RISK_SCORE
+    GENETIC_PROBABILITY, DEFENSIVE_RISK_SCORE, SPEED, FORCE, KINETIC_ENERGY,
+    TRIANGLE_AREA, PYTHAGOREAN_HYPOTENUSE, MOLARITY, RATE, PERCENT_CHANGE
 }
 
 data class LabParameter(
@@ -70,19 +71,42 @@ object UniversalLabEngine {
             }
             LabCalculation.PERCENT -> first * second / 100.0
             LabCalculation.LEVERAGE_RATIO -> {
-                require(second > 0.0) { "load must be positive" }
+                require(second > 0.0) { "load arm must be positive" }
                 first / second
             }
             LabCalculation.GENETIC_PROBABILITY -> first * second / 100.0
             LabCalculation.DEFENSIVE_RISK_SCORE -> (first * 0.6 + second * 0.4).coerceIn(0.0, 100.0)
+            LabCalculation.SPEED, LabCalculation.RATE -> {
+                require(second > 0.0) { "time or denominator must be positive" }
+                first / second
+            }
+            LabCalculation.FORCE -> first * second
+            LabCalculation.KINETIC_ENERGY -> 0.5 * first * second * second
+            LabCalculation.TRIANGLE_AREA -> first * second / 2.0
+            LabCalculation.PYTHAGOREAN_HYPOTENUSE -> kotlin.math.sqrt(first * first + second * second)
+            LabCalculation.MOLARITY -> {
+                require(second > 0.0) { "solution volume must be positive" }
+                first / second
+            }
+            LabCalculation.PERCENT_CHANGE -> {
+                require(first > 0.0) { "baseline must be positive" }
+                (second - first) / first * 100.0
+            }
         }
         require(value.isFinite()) { "result is not finite" }
         val unit = when (spec.calculation) {
             LabCalculation.OHMS_LAW -> "أمبير"
             LabCalculation.DENSITY -> "غ/سم³"
             LabCalculation.PERCENT, LabCalculation.GENETIC_PROBABILITY,
-            LabCalculation.DEFENSIVE_RISK_SCORE -> "%"
+            LabCalculation.DEFENSIVE_RISK_SCORE, LabCalculation.PERCENT_CHANGE -> "%"
             LabCalculation.LEVERAGE_RATIO -> "نسبة"
+            LabCalculation.SPEED -> "م/ث"
+            LabCalculation.FORCE -> "نيوتن"
+            LabCalculation.KINETIC_ENERGY -> "جول"
+            LabCalculation.TRIANGLE_AREA -> "وحدة²"
+            LabCalculation.PYTHAGOREAN_HYPOTENUSE -> "وحدة"
+            LabCalculation.MOLARITY -> "مول/لتر"
+            LabCalculation.RATE -> "وحدة/زمن"
             else -> "قيمة"
         }
         return LabResult(value, unit, "${spec.formula} = ${"%.3f".format(java.util.Locale.US, value)} $unit")
@@ -90,21 +114,27 @@ object UniversalLabEngine {
 }
 
 /**
- * Starter catalog of safe, adjustable experiments. Book objects should resolve to a
- * specific experiment asset over time; these are reusable domain templates, not a claim
- * that every textbook object already has a complete simulation.
+ * Starter catalog of safe, adjustable experiment templates. Each template is a reusable
+ * simulation primitive, not evidence that every textbook object has already been authored.
  */
 object UniversalLabCatalog {
     val experiments: List<LabExperimentSpec> = listOf(
         spec("math-area", LabDomain.MATHEMATICS, "مختبر المساحة", "اكتشف أثر تغيير الطول والعرض على مساحة الشكل.", "مستطيل", "الطول", 1f, 20f, 5f, "سم", "العرض", 1f, 20f, 3f, "سم", LabCalculation.MULTIPLY, "المساحة = الطول × العرض", "تجربة حسابية افتراضية."),
+        spec("math-triangle", LabDomain.MATHEMATICS, "مختبر مساحة المثلث", "غيّر القاعدة والارتفاع ولاحظ تغير المساحة.", "مثلث", "القاعدة", 1f, 30f, 8f, "سم", "الارتفاع", 1f, 30f, 5f, "سم", LabCalculation.TRIANGLE_AREA, "المساحة = القاعدة × الارتفاع ÷ 2", "رسم وقياس افتراضيان."),
+        spec("math-pythagoras", LabDomain.MATHEMATICS, "مختبر فيثاغورس", "غيّر ضلعي القائمة واستكشف طول الوتر.", "مثلث قائم", "الضلع الأول", 1f, 20f, 3f, "وحدة", "الضلع الثاني", 1f, 20f, 4f, "وحدة", LabCalculation.PYTHAGOREAN_HYPOTENUSE, "الوتر = √(الضلع الأول² + الضلع الثاني²)", "نموذج هندسي افتراضي."),
         spec("physics-ohm", LabDomain.PHYSICS, "مختبر قانون أوم", "غيّر الجهد والمقاومة ولاحظ تغير التيار.", "دائرة كهربائية افتراضية", "الجهد", 1f, 24f, 12f, "فولت", "المقاومة", 1f, 100f, 6f, "أوم", LabCalculation.OHMS_LAW, "التيار = الجهد ÷ المقاومة", "محاكاة منخفضة الجهد داخل التطبيق؛ لا توصل أجهزة حقيقية."),
+        spec("physics-speed", LabDomain.PHYSICS, "مختبر السرعة", "غيّر المسافة والزمن ولاحظ أثرهما على السرعة.", "حركة جسم افتراضي", "المسافة", 1f, 500f, 100f, "متر", "الزمن", 1f, 120f, 10f, "ثانية", LabCalculation.SPEED, "السرعة = المسافة ÷ الزمن", "محاكاة حركة افتراضية."),
+        spec("physics-force", LabDomain.PHYSICS, "مختبر القوة", "استكشف أثر الكتلة والتسارع على القوة.", "عربة افتراضية", "الكتلة", 0.5f, 100f, 5f, "كغ", "التسارع", 0.1f, 20f, 2f, "م/ث²", LabCalculation.FORCE, "القوة = الكتلة × التسارع", "محاكاة ميكانيكية؛ لا تختبر أحمالاً حقيقية."),
+        spec("physics-energy", LabDomain.PHYSICS, "مختبر الطاقة الحركية", "لاحظ كيف تتغير الطاقة مع الكتلة والسرعة.", "جسم متحرك افتراضي", "الكتلة", 0.5f, 100f, 2f, "كغ", "السرعة", 0.1f, 30f, 4f, "م/ث", LabCalculation.KINETIC_ENERGY, "الطاقة = ½ × الكتلة × السرعة²", "محاكاة حسابية افتراضية."),
         spec("chemistry-density", LabDomain.CHEMISTRY, "مختبر الكثافة", "قارن الكتلة والحجم وتأثيرهما على الكثافة.", "عينة افتراضية", "الكتلة", 1f, 500f, 18f, "غ", "الحجم", 1f, 250f, 6f, "سم³", LabCalculation.DENSITY, "الكثافة = الكتلة ÷ الحجم", "محاكاة حسابية؛ لا تخلط مواد حقيقية."),
+        spec("chemistry-molarity", LabDomain.CHEMISTRY, "مختبر التركيز المولاري", "غيّر كمية المادة وحجم المحلول الافتراضي.", "محلول افتراضي", "كمية المادة", 0.1f, 5f, 1f, "مول", "حجم المحلول", 0.1f, 10f, 2f, "لتر", LabCalculation.MOLARITY, "التركيز المولاري = عدد المولات ÷ حجم المحلول", "محاكاة تعليمية؛ لا تحضّر محاليل فعلية اعتماداً عليها."),
         spec("biology-genetics", LabDomain.BIOLOGY, "مختبر الوراثة", "استكشف النسب الاحتمالية المبسطة للصفات.", "نموذج وراثي افتراضي", "احتمال الأليل الأول", 0f, 100f, 50f, "%", "احتمال الأليل الثاني", 0f, 100f, 50f, "%", LabCalculation.GENETIC_PROBABILITY, "نموذج احتمالي مبسط = النسبة الأولى × الثانية ÷ 100", "نموذج تعليمي مبسط لا يتنبأ بصفات شخص حقيقي."),
-        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر المؤشرات الحيوية", "تدرّب على قراءة مؤشرات افتراضية ومقارنة النسب.", "حالة تدريب افتراضية", "المؤشر الأول", 0f, 100f, 72f, "وحدة", "المؤشر الثاني", 0f, 100f, 88f, "وحدة", LabCalculation.PERCENT, "مقارنة نسبية = المؤشر الأول × المؤشر الثاني ÷ 100", "بيانات اصطناعية للتعلم فقط؛ ليست تشخيصاً أو توصية علاجية."),
+        spec("biology-growth", LabDomain.BIOLOGY, "مختبر تغير الجماعة الحيوية", "قارن حجم جماعة افتراضية قبل التغير وبعده.", "جماعة حيوية افتراضية", "الحجم الأول", 1f, 10000f, 100f, "فرد", "الحجم الثاني", 1f, 10000f, 125f, "فرد", LabCalculation.PERCENT_CHANGE, "نسبة التغير = (القيمة الجديدة − القديمة) ÷ القديمة × 100", "بيانات افتراضية وليست توقعاً بيولوجياً حقيقياً."),
+        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر المؤشرات الحيوية", "تدرّب على حساب معدل افتراضي من بيانات اصطناعية.", "حالة تدريب افتراضية", "حجم سائل افتراضي", 10f, 1000f, 120f, "مل", "الزمن", 1f, 60f, 10f, "دقيقة", LabCalculation.RATE, "المعدل = الحجم ÷ الزمن", "بيانات اصطناعية للتعلم فقط؛ ليست جرعة أو تشخيصاً أو توصية علاجية."),
         spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
+        spec("engineering-gears", LabDomain.ENGINEERING, "مختبر التروس", "قارن عدد أسنان ترسين لفهم نسبة النقل.", "مجموعة تروس افتراضية", "أسنان الترس القائد", 4f, 120f, 20f, "سن", "أسنان الترس التابع", 4f, 120f, 40f, "سن", LabCalculation.DIVIDE, "نسبة السرعة = أسنان القائد ÷ أسنان التابع", "نموذج افتراضي؛ لا توصل آلات حقيقية."),
         spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
-        spec("earth-rainfall", LabDomain.EARTH_SCIENCE, "مختبر علوم الأرض", "قارن كميات افتراضية لفهم التغيرات البيئية.", "محطة رصد افتراضية", "كمية الهطول", 0f, 500f, 80f, "ملم", "مساحة القياس", 1f, 100f, 10f, "م²", LabCalculation.DIVIDE, "معدل الهطول النسبي = الكمية ÷ مساحة القياس", "بيانات محاكاة وليست قياسات طقس حية.")
-,
+        spec("earth-rainfall", LabDomain.EARTH_SCIENCE, "مختبر معدل الهطول", "قارن كمية الهطول الافتراضية بالمدة الزمنية.", "محطة رصد افتراضية", "كمية الهطول", 0f, 500f, 80f, "ملم", "المدة", 1f, 120f, 10f, "ساعة", LabCalculation.RATE, "معدل الهطول = كمية الهطول ÷ المدة", "بيانات محاكاة وليست قياسات طقس حية."),
         spec("general-scientific-method", LabDomain.GENERAL_SCIENCE, "مختبر المنهج العلمي", "غيّر متغيرين افتراضيين ولاحظ أثرهما على النتيجة قبل صياغة الفرضية.", "تجربة علمية افتراضية", "المتغير الأول", 0f, 100f, 40f, "وحدة", "معامل التأثير", 0f, 100f, 50f, "%", LabCalculation.PERCENT, "الأثر النسبي = المتغير الأول × معامل التأثير ÷ 100", "بيانات محاكاة تعليمية.")
     )
 
@@ -113,22 +143,20 @@ object UniversalLabCatalog {
     fun resolveDomain(subjectOrTopic: String): LabDomain {
         val value = subjectOrTopic.lowercase()
         return when {
-            listOf("رياض", "math", "هندسة تحليلية").any { keyword -> value.contains(keyword) } -> LabDomain.MATHEMATICS
-            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any { keyword -> value.contains(keyword) } -> LabDomain.PHYSICS
-            listOf("كيمياء", "chem", "تفاعل", "ذرة").any { keyword -> value.contains(keyword) } -> LabDomain.CHEMISTRY
-            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any { keyword -> value.contains(keyword) } -> LabDomain.BIOLOGY
-            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any { keyword -> value.contains(keyword) } -> LabDomain.MEDICINE
-            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
-            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any { keyword -> value.contains(keyword) } -> LabDomain.CYBERSECURITY
-            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any { keyword -> value.contains(keyword) } -> LabDomain.EARTH_SCIENCE
+            listOf("رياض", "math", "هندسة تحليلية").any(value::contains) -> LabDomain.MATHEMATICS
+            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any(value::contains) -> LabDomain.PHYSICS
+            listOf("كيمياء", "chem", "تفاعل", "ذرة").any(value::contains) -> LabDomain.CHEMISTRY
+            listOf("أحياء", "احياء", "biology", "وراث", "خلية").any(value::contains) -> LabDomain.BIOLOGY
+            listOf("طب", "medicine", "تشريح", "جسم", "صحة").any(value::contains) -> LabDomain.MEDICINE
+            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any(value::contains) -> LabDomain.ENGINEERING
+            listOf("أمن", "امن", "cyber", "سيبر", "شبكة").any(value::contains) -> LabDomain.CYBERSECURITY
+            listOf("أرض", "ارض", "جيولوج", "بيئة", "جغراف").any(value::contains) -> LabDomain.EARTH_SCIENCE
             else -> LabDomain.GENERAL_SCIENCE
         }
     }
 
-    fun forTopic(subjectOrTopic: String): List<LabExperimentSpec> {
-        val domain = resolveDomain(subjectOrTopic)
-        return forDomain(domain).ifEmpty { experiments.filter { it.domain == LabDomain.PHYSICS || it.domain == LabDomain.MATHEMATICS } }
-    }
+    fun forTopic(subjectOrTopic: String): List<LabExperimentSpec> =
+        forDomain(resolveDomain(subjectOrTopic))
 
     private fun spec(
         id: String, domain: LabDomain, title: String, goal: String, objectName: String,
