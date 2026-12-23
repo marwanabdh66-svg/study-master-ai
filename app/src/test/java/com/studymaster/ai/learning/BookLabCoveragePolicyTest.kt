@@ -1,0 +1,84 @@
+package com.studymaster.ai.learning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BookLabCoveragePolicyTest {
+    private fun objectItem(id: String = "book-object-1", domain: LabDomain = LabDomain.PHYSICS) =
+        BookLearningObject(
+            objectId = id,
+            bookId = "physics-grade-9",
+            pageId = "page-12",
+            domain = domain,
+            displayName = "عنصر تعليمي",
+            sourceReference = "https://example.edu/book/page-12"
+        )
+
+    @Test
+    fun everyBookObjectMustHaveAnExplicitInteractiveLabBinding() {
+        val item = objectItem()
+        val missing = BookLabCoveragePolicy.audit(listOf(item), emptyList(), UniversalLabCatalog.experiments)
+        assertEquals(BookLabCoverageState.MISSING_BINDING, missing.single().state)
+        assertFalse(BookLabCoveragePolicy.isPublishable(missing.single()))
+    }
+
+    @Test
+    fun validMatchingLabBindingIsPublishable() {
+        val item = objectItem()
+        val binding = BookLabBinding(
+            item.objectId,
+            "physics-ohm",
+            setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.OBSERVE_SIMULATION),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        val result = BookLabCoveragePolicy.audit(listOf(item), listOf(binding), UniversalLabCatalog.experiments).single()
+        assertEquals(BookLabCoverageState.READY, result.state)
+        assertTrue(BookLabCoveragePolicy.isPublishable(result))
+    }
+
+    @Test
+    fun rejectsDuplicateOrCrossDomainBindings() {
+        val item = objectItem()
+        val binding = BookLabBinding(
+            item.objectId, "math-area", setOf(BookLabInteractionMode.ADJUST_PARAMETERS),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        val results = BookLabCoveragePolicy.audit(listOf(item), listOf(binding, binding), UniversalLabCatalog.experiments)
+        assertEquals(BookLabCoverageState.DUPLICATE_BINDING, results.single().state)
+        val mismatch = BookLabCoveragePolicy.audit(listOf(item), listOf(binding), UniversalLabCatalog.experiments)
+        assertEquals(BookLabCoverageState.DOMAIN_MISMATCH, mismatch.single().state)
+    }
+
+    @Test
+    fun medicineAndCybersecurityRequireDedicatedSafeEnvironments() {
+        val medicine = objectItem("anatomy-heart", LabDomain.MEDICINE)
+        val medicineBinding = BookLabBinding(
+            medicine.objectId, "medicine-vitals", setOf(BookLabInteractionMode.ANNOTATE_PARTS),
+            BookLabSafetyClass.LOW_RISK_SIMULATION
+        )
+        assertEquals(
+            BookLabCoverageState.SAFETY_REVIEW_REQUIRED,
+            BookLabCoveragePolicy.audit(listOf(medicine), listOf(medicineBinding), UniversalLabCatalog.experiments).single().state
+        )
+        val cyber = objectItem("network-firewall", LabDomain.CYBERSECURITY)
+        val cyberBinding = BookLabBinding(
+            cyber.objectId, "cyber-risk", setOf(BookLabInteractionMode.DEFENSIVE_SANDBOX),
+            BookLabSafetyClass.DEFENSIVE_SANDBOX
+        )
+        assertEquals(
+            BookLabCoverageState.READY,
+            BookLabCoveragePolicy.audit(listOf(cyber), listOf(cyberBinding), UniversalLabCatalog.experiments).single().state
+        )
+    }
+
+    @Test
+    fun rejectsUnsafeOrUnverifiableBookObjectReferences() {
+        val invalid = objectItem().copy(sourceReference = "http://example.edu/book")
+        assertEquals(
+            BookLabCoverageState.INVALID_OBJECT,
+            BookLabCoveragePolicy.audit(listOf(invalid), emptyList(), UniversalLabCatalog.experiments).single().state
+        )
+    }
+}
