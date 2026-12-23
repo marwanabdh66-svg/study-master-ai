@@ -447,8 +447,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             track = it
             validationMessage = ""
             if (it != "مدرسي") { region = ""; system = ""; school = ""; grade = "" }
-            if (it == "مدرسي") { institutionId = ""; institution = ""; college = ""; department = ""; program = ""; level = ""; semester = ""; year = "" }
+            if (it == "مدرسي" || it == "جامعي" || it == "معهد") { institutionId = ""; institution = "" }
+            if (it == "مدرسي") { college = ""; department = ""; program = ""; level = ""; semester = ""; year = "" }
             if (it != "جامعي") { college = ""; department = "" }
+            if (it != "معهد") { program = ""; level = ""; semester = ""; year = "" }
         }
         if (isSchool) {
             ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
