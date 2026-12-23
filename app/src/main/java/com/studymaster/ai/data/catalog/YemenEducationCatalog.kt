@@ -57,6 +57,7 @@ object YemenEducationCatalog {
         "الرابع الأساسي", "الخامس الأساسي", "السادس الأساسي",
         "السابع الأساسي", "الثامن الأساسي", "التاسع الأساسي"
     )
+    val primaryGrades = basicAndPreparatoryGrades.take(6)
     val schoolGrades = basicAndPreparatoryGrades + secondaryGrades
 
     // Candidate directory compiled from the 2026 uniRank Yemen A-Z listing.
