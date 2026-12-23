@@ -24,7 +24,7 @@ object QuestionBankSelector {
         }
         return questions.asSequence()
             .filter { it.academicScope == scope }
-            .filter { it.institutionId == scope.institutionId }
+            .filter { it.institutionId == scope.institutionId && it.subjectId == scope.subjectId }
             .filter { difficulty == null || it.difficulty == difficulty }
             .take(limit)
             .toList()
