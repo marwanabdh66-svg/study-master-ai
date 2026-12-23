@@ -25,6 +25,7 @@ class BookLabBindingResolverTest {
         assertEquals("engineering-gears", BookLabBindingResolver.resolve(item("التروس", LabDomain.ENGINEERING))?.experimentId)
         assertEquals("engineering-motor", BookLabBindingResolver.resolve(item("المحرك", LabDomain.ENGINEERING))?.experimentId)
         assertEquals("engineering-bridge", BookLabBindingResolver.resolve(item("الجسر", LabDomain.ENGINEERING))?.experimentId)
+        assertEquals("computer-algorithm", BookLabBindingResolver.resolve(item("خوارزمية الفرز", LabDomain.COMPUTER_SCIENCE))?.experimentId)
         assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
     }
 
