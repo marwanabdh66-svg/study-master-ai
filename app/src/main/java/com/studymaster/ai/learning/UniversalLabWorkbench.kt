@@ -22,11 +22,15 @@ import java.util.Locale
 @Composable
 fun UniversalLabWorkbench(
     subjectOrTopic: String? = null,
+    experimentId: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val experiments = remember(subjectOrTopic) {
-        if (subjectOrTopic.isNullOrBlank()) UniversalLabCatalog.experiments
-        else UniversalLabCatalog.forTopic(subjectOrTopic)
+    val experiments = remember(subjectOrTopic, experimentId) {
+        when {
+            !experimentId.isNullOrBlank() -> UniversalLabCatalog.experiments.filter { it.id == experimentId }
+            subjectOrTopic.isNullOrBlank() -> UniversalLabCatalog.experiments
+            else -> UniversalLabCatalog.forTopic(subjectOrTopic)
+        }
     }
     if (experiments.isEmpty()) {
         Text("لا تتوفر تجربة موثقة لهذا الموضوع بعد.", modifier = modifier)
