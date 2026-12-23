@@ -24,21 +24,29 @@ data class CircuitLabState(
     val wiresConnected: Boolean = true,
     val switchClosed: Boolean = false,
     val voltage: Double = 6.0,
-    val resistance: Double = 3.0
+    val resistance: Double = 3.0,
+    val disconnectedWireIds: Set<Int> = emptySet()
 ) {
     fun isValid(): Boolean =
         voltage.isFinite() && voltage in 0.0..24.0 &&
-            resistance.isFinite() && resistance in 1.0..100.0
+            resistance.isFinite() && resistance in 1.0..100.0 && disconnectedWireIds.all { it in 1..3 }
 
     fun currentAmps(): Double {
         require(isValid()) { "invalid circuit values" }
-        return if (wiresConnected && switchClosed) voltage / resistance else 0.0
+        return if (wiresConnected && disconnectedWireIds.isEmpty() && switchClosed) voltage / resistance else 0.0
     }
 
     fun bulbIsLit(): Boolean = currentAmps() > 0.0
 
     fun toggleSwitch(): CircuitLabState = copy(switchClosed = !switchClosed)
     fun toggleWireConnection(): CircuitLabState = copy(wiresConnected = !wiresConnected)
+    fun isWireConnected(wireId: Int): Boolean = wireId in 1..3 && wiresConnected && wireId !in disconnectedWireIds
+    fun toggleWire(wireId: Int): CircuitLabState {
+        require(wireId in 1..3) { "unknown wire" }
+        val next = disconnectedWireIds.toMutableSet()
+        if (!next.add(wireId)) next.remove(wireId)
+        return copy(disconnectedWireIds = next)
+    }
     fun changeResistance(delta: Double): CircuitLabState {
         require(delta.isFinite()) { "invalid resistance adjustment" }
         return copy(resistance = (resistance + delta).coerceIn(1.0, 100.0))
@@ -57,15 +65,19 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
             val right = size.width * 0.82f
             val top = size.height * 0.22f
             val bottom = size.height * 0.78f
-            val wireColor = if (state.wiresConnected) Color(0xFF58C8D8) else Color(0xFF8B91A0)
-            drawLine(wireColor, Offset(left, top), Offset(size.width * 0.43f, top), 5f)
-            drawLine(wireColor, Offset(size.width * 0.57f, top), Offset(right, top), 5f)
-            drawLine(wireColor, Offset(left, bottom), Offset(right, bottom), 5f)
-            if (state.wiresConnected) {
-                drawLine(wireColor, Offset(left, top), Offset(left, bottom), 5f)
+            val connectedColor = Color(0xFF58C8D8)
+            val disconnectedColor = Color(0xFF8B91A0)
+            val topWire = if (state.isWireConnected(1)) connectedColor else disconnectedColor
+            val sideWire = if (state.isWireConnected(2)) connectedColor else disconnectedColor
+            val bottomWire = if (state.isWireConnected(3)) connectedColor else disconnectedColor
+            drawLine(topWire, Offset(left, top), Offset(size.width * 0.43f, top), 5f)
+            drawLine(topWire, Offset(size.width * 0.57f, top), Offset(right, top), 5f)
+            drawLine(bottomWire, Offset(left, bottom), Offset(right, bottom), 5f)
+            if (state.isWireConnected(2)) {
+                drawLine(sideWire, Offset(left, top), Offset(left, bottom), 5f)
             } else {
-                drawLine(wireColor, Offset(left, top), Offset(left, size.height * 0.44f), 5f)
-                drawLine(wireColor, Offset(left, size.height * 0.56f), Offset(left, bottom), 5f)
+                drawLine(sideWire, Offset(left, top), Offset(left, size.height * 0.44f), 5f)
+                drawLine(sideWire, Offset(left, size.height * 0.56f), Offset(left, bottom), 5f)
             }
             drawLine(wireColor, Offset(right, top), Offset(right * 0.92f, top + 22f), 5f)
             drawLine(wireColor, Offset(right * 0.92f, top + 22f), Offset(right, top + 44f), 5f)
@@ -82,6 +94,7 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
             }
         }
         Text(if (lit) "المصباح مضيء — الدائرة مكتملة" else "المصباح مطفأ — افحص المفتاح والأسلاك")
+        Text("الأسلاك 1 و2 و3: ${(1..3).count(state::isWireConnected)} متصلة من 3")
         Text("التيار: %.2f أمبير   |   الجهد: %.1f فولت   |   المقاومة: %.1f أوم".format(
             state.currentAmps(), state.voltage, state.resistance
         ))
@@ -91,6 +104,13 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
             }
             Button(onClick = { state = state.toggleWireConnection() }) {
                 Text(if (state.wiresConnected) "فصل سلك" else "توصيل السلك")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            (1..3).forEach { wireId ->
+                Button(onClick = { state = state.toggleWire(wireId) }) {
+                    Text(if (state.isWireConnected(wireId)) "فصل $wireId" else "وصل $wireId")
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
