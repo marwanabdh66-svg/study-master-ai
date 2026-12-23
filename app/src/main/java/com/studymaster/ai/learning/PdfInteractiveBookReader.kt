@@ -118,7 +118,7 @@ fun PdfInteractiveBookReader(
             runCatching {
                 val page = pdf.openPage(pageIndex)
                 try {
-                    val scale = (960f / page.width).coerceAtMost(2f)
+                    val scale = minOf(960f / page.width, 1_400f / page.height, 2f).coerceAtLeast(0.1f)
                     val width = (page.width * scale).toInt().coerceAtLeast(1)
                     val height = (page.height * scale).toInt().coerceAtLeast(1)
                     Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { target ->
