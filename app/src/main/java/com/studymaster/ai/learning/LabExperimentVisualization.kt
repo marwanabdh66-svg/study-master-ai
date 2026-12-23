@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, ALGORITHM_FLOW, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -32,6 +32,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId == "engineering-motor" -> LabVisualKind.MOTOR
     experimentId == "engineering-bridge" -> LabVisualKind.STRUCTURE_BRIDGE
     experimentId.startsWith("engineering-") -> LabVisualKind.MECHANICAL_SYSTEM
+    experimentId.startsWith("computer-") -> LabVisualKind.ALGORITHM_FLOW
     experimentId.startsWith("cyber-") -> LabVisualKind.DEFENSIVE_NETWORK
     experimentId.startsWith("earth-") -> LabVisualKind.EARTH_WEATHER
     else -> LabVisualKind.GENERAL_EXPERIMENT
@@ -212,6 +213,20 @@ fun LabExperimentVisualization(
                 val loadWidth = 18f + secondRatio * 30f
                 drawRect(gold, Offset(cx - loadWidth / 2f, h * (0.2f + firstRatio * 0.08f)), Size(loadWidth, deckY - h * (0.2f + firstRatio * 0.08f)))
                 drawLine(violet, Offset(leftSupport, h * 0.9f), Offset(rightSupport, h * 0.9f), 2f)
+            }
+            LabVisualKind.ALGORITHM_FLOW -> {
+                val barCount = 7
+                for (index in 0 until barCount) {
+                    val normalized = ((index + 1).toFloat() / barCount)
+                    val barHeight = h * (0.18f + normalized * (0.48f + firstRatio * 0.2f))
+                    val x = w * (0.16f + index * 0.1f)
+                    drawRect(
+                        if (index.toFloat() / barCount < secondRatio) teal else violet,
+                        Offset(x, h * 0.86f - barHeight),
+                        Size(w * 0.065f, barHeight)
+                    )
+                }
+                drawLine(gold, Offset(w * 0.12f, h * 0.88f), Offset(w * 0.9f, h * 0.88f), 3f)
             }
             LabVisualKind.DEFENSIVE_NETWORK -> {
                 val nodes = listOf(
