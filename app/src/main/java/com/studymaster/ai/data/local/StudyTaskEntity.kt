@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -20,5 +21,6 @@ data class StudyTaskEntity(
     val dueAtEpochMillis: Long? = null,
     val isCompleted: Boolean = false,
     val updatedAtEpochMillis: Long,
+    @ColumnInfo(defaultValue = "''")
     val studentScopeId: String = ""
 )
