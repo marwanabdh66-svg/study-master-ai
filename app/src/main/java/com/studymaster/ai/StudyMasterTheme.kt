@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 
 private val StudyNavy = Color(0xFF101B35)
 private val StudyTeal = Color(0xFF087F79)
-private val StudyGold = Color(0xFFE8C477)
+private val StudyGold = Color(0xFF805A16)
 private val StudyCanvas = Color(0xFFF4F6FB)
 private val StudySurface = Color(0xFFFFFFFF)
 private val StudyInk = Color(0xFF26344D)
@@ -29,7 +29,7 @@ private val StudyColorScheme = lightColorScheme(
     primaryContainer = Color(0xFFDDF5F2),
     onPrimaryContainer = Color(0xFF075B58),
     secondary = StudyGold,
-    onSecondary = StudyNavy,
+    onSecondary = Color.White,
     secondaryContainer = Color(0xFFFFF2D7),
     onSecondaryContainer = Color(0xFF6D4D12),
     tertiary = StudyPurple,
