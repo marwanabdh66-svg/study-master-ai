@@ -25,10 +25,14 @@ fun BookObjectLabExperience(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(item.displayName, style = MaterialTheme.typography.titleMedium)
         if (coverage != null && BookLabCoveragePolicy.isPublishable(coverage)) {
-            UniversalLabWorkbench(
-                experimentId = resolvedBinding!!.experimentId,
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (item.domain == LabDomain.CYBERSECURITY) {
+                CyberDefenseSandbox(modifier = Modifier.fillMaxWidth())
+            } else {
+                UniversalLabWorkbench(
+                    experimentId = resolvedBinding!!.experimentId,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         } else {
             Text(
                 "التجربة التفاعلية لهذا العنصر قيد الإعداد أو تحتاج مراجعة قبل النشر.",
