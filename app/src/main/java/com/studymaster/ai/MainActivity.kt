@@ -1007,6 +1007,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
             }
             if (selectedSchoolSystem == SchoolSystem.ADEN) {
+                Text(
+                    "يوجد فهرس كتب مستقل يعرض بعض كتب عدن لعام 2026، لكنه ليس موقعاً رسمياً للوزارة؛ استخدمه للاستكشاف فقط ولا يُعد إثباتاً لاعتماد الكتاب أو ملاءمته لمدرستك.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenIndependentBookIndex)
+                }) {
+                    Text("استعراض فهرس عدن المستقل 2026 (غير رسمي)")
+                }
                 TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenReadiness2026_2027)
                 }) {
