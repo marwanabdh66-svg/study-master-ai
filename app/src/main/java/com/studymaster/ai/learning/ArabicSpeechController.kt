@@ -14,11 +14,13 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
     @Volatile private var arabicAvailable = false
 
     override fun onInit(status: Int) {
-        if (status != TextToSpeech.SUCCESS) {
+        val activeEngine = engine
+        if (status != TextToSpeech.SUCCESS || activeEngine == null) {
+            arabicAvailable = false
             ready = false
             return
         }
-        val languageResult = engine?.setLanguage(Locale("ar"))
+        val languageResult = activeEngine.setLanguage(Locale("ar"))
         arabicAvailable = languageResult != TextToSpeech.LANG_MISSING_DATA &&
             languageResult != TextToSpeech.LANG_NOT_SUPPORTED
         ready = arabicAvailable
@@ -38,8 +40,10 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
 
     fun shutdown() {
         ready = false
-        engine?.stop()
-        engine?.shutdown()
+        arabicAvailable = false
+        val activeEngine = engine
         engine = null
+        activeEngine?.stop()
+        activeEngine?.shutdown()
     }
 }
