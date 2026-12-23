@@ -449,7 +449,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         record.courseName.contains(query, ignoreCase = true) ||
             record.courseCode.contains(query, ignoreCase = true)
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
