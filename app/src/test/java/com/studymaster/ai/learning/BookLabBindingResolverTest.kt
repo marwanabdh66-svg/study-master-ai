@@ -29,6 +29,7 @@ class BookLabBindingResolverTest {
         assertEquals("engineering-bridge", BookLabBindingResolver.resolve(item("الجسر", LabDomain.ENGINEERING))?.experimentId)
         assertEquals("computer-algorithm", BookLabBindingResolver.resolve(item("خوارزمية الفرز", LabDomain.COMPUTER_SCIENCE))?.experimentId)
         assertEquals("astronomy-orbit", BookLabBindingResolver.resolve(item("مدار الكوكب", LabDomain.ASTRONOMY))?.experimentId)
+        assertEquals("geography-map-scale", BookLabBindingResolver.resolve(item("مقياس رسم الخريطة", LabDomain.GEOGRAPHY))?.experimentId)
         assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
     }
 
