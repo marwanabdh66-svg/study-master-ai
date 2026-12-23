@@ -32,7 +32,8 @@ data class StudentStudyProfile(
     val academicYear: String = "",
     val companionExperience: Int = 0,
     val studentId: String = "",
-    val profileUpdatedAtEpochMillis: Long = 0L
+    val profileUpdatedAtEpochMillis: Long = 0L,
+    val companionGender: String = "female"
 )
 
 class StudentPreferences(private val context: Context) {
@@ -54,6 +55,7 @@ class StudentPreferences(private val context: Context) {
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
         val profileUpdatedAt = longPreferencesKey("profile_updated_at")
+        val companionGender = stringPreferencesKey("companion_gender")
         val savedProfileIds = stringPreferencesKey("saved_profile_ids")
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
@@ -169,7 +171,8 @@ class StudentPreferences(private val context: Context) {
             semester = p[Keys.semester].orEmpty(),
             academicYear = p[Keys.academicYear].orEmpty(),
             studentId = p[Keys.studentId].orEmpty(),
-            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L
+            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L,
+            companionGender = p[Keys.companionGender]?.takeIf { it in setOf("female", "male") } ?: "female"
         )
         return base.copy(
             companionExperience = if (base.studentId.isBlank()) 0
@@ -194,6 +197,7 @@ class StudentPreferences(private val context: Context) {
         p[Keys.semester] = profile.semester
         p[Keys.academicYear] = profile.academicYear
         p[Keys.profileUpdatedAt] = profile.profileUpdatedAtEpochMillis
+        p[Keys.companionGender] = profile.companionGender.takeIf { it in setOf("female", "male") } ?: "female"
         p[Keys.studentId] = profile.studentId
     }
 
@@ -216,6 +220,7 @@ class StudentPreferences(private val context: Context) {
         put("semester", profile.semester)
         put("academic_year", profile.academicYear)
         put("profile_updated_at", profile.profileUpdatedAtEpochMillis.toString())
+        put("companion_gender", profile.companionGender)
         put("student_id", id)
     }
 
@@ -232,7 +237,8 @@ class StudentPreferences(private val context: Context) {
             academicYear = get("academic_year"),
             companionExperience = p[scopedKey("companion_experience", id)]?.toIntOrNull() ?: 0,
             studentId = id,
-            profileUpdatedAtEpochMillis = get("profile_updated_at").toLongOrNull() ?: 0L
+            profileUpdatedAtEpochMillis = get("profile_updated_at").toLongOrNull() ?: 0L,
+            companionGender = get("companion_gender").takeIf { it == "female" || it == "male" } ?: "female"
         )
     }
 
