@@ -43,7 +43,7 @@ class StudyLibraryRepositoryTest {
         override suspend fun setDownloadId(recordId: Long, institutionId: String, studentScopeId: String, downloadId: Long): Int {
             val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
             if (index < 0) return 0
-            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(downloadId = downloadId, downloadStudentScopeId = studentScopeId) }
+            savedRecords = savedRecords.toMutableList().also { it[index] = it[index].copy(downloadId = downloadId, downloadStudentScopeId = studentScopeId, isDownloaded = false) }
             return 1
         }
 
