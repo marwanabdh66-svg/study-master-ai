@@ -270,7 +270,66 @@ object YemenEducationCatalog {
     }
 
     fun institutionOptions(type: InstitutionType): List<InstitutionOption> =
-        institutionsOf(type).sortedBy { it.nameAr }
+        institutionsOf(type).sortedBy { normalizeArabic(it.nameAr) }
+
+    /** Returns directory candidates for one governorate without implying current accreditation. */
+    fun institutionsInRegion(
+        region: String,
+        type: InstitutionType? = null
+    ): List<InstitutionOption> {
+        val normalizedRegion = normalizeArabic(region)
+        if (normalizedRegion.isBlank()) return emptyList()
+        return institutions.filter { institution ->
+            normalizeArabic(institution.regionAr) == normalizedRegion &&
+                (type == null || institution.type == type)
+        }.sortedBy { normalizeArabic(it.nameAr) }
+    }
+
+    /** Searches only the local Yemen directory and never invents a matching institution. */
+    fun searchInstitutions(
+        query: String,
+        type: InstitutionType? = null,
+        region: String? = null
+    ): List<InstitutionOption> {
+        val normalizedQuery = normalizeArabic(query)
+        if (normalizedQuery.isBlank()) return emptyList()
+        val normalizedRegion = region?.let(::normalizeArabic)
+        return institutions.filter { institution ->
+            val matchesQuery = normalizeArabic(institution.nameAr).contains(normalizedQuery) ||
+                normalizeArabic(institution.id).contains(normalizedQuery)
+            val matchesType = type == null || institution.type == type
+            val matchesRegion = normalizedRegion.isNullOrBlank() ||
+                normalizeArabic(institution.regionAr) == normalizedRegion
+            matchesQuery && matchesType && matchesRegion
+        }.sortedBy { normalizeArabic(it.nameAr) }
+    }
+
+    fun isKnownGovernorate(region: String): Boolean =
+        governorates.any { normalizeArabic(it) == normalizeArabic(region) }
+
+    /**
+     * Structural checks for the bundled directory. These checks do not verify
+     * accreditation, operation status, or the completeness of any institution.
+     */
+    fun catalogIntegrityIssues(): List<String> = buildList {
+        if (governorates.size != governorates.distinct().size) add("duplicate-governorate")
+        if (institutions.map { it.id }.size != institutions.map { it.id }.distinct().size) {
+            add("duplicate-institution-id")
+        }
+        if (institutions.any { it.id.isBlank() || it.nameAr.isBlank() }) add("blank-institution-identity")
+        if (institutions.any { !isKnownGovernorate(it.regionAr) }) add("unknown-institution-region")
+        if (institutions.any { !it.sourceUrl.startsWith("https://") }) add("insecure-institution-source")
+        if (institutions.filter { it.type == InstitutionType.INSTITUTE }.any {
+                it.verificationStatus != "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION"
+            }) add("institute-verification-status-mismatch")
+    }
+
+    /** Arabic search normalization: diacritics, tatweel, alef variants and spacing. */
+    fun normalizeArabic(value: String): String = value.trim().lowercase()
+        .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+        .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+        .replace('ى', 'ي').replace('ة', 'ه')
+        .replace(Regex("\\s+"), " ")
 
     fun higherEducationOptions(): List<InstitutionOption> =
         institutions.filter { it.type == InstitutionType.UNIVERSITY || it.type == InstitutionType.COLLEGE }
