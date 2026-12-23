@@ -130,6 +130,14 @@ fun InteractiveBookReader(
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
         }
+        if (page.learningObjects.isNotEmpty()) {
+            val coverage = BookPageLabCoverage.summarize(page)
+            Text(
+                "مختبرات عناصر الصفحة: ${coverage.readyCount} من ${coverage.totalCount} جاهزة" +
+                    if (coverage.pendingCount > 0) " — ${coverage.pendingCount} قيد الإعداد" else "",
+                color = if (coverage.isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            )
+        }
         page.learningObjects.forEach { learningObject ->
             BookObjectLabExperience(
                 item = learningObject,
