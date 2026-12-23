@@ -6,7 +6,10 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "quiz_attempts",
-    indices = [Index(value = ["institutionId", "subjectId", "submittedAtEpochMillis"])]
+    indices = [
+        Index(value = ["studentScopeId", "subjectId", "submittedAtEpochMillis"]),
+        Index(value = ["institutionId", "subjectId", "submittedAtEpochMillis"])
+    ]
 )
 data class QuizAttemptEntity(
     @PrimaryKey val attemptId: String,
@@ -18,5 +21,6 @@ data class QuizAttemptEntity(
     val incorrectAnswers: Int,
     val unansweredQuestions: Int,
     val percentage: Int,
-    val submittedAtEpochMillis: Long
+    val submittedAtEpochMillis: Long,
+    val studentScopeId: String = ""
 )
