@@ -810,6 +810,15 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             Text(record.courseName + " • " + record.courseCode, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                             Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
                                 .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                            Text(listOf(record.sourcePublisher, record.edition, record.usageRights)
+                                .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                            if (record.sourceUrl?.startsWith("https://", ignoreCase = true) == true) {
+                                TextButton(onClick = { uriHandler.openUri(record.sourceUrl) }) {
+                                    Text("فتح المصدر الأصلي")
+                                }
+                            }
                             val canDownload = record.usageRights in setOf("PUBLIC_DOMAIN", "OPEN_LICENSE", "PERMISSION_GRANTED") &&
                                 record.sourceUrl?.startsWith("https://", ignoreCase = true) == true
                             Button(
