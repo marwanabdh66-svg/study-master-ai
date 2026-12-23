@@ -121,7 +121,7 @@ data class StudentExperiencePolicy(
                     ) && profile.grade in YemenEducationCatalog.schoolGrades
                 StudentEducationKind.UNIVERSITY -> profile.studentId.isNotBlank() && profile.studentName.isNotBlank() &&
                     profile.studentAge.isNotBlank() &&
-                    YemenEducationCatalog.institutionById(profile.institutionId)?.type in setOf(InstitutionType.UNIVERSITY, InstitutionType.COLLEGE) &&
+                    YemenEducationCatalog.isHigherEducationInstitution(profile.institutionId) &&
                     profile.college.isNotBlank() && profile.department.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank() &&
                     profile.semester.isNotBlank()
