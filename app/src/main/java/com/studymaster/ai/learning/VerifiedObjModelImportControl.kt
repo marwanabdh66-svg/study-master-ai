@@ -56,12 +56,17 @@ fun VerifiedObjModelImportControl(
         }
     }
 
+    Text(asset.title)
+    asset.attribution?.takeIf { it.isNotBlank() }?.let { Text("نسبة الأصل: $it") }
     Button(
         modifier = modifier,
         enabled = ThreeDAssetPolicy.canPreviewLocally(asset),
         onClick = { picker.launch(arrayOf("*/*")) }
     ) {
         Text("استيراد مجسم OBJ موثق")
+    }
+    if (!ThreeDAssetPolicy.canPreviewLocally(asset)) {
+        Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وملف OBJ.")
     }
     if (status.isNotBlank()) Text(status)
 }
