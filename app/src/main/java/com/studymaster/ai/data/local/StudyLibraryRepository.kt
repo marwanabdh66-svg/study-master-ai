@@ -172,7 +172,7 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
             "download provenance and usage rights are not approved"
         }
-        val changed = dao.setDownloadId(record.id, record.institutionId, downloadId)
+        val changed = dao.setDownloadId(record.id, record.institutionId, policy.studentScopeId, downloadId)
         require(changed == 1) { "resource download record could not be saved" }
     }
 
@@ -180,7 +180,7 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         require(policy.isConfigured && policy.allows(record)) {
             "resource is outside the active student scope"
         }
-        val changed = dao.setDownloaded(record.id, record.institutionId, downloaded)
+        val changed = dao.setDownloaded(record.id, record.institutionId, policy.studentScopeId, downloaded)
         require(changed == 1) { "resource download state could not be saved" }
     }
 
