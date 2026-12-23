@@ -16,6 +16,8 @@ class BookLabBindingResolverTest {
 
     @Test
     fun resolvesRecognizedObjectsToDomainMatchingExperiments() {
+        assertEquals("math-functions", BookLabBindingResolver.resolve(item("الدوال البيانية", LabDomain.MATHEMATICS))?.experimentId)
+        assertEquals("math-area", BookLabBindingResolver.resolve(item("مساحة المستطيل", LabDomain.MATHEMATICS))?.experimentId)
         assertEquals("physics-ohm", BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))?.experimentId)
         assertEquals("chemistry-molarity", BookLabBindingResolver.resolve(item("التركيز المولاري", LabDomain.CHEMISTRY))?.experimentId)
         assertEquals("chemistry-reaction", BookLabBindingResolver.resolve(item("التفاعلات الكيميائية", LabDomain.CHEMISTRY))?.experimentId)
@@ -31,7 +33,6 @@ class BookLabBindingResolverTest {
 
     @Test
     fun leavesAmbiguousObjectsPendingInsteadOfInventingAnUnrelatedLab() {
-
         assertNull(BookLabBindingResolver.resolve(item("التشفير", LabDomain.CYBERSECURITY)))
     }
 
