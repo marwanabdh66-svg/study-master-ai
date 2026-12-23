@@ -1025,7 +1025,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
             val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
                 selectedSchoolSystem, grade
-            )?.grade?.announcementUrl
+            )?.grade?.archiveUrl
             if (sanaaGradeBooksUrl != null) {
                 TextButton(onClick = { curriculumUriHandler.openUri(sanaaGradeBooksUrl) }) {
                     Text("فتح إعلان كتب 2025 (أرشيف)")
