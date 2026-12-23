@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,9 +24,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 
@@ -77,6 +82,18 @@ fun PdfInteractiveBookReader(
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
+    val flipAngle = remember(documentUri) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    fun turnPage(forward: Boolean) {
+        scope.launch {
+            if (flipAngle.isRunning) return@launch
+            flipAngle.animateTo(if (forward) 90f else -90f, tween(150))
+            pageIndex = if (forward) (pageIndex + 1).coerceAtMost(pageCount - 1)
+                else (pageIndex - 1).coerceAtLeast(0)
+            flipAngle.snapTo(if (forward) -90f else 90f)
+            flipAngle.animateTo(0f, tween(170))
+        }
+    }
 
     LaunchedEffect(studentScopeId, bookId, pageCount) {
         if (pageCount > 0 && !isRestored) {
@@ -142,6 +159,8 @@ fun PdfInteractiveBookReader(
                         contentDescription = "صفحة من الكتاب",
                         modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
                             .graphicsLayer {
+                                rotationY = flipAngle.value
+                                cameraDistance = 24f * density
                                 scaleX = zoom
                                 scaleY = zoom
                             },
@@ -159,8 +178,8 @@ fun PdfInteractiveBookReader(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text("السابق") }
-            Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text("التالي") }
+            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }) { Text("السابق") }
+            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }) { Text("التالي") }
             Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
             Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
         }
