@@ -76,24 +76,32 @@ class YemenSchoolCurriculumCatalogTest {
 
     @Test
     fun studentResourcesCannotCrossSystemsOrGrades() {
+        val sanaaKey = SchoolCurriculumKey(
+            SchoolSystem.SANAA, "صنعاء", "الأول الأساسي", "الرياضيات",
+            "ye-school-curriculum-sanaa-2025", "2025"
+        )
+        val adenHistoricalKey = SchoolCurriculumKey(
+            SchoolSystem.ADEN, "عدن", "الأول الأساسي", "الرياضيات",
+            "ye-school-curriculum-aden-2023-2024", "2023-2024"
+        )
         assertTrue(
             YemenSchoolCurriculumCatalog.isResourceAllowed(
-                SchoolSystem.SANAA, "الأول الأساسي", SchoolSystem.SANAA, "الأول الأساسي"
+                SchoolSystem.SANAA, "صنعاء", "الأول الأساسي", sanaaKey
             )
         )
         assertFalse(
             YemenSchoolCurriculumCatalog.isResourceAllowed(
-                SchoolSystem.SANAA, "الأول الأساسي", SchoolSystem.ADEN, "الأول الأساسي"
+                SchoolSystem.ADEN, "صنعاء", "الأول الأساسي", sanaaKey
             )
         )
         assertFalse(
             YemenSchoolCurriculumCatalog.isResourceAllowed(
-                SchoolSystem.SANAA, "الأول الأساسي", SchoolSystem.SANAA, "الثاني الأساسي"
+                SchoolSystem.SANAA, "صنعاء", "الثاني الأساسي", sanaaKey
             )
         )
         assertFalse(
             YemenSchoolCurriculumCatalog.isResourceAllowed(
-                SchoolSystem.ADEN, "الأول الأساسي", SchoolSystem.ADEN, "الأول الأساسي"
+                SchoolSystem.ADEN, "عدن", "الأول الأساسي", adenHistoricalKey
             )
         )
     }
