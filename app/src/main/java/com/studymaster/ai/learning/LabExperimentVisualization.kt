@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, ALGORITHM_FLOW, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, MOTOR, STRUCTURE_BRIDGE, ALGORITHM_FLOW, ORBITAL_SYSTEM, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -33,6 +33,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId == "engineering-bridge" -> LabVisualKind.STRUCTURE_BRIDGE
     experimentId.startsWith("engineering-") -> LabVisualKind.MECHANICAL_SYSTEM
     experimentId.startsWith("computer-") -> LabVisualKind.ALGORITHM_FLOW
+    experimentId.startsWith("astronomy-") -> LabVisualKind.ORBITAL_SYSTEM
     experimentId.startsWith("cyber-") -> LabVisualKind.DEFENSIVE_NETWORK
     experimentId.startsWith("earth-") -> LabVisualKind.EARTH_WEATHER
     else -> LabVisualKind.GENERAL_EXPERIMENT
@@ -213,6 +214,19 @@ fun LabExperimentVisualization(
                 val loadWidth = 18f + secondRatio * 30f
                 drawRect(gold, Offset(cx - loadWidth / 2f, h * (0.2f + firstRatio * 0.08f)), Size(loadWidth, deckY - h * (0.2f + firstRatio * 0.08f)))
                 drawLine(violet, Offset(leftSupport, h * 0.9f), Offset(rightSupport, h * 0.9f), 2f)
+            }
+            LabVisualKind.ORBITAL_SYSTEM -> {
+                drawCircle(gold, 18f + secondRatio * 8f, Offset(cx, cy))
+                drawOval(
+                    color = pale.copy(alpha = 0.75f),
+                    topLeft = Offset(cx - w * 0.34f, cy - h * (0.18f + firstRatio * 0.05f)),
+                    size = Size(w * 0.68f, h * (0.36f + firstRatio * 0.1f)),
+                    style = Stroke(2.5f)
+                )
+                val angle = firstRatio * Math.PI * 2.0
+                val orbitX = cx + kotlin.math.cos(angle).toFloat() * w * 0.34f
+                val orbitY = cy + kotlin.math.sin(angle).toFloat() * h * (0.18f + firstRatio * 0.05f)
+                drawCircle(teal, 10f + secondRatio * 5f, Offset(orbitX, orbitY))
             }
             LabVisualKind.ALGORITHM_FLOW -> {
                 val barCount = 7
