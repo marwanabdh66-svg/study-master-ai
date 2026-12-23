@@ -77,7 +77,7 @@ fun CompanionAvatar(
         infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
 
     Canvas(modifier.size(size).offset(y = bob.dp).graphicsLayer { scaleX = breathe; scaleY = breathe }.semantics {
-        val creature = if (gender == CompanionGender.MALE) "تنين السماء الخيالي" else "ثعلبة القمر الخيالية"
+        val creature = if (gender == CompanionGender.MALE) "ساحر النجوم الخيالي" else "ساحرة القمر الخيالية"
         contentDescription = "$creature، الرفيق ${gender.labelAr}، ${stage.titleAr}"
     }) {
         val w = this.size.width
