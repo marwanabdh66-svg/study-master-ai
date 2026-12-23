@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 private object HomeworkExpressionParser {
-    private val expression = Regex("([0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)\\s*([+\\-×*/÷])\\s*([0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)")
+    private val expression = Regex("([+\\-]?[0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)\\s*([+\\-×*/÷])\\s*([+\\-]?[0-9٠-٩]+(?:[٫.][0-9٠-٩]+)?)")
     fun solve(text: String): String {
         val match = expression.find(text) ?: throw IllegalArgumentException("لم أجد عملية حسابية بسيطة. راجع النص المكتوب أو أدخل العددين والعملية.")
         val left = match.groupValues[1]
@@ -183,8 +183,8 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                         OutlinedButton(onClick = { scienceType = key }) { Text(label) }
                     }
                 }
-                OutlinedTextField(scienceA, { scienceA = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الكتلة" else if (scienceType == "speed") "المسافة" else if (scienceType == "force") "الكتلة" else "القوة") })
-                OutlinedTextField(scienceB, { scienceB = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الحجم" else if (scienceType == "speed") "الزمن" else if (scienceType == "force") "التسارع" else "الإزاحة") })
+                OutlinedTextField(scienceA, { scienceA = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الكتلة بالكيلوجرام" else if (scienceType == "speed") "المسافة بالمتر" else if (scienceType == "force") "الكتلة بالكيلوجرام" else "القوة بالنيوتن") })
+                OutlinedTextField(scienceB, { scienceB = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (scienceType == "density") "الحجم بالمتر المكعب" else if (scienceType == "speed") "الزمن بالثانية" else if (scienceType == "force") "التسارع بالمتر/ثانية²" else "الإزاحة بالمتر") })
                 Button(onClick = {
                     scienceAnswer = runCatching {
                         val answer = OfflineScienceAssistant.calculate(scienceType, scienceA.toDouble(), scienceB.toDouble())
