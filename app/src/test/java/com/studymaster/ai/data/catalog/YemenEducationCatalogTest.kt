@@ -117,6 +117,15 @@ class YemenEducationCatalogTest {
         val adenUniversities = YemenEducationCatalog.institutionsInRegion("عدن", InstitutionType.UNIVERSITY)
         assertTrue(adenUniversities.any { it.id == "ye-univ-aden" })
         assertTrue(adenUniversities.all { it.type == InstitutionType.UNIVERSITY })
+        assertEquals(
+            "مدرجة في دليل وزارة التعليم العالي؛ الإدراج لا يثبت الاعتماد البرامجي أو استمرار تشغيل كل برنامج.",
+            YemenEducationCatalog.institutionVerificationMessageAr("ye-univ-seiyun")
+        )
+        assertEquals(
+            YemenEducationCatalog.ministryPublicUniversitiesSource,
+            YemenEducationCatalog.institutionSourceFor("ye-univ-seiyun")
+        )
+        assertTrue(YemenEducationCatalog.institutionVerificationMessageAr("unknown-id") == null)
         assertTrue(YemenEducationCatalog.institutionsInRegion("منطقة غير موجودة").isEmpty())
         assertTrue(
             YemenEducationCatalog.searchInstitutions("جامعة", InstitutionType.UNIVERSITY, "عدن")
