@@ -33,10 +33,45 @@ class StudentAgeUiProfileTest {
     }
 
     @Test
-    fun invalidAgeUsesSafeGeneralLayout() {
-        val profile = StudentAgeUiProfileResolver.resolve("unknown")
-        assertEquals("GENERAL", profile.modeId)
-        assertEquals(48f, profile.minimumControlHeightDp)
-        assertEquals(1f, profile.bodyTextScale)
+    fun everyAgeBoundaryResolvesToExpectedMode() {
+        val expected = mapOf(
+            "3" to "GENERAL",
+            "4" to "CHILD",
+            "9" to "CHILD",
+            "10" to "PRETEEN",
+            "12" to "PRETEEN",
+            "13" to "TEEN",
+            "17" to "TEEN",
+            "18" to "ADULT",
+            "100" to "ADULT",
+            "101" to "GENERAL"
+        )
+        expected.forEach { (age, mode) ->
+            assertEquals("Unexpected mode for age $age", mode, StudentAgeUiProfileResolver.resolve(age).modeId)
+        }
+    }
+
+    @Test
+    fun invalidAndNonNumericAgesUseSafeGeneralLayout() {
+        listOf("", "unknown", "-1", "3.5").forEach { value ->
+            val profile = StudentAgeUiProfileResolver.resolve(value)
+            assertEquals("GENERAL", profile.modeId)
+            assertEquals(48f, profile.minimumControlHeightDp)
+            assertEquals(1f, profile.bodyTextScale)
+            assertEquals(1f, profile.headingTextScale)
+        }
+    }
+
+    @Test
+    fun childControlsAreNeverSmallerThanOlderAgeControls() {
+        val child = StudentAgeUiProfileResolver.resolve("7")
+        val preteen = StudentAgeUiProfileResolver.resolve("11")
+        val teen = StudentAgeUiProfileResolver.resolve("15")
+        val adult = StudentAgeUiProfileResolver.resolve("25")
+        assertTrue(child.minimumControlHeightDp >= preteen.minimumControlHeightDp)
+        assertTrue(preteen.minimumControlHeightDp >= teen.minimumControlHeightDp)
+        assertTrue(teen.minimumControlHeightDp >= adult.minimumControlHeightDp)
+        assertTrue(child.pagePaddingDp >= adult.pagePaddingDp)
+        assertTrue(child.sectionSpacingDp >= adult.sectionSpacingDp)
     }
 }
