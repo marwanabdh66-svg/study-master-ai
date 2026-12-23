@@ -75,4 +75,55 @@ class YemenEducationCatalogTest {
         assertTrue(institutes.isNotEmpty())
         assertTrue(institutes.all { it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" })
     }
+    @Test
+    fun directorySearchNormalizesArabicAndReturnsOnlyRealCatalogEntries() {
+        val results = YemenEducationCatalog.searchInstitutions("جامِعة صنعاء")
+        assertEquals(listOf("ye-univ-sanaa"), results.map { it.id })
+        assertTrue(YemenEducationCatalog.searchInstitutions("لا توجد جامعة").isEmpty())
+        assertTrue(YemenEducationCatalog.searchInstitutions("   ").isEmpty())
+    }
+
+    @Test
+    fun directoryFiltersByGovernorateAndInstitutionType() {
+        val adenUniversities = YemenEducationCatalog.institutionsInRegion("عدن", InstitutionType.UNIVERSITY)
+        assertTrue(adenUniversities.any { it.id == "ye-univ-aden" })
+        assertTrue(adenUniversities.all { it.type == InstitutionType.UNIVERSITY })
+        assertTrue(YemenEducationCatalog.institutionsInRegion("منطقة غير موجودة").isEmpty())
+        assertTrue(
+            YemenEducationCatalog.searchInstitutions("جامعة", InstitutionType.UNIVERSITY, "عدن")
+                .all { it.regionAr == "عدن" && it.type == InstitutionType.UNIVERSITY }
+        )
+    }
+
+    @Test
+    fun catalogIntegrityChecksPassForBundledDirectory() {
+        assertTrue(YemenEducationCatalog.catalogIntegrityIssues().isEmpty())
+        assertTrue(YemenEducationCatalog.isKnownGovernorate("أَمَانَة العَاصِمَة"))
+        assertFalse(YemenEducationCatalog.isKnownGovernorate("مدينة غير يمنية"))
+    }
+
+    @Test
+    fun canonicalInstitutionLookupAcceptsArabicDiacritics() {
+        assertEquals("ye-univ-sanaa", YemenEducationCatalog.canonicalInstitutionId("جَامِعَة صَنْعَاء"))
+        assertEquals("ye-univ-aden", YemenEducationCatalog.canonicalInstitutionId("جامعة عَدَن"))
+    }
+
+    @Test
+    fun schoolIdentityIsScopedToSchoolRegionAndEducationSystem() {
+        val first = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مدرسة النور")
+        val sameAfterNormalization = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مَدْرَسَة النور")
+        val otherSchool = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, "مدرسة الأمل")
+        val otherSystem = YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.ADEN, "مدرسة النور")
+        assertEquals(first, sameAfterNormalization)
+        assertTrue(first != otherSchool)
+        assertTrue(first != otherSystem)
+    }
+
+    @Test
+    fun schoolIdentityRejectsInvalidRegionSystemAndName() {
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("غير معروفة", SchoolSystem.SANAA, "مدرسة") }.isFailure)
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.OTHER, "مدرسة") }.isFailure)
+        assertTrue(runCatching { YemenEducationCatalog.schoolInstitutionId("صنعاء", SchoolSystem.SANAA, " ") }.isFailure)
+    }
+
 }
