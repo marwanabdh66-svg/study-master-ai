@@ -71,6 +71,35 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun secondaryBookReferencesAreFilteredBySystemAndGrade() {
+        val firstSecondary = YemenSchoolCurriculumCatalog.bookReferencesFor(
+            SchoolSystem.SANAA, "الأول الثانوي"
+        )
+        assertTrue(firstSecondary.isNotEmpty())
+        assertTrue(firstSecondary.all {
+            it.system == SchoolSystem.SANAA &&
+                it.grade == "الأول الثانوي" &&
+                it.academicYear == "2025"
+        })
+        assertTrue(firstSecondary.any { it.subject == "الرياضيات" })
+        assertTrue(YemenSchoolCurriculumCatalog.bookReferencesFor(
+            SchoolSystem.ADEN, "الأول الثانوي"
+        ).isEmpty())
+        assertTrue(YemenSchoolCurriculumCatalog.bookReferencesFor(
+            SchoolSystem.SANAA, "الرابع الأساسي"
+        ).isEmpty())
+    }
+
+    @Test
+    fun externalBookLinksDoNotImplyPlatformRedistributionRights() {
+        assertTrue(YemenSchoolCurriculumCatalog.bookReferences.isNotEmpty())
+        assertTrue(YemenSchoolCurriculumCatalog.bookReferences.all {
+            it.usageRights == ContentUsageRights.UNKNOWN &&
+                it.sourceUrl.startsWith("https://")
+        })
+    }
+
+    @Test
     fun curriculumResourceKeyMustMatchSystemRegionGradeAndEdition() {
         val valid = SchoolCurriculumKey(
             schoolSystem = SchoolSystem.SANAA,
