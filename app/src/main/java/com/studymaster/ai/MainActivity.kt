@@ -1148,6 +1148,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Text("فتح خبر الاستعداد للعام الدراسي 2026–2027 (ليس فهرس مناهج)")
                 }
                 TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenBookPrintingAnnouncement2026)
+                }) {
+                    Text("فتح خبر مناقصة طباعة الكتب 2026 (لا يحدد مواد الصفوف)")
+                }
+                TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenSchoolCalendar2026_2027)
                 }) {
                     Text("فتح التقويم المدرسي لعدن 2026–2027 (مرجع زمني فقط)")
