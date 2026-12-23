@@ -30,6 +30,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
+import com.studymaster.ai.data.catalog.InstitutionType
+import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.local.StudentPreferences
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyLibraryRepository
@@ -441,40 +443,42 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (it != "جامعي") { college = ""; department = "" }
         }
         if (isSchool) {
-            ProfileChoiceField("المحافظة أو المنطقة", region, listOf(
-                "أمانة العاصمة", "صنعاء", "عدن", "تعز", "إب", "الحديدة", "ذمار", "حضرموت",
-                "مأرب", "لحج", "أبين", "شبوة", "البيضاء", "عمران", "صعدة", "حجة",
-                "المحويت", "ريمة", "الجوف", "المهرة", "سقطرى", "الضالع"
-            )) { region = it }
+            ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
             ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
             ProfileField("اسم المدرسة", school) { school = it }
-            ProfileChoiceField("الصف الدراسي", grade, listOf(
-                "الأول الأساسي", "الثاني الأساسي", "الثالث الأساسي", "الرابع الأساسي",
-                "الخامس الأساسي", "السادس الأساسي", "الأول الإعدادي", "الثاني الإعدادي",
-                "الثالث الإعدادي", "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"
-            )) { grade = it }
+            ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
             Text("سيتم عزل مكتبتك حسب النظام والصف المحددين.", color = Muted, fontSize = 12.sp)
         }
-        if (isUniversity || isInstitute) {
-            ProfileField(if (isUniversity) "اسم الجامعة" else "اسم المعهد", institution) {
-                institution = it
-                YemenEducationCatalog.canonicalInstitutionId(it)?.let { canonicalId -> institutionId = canonicalId }
+        if (isUniversity) {
+            val universityOptions = YemenEducationCatalog.institutionOptions(InstitutionType.UNIVERSITY)
+            ProfileChoiceField("الجامعة", institution, universityOptions.map { it.nameAr }) { selected ->
+                institution = selected
+                institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
             }
-            ProfileField("معرف المؤسسة الثابت", institutionId) { institutionId = it }
-            if (isUniversity) {
-                ProfileField("الكلية", college) { college = it }
-                ProfileField("القسم", department) { department = it }
-            }
-            ProfileField(if (isUniversity) "التخصص" else "البرنامج التدريبي", program) { program = it }
-            ProfileField("المستوى الدراسي", level) { level = it }
-            ProfileField("الفصل الدراسي", semester) { semester = it }
+            Text("دليل المؤسسات الحالي أولي ويشمل المؤسسات التي أضيفت بمعرفات ثابتة فقط؛ لا نعرضه كقائمة اعتماد رسمية مكتملة.", color = Muted, fontSize = 11.sp)
+            ProfileField("الكلية", college) { college = it }
+            ProfileField("القسم", department) { department = it }
+            ProfileField("التخصص", program) { program = it }
+            ProfileChoiceField("المستوى الدراسي", level, (1..8).map { "المستوى $it" }) { level = it }
+            ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
+            ProfileField("السنة الأكاديمية", year) { year = it }
+        }
+        if (isInstitute) {
+            ProfileField("اسم المعهد", institution) { institution = it }
+            institutionId = if (institution.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(institution)
+            Text("معرف المعهد هنا مؤقت لتخصيص بياناتك فقط، وليس دليلاً على ترخيص المعهد أو اعتماده.", color = Muted, fontSize = 11.sp)
+            ProfileField("البرنامج التدريبي", program) { program = it }
+            ProfileChoiceField("المستوى الدراسي", level, (1..6).map { "المستوى $it" }) { level = it }
+            ProfileChoiceField("الفصل الدراسي", semester, listOf("الفصل الأول", "الفصل الثاني", "الفصل الصيفي")) { semester = it }
             ProfileField("السنة الأكاديمية", year) { year = it }
         }
         if (validationMessage.isNotBlank()) Text(validationMessage, color = Color(0xFFB3261E), fontSize = 12.sp)
         Button(onClick = {
             val schoolScopeId = if (isSchool && region.isNotBlank() && system.isNotBlank()) {
-                "ye-school-" + region.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-") +
-                    "-" + system.trim().lowercase().replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
+                YemenEducationCatalog.schoolScopeId(
+                    region,
+                    if (system == "صنعاء") SchoolSystem.SANAA else SchoolSystem.ADEN
+                )
             } else institutionId.trim()
             val candidate = StudentStudyProfile(
                 name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
@@ -495,7 +499,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 "جامعي" -> when {
                     name.isBlank() -> "أدخل اسم الطالب."
                     institution.isBlank() || institutionId.isBlank() -> "أدخل اسم الجامعة ومعرفها الثابت."
+                    YemenEducationCatalog.institutionById(institutionId)?.type != InstitutionType.UNIVERSITY -> "اختر جامعة من الدليل المتاح."
                     college.isBlank() -> "أدخل الكلية."
+                    department.isBlank() -> "أدخل القسم."
                     program.isBlank() -> "أدخل التخصص."
                     level.isBlank() -> "أدخل المستوى."
                     semester.isBlank() -> "أدخل الفصل الدراسي."
@@ -503,7 +509,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
                 "معهد" -> when {
                     name.isBlank() -> "أدخل اسم الطالب."
-                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم المعهد ومعرفه الثابت."
+                    institution.isBlank() || institutionId.isBlank() -> "أدخل اسم المعهد."
                     program.isBlank() -> "أدخل البرنامج التدريبي."
                     level.isBlank() -> "أدخل المستوى."
                     else -> ""
