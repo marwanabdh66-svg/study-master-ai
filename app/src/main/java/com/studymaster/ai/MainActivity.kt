@@ -231,11 +231,11 @@ private fun StudyMasterApp(
             if (!experiencePolicy.isConfigured) {
                 ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             } else when (selectedDestination) {
-                0 -> HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                    else HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    else HomeScreen(preferences, profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             }
         }
@@ -245,6 +245,7 @@ private fun StudyMasterApp(
 
 @Composable
 private fun HomeScreen(
+    preferences: StudentPreferences,
     profile: StudentStudyProfile,
     policy: StudentExperiencePolicy,
     taskRepository: StudyTaskRepository,
