@@ -2,7 +2,7 @@ package com.studymaster.ai.learning
 
 /**
  * Small, dependency-free Wavefront OBJ mesh importer for licensed educational assets.
- * Supports vertex records and polygon faces (triangulated into unique wireframe edges).
+ * Supports vertex records and polygon faces (represented by unique polygon-boundary wireframe edges).
  * Materials, textures, animation, and binary GLB/glTF buffers are intentionally unsupported.
  */
 object ObjMeshImporter {
