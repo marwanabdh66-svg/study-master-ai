@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 enum class LabVisualKind {
     GEOMETRY, ELECTRIC_CIRCUIT, MOTION, FORCE_VECTOR, ENERGY, MOLECULES,
-    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, DEFENSIVE_NETWORK, EARTH_WEATHER,
+    DNA, CELL_MEMBRANE, VITAL_MONITOR, MECHANICAL_SYSTEM, STRUCTURE_BRIDGE, DEFENSIVE_NETWORK, EARTH_WEATHER,
     GENERAL_EXPERIMENT
 }
 
@@ -29,6 +29,7 @@ fun labVisualKind(experimentId: String): LabVisualKind = when {
     experimentId == "biology-cell" -> LabVisualKind.CELL_MEMBRANE
     experimentId.startsWith("biology-") -> LabVisualKind.DNA
     experimentId.startsWith("medicine-") -> LabVisualKind.VITAL_MONITOR
+    experimentId == "engineering-bridge" -> LabVisualKind.STRUCTURE_BRIDGE
     experimentId.startsWith("engineering-") -> LabVisualKind.MECHANICAL_SYSTEM
     experimentId.startsWith("cyber-") -> LabVisualKind.DEFENSIVE_NETWORK
     experimentId.startsWith("earth-") -> LabVisualKind.EARTH_WEATHER
@@ -175,6 +176,29 @@ fun LabExperimentVisualization(
                 drawPath(triangle, gold)
                 drawCircle(teal, 24f + secondRatio * 8f, Offset(w * 0.28f, h * 0.38f), style = Stroke(5f))
                 drawCircle(violet, 18f + firstRatio * 8f, Offset(w * 0.68f, h * 0.38f), style = Stroke(5f))
+            }
+            LabVisualKind.STRUCTURE_BRIDGE -> {
+                val deckY = h * 0.62f
+                val leftSupport = w * 0.2f
+                val rightSupport = w * 0.8f
+                drawLine(pale, Offset(leftSupport, deckY), Offset(rightSupport, deckY), 7f)
+                val leftPier = Path().apply {
+                    moveTo(leftSupport, deckY)
+                    lineTo(leftSupport - 20f, h * 0.9f)
+                    lineTo(leftSupport + 20f, h * 0.9f)
+                    close()
+                }
+                val rightPier = Path().apply {
+                    moveTo(rightSupport, deckY)
+                    lineTo(rightSupport - 20f, h * 0.9f)
+                    lineTo(rightSupport + 20f, h * 0.9f)
+                    close()
+                }
+                drawPath(leftPier, teal)
+                drawPath(rightPier, teal)
+                val loadWidth = 18f + secondRatio * 30f
+                drawRect(gold, Offset(cx - loadWidth / 2f, h * (0.2f + firstRatio * 0.08f)), Size(loadWidth, deckY - h * (0.2f + firstRatio * 0.08f)))
+                drawLine(violet, Offset(leftSupport, h * 0.9f), Offset(rightSupport, h * 0.9f), 2f)
             }
             LabVisualKind.DEFENSIVE_NETWORK -> {
                 val nodes = listOf(
