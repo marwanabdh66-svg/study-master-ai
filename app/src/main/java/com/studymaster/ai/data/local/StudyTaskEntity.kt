@@ -7,8 +7,8 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "study_tasks",
     indices = [
-        Index(value = ["dueAtEpochMillis"]),
-        Index(value = ["isCompleted"])
+        Index(value = ["studentScopeId", "dueAtEpochMillis"]),
+        Index(value = ["studentScopeId", "isCompleted"])
     ]
 )
 data class StudyTaskEntity(
@@ -19,5 +19,6 @@ data class StudyTaskEntity(
     val priority: Int,
     val dueAtEpochMillis: Long? = null,
     val isCompleted: Boolean = false,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val studentScopeId: String = ""
 )
