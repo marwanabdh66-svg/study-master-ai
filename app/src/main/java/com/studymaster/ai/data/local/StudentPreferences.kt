@@ -153,6 +153,29 @@ class StudentPreferences(private val context: Context) {
         return awarded
     }
 
+    /** Awards task-completion experience once per task and student, even after repeated taps. */
+    suspend fun claimTaskCompanionExperience(
+        taskId: String,
+        studentId: String,
+        points: Int = 5
+    ): Boolean {
+        require(taskId.isNotBlank()) { "taskId is required" }
+        require(studentId.isNotBlank()) { "studentId is required" }
+        require(points > 0) { "points must be positive" }
+        val experienceKey = scopedKey("companion_experience", studentId)
+        val claimedKey = scopedKey("companion_task_reward_" + scopeToken(taskId), studentId)
+        var awarded = false
+        context.studentDataStore.edit { p ->
+            if (p[claimedKey] != "claimed") {
+                val current = p[experienceKey]?.toIntOrNull() ?: 0
+                p[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
+                p[claimedKey] = "claimed"
+                awarded = true
+            }
+        }
+        return awarded
+    }
+
     private fun readActiveProfile(p: Preferences): StudentStudyProfile {
         val base = StudentStudyProfile(
             studentName = p[Keys.studentName].orEmpty(),
