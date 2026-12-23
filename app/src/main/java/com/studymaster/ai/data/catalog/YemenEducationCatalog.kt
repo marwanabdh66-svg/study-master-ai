@@ -85,4 +85,13 @@ object YemenEducationCatalog {
 
     fun institutionOptions(type: InstitutionType): List<InstitutionOption> =
         institutionsOf(type).sortedBy { it.nameAr }
+
+    /** A provisional ID for user-entered institutes; it is not proof of accreditation. */
+    fun provisionalInstituteId(name: String): String {
+        val normalized = name.trim().lowercase()
+            .replace(Regex("[^a-z0-9\\u0600-\\u06ff]+"), "-")
+            .trim('-')
+        require(normalized.isNotBlank()) { "institute name is required" }
+        return "ye-institute-user-$normalized"
+    }
 }
