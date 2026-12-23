@@ -12,7 +12,7 @@ class YemenSchoolCurriculumCatalogTest {
     fun eachSchoolSystemHasItsOwnTwelveGradeIndex() {
         assertEquals(12, YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.SANAA).size)
         assertEquals(12, YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.ADEN).size)
-        assertEquals(12, YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.OTHER).size.let { 0 })
+        assertEquals(0, YemenSchoolCurriculumCatalog.gradesFor(SchoolSystem.OTHER).size)
     }
 
     @Test
