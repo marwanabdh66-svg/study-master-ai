@@ -109,13 +109,16 @@ class StudentExperiencePolicyTest {
         )
         val first = StudentExperiencePolicy.resolve(base).studentScopeId
         val nextGrade = StudentExperiencePolicy.resolve(base.copy(grade = "التاسع الأساسي")).studentScopeId
+        val anotherStudent = StudentExperiencePolicy.resolve(base.copy(studentId = "student-scope-other")).studentScopeId
         assertTrue(first.isNotBlank())
         assertFalse(first == nextGrade)
+        assertFalse(first == anotherStudent)
     }
 
     @Test
     fun schoolResourcesMustMatchSchoolScopeGradeAndSystem() {
         val profile = StudentStudyProfile(
+            studentId = "student-school-resources",
             studentName = "طالب تجريبي",
             studentAge = "15",
             educationTrack = "مدرسي",
@@ -146,6 +149,7 @@ class StudentExperiencePolicyTest {
     @Test
     fun universityResourcesMustMatchInstitutionLevelAndSemester() {
         val profile = StudentStudyProfile(
+            studentId = "student-university-resources",
             studentName = "طالب جامعي",
             studentAge = "20",
             educationTrack = "جامعي",
@@ -173,10 +177,12 @@ class StudentExperiencePolicyTest {
         )
         val wrongInstitution = matching.copy(institutionId = "ye-univ-aden")
         val wrongLevel = matching.copy(levelName = "الثاني")
+        val wrongDepartment = matching.copy(departmentName = "قسم آخر")
 
         assertTrue(policy.allows(matching))
         assertFalse(policy.allows(wrongInstitution))
         assertFalse(policy.allows(wrongLevel))
+        assertFalse(policy.allows(wrongDepartment))
     }
 
 }
