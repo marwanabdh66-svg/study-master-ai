@@ -99,6 +99,7 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
     var cardPrompt by remember { mutableStateOf("") }
     var cardAnswer by remember { mutableStateOf("") }
     var cardMessage by remember { mutableStateOf("") }
+    var revealedCardIds by remember { mutableStateOf(emptySet<String>()) }
     var scheduleDay by remember { mutableStateOf("1") }
     var scheduleStart by remember { mutableStateOf("480") }
     var scheduleDuration by remember { mutableStateOf("45") }
@@ -258,13 +259,20 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(card.prompt, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                            Text(card.expectedAnswer, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                            Button(onClick = {
-                                scope.launch {
-                                    runCatching { reviewRepository.grade(card, policy, 5, System.currentTimeMillis()) }
-                                        .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
+                            if (card.cardId in revealedCardIds) {
+                                Text(card.expectedAnswer, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                Button(onClick = {
+                                    scope.launch {
+                                        runCatching { reviewRepository.grade(card, policy, 5, System.currentTimeMillis()) }
+                                            .onSuccess { revealedCardIds = revealedCardIds - card.cardId }
+                                            .onFailure { cardMessage = it.message ?: "تعذر تحديث موعد المراجعة." }
+                                    }
+                                }) { Text("تذكرتها — جدولة المراجعة التالية") }
+                            } else {
+                                OutlinedButton(onClick = { revealedCardIds = revealedCardIds + card.cardId }) {
+                                    Text("إظهار الإجابة")
                                 }
-                            }) { Text("تذكرتها — جدولة المراجعة التالية") }
+                            }
                         }
                     }
                 }
