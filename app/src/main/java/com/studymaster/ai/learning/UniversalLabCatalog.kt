@@ -100,13 +100,14 @@ object UniversalLabEngine {
             LabCalculation.PERCENT, LabCalculation.GENETIC_PROBABILITY,
             LabCalculation.DEFENSIVE_RISK_SCORE, LabCalculation.PERCENT_CHANGE -> "%"
             LabCalculation.LEVERAGE_RATIO -> "نسبة"
-            LabCalculation.SPEED -> "م/ث"
+            LabCalculation.DIVIDE -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
+            LabCalculation.SPEED -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
             LabCalculation.FORCE -> "نيوتن"
             LabCalculation.KINETIC_ENERGY -> "جول"
             LabCalculation.TRIANGLE_AREA -> "وحدة²"
             LabCalculation.PYTHAGOREAN_HYPOTENUSE -> "وحدة"
             LabCalculation.MOLARITY -> "مول/لتر"
-            LabCalculation.RATE -> "وحدة/زمن"
+            LabCalculation.RATE -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
             else -> "قيمة"
         }
         return LabResult(value, unit, "${spec.formula} = ${"%.3f".format(java.util.Locale.US, value)} $unit")
@@ -130,7 +131,7 @@ object UniversalLabCatalog {
         spec("chemistry-molarity", LabDomain.CHEMISTRY, "مختبر التركيز المولاري", "غيّر كمية المادة وحجم المحلول الافتراضي.", "محلول افتراضي", "كمية المادة", 0.1f, 5f, 1f, "مول", "حجم المحلول", 0.1f, 10f, 2f, "لتر", LabCalculation.MOLARITY, "التركيز المولاري = عدد المولات ÷ حجم المحلول", "محاكاة تعليمية؛ لا تحضّر محاليل فعلية اعتماداً عليها."),
         spec("biology-genetics", LabDomain.BIOLOGY, "مختبر الوراثة", "استكشف النسب الاحتمالية المبسطة للصفات.", "نموذج وراثي افتراضي", "احتمال الأليل الأول", 0f, 100f, 50f, "%", "احتمال الأليل الثاني", 0f, 100f, 50f, "%", LabCalculation.GENETIC_PROBABILITY, "نموذج احتمالي مبسط = النسبة الأولى × الثانية ÷ 100", "نموذج تعليمي مبسط لا يتنبأ بصفات شخص حقيقي."),
         spec("biology-growth", LabDomain.BIOLOGY, "مختبر تغير الجماعة الحيوية", "قارن حجم جماعة افتراضية قبل التغير وبعده.", "جماعة حيوية افتراضية", "الحجم الأول", 1f, 10000f, 100f, "فرد", "الحجم الثاني", 1f, 10000f, 125f, "فرد", LabCalculation.PERCENT_CHANGE, "نسبة التغير = (القيمة الجديدة − القديمة) ÷ القديمة × 100", "بيانات افتراضية وليست توقعاً بيولوجياً حقيقياً."),
-        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر المؤشرات الحيوية", "تدرّب على حساب معدل افتراضي من بيانات اصطناعية.", "حالة تدريب افتراضية", "حجم سائل افتراضي", 10f, 1000f, 120f, "مل", "الزمن", 1f, 60f, 10f, "دقيقة", LabCalculation.RATE, "المعدل = الحجم ÷ الزمن", "بيانات اصطناعية للتعلم فقط؛ ليست جرعة أو تشخيصاً أو توصية علاجية."),
+        spec("medicine-vitals", LabDomain.MEDICINE, "مختبر معدل التدفق الافتراضي", "تدرّب على حساب معدل تدفق تعليمي ببيانات اصطناعية.", "نموذج تدفق تعليمي افتراضي", "حجم سائل افتراضي", 10f, 1000f, 120f, "مل", "الزمن", 1f, 60f, 10f, "دقيقة", LabCalculation.RATE, "المعدل = الحجم ÷ الزمن", "بيانات اصطناعية للتعلم فقط؛ ليست جرعة أو تشخيصاً أو توصية علاجية."),
         spec("engineering-lever", LabDomain.ENGINEERING, "مختبر الرافعة", "غيّر ذراع القوة والحمل لفهم النسبة الميكانيكية.", "رافعة افتراضية", "ذراع القوة", 1f, 100f, 40f, "سم", "ذراع الحمل", 1f, 100f, 10f, "سم", LabCalculation.LEVERAGE_RATIO, "النسبة = ذراع القوة ÷ ذراع الحمل", "محاكاة آمنة؛ لا تختبر أحمالاً حقيقية."),
         spec("engineering-gears", LabDomain.ENGINEERING, "مختبر التروس", "قارن عدد أسنان ترسين لفهم نسبة النقل.", "مجموعة تروس افتراضية", "أسنان الترس القائد", 4f, 120f, 20f, "سن", "أسنان الترس التابع", 4f, 120f, 40f, "سن", LabCalculation.DIVIDE, "نسبة السرعة = أسنان القائد ÷ أسنان التابع", "نموذج افتراضي؛ لا توصل آلات حقيقية."),
         spec("cyber-risk", LabDomain.CYBERSECURITY, "مختبر الدفاع السيبراني", "قيّم مؤشرات خطر افتراضية وتعلم ترتيب أولويات الحماية.", "شبكة تدريب معزولة", "مؤشر التعرض", 0f, 100f, 70f, "%", "مؤشر ضعف الحماية", 0f, 100f, 40f, "%", LabCalculation.DEFENSIVE_RISK_SCORE, "مؤشر تدريبي = 60% من التعرض + 40% من ضعف الحماية", "بيئة افتراضية دفاعية فقط؛ لا اتصال بأهداف أو شبكات حقيقية."),
