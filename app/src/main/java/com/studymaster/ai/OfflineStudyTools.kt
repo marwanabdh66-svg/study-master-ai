@@ -379,6 +379,12 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 if (scheduleMessage.isNotBlank()) Text(scheduleMessage, color = MaterialTheme.colorScheme.primary)
             }
         }
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("حالة الاشتراكات والأمان", fontWeight = FontWeight.Bold)
+                Text("لا تُفتح أي ميزة مدفوعة اعتماداً على قيمة محفوظة محلياً فقط. التحقق من الدفع والاستحقاق يحتاج جهة موثوقة، لذلك لا يوجد دفع أو تفعيل اشتراك مزعوم في وضع العمل دون خادم.")
+            }
+        }
         Spacer(Modifier.height(4.dp))
     }
 }
