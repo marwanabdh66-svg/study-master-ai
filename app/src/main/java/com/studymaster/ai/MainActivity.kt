@@ -703,14 +703,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (formStep > 0) {
                 OutlinedButton(
-                shape = MaterialTheme.shapes.medium,
                     onClick = { formStep--; validationMessage = "" },
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small
                 ) { Text("السابق") }
             }
             Button(
-                shape = MaterialTheme.shapes.medium,
                 onClick = {
                     validationMessage = when (formStep) {
                         0 -> when {
@@ -809,7 +807,6 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
         )
         Box {
             OutlinedButton(
-                shape = MaterialTheme.shapes.medium,
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.small,
