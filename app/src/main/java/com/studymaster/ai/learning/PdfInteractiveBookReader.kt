@@ -17,13 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -32,8 +30,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 
@@ -51,8 +49,10 @@ fun PdfInteractiveBookReader(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val progress by repository.observe(studentScopeId, bookId).collectAsState(initial = null)
-    val scope = rememberCoroutineScope()
+    if (studentScopeId.isBlank() || bookId.isBlank()) {
+        Text("تعذر فتح الكتاب: نطاق الطالب أو معرف الكتاب غير صالح.", modifier = modifier)
+        return
+    }
     var descriptor by remember(documentUri) { mutableStateOf<ParcelFileDescriptor?>(null) }
     var renderer by remember(documentUri) { mutableStateOf<PdfRenderer?>(null) }
     var openError by remember(documentUri) { mutableStateOf("") }
@@ -78,10 +78,11 @@ fun PdfInteractiveBookReader(
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
 
-    LaunchedEffect(progress, pageCount) {
-        if (!isRestored && pageCount > 0) {
-            pageIndex = progress?.currentPageIndex?.takeIf { it in 0 until pageCount } ?: 0
-            zoom = progress?.zoom?.takeIf { it.isFinite() }?.coerceIn(1f, 3f) ?: 1f
+    LaunchedEffect(studentScopeId, bookId, pageCount) {
+        if (pageCount > 0 && !isRestored) {
+            val saved = repository.observe(studentScopeId, bookId).first()
+            pageIndex = saved?.currentPageIndex?.takeIf { it in 0 until pageCount } ?: 0
+            zoom = saved?.zoom?.takeIf { it.isFinite() }?.coerceIn(1f, 3f) ?: 1f
             isRestored = true
         }
     }
