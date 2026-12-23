@@ -296,4 +296,37 @@ class StudentExperiencePolicyTest {
         assertFalse(policy.allows(wrongProgram))
     }
 
+    @Test
+    fun schoolSpecificInstitutionIdentityIsAcceptedAndSeparatesSchools() {
+        val base = StudentStudyProfile(
+            studentId = "school-identity-student",
+            studentName = "طالب",
+            studentAge = "15",
+            educationTrack = "مدرسي",
+            region = "صنعاء",
+            schoolSystem = "صنعاء",
+            schoolName = "مدرسة النور",
+            institutionId = com.studymaster.ai.data.catalog.YemenEducationCatalog.schoolInstitutionId(
+                "صنعاء",
+                com.studymaster.ai.data.catalog.SchoolSystem.SANAA,
+                "مدرسة النور"
+            ),
+            grade = "الثامن الأساسي"
+        )
+        val otherSchool = base.copy(
+            schoolName = "مدرسة الأمل",
+            institutionId = com.studymaster.ai.data.catalog.YemenEducationCatalog.schoolInstitutionId(
+                "صنعاء",
+                com.studymaster.ai.data.catalog.SchoolSystem.SANAA,
+                "مدرسة الأمل"
+            )
+        )
+        val basePolicy = StudentExperiencePolicy.resolve(base)
+        val otherPolicy = StudentExperiencePolicy.resolve(otherSchool)
+        assertTrue(basePolicy.isConfigured)
+        assertTrue(otherPolicy.isConfigured)
+        assertFalse(basePolicy.contentScope.institutionId == otherPolicy.contentScope.institutionId)
+        assertFalse(basePolicy.studentScopeId == otherPolicy.studentScopeId)
+    }
+
 }
