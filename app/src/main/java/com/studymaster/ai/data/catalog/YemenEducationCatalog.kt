@@ -42,6 +42,10 @@ data class InstitutionOption(
 
 object YemenEducationCatalog {
     const val higherEducationDirectorySource = "https://www.unirank.org/ye/a-z/"
+    const val sanaaAcademicDirectorySource = "https://su.edu.ye/wp-content/uploads/2025/11/YearlyReport2025-1.pdf"
+    const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
+    const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
+    const val instituteHistoricalSource = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"
 
     val governorates = listOf(
         "أمانة العاصمة", "صنعاء", "عدن", "تعز", "إب", "ذمار",
