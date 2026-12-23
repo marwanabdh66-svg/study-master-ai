@@ -25,3 +25,9 @@ object AiGatewayResultPolicy {
         }
     }
 }
+
+/** Decorator that enforces response policy for any future authenticated backend adapter. */
+class ValidatingAiGateway(private val delegate: AiGateway) : AiGateway {
+    override suspend fun execute(request: AiRequest): AiGatewayResult =
+        AiGatewayResultPolicy.validate(request, delegate.execute(request))
+}
