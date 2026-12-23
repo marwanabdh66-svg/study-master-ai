@@ -81,11 +81,14 @@ data class StudentExperiencePolicy(
             StudentEducationKind.UNIVERSITY ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
                     record.semesterName.equals(contentScope.semester, ignoreCase = true) &&
-                    (record.collegeName.isNullOrBlank() || record.collegeName.equals(contentScope.college, ignoreCase = true)) &&
-                    (record.programName.isNullOrBlank() || record.programName.equals(contentScope.program, ignoreCase = true))
+                    record.collegeName.equals(contentScope.college, ignoreCase = true) &&
+                    record.departmentName.equals(contentScope.department, ignoreCase = true) &&
+                    record.programName.equals(contentScope.program, ignoreCase = true) &&
+                    (contentScope.academicYear.isBlank() ||
+                        record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.INSTITUTE ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
-                    (record.programName.isNullOrBlank() || record.programName.equals(contentScope.program, ignoreCase = true))
+                    record.programName.equals(contentScope.program, ignoreCase = true)
             StudentEducationKind.UNSET -> false
         }
     }
@@ -104,13 +107,17 @@ data class StudentExperiencePolicy(
                 else -> StudentEducationKind.UNSET
             }
             val configured = when (kind) {
-                StudentEducationKind.SCHOOL -> profile.institutionId.isNotBlank() &&
+                StudentEducationKind.SCHOOL -> profile.studentName.isNotBlank() &&
+                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
                     profile.grade.isNotBlank() && profile.region.isNotBlank() &&
-                    profile.schoolSystem.isNotBlank()
-                StudentEducationKind.UNIVERSITY -> profile.institutionId.isNotBlank() &&
-                    profile.college.isNotBlank() && profile.program.isNotBlank() &&
-                    profile.level.isNotBlank() && profile.semester.isNotBlank()
-                StudentEducationKind.INSTITUTE -> profile.institutionId.isNotBlank() &&
+                    profile.schoolSystem in setOf("صنعاء", "عدن")
+                StudentEducationKind.UNIVERSITY -> profile.studentName.isNotBlank() &&
+                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
+                    profile.college.isNotBlank() && profile.department.isNotBlank() &&
+                    profile.program.isNotBlank() && profile.level.isNotBlank() &&
+                    profile.semester.isNotBlank()
+                StudentEducationKind.INSTITUTE -> profile.studentName.isNotBlank() &&
+                    profile.studentAge.isNotBlank() && profile.institutionId.isNotBlank() &&
                     profile.program.isNotBlank() && profile.level.isNotBlank()
                 StudentEducationKind.UNSET -> false
             }
