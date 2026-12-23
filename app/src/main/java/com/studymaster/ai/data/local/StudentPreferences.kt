@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.security.MessageDigest
 
 private val Context.studentDataStore by preferencesDataStore(name = "student_preferences")
 
@@ -50,7 +51,7 @@ class StudentPreferences(private val context: Context) {
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
-        StudentStudyProfile(
+        val base = StudentStudyProfile(
             studentName = p[Keys.studentName].orEmpty(),
             studentAge = p[Keys.studentAge].orEmpty(),
             educationTrack = p[Keys.educationTrack].orEmpty(),
@@ -65,8 +66,12 @@ class StudentPreferences(private val context: Context) {
             grade = p[Keys.grade].orEmpty(),
             level = p[Keys.level].orEmpty(),
             semester = p[Keys.semester].orEmpty(),
-            academicYear = p[Keys.academicYear].orEmpty(),
-            companionExperience = p[Keys.companionExperience]?.toIntOrNull() ?: 0
+            academicYear = p[Keys.academicYear].orEmpty()
+        )
+        val scopeId = StudentExperiencePolicy.resolve(base).studentScopeId
+        base.copy(
+            companionExperience = if (scopeId.isBlank()) 0
+            else p[scopedKey("companion_experience", scopeId)]?.toIntOrNull() ?: 0
         )
     }
 
@@ -90,18 +95,33 @@ class StudentPreferences(private val context: Context) {
         }
     }
 
-    suspend fun claimDailyCompanionExperience(dayKey: String, points: Int = 10): Boolean {
+    suspend fun claimDailyCompanionExperience(
+        dayKey: String,
+        studentScopeId: String,
+        points: Int = 10
+    ): Boolean {
         require(dayKey.isNotBlank()) { "dayKey is required" }
+        require(studentScopeId.isNotBlank()) { "studentScopeId is required" }
         require(points > 0) { "points must be positive" }
+        val experienceKey = scopedKey("companion_experience", studentScopeId)
+        val rewardDayKey = scopedKey("last_companion_reward_day", studentScopeId)
         var awarded = false
         context.studentDataStore.edit { p ->
-            if (p[Keys.lastCompanionRewardDay] != dayKey) {
-                val current = p[Keys.companionExperience]?.toIntOrNull() ?: 0
-                p[Keys.companionExperience] = (current + points).coerceAtMost(1000000).toString()
-                p[Keys.lastCompanionRewardDay] = dayKey
+            if (p[rewardDayKey] != dayKey) {
+                val current = p[experienceKey]?.toIntOrNull() ?: 0
+                p[experienceKey] = (current + points).coerceAtMost(1000000).toString()
+                p[rewardDayKey] = dayKey
                 awarded = true
             }
         }
         return awarded
+    }
+
+    private fun scopedKey(prefix: String, studentScopeId: String) =
+        stringPreferencesKey(prefix + "_" + scopeToken(studentScopeId))
+
+    private fun scopeToken(value: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
     }
 }
