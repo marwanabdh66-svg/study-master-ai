@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class],
-    version = 6,
+    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class],
+    version = 7,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -17,6 +17,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun studyTaskDao(): StudyTaskDao
     abstract fun reviewCardDao(): ReviewCardDao
     abstract fun quizAttemptDao(): QuizAttemptDao
+    abstract fun studentSyncDao(): StudentSyncDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -105,6 +106,27 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS student_sync_state (" +
+                        "studentScopeId TEXT NOT NULL, localRevision INTEGER NOT NULL DEFAULT 0, " +
+                        "remoteRevision INTEGER, lastSyncedRevision INTEGER, status TEXT NOT NULL DEFAULT 'LOCAL_SAVED', " +
+                        "updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(studentScopeId))"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS student_sync_changes (" +
+                        "changeId TEXT NOT NULL, studentScopeId TEXT NOT NULL, revision INTEGER NOT NULL, " +
+                        "entityType TEXT NOT NULL, entityId TEXT NOT NULL, operation TEXT NOT NULL, " +
+                        "payloadDigest TEXT, createdAtEpochMillis INTEGER NOT NULL, " +
+                        "deliveryState TEXT NOT NULL DEFAULT 'PENDING', retryCount INTEGER NOT NULL DEFAULT 0, " +
+                        "lastErrorCode TEXT, PRIMARY KEY(changeId))"
+                )
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_student_sync_changes_studentScopeId_revision ON student_sync_changes(studentScopeId, revision)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_student_sync_changes_studentScopeId_deliveryState_createdAtEpochMillis ON student_sync_changes(studentScopeId, deliveryState, createdAtEpochMillis)")
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -113,7 +135,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
             }
     }
 }

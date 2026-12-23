@@ -1,11 +1,16 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.withTransaction
 import com.studymaster.ai.learning.ReviewSchedule
 import com.studymaster.ai.learning.SpacedRepetition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import java.util.UUID
 
-class ReviewCardRepository(private val dao: ReviewCardDao) {
+class ReviewCardRepository(
+    private val dao: ReviewCardDao,
+    private val database: StudyMasterDatabase? = null
+) {
     fun observeSubject(
         policy: StudentExperiencePolicy,
         subjectId: String
@@ -37,7 +42,10 @@ class ReviewCardRepository(private val dao: ReviewCardDao) {
         require(card.repetitionCount >= 0 && card.intervalDays >= 0)
         require(card.easeFactor.isFinite() && card.easeFactor >= 1.3)
         require(card.dueAtEpochMillis >= 0 && card.updatedAtEpochMillis >= 0)
-        dao.upsert(card)
+        inDatabaseTransaction {
+            dao.upsert(card)
+            recordChange(card.studentScopeId, card.cardId, "UPSERT", card.updatedAtEpochMillis)
+        }
     }
 
     suspend fun grade(
@@ -54,14 +62,19 @@ class ReviewCardRepository(private val dao: ReviewCardDao) {
             quality,
             reviewedAtEpochMillis
         )
-        dao.upsert(card.copy(
-            repetitionCount = next.repetitionCount,
-            intervalDays = next.intervalDays,
-            easeFactor = next.easeFactor,
-            dueAtEpochMillis = next.dueAtEpochMillis,
-            lastReviewedAtEpochMillis = reviewedAtEpochMillis,
-            updatedAtEpochMillis = reviewedAtEpochMillis
-        ))
+        inDatabaseTransaction {
+            dao.upsert(
+                card.copy(
+                    repetitionCount = next.repetitionCount,
+                    intervalDays = next.intervalDays,
+                    easeFactor = next.easeFactor,
+                    dueAtEpochMillis = next.dueAtEpochMillis,
+                    lastReviewedAtEpochMillis = reviewedAtEpochMillis,
+                    updatedAtEpochMillis = reviewedAtEpochMillis
+                )
+            )
+            recordChange(card.studentScopeId, card.cardId, "UPSERT", reviewedAtEpochMillis)
+        }
     }
 
     suspend fun delete(
@@ -71,6 +84,38 @@ class ReviewCardRepository(private val dao: ReviewCardDao) {
         val institutionId = policy.contentScope.institutionId
         require(policy.ownsInstitutionScope(policy.studentScopeId, institutionId))
         require(cardId.isNotBlank())
-        return dao.delete(policy.studentScopeId, institutionId, cardId.trim())
+        return inDatabaseTransaction {
+            val normalizedId = cardId.trim()
+            val deleted = dao.delete(policy.studentScopeId, institutionId, normalizedId)
+            if (deleted > 0) {
+                recordChange(policy.studentScopeId, normalizedId, "DELETE", System.currentTimeMillis())
+            }
+            deleted
+        }
+    }
+
+    private suspend fun recordChange(
+        studentScopeId: String,
+        entityId: String,
+        operation: String,
+        timestamp: Long
+    ) {
+        database?.studentSyncDao()?.appendLocalChange(
+            StudentSyncChangeEntity(
+                changeId = UUID.randomUUID().toString(),
+                studentScopeId = studentScopeId,
+                revision = 1L,
+                entityType = "review_card",
+                entityId = entityId,
+                operation = operation,
+                payloadDigest = null,
+                createdAtEpochMillis = timestamp.coerceAtLeast(1L)
+            )
+        )
+    }
+
+    private suspend fun <T> inDatabaseTransaction(block: suspend () -> T): T {
+        val db = database ?: return block()
+        return db.withTransaction { block() }
     }
 }

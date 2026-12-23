@@ -36,6 +36,7 @@ import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.catalog.InstitutionType
 import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.local.StudentPreferences
+import com.studymaster.ai.data.local.StudentSyncDao
 import com.studymaster.ai.data.local.StudentProfileBackupCodec
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyLibraryRepository
@@ -71,8 +72,8 @@ class MainActivity : ComponentActivity() {
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val database = StudyMasterDatabase.getInstance(applicationContext)
-        val taskRepository = StudyTaskRepository(database.studyTaskDao())
-        val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao())
+        val taskRepository = StudyTaskRepository(database.studyTaskDao(), database)
+        val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
         lifecycleScope.launch {
             val savedProfile = preferences.profile.first()
             val policy = StudentExperiencePolicy.resolve(savedProfile)
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                         speechController = speechController,
                         taskRepository = taskRepository,
                         quizAttemptRepository = quizAttemptRepository,
+                        syncDao = database.studentSyncDao(),
                         onSaveTask = { task, policy -> lifecycleScope.launch { taskRepository.save(task, policy) } },
                         onCompleteTask = { taskId, policy -> lifecycleScope.launch {
                             taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis())
@@ -126,6 +128,7 @@ private fun StudyMasterApp(
     speechController: ArabicSpeechController,
     taskRepository: StudyTaskRepository,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
+    syncDao: StudentSyncDao,
     onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
     onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
@@ -231,14 +234,14 @@ private fun StudyMasterApp(
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
             if (!experiencePolicy.isConfigured) {
-                ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, syncDao)
             } else when (selectedDestination) {
                 0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                     else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
-                else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, syncDao)
             }
         }
     }
@@ -601,7 +604,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             scienceResult = runCatching {
                 val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
-                result.value.toString() + " " + result.unit + "\n" + result.formula
+                result.value.toString() + " " + result.unit + "
+" + result.formula
             }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
         }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
         if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
@@ -688,7 +692,12 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, syncDao: StudentSyncDao) {
+    val profileScopeId = remember(profile) { StudentExperiencePolicy.resolve(profile).studentScopeId }
+    val syncStateFlow = remember(profileScopeId) { syncDao.observeState(profileScopeId) }
+    val outstandingFlow = remember(profileScopeId) { syncDao.observeOutstandingCount(profileScopeId) }
+    val syncState by syncStateFlow.collectAsState(initial = null)
+    val outstandingChanges by outstandingFlow.collectAsState(initial = 0)
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
@@ -773,6 +782,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
+        InfoCard(
+            "حفظ البيانات والمزامنة",
+            "بياناتك محفوظة محلياً على هذا الجهاز. المزامنة السحابية غير مفعّلة حالياً؛ عدد التغييرات المحلية المسجلة: $outstandingChanges. إصدار سجل التغييرات المحلي: ${syncState?.localRevision ?: 0}."
+        )
         StudySectionTitle("اختر رفيقك التعليمي")
         Text("يمكنك اختيار شخصية أنثى أو ذكر، وسيظهر اختيارك مع تطور الرفيق في رحلتك الدراسية.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

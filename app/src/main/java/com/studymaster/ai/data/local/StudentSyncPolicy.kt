@@ -25,7 +25,8 @@ data class StudentSyncSnapshot(
     val localRevision: Long,
     val remoteRevision: Long? = null,
     val mode: StudentSyncMode = StudentSyncMode.LOCAL_ONLY,
-    val status: StudentSyncStatus = StudentSyncStatus.LOCAL_SAVED
+    val status: StudentSyncStatus = StudentSyncStatus.LOCAL_SAVED,
+    val remoteStudentScopeId: String? = null
 )
 
 sealed interface StudentSyncDecision {
@@ -50,6 +51,12 @@ object StudentSyncPolicy {
         }
         if (snapshot.mode == StudentSyncMode.LOCAL_ONLY) {
             return StudentSyncDecision.KeepLocalOnly
+        }
+        if (snapshot.remoteStudentScopeId != null && snapshot.remoteStudentScopeId != snapshot.studentScopeId) {
+            return StudentSyncDecision.Reject("نطاق بيانات المزامنة لا يطابق الطالب")
+        }
+        if (snapshot.remoteRevision != null && snapshot.remoteStudentScopeId == null) {
+            return StudentSyncDecision.Reject("تعذر التحقق من نطاق البيانات البعيدة")
         }
 
         val remote = snapshot.remoteRevision

@@ -1,10 +1,15 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.withTransaction
 import com.studymaster.ai.learning.QuizResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import java.util.UUID
 
-class QuizAttemptRepository(private val dao: QuizAttemptDao) {
+class QuizAttemptRepository(
+    private val dao: QuizAttemptDao,
+    private val database: StudyMasterDatabase? = null
+) {
     suspend fun save(
         attemptId: String,
         subjectId: String,
@@ -23,11 +28,27 @@ class QuizAttemptRepository(private val dao: QuizAttemptDao) {
         require(result.incorrectAnswers == result.answeredQuestions - result.correctAnswers)
         require(result.unansweredQuestions == result.totalQuestions - result.answeredQuestions)
         require(result.percentage in 0..100)
-        dao.insert(QuizAttemptEntity(
-            attemptId, institutionId, subjectId, result.totalQuestions,
-            result.answeredQuestions, result.correctAnswers, result.incorrectAnswers,
-            result.unansweredQuestions, result.percentage, submittedAtEpochMillis, studentScopeId
-        ))
+        inDatabaseTransaction {
+            dao.insert(
+                QuizAttemptEntity(
+                    attemptId, institutionId, subjectId, result.totalQuestions,
+                    result.answeredQuestions, result.correctAnswers, result.incorrectAnswers,
+                    result.unansweredQuestions, result.percentage, submittedAtEpochMillis, studentScopeId
+                )
+            )
+            database?.studentSyncDao()?.appendLocalChange(
+                StudentSyncChangeEntity(
+                    changeId = UUID.randomUUID().toString(),
+                    studentScopeId = studentScopeId,
+                    revision = 1L,
+                    entityType = "quiz_attempt",
+                    entityId = attemptId,
+                    operation = "UPSERT",
+                    payloadDigest = null,
+                    createdAtEpochMillis = submittedAtEpochMillis.coerceAtLeast(1L)
+                )
+            )
+        }
     }
 
     fun observeSubject(policy: StudentExperiencePolicy, subjectId: String): Flow<List<QuizAttemptEntity>> {
@@ -40,4 +61,9 @@ class QuizAttemptRepository(private val dao: QuizAttemptDao) {
     fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
         if (!policy.ownsStudentScope(policy.studentScopeId)) kotlinx.coroutines.flow.flowOf(0)
         else dao.observeAttemptCount(policy.studentScopeId)
+
+    private suspend fun <T> inDatabaseTransaction(block: suspend () -> T): T {
+        val db = database ?: return block()
+        return db.withTransaction { block() }
+    }
 }

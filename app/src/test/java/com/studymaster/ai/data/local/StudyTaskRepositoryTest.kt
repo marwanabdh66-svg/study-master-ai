@@ -37,8 +37,10 @@ class StudyTaskRepositoryTest {
             return 1
         }
 
-        override suspend fun delete(taskId: String, studentScopeId: String) {
+        override suspend fun delete(taskId: String, studentScopeId: String): Int {
+            val before = tasks.size
             tasks.removeAll { it.taskId == taskId && it.studentScopeId == studentScopeId }
+            return before - tasks.size
         }
     }
 

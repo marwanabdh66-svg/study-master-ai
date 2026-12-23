@@ -34,7 +34,7 @@ class StudentSyncPolicyTest {
     fun newerLocalRevisionUploads() {
         assertEquals(
             StudentSyncDecision.UploadLocal,
-            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 5, 3, StudentSyncMode.REMOTE_CONFIGURED))
+            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 5, 3, StudentSyncMode.REMOTE_CONFIGURED, remoteStudentScopeId = "student-a"))
         )
     }
 
@@ -42,7 +42,7 @@ class StudentSyncPolicyTest {
     fun newerRemoteRevisionDownloads() {
         assertEquals(
             StudentSyncDecision.DownloadRemote,
-            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 3, 5, StudentSyncMode.REMOTE_CONFIGURED))
+            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 3, 5, StudentSyncMode.REMOTE_CONFIGURED, remoteStudentScopeId = "student-a"))
         )
     }
 
@@ -50,7 +50,25 @@ class StudentSyncPolicyTest {
     fun equalRevisionsRequireExplicitConflictResolution() {
         assertEquals(
             StudentSyncDecision.ResolveConflict,
-            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 5, 5, StudentSyncMode.REMOTE_CONFIGURED))
+            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 5, 5, StudentSyncMode.REMOTE_CONFIGURED, remoteStudentScopeId = "student-a"))
+        )
+    }
+
+    @Test
+    fun mismatchedRemoteStudentScopeIsRejected() {
+        assertEquals(
+            StudentSyncDecision.Reject("نطاق بيانات المزامنة لا يطابق الطالب"),
+            StudentSyncPolicy.decide(
+                StudentSyncSnapshot("student-a", 3, 5, StudentSyncMode.REMOTE_CONFIGURED, remoteStudentScopeId = "student-b")
+            )
+        )
+    }
+
+    @Test
+    fun remoteRevisionWithoutVerifiedScopeIsRejected() {
+        assertEquals(
+            StudentSyncDecision.Reject("تعذر التحقق من نطاق البيانات البعيدة"),
+            StudentSyncPolicy.decide(StudentSyncSnapshot("student-a", 3, 5, StudentSyncMode.REMOTE_CONFIGURED))
         )
     }
 

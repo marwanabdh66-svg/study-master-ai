@@ -1,9 +1,14 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import java.util.UUID
 
-class StudyTaskRepository(private val dao: StudyTaskDao) {
+class StudyTaskRepository(
+    private val dao: StudyTaskDao,
+    private val database: StudyMasterDatabase? = null
+) {
     fun observeAll(policy: StudentExperiencePolicy): Flow<List<StudyTaskEntity>> =
         if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
             flowOf(emptyList())
@@ -21,7 +26,10 @@ class StudyTaskRepository(private val dao: StudyTaskDao) {
         require(task.taskId.isNotBlank() && task.title.isNotBlank() && task.subjectName.isNotBlank())
         require(task.estimatedMinutes > 0 && task.priority in 1..5)
         require(task.updatedAtEpochMillis >= 0)
-        dao.upsert(task)
+        inDatabaseTransaction {
+            dao.upsert(task)
+            recordChange(task.studentScopeId, task.taskId, "UPSERT", task.updatedAtEpochMillis)
+        }
     }
 
     suspend fun setCompleted(
@@ -31,11 +39,45 @@ class StudyTaskRepository(private val dao: StudyTaskDao) {
         nowEpochMillis: Long
     ): Boolean {
         require(taskId.isNotBlank() && policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0)
-        return dao.setCompleted(taskId, policy.studentScopeId, completed, nowEpochMillis) > 0
+        return inDatabaseTransaction {
+            val updated = dao.setCompleted(taskId, policy.studentScopeId, completed, nowEpochMillis) > 0
+            if (updated) recordChange(policy.studentScopeId, taskId, "UPSERT", nowEpochMillis)
+            updated
+        }
     }
 
     suspend fun delete(taskId: String, policy: StudentExperiencePolicy) {
         require(taskId.isNotBlank() && policy.ownsStudentScope(policy.studentScopeId))
-        dao.delete(taskId, policy.studentScopeId)
+        inDatabaseTransaction {
+            val deleted = dao.delete(taskId, policy.studentScopeId)
+            if (deleted > 0) {
+                recordChange(policy.studentScopeId, taskId, "DELETE", System.currentTimeMillis())
+            }
+        }
+    }
+
+    private suspend fun recordChange(
+        studentScopeId: String,
+        taskId: String,
+        operation: String,
+        timestamp: Long
+    ) {
+        database?.studentSyncDao()?.appendLocalChange(
+            StudentSyncChangeEntity(
+                changeId = UUID.randomUUID().toString(),
+                studentScopeId = studentScopeId,
+                revision = 1L,
+                entityType = "study_task",
+                entityId = taskId,
+                operation = operation,
+                payloadDigest = null,
+                createdAtEpochMillis = timestamp.coerceAtLeast(1L)
+            )
+        )
+    }
+
+    private suspend fun <T> inDatabaseTransaction(block: suspend () -> T): T {
+        val db = database ?: return block()
+        return db.withTransaction { block() }
     }
 }

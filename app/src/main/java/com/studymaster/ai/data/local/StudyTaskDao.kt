@@ -21,5 +21,5 @@ interface StudyTaskDao {
     suspend fun setCompleted(taskId: String, studentScopeId: String, completed: Boolean, updatedAt: Long): Int
 
     @Query("DELETE FROM study_tasks WHERE taskId = :taskId AND studentScopeId = :studentScopeId")
-    suspend fun delete(taskId: String, studentScopeId: String)
+    suspend fun delete(taskId: String, studentScopeId: String): Int
 }
