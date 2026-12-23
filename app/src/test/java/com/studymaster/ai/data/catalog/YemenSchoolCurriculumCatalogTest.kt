@@ -205,6 +205,17 @@ class YemenSchoolCurriculumCatalogTest {
                 SchoolSystem.SANAA, "صنعاء", "الثاني الأساسي", valid
             )
         )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.SANAA, "صنعاء", "الأول الأساسي",
+                valid.copy(academicYear = "2024")
+            )
+        )
+        assertFalse(
+            YemenSchoolCurriculumCatalog.isCurriculumKeyAllowed(
+                SchoolSystem.OTHER, "صنعاء", "الأول الأساسي", valid
+            )
+        )
     }
 
     @Test
