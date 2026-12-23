@@ -233,11 +233,11 @@ private fun StudyMasterApp(
             if (!experiencePolicy.isConfigured) {
                 ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             } else when (selectedDestination) {
-                0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 1 -> TeacherScreen(profile, speechController)
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                    else HomeScreen(preferences, profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
                 else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             }
         }
@@ -251,6 +251,7 @@ private fun HomeScreen(
     profile: StudentStudyProfile,
     policy: StudentExperiencePolicy,
     taskRepository: StudyTaskRepository,
+    speechController: ArabicSpeechController,
     onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
     onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onGainExperience: (String) -> Unit,
@@ -268,6 +269,7 @@ private fun HomeScreen(
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
     var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
+    var dialogueSpeechMessage by remember(profile.studentId) { mutableStateOf("") }
     val companionGreetings = listOf(
         "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
         "كل خطوة صغيرة تقربك من هدفك.",
@@ -375,16 +377,31 @@ private fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            val reply = CompanionDialogue.reply(
+                                topic = topic,
+                                studentName = profile.studentName,
+                                completedTasks = tasks.count { it.isCompleted },
+                                dailyStreak = dailyStreak
+                            )
                             Text(
-                                CompanionDialogue.reply(
-                                    topic = topic,
-                                    studentName = profile.studentName,
-                                    completedTasks = tasks.count { it.isCompleted },
-                                    dailyStreak = dailyStreak
-                                ),
+                                reply,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                             )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = {
+                                    dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
+                                        "بدأ تشغيل الرد الصوتي."
+                                    } else {
+                                        "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
+                                    }
+                                }) { Text("استمع إلى الرد") }
+                                Text(
+                                    dialogueSpeechMessage,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                )
+                            }
                             TextButton(onClick = { dialogueTopic = null }) { Text("إغلاق") }
                         }
                     }
