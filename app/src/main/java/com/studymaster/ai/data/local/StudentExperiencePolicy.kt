@@ -48,6 +48,13 @@ data class StudentExperiencePolicy(
     val studentScopeId: String
         get() = if (isConfigured && contentScope.studentId.isNotBlank()) contentScope.stableId else ""
 
+    fun ownsStudentScope(studentScopeId: String): Boolean =
+        isConfigured && studentScopeId.isNotBlank() && studentScopeId == this.studentScopeId
+
+    fun ownsInstitutionScope(studentScopeId: String, institutionId: String): Boolean =
+        ownsStudentScope(studentScopeId) && institutionId.isNotBlank() &&
+            institutionId == contentScope.institutionId
+
     fun allows(resourceKind: StudentEducationKind): Boolean {
         return when (resourceKind) {
             StudentEducationKind.SCHOOL -> allowSchoolResources
