@@ -70,6 +70,8 @@ object YemenSchoolCurriculumCatalog {
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
     const val adenBookPrintingAnnouncement2026 = "https://moe-ye.net/34787"
     const val adenReadiness2026_2027 = "https://moe-ye.net/37121"
+    const val adenSchoolCalendar2026_2027 = "https://moe-ye.net/36921"
+    const val adenCurrentExamReadiness2026_2027 = "https://media.aden-gov.net/news/2639"
 
     private val grades = YemenEducationCatalog.schoolGrades
     private val sanaaGradeAnnouncements = listOf(
@@ -268,7 +270,9 @@ object YemenSchoolCurriculumCatalog {
             !sanaaDevelopedCurricula1448.startsWith("https://t.me/yeducation2/")) {
             add("sanaa-current-subject-plan-source-mismatch")
         }
-        if (!adenReadiness2026_2027.startsWith("https://moe-ye.net/")) {
+        if (!adenReadiness2026_2027.startsWith("https://moe-ye.net/") ||
+            !adenSchoolCalendar2026_2027.startsWith("https://moe-ye.net/") ||
+            !adenCurrentExamReadiness2026_2027.startsWith("https://media.aden-gov.net/")) {
             add("aden-readiness-source-mismatch")
         }
         if (editions.map { it.id }.distinct().size != editions.size) add("duplicate-edition-id")
