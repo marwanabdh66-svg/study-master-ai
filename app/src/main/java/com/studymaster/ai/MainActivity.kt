@@ -224,7 +224,7 @@ private fun StudyMasterApp(
                 2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                 3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                     else HomeScreen(profile, experiencePolicy, taskRepository, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
-                else -> ProfileScreen(profile, onSaveProfile)
+                else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
             }
         }
     }
