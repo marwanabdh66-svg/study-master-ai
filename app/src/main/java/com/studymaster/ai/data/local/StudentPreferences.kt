@@ -40,6 +40,33 @@ internal fun applyTaskCompanionReward(
     return true
 }
 
+
+/** Applies one daily companion reward per student and day to a mutable DataStore snapshot. */
+internal fun applyDailyCompanionReward(
+    preferences: MutablePreferences,
+    dayKey: String,
+    studentId: String,
+    points: Int = 10
+): Boolean {
+    require(dayKey.isNotBlank()) { "dayKey is required" }
+    require(studentId.isNotBlank()) { "studentId is required" }
+    require(points > 0) { "points must be positive" }
+
+    fun token(value: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
+
+    val experienceKey = stringPreferencesKey("companion_experience_" + token(studentId))
+    val rewardDayKey = stringPreferencesKey("last_companion_reward_day_" + token(studentId))
+    if (preferences[rewardDayKey] == dayKey) return false
+
+    val current = preferences[experienceKey]?.toIntOrNull() ?: 0
+    preferences[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
+    preferences[rewardDayKey] = dayKey
+    return true
+}
+
 data class StudentStudyProfile(
     val studentName: String = "",
     val studentAge: String = "",
@@ -165,16 +192,9 @@ class StudentPreferences(private val context: Context) {
         require(dayKey.isNotBlank()) { "dayKey is required" }
         require(studentId.isNotBlank()) { "studentId is required" }
         require(points > 0) { "points must be positive" }
-        val experienceKey = scopedKey("companion_experience", studentId)
-        val rewardDayKey = scopedKey("last_companion_reward_day", studentId)
         var awarded = false
         context.studentDataStore.edit { p ->
-            if (p[rewardDayKey] != dayKey) {
-                val current = p[experienceKey]?.toIntOrNull() ?: 0
-                p[experienceKey] = (current + points).coerceAtMost(1000000).toString()
-                p[rewardDayKey] = dayKey
-                awarded = true
-            }
+            awarded = applyDailyCompanionReward(p, dayKey, studentId, points)
         }
         return awarded
     }
