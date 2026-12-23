@@ -164,7 +164,7 @@ private fun HomeScreen(
     taskRepository: StudyTaskRepository,
     onSaveTask: (StudyTaskEntity) -> Unit,
     onCompleteTask: (String, String) -> Unit,
-    onGainExperience: () -> Unit,
+    onGainExperience: (String) -> Unit,
     onOpenProfile: () -> Unit
 ) {
     val tasks by taskRepository.observeAll(studentScopeId).collectAsState(initial = emptyList())
