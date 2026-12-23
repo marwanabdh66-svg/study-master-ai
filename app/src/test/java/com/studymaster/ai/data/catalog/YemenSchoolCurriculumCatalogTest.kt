@@ -231,4 +231,38 @@ class YemenSchoolCurriculumCatalogTest {
     fun catalogIntegrityChecksPass() {
         assertTrue(YemenSchoolCurriculumCatalog.integrityIssues().isEmpty())
     }
+
+    @Test
+    fun currentSanaaReferencesAreForAcademicYear1448AndOfficialChannel() {
+        assertEquals("https://t.me/yemeneducation2/43613", YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
+        assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
+        assertEquals(11, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
+        assertTrue(YemenSchoolCurriculumCatalog.currentSanaaBookReferences.all {
+            it.system == SchoolSystem.SANAA &&
+                it.academicYear == "1448/2026-2027" &&
+                it.sourceUrl.startsWith("https://t.me/yemeneducation2/") &&
+                it.usageRights == ContentUsageRights.UNKNOWN
+        })
+    }
+
+    @Test
+    fun currentSanaaReferencesAreFilteredByExactGradeAndNeverShownForAden() {
+        assertEquals(
+            listOf("القراءة"),
+            YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+                SchoolSystem.SANAA, "الأول الثانوي"
+            ).map { it.subject }
+        )
+        assertTrue(
+            YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+                SchoolSystem.ADEN, "الأول الثانوي"
+            ).isEmpty()
+        )
+        assertTrue(
+            YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+                SchoolSystem.SANAA, "صف غير معروف"
+            ).isEmpty()
+        )
+    }
+
 }
