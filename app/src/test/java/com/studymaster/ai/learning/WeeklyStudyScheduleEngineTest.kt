@@ -23,7 +23,8 @@ class WeeklyStudyScheduleEngineTest {
         )
         assertEquals(2, blocks.size)
         assertEquals(90, blocks.sumOf { it.durationMinutes })
-        assertTrue(blocks.all { it.isPartial })
+        assertTrue(blocks.first().isPartial)
+        assertFalse(blocks.last().isPartial)
     }
 
     @Test fun ignoresCompletedTasks() {
