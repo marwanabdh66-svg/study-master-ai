@@ -149,15 +149,61 @@ private fun StudyMasterApp(
     LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
-    Scaffold(containerColor = Canvas, bottomBar = {
-        NavigationBar(containerColor = Color.White) {
-            visibleTabs.forEach { (destination, tab) ->
-                NavigationBarItem(selectedDestination == destination, { selectedDestination = destination },
-                    icon = { Icon(tab.icon, contentDescription = tab.title) },
-                    label = { Text(tab.title, fontSize = 10.sp) })
+    Scaffold(
+        containerColor = Canvas,
+        topBar = {
+            Surface(color = Color.White, shadowElevation = 3.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = Navy,
+                        shape = RoundedCornerShape(13.dp),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                            Text("SM", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("STUDY MASTER AI", color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Text("رحلتك التعليمية الذكية", color = Muted, fontSize = 10.sp)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Surface(color = Color(0xFFFFF3D9), shape = RoundedCornerShape(50)) {
+                        Text(
+                            text = profile.studentName.ifBlank { "طالبنا" }.take(14),
+                            color = Navy,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+        },
+        bottomBar = {
+            NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+                visibleTabs.forEach { (destination, tab) ->
+                    NavigationBarItem(
+                        selected = selectedDestination == destination,
+                        onClick = { selectedDestination = destination },
+                        icon = { Icon(tab.icon, contentDescription = tab.title) },
+                        label = { Text(tab.title, fontSize = 10.sp, fontWeight = if (selectedDestination == destination) FontWeight.Bold else FontWeight.Normal) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Teal,
+                            selectedTextColor = Navy,
+                            indicatorColor = Color(0xFFDDF5F2),
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                }
             }
         }
-    }) { padding ->
+    ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Canvas) {
             if (!experiencePolicy.isConfigured) {
                 ProfileScreen(profile, onSaveProfile)
