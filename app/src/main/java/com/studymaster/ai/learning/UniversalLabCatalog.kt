@@ -120,6 +120,11 @@ object UniversalLabEngine {
             LabCalculation.PYTHAGOREAN_HYPOTENUSE -> "وحدة"
             LabCalculation.MOLARITY -> "مول/لتر"
             LabCalculation.RATE -> "${spec.firstParameter.unit}/${spec.secondParameter.unit}"
+            LabCalculation.HEART_RATE -> "نبضة/دقيقة"
+            LabCalculation.CELL_TRANSPORT -> "مؤشر انتقال افتراضي"
+            LabCalculation.MECHANICAL_POWER -> "واط"
+            LabCalculation.ATOM_BALANCE -> "ذرة فرق"
+            LabCalculation.BRIDGE_SAFETY_FACTOR -> "معامل أمان افتراضي"
             else -> "قيمة"
         }
         val explanation = if (spec.calculation == LabCalculation.ATOM_BALANCE) {
