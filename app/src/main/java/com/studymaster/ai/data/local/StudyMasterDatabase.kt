@@ -156,6 +156,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
         private val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE study_records ADD COLUMN downloadId INTEGER")
+                database.execSQL("ALTER TABLE study_records ADD COLUMN downloadStudentScopeId TEXT")
             }
         }
 
