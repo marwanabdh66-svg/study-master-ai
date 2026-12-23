@@ -8,6 +8,8 @@ class StudentExperiencePolicyTest {
     @Test
     fun middleSchoolProfileOnlyAllowsSchoolResources() {
         val profile = StudentStudyProfile(
+            studentName = "طالب تجريبي",
+            studentAge = "15",
             educationTrack = "مدرسي",
             region = "صنعاء",
             schoolSystem = "صنعاء",
@@ -27,9 +29,12 @@ class StudentExperiencePolicyTest {
     @Test
     fun universityProfileOnlyAllowsUniversityResources() {
         val profile = StudentStudyProfile(
+            studentName = "طالب جامعي",
+            studentAge = "20",
             educationTrack = "جامعي",
             institutionId = "ye-univ-sanaa",
             college = "الطب",
+            department = "الطب البشري",
             program = "طب عام",
             level = "الأول",
             semester = "الأول"
@@ -72,6 +77,8 @@ class StudentExperiencePolicyTest {
     @Test
     fun instituteProfileDoesNotEnableSchoolOrUniversityResources() {
         val profile = StudentStudyProfile(
+            studentName = "متدرب",
+            studentAge = "19",
             educationTrack = "معهد",
             institutionId = "ye-institute-demo",
             institutionName = "معهد تجريبي",
@@ -129,6 +136,7 @@ class StudentExperiencePolicyTest {
             institutionName = "جامعة صنعاء",
             educationTrack = "جامعي",
             collegeName = "الطب",
+            departmentName = "الطب البشري",
             programName = "طب عام",
             levelName = "الأول",
             semesterName = "الأول",
