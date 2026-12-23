@@ -15,8 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -61,6 +60,7 @@ import com.studymaster.ai.learning.QuizScoring
 import com.studymaster.ai.learning.StudyPlanner
 import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
@@ -165,6 +165,12 @@ private fun StudyMasterApp(
     }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var longPressedDestination by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(longPressedDestination) {
+        if (longPressedDestination >= 0) {
+            delay(1600)
+            longPressedDestination = -1
+        }
+    }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
@@ -222,9 +228,10 @@ private fun StudyMasterApp(
                             Icon(
                                 tab.icon,
                                 contentDescription = null,
-                                modifier = Modifier.pointerInput(destination) {
-                                    detectTapGestures(onLongPress = { longPressedDestination = destination })
-                                }
+                                modifier = Modifier.combinedClickable(
+                                    onClick = { selectedDestination = destination },
+                                    onLongClick = { longPressedDestination = destination }
+                                )
                             )
                         },
                         label = {
