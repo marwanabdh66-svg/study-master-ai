@@ -794,6 +794,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
     }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    LaunchedEffect(experiencePolicy.studentScopeId) {
+        activeDownloadId = null
+        activeDownloadBookId = ""
+        activeDownloadTitle = ""
+        openedPdfUri = null
+        openedBookId = ""
+    }
     val uriHandler = LocalUriHandler.current
     val recordsFlow = remember(profile, query) { repository.searchForStudent(profile, query) }
     val visibleRecords by recordsFlow.collectAsState(initial = emptyList())
