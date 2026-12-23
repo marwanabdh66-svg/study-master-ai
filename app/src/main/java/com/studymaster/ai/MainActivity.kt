@@ -719,9 +719,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var system by remember(profile.schoolSystem) { mutableStateOf(profile.schoolSystem) }
     var institutionId by remember(profile.institutionId) { mutableStateOf(profile.institutionId) }
     var institution by remember(profile.institutionName) { mutableStateOf(profile.institutionName) }
-    var institutionSearchQuery by remember { mutableStateOf("") }
-    var instituteSearchQuery by remember { mutableStateOf("") }
-    var schoolSearchQuery by remember { mutableStateOf("") }
+    var institutionSearchQuery by remember(profile.studentId) { mutableStateOf("") }
+    var instituteSearchQuery by remember(profile.studentId) { mutableStateOf("") }
+    var schoolSearchQuery by remember(profile.studentId) { mutableStateOf("") }
     var school by remember(profile.schoolName) { mutableStateOf(profile.schoolName) }
     var college by remember(profile.college) { mutableStateOf(profile.college) }
     var department by remember(profile.department) { mutableStateOf(profile.department) }
