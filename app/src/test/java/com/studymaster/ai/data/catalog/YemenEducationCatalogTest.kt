@@ -139,6 +139,36 @@ class YemenEducationCatalogTest {
     }
 
     @Test
+    fun officialUniversityCoursesAreStrictlyScopedToTheSelectedStudentPath() {
+        val firstSemester = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        )
+        assertEquals(8, firstSemester.size)
+        assertTrue(firstSemester.any { it.courseCode == "ACC 115" && it.creditHours == 3 })
+        val secondSemester = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الثاني"
+        )
+        assertEquals(7, secondSemester.size)
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-taiz", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        ).isEmpty())
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية القانون", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        ).isEmpty())
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 2", "الفصل الأول"
+        ).isEmpty())
+        assertTrue(firstSemester.all {
+            it.sourceUrl == AcademicCourseCatalog.hadhramoutBusinessAdministrationSource
+        })
+    }
+
+    @Test
     fun publicUniversityDirectoryEntriesHaveExplicitVerificationAndSource() {
         val ids = listOf(
             "ye-univ-aden", "ye-univ-hadhramout", "ye-univ-taiz", "ye-univ-saba",
