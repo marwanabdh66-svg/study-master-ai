@@ -990,6 +990,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }) {
                     Text("فتح الخطة الدراسية 1448هـ / 2026–2027م")
                 }
+                TextButton(onClick = {
+                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaBooksPortal)
+                }) {
+                    Text("فتح بوابة الكتب الدراسية الرسمية")
+                }
             }
             val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.curriculumFor(
                 selectedSchoolSystem, grade
