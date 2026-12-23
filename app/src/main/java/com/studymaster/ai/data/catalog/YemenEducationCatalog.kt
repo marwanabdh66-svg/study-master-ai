@@ -25,6 +25,11 @@ enum class InstitutionType(val labelAr: String) {
     INSTITUTE("معهد")
 }
 
+data class CollegeOption(
+    val nameAr: String,
+    val departments: List<String> = emptyList()
+)
+
 data class InstitutionOption(
     val id: String,
     val nameAr: String,
@@ -103,6 +108,76 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-yemeni", "الجامعة اليمنية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-yemenia", "جامعة اليمنية", InstitutionType.UNIVERSITY, "أمانة العاصمة")
     )
+
+    private val academicStructures = mapOf(
+        "ye-univ-sanaa" to listOf(
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية الصيدلة"),
+            CollegeOption("كلية الطب البيطري"),
+            CollegeOption("كلية العلوم الطبية التطبيقية"),
+            CollegeOption("كلية التربية الرياضية"),
+            CollegeOption("كلية التربية أرحب"),
+            CollegeOption("كلية الآداب والعلوم الإنسانية", listOf(
+                "قسم اللغة العربية وآدابها", "قسم الآثار والسياحة", "قسم التاريخ والعلاقات الدولية",
+                "قسم الجغرافيا والجيوإنفورماتكس", "قسم الخدمة الاجتماعية", "قسم الدراسات الإسلامية",
+                "قسم الفلسفة", "قسم اللغة الإنجليزية وآدابها", "قسم اللغة الفرنسية وآدابها",
+                "قسم علم الاجتماع", "قسم علم النفس", "قسم المكتبات وعلم المعلومات", "قسم الدراسات الأفريقية"
+            )),
+            CollegeOption("كلية التجارة والاقتصاد"),
+            CollegeOption("كلية الشريعة والقانون"),
+            CollegeOption("كلية العلوم", listOf("قسم الفيزياء", "قسم الكيمياء", "قسم الرياضيات", "قسم العلوم الحياتية")),
+            CollegeOption("كلية الهندسة"),
+            CollegeOption("كلية الإعلام"),
+            CollegeOption("كلية الزراعة والأغذية والبيئة"),
+            CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
+            CollegeOption("كلية التربية والآداب والعلوم خولان"),
+            CollegeOption("كلية التربية الجوف"),
+            CollegeOption("كلية التربية صنعاء"),
+            CollegeOption("كلية التربية والعلوم الإنسانية")
+        ),
+        "ye-univ-aden" to listOf(
+            CollegeOption("كلية التربية - عدن"),
+            CollegeOption("كلية ناصر للعلوم الزراعية"),
+            CollegeOption("كلية الطب والعلوم الصحية", listOf(
+                "العلوم المورفولوجية", "العلوم الفسيولوجية", "الباراكلينيك", "الجراحة العامة وفروعها",
+                "الأمراض الباطنية", "طب المجتمع والصحة العامة", "العلوم السلوكية", "الأمراض الجلدية",
+                "أمراض النساء والتوليد", "أمراض الأطفال", "الطب النفسي"
+            )),
+            CollegeOption("كلية الصيدلة"),
+            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية العلوم الإدارية"),
+            CollegeOption("كلية الاقتصاد والعلوم السياسية"),
+            CollegeOption("كلية الهندسة", listOf(
+                "قسم العلوم الأساسية", "قسم الهندسة المدنية", "قسم الهندسة الميكانيكية",
+                "قسم الهندسة الكهربائية", "قسم الهندسة المعمارية", "قسم علوم وهندسة الحاسوب",
+                "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات"
+            )),
+            CollegeOption("كلية الحقوق"),
+            CollegeOption("كلية التربية - صبر"),
+            CollegeOption("كلية التربية - زنجبار"),
+            CollegeOption("كلية التربية - شبوة"),
+            CollegeOption("كلية الآداب"),
+            CollegeOption("كلية النفط والمعادن"),
+            CollegeOption("كلية التربية - يافع"),
+            CollegeOption("كلية التربية - الضالع"),
+            CollegeOption("كلية التربية - لودر"),
+            CollegeOption("كلية التربية - ردفان"),
+            CollegeOption("كلية التربية - طور الباحة"),
+            CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
+            CollegeOption("كلية اللغات والترجمة"),
+            CollegeOption("كلية العلوم"),
+            CollegeOption("كلية التمريض"),
+            CollegeOption("كلية التربية الرياضية والتغذية العلاجية"),
+            CollegeOption("كلية الإعلام")
+        )
+    )
+
+    fun collegesFor(institutionId: String): List<CollegeOption> =
+        academicStructures[institutionId.trim()].orEmpty()
+
+    fun departmentsFor(institutionId: String, collegeName: String): List<String> =
+        collegesFor(institutionId).firstOrNull { it.nameAr == collegeName }?.departments.orEmpty()
 
     val universityLevels = (1..8).map { "المستوى $it" }
     val instituteLevels = (1..6).map { "المستوى $it" }
