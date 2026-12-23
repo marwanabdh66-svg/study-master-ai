@@ -1098,10 +1098,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }) {
                     Text("متابعة قناة الكتب الرسمية للعام 1448هـ")
                 }
+                Text(
+                    "ملف المقررات المنشور بعد التصحيح بتاريخ 27 أكتوبر 2026؛ لا تعتمد النسخة الأولية السابقة التي نُبّه إلى وجود خطأ مطبعي فيها.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                )
                 TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448)
                 }) {
-                    Text("فتح المقررات الدراسية لجميع المواد 1448هـ")
+                    Text("فتح المقررات الدراسية المصححة لجميع المواد 1448هـ")
                 }
                 TextButton(onClick = {
                     curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaDevelopedCurricula1448)
