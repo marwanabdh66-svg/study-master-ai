@@ -68,6 +68,9 @@ class StudentAgeUiProfileTest {
         assertEquals("27", normalizeStudentAgeInput("۲۷"))
         assertEquals("105", normalizeStudentAgeInput("١٠٥"))
         assertEquals("18", normalizeStudentAgeInput(" ١٨ سنة "))
+        assertEquals("", normalizeStudentAgeInput("3.5"))
+        assertEquals("", normalizeStudentAgeInput("٣٫٥"))
+        assertEquals("", normalizeStudentAgeInput("-18"))
         assertEquals("ADULT", StudentAgeUiProfileResolver.resolve("١٨").modeId)
         assertEquals("CHILD", StudentAgeUiProfileResolver.resolve("٧").modeId)
     }
