@@ -482,6 +482,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val policy = StudentExperiencePolicy.resolve(candidate)
         val missing = when (track) {
             "مدرسي" -> when {
+                school.isBlank() -> "أدخل اسم المدرسة."
                 region !in YemenEducationCatalog.governorates -> "اختر محافظة من القائمة."
                 system !in setOf("صنعاء", "عدن") -> "اختر نظام صنعاء أو عدن."
                 grade !in YemenEducationCatalog.schoolGrades -> "اختر الصف الدراسي."
