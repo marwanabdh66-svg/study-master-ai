@@ -138,7 +138,8 @@ class YemenEducationCatalogTest {
         assertTrue(ministryEntries.size >= 20)
         assertTrue(ministryEntries.all {
             it.sourceUrl == YemenEducationCatalog.ministryPublicUniversitiesSource ||
-                it.sourceUrl == YemenEducationCatalog.ministryPrivateUniversitiesSource
+                it.sourceUrl == YemenEducationCatalog.ministryPrivateUniversitiesSource ||
+                it.sourceUrl == YemenEducationCatalog.ministryCommunityCollegesSource
         })
         assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
         assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
