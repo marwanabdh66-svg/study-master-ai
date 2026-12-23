@@ -66,7 +66,7 @@ fun InteractiveBookReader(
         return
     }
     var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
-    var session by remember(bookId, pages.size, models.keys) {
+    var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
         mutableStateOf(
             InteractiveBookSession(
                 bookId = bookId,
@@ -128,7 +128,6 @@ fun InteractiveBookReader(
                     session = session.previousPage()
                     onPageChanged(session.currentPageIndex)
                     onProgressChanged(session.currentPageIndex, session.zoom)
-                    onProgressChanged(session.currentPageIndex, session.zoom)
                 }
             ) { Text("السابق") }
             Button(
@@ -136,6 +135,7 @@ fun InteractiveBookReader(
                 onClick = {
                     session = session.nextPage()
                     onPageChanged(session.currentPageIndex)
+                    onProgressChanged(session.currentPageIndex, session.zoom)
                 }
             ) { Text("التالي") }
             Button(
