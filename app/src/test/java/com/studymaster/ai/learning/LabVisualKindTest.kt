@@ -28,6 +28,7 @@ class LabVisualKindTest {
         assertEquals(LabVisualKind.STRUCTURE_BRIDGE, labVisualKind("engineering-bridge"))
         assertEquals(LabVisualKind.MOTOR, labVisualKind("engineering-motor"))
         assertEquals(LabVisualKind.ALGORITHM_FLOW, labVisualKind("computer-algorithm"))
+        assertEquals(LabVisualKind.ORBITAL_SYSTEM, labVisualKind("astronomy-orbit"))
         assertEquals(LabVisualKind.DEFENSIVE_NETWORK, labVisualKind("cyber-risk"))
         assertEquals(LabVisualKind.EARTH_WEATHER, labVisualKind("earth-rainfall"))
     }
