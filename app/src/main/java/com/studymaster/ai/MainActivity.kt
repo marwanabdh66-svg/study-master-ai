@@ -255,6 +255,8 @@ private fun HomeScreen(
 ) {
     val studentScopeId = policy.studentScopeId
     val tasks by taskRepository.observeAll(policy).collectAsState(initial = emptyList())
+    val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
+    val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
     var taskTitle by remember { mutableStateOf("") }
     var taskSubject by remember { mutableStateOf("") }
     var taskMinutes by remember { mutableStateOf("30") }
@@ -341,6 +343,12 @@ private fun HomeScreen(
                     Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                Text(
+                    "🔥 سلسلة الالتزام: $dailyStreak يوم • أفضل سلسلة: $bestDailyStreak يوم",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
+                    fontWeight = FontWeight.SemiBold
+                )
                 StudySectionTitle("إنجازاتي التعليمية")
                 val achievements = StudyAchievementCatalog.evaluate(
                     completedTasks = tasks.count { it.isCompleted },
@@ -349,7 +357,8 @@ private fun HomeScreen(
                         .map { it.subjectName.trim() }
                         .filter(String::isNotBlank)
                         .distinctBy { it.lowercase(Locale.ROOT) }
-                        .size
+                        .size,
+                    dailyStreak = dailyStreak
                 )
                 achievements.forEach { achievement ->
                     Card(
