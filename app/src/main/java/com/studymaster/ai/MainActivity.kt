@@ -608,8 +608,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             resultFeedback = result.feedback.map { feedback ->
                 val question = questions.first { it.id == feedback.questionId }
                 (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
-                    "\\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
-                    (if (feedback.explanation.isBlank()) "" else "\\nالتفسير: " + feedback.explanation)
+                    "\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
+                    (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
             }
             submitted = true
             scope.launch {
