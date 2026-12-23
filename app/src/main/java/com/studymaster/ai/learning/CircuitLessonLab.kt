@@ -58,9 +58,15 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
             val top = size.height * 0.22f
             val bottom = size.height * 0.78f
             val wireColor = if (state.wiresConnected) Color(0xFF58C8D8) else Color(0xFF8B91A0)
-            drawLine(wireColor, Offset(left, top), Offset(right, top), 5f)
+            drawLine(wireColor, Offset(left, top), Offset(size.width * 0.43f, top), 5f)
+            drawLine(wireColor, Offset(size.width * 0.57f, top), Offset(right, top), 5f)
             drawLine(wireColor, Offset(left, bottom), Offset(right, bottom), 5f)
-            drawLine(wireColor, Offset(left, top), Offset(left, bottom), 5f)
+            if (state.wiresConnected) {
+                drawLine(wireColor, Offset(left, top), Offset(left, bottom), 5f)
+            } else {
+                drawLine(wireColor, Offset(left, top), Offset(left, size.height * 0.44f), 5f)
+                drawLine(wireColor, Offset(left, size.height * 0.56f), Offset(left, bottom), 5f)
+            }
             drawLine(wireColor, Offset(right, top), Offset(right * 0.92f, top + 22f), 5f)
             drawLine(wireColor, Offset(right * 0.92f, top + 22f), Offset(right, top + 44f), 5f)
             drawLine(wireColor, Offset(right, top + 44f), Offset(right, bottom), 5f)
