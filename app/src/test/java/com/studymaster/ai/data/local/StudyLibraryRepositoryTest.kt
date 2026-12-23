@@ -34,10 +34,10 @@ class StudyLibraryRepositoryTest {
 
         override fun observeDownloadedStudentScope(
             institutionId: String, level: String, semester: String, college: String,
-            department: String, program: String, academicYear: String
+            department: String, program: String, academicYear: String, studentScopeId: String
         ): Flow<List<StudyRecord>> = observeStudentScope(
             institutionId, level, semester, college, department, program, academicYear
-        ).let { source -> source.map { rows -> rows.filter { it.isDownloaded } } }
+        ).let { source -> source.map { rows -> rows.filter { it.isDownloaded && it.downloadStudentScopeId == studentScopeId } } }
 
         override suspend fun upsertAll(records: List<StudyRecord>) { savedRecords = records }
         override suspend fun setDownloadId(recordId: Long, institutionId: String, studentScopeId: String, downloadId: Long): Int {
