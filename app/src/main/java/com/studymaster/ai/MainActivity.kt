@@ -671,6 +671,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
+        InfoCard(
+            "اتصال المعلم الذكي",
+            "خدمة الذكاء الاصطناعي السحابية غير متصلة حالياً. المختبرات المحلية تعمل دون ادعاء وجود نموذج سحابي، وسيظهر توفر الخدمة بعد ربط خادم آمن والتحقق منه."
+        )
         StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
         InfoCard(
             "من الفكرة إلى التجربة",
