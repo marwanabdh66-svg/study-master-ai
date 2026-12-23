@@ -43,6 +43,15 @@ class YemenSchoolCurriculumCatalogTest {
     }
 
     @Test
+    fun gradeTwelveSyllabusMirrorIsExplicitlyThirdPartyAndNotAnOfficialHost() {
+        val source = YemenSchoolCurriculumCatalog.sanaaGrade12SyllabusMirror1448
+        assertTrue(source.startsWith("https://www.scribd.com/document/"))
+        assertTrue(source.contains("1092262834"))
+        assertFalse(source.contains("moe-ye.net"))
+        assertFalse(source.contains("e-learning-moe.edu.ye"))
+    }
+
+    @Test
     fun sanaa2025BooksAreKeptAsAnOutdatedArchiveEdition() {
         val archive = YemenSchoolCurriculumCatalog.editions.single {
             it.id == "ye-school-curriculum-sanaa-2025"
