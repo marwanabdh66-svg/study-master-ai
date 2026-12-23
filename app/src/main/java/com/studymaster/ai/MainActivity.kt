@@ -46,6 +46,7 @@ import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.learning.CompanionProgression
+import com.studymaster.ai.learning.StudyAchievementCatalog
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
 import com.studymaster.ai.learning.ScienceLabCalculations
@@ -340,6 +341,53 @@ private fun HomeScreen(
                     Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
                 }
                 Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                StudySectionTitle("إنجازاتي التعليمية")
+                val achievements = StudyAchievementCatalog.evaluate(
+                    completedTasks = tasks.count { it.isCompleted },
+                    experience = profile.companionExperience
+                )
+                achievements.forEach { achievement ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    if (achievement.unlocked) "🏆" else "🎯",
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        achievement.titleAr,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                    Text(
+                                        achievement.descriptionAr,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                }
+                                Text(
+                                    if (achievement.unlocked) "مكتمل" else "${achievement.progress}/${achievement.requirement}",
+                                    color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { achievement.progress.toFloat() / achievement.requirement.toFloat() },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    }
+                }
             }
         }
         StudySectionTitle("خطة مذاكرتي")
