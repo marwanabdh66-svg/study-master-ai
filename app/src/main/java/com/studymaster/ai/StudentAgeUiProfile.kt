@@ -16,7 +16,11 @@ data class StudentAgeUiProfile(
     val navigationLabelSp: Float
 )
 
-fun normalizeStudentAgeInput(value: String): String = buildString {
+fun normalizeStudentAgeInput(value: String): String {
+    // Decimal and signed values must not collapse into a different valid age
+    // (for example, "3.5" must never become "35").
+    if (value.any { it in setOf('-', '+', '.', ',', '٫', '٬') }) return ""
+    return buildString {
     value.forEach { character ->
         val normalized = when (character) {
             in '٠'..'٩' -> '0' + (character - '٠')
