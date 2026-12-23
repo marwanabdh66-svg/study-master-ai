@@ -14,6 +14,18 @@ class CircuitLessonLabTest {
         assertFalse(open.toggleWireConnection().toggleSwitch().bulbIsLit())
     }
 
+    @Test fun eachWireCanBeDisconnectedAndReconnectedIndependently() {
+        val closed = CircuitLabState(switchClosed = true)
+        assertTrue(closed.bulbIsLit())
+        val disconnected = closed.toggleWire(2)
+        assertFalse(disconnected.isWireConnected(2))
+        assertTrue(disconnected.isWireConnected(1))
+        assertTrue(disconnected.isWireConnected(3))
+        assertFalse(disconnected.bulbIsLit())
+        assertTrue(disconnected.toggleWire(2).bulbIsLit())
+        assertFalse(runCatching { closed.toggleWire(4) }.isSuccess)
+    }
+
     @Test fun resistanceChangesCurrentAccordingToOhmsLaw() {
         val base = CircuitLabState(switchClosed = true)
         assertEquals(2.0, base.currentAmps(), 0.0001)
