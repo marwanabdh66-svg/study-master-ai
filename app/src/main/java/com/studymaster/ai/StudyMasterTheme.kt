@@ -122,11 +122,40 @@ private val StudyShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp)
 )
 
+
+private fun scaledTextStyle(style: TextStyle, scale: Float): TextStyle = style.copy(
+    fontSize = style.fontSize * scale,
+    lineHeight = style.lineHeight * scale
+)
+
+private fun typographyForAge(ageText: String): Typography {
+    val profile = StudentAgeUiProfileResolver.resolve(ageText)
+    val body = profile.bodyTextScale
+    val heading = profile.headingTextScale
+    return StudyTypography.copy(
+        displayLarge = scaledTextStyle(StudyTypography.displayLarge, heading),
+        displayMedium = scaledTextStyle(StudyTypography.displayMedium, heading),
+        displaySmall = scaledTextStyle(StudyTypography.displaySmall, heading),
+        headlineLarge = scaledTextStyle(StudyTypography.headlineLarge, heading),
+        headlineMedium = scaledTextStyle(StudyTypography.headlineMedium, heading),
+        headlineSmall = scaledTextStyle(StudyTypography.headlineSmall, heading),
+        titleLarge = scaledTextStyle(StudyTypography.titleLarge, heading),
+        titleMedium = scaledTextStyle(StudyTypography.titleMedium, body),
+        titleSmall = scaledTextStyle(StudyTypography.titleSmall, body),
+        bodyLarge = scaledTextStyle(StudyTypography.bodyLarge, body),
+        bodyMedium = scaledTextStyle(StudyTypography.bodyMedium, body),
+        bodySmall = scaledTextStyle(StudyTypography.bodySmall, body),
+        labelLarge = scaledTextStyle(StudyTypography.labelLarge, body),
+        labelMedium = scaledTextStyle(StudyTypography.labelMedium, body),
+        labelSmall = scaledTextStyle(StudyTypography.labelSmall, body)
+    )
+}
+
 @Composable
 fun StudyMasterTheme(studentAge: String = "", content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = colorSchemeFor(studentAge),
-        typography = StudyTypography,
+        typography = typographyForAge(studentAge),
         shapes = StudyShapes
     ) {
         content()
