@@ -119,6 +119,8 @@ class StudyLibraryRepositoryTest {
 
         val invalidRecords = listOf(
             valid.copy(sourceUrl = "http://university.example.edu/course"),
+            valid.copy(sourceUrl = "https://user:pass@university.example.edu/course"),
+            valid.copy(sourceUrl = "https:///missing-host"),
             valid.copy(sourcePublisher = ""),
             valid.copy(edition = ""),
             valid.copy(usageRights = "UNKNOWN"),
@@ -131,6 +133,20 @@ class StudyLibraryRepositoryTest {
             } catch (_: IllegalArgumentException) {
                 // Expected: incomplete provenance or unsafe rights must not enter the index.
             }
+        }
+
+        repository.saveInstitutionRecords(
+            "ye-univ-sanaa",
+            listOf(valid.copy(verificationStatus = "NEEDS_VERIFICATION", courseCode = "CHEM102"))
+        )
+        try {
+            repository.saveInstitutionRecords(
+                "ye-univ-sanaa",
+                listOf(valid, valid.copy(courseName = "نسخة مكررة"))
+            )
+            throw AssertionError("Duplicate course edition was accepted")
+        } catch (_: IllegalArgumentException) {
+            // Expected: duplicate course/edition/semester keys are rejected.
         }
     }
 
