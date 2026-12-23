@@ -51,6 +51,12 @@ object YemenEducationCatalog {
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
     const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
     const val adenEngineeringDepartmentsSource = "https://www.aden-univ.net/pag/20"
+    const val adenScienceDepartmentsSource = "https://www.aden-univ.net/pag/133"
+    const val adenEducationDepartmentsSource = "https://www.aden-univ.net/pag/15"
+    const val adenArtsDepartmentsSource = "https://arts.aden-univ.net/depts.aspx?Pageid=18&sec=0"
+    const val adenDhalaaDepartmentsSource = "https://www.aden-univ.net/pag/28"
+    const val sanaaScienceDepartmentsSource = "https://su.edu.ye/coss/ar/"
+    const val sanaaArtsDepartmentsSource = "https://su.edu.ye/fah/ar/"
     const val instituteHistoricalSource = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"
 
     val governorates = listOf(
@@ -230,22 +236,40 @@ object YemenEducationCatalog {
             CollegeOption("كلية التربية والعلوم الإنسانية")
         ),
         "ye-univ-aden" to listOf(
-            CollegeOption("كلية التربية - عدن"),
+            CollegeOption("كلية التربية - عدن", listOf(
+                "قسم اللغة العربية", "قسم الدراسات الإسلامية", "قسم اللغة الإنجليزية",
+                "قسم الأصول والإدارة التربوية", "قسم المناهج وطرائق التدريس", "قسم التاريخ",
+                "قسم الجغرافيا", "قسم علم الاجتماع والإرشاد التربوي", "قسم علم النفس",
+                "قسم الكيمياء", "قسم الأحياء", "قسم الفيزياء", "قسم الرياضيات", "قسم الحاسوب",
+                "قسم معلم علوم", "قسم معلم اجتماعيات"
+            )),
             CollegeOption("كلية الطب والعلوم الصحية"),
             CollegeOption("كلية العلوم الإدارية"),
             CollegeOption("كلية الاقتصاد والعلوم السياسية"),
             CollegeOption("كلية الهندسة", listOf(
                 "قسم العلوم الأساسية", "قسم الهندسة المدنية", "قسم الهندسة الميكانيكية",
                 "قسم الهندسة الكهربائية", "قسم الهندسة المعمارية", "قسم علوم وهندسة الحاسوب",
-                "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات"
+                "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات", "قسم الهندسة البحرية"
             )),
             CollegeOption("كلية الحقوق"),
-            CollegeOption("كلية الآداب"),
-            CollegeOption("كلية الضالع الجامعية"),
+            CollegeOption("كلية الآداب", listOf(
+                "قسم التاريخ", "قسم الجغرافيا ونظم المعلومات الجغرافية", "قسم الفلسفة",
+                "قسم علم الاجتماع", "قسم اللغة الفرنسية", "قسم علم النفس", "قسم الآثار والسياحة",
+                "قسم الخدمة الاجتماعية", "قسم اللغة العربية وآدابها", "قسم المكتبات والمعلومات",
+                "قسم اللغة والدراسات الألمانية", "قسم الفنون والتصميم",
+                "قسم اللغة الإنجليزية وآدابها", "قسم الدراسات الإسلامية وعلوم القرآن"
+            )),
+            CollegeOption("كلية الضالع الجامعية", listOf(
+                "قسم الدراسات الإسلامية", "قسم اللغة العربية", "قسم الرياضيات", "قسم الفيزياء",
+                "قسم الأحياء", "قسم الكيمياء", "قسم اللغة الإنجليزية", "قسم التربية وعلم النفس",
+                "قسم الحاسوب"
+            )),
             CollegeOption("كلية طب الأسنان"),
             CollegeOption("كلية الصيدلة"),
             CollegeOption("كلية اللغات والترجمة"),
-            CollegeOption("كلية العلوم"),
+            CollegeOption("كلية العلوم", listOf(
+                "قسم علوم الحياة", "قسم الرياضيات", "قسم الكيمياء", "قسم الفيزياء"
+            )),
             CollegeOption("كلية التمريض"),
             CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
             CollegeOption("كلية التربية الرياضية والتغذية العلاجية"),
@@ -259,6 +283,27 @@ object YemenEducationCatalog {
 
     fun departmentsFor(institutionId: String, collegeName: String): List<String> =
         collegesFor(institutionId).firstOrNull { it.nameAr == collegeName }?.departments.orEmpty()
+
+    /** Official faculty page used to verify the selected college and its listed departments. */
+    fun collegeSourceFor(institutionId: String, collegeName: String): String? {
+        if (collegesFor(institutionId).none { it.nameAr == collegeName }) return null
+        return when (institutionId) {
+            "ye-univ-aden" -> when (collegeName) {
+                "كلية العلوم" -> adenScienceDepartmentsSource
+                "كلية التربية - عدن" -> adenEducationDepartmentsSource
+                "كلية الآداب" -> adenArtsDepartmentsSource
+                "كلية الهندسة" -> adenEngineeringDepartmentsSource
+                "كلية الضالع الجامعية" -> adenDhalaaDepartmentsSource
+                else -> adenAcademicDirectorySource
+            }
+            "ye-univ-sanaa" -> when (collegeName) {
+                "كلية العلوم" -> sanaaScienceDepartmentsSource
+                "كلية الآداب والعلوم الإنسانية" -> sanaaArtsDepartmentsSource
+                else -> sanaaAcademicDirectorySource
+            }
+            else -> null
+        }
+    }
 
     fun programsFor(institutionId: String, collegeName: String, departmentName: String): List<String> {
         if (institutionId == "ye-univ-sanaa" && collegeName == "كلية العلوم") {
