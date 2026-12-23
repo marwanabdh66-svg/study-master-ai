@@ -829,7 +829,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"
+                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
@@ -919,6 +919,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     validationMessage = ""
                     region = ""
                     system = ""
+                    institutionSearchQuery = ""
+                    instituteSearchQuery = ""
                     school = ""
                     grade = ""
                     institutionId = ""
