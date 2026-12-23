@@ -1,0 +1,71 @@
+package com.studymaster.ai.data.catalog
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class YemenEducationCatalogTest {
+    @Test
+    fun higherEducationCandidateIdsAreUniqueAndNotMarkedAccredited() {
+        val entries = YemenEducationCatalog.higherEducationOptions()
+        assertEquals(45, entries.size)
+        assertEquals(entries.size, entries.map { it.id }.distinct().size)
+        assertTrue(entries.all { it.verificationStatus == "NEEDS_MINISTRY_VERIFICATION" })
+        assertTrue(entries.all { it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource })
+    }
+
+    @Test
+    fun schoolCatalogContainsAllTwelveGradesAndBothSystems() {
+        assertEquals(12, YemenEducationCatalog.schoolGrades.size)
+        assertTrue(YemenEducationCatalog.schoolGrades.contains("التاسع الأساسي"))
+        assertTrue(YemenEducationCatalog.schoolGrades.contains("الثالث الثانوي"))
+        assertEquals("ye-school-صنعاء-صنعاء", YemenEducationCatalog.schoolScopeId("صنعاء", SchoolSystem.SANAA))
+        assertEquals("ye-school-عدن-عدن", YemenEducationCatalog.schoolScopeId("عدن", SchoolSystem.ADEN))
+    }
+
+    @Test
+    fun collegeAndDepartmentListsAreScopedToTheirUniversity() {
+        val sanaaColleges = YemenEducationCatalog.collegesFor("ye-univ-sanaa")
+        val adenColleges = YemenEducationCatalog.collegesFor("ye-univ-aden")
+        assertTrue(sanaaColleges.any { it.nameAr == "كلية العلوم" })
+        assertTrue(adenColleges.any { it.nameAr == "كلية الهندسة" })
+        assertFalse(YemenEducationCatalog.collegesFor("ye-univ-taiz").isNotEmpty())
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
+                .contains("قسم الهندسة المدنية")
+        )
+    }
+
+    @Test
+    fun specializationsAreReturnedOnlyForKnownAcademicBranches() {
+        assertTrue(
+            YemenEducationCatalog.programsFor(
+                "ye-univ-aden",
+                "كلية الهندسة",
+                "قسم الهندسة المدنية"
+            ).contains("الهندسة المدنية")
+        )
+        assertTrue(
+            YemenEducationCatalog.programsFor(
+                "ye-univ-sanaa",
+                "كلية العلوم",
+                "قسم الكيمياء"
+            ).contains("الكيمياء")
+        )
+        assertTrue(
+            YemenEducationCatalog.programsFor(
+                "ye-univ-taiz",
+                "كلية العلوم",
+                "قسم الكيمياء"
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun instituteCandidatesRemainMarkedAsHistorical() {
+        val institutes = YemenEducationCatalog.institutionOptions(InstitutionType.INSTITUTE)
+        assertTrue(institutes.isNotEmpty())
+        assertTrue(institutes.all { it.verificationStatus == "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" })
+    }
+}
