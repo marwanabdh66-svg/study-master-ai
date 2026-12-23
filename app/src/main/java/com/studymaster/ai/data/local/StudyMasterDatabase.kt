@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class],
-    version = 8,
+    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class, BookReadingProgressEntity::class],
+    version = 9,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -18,6 +18,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun reviewCardDao(): ReviewCardDao
     abstract fun quizAttemptDao(): QuizAttemptDao
     abstract fun studentSyncDao(): StudentSyncDao
+    abstract fun bookReadingProgressDao(): BookReadingProgressDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -140,6 +141,18 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS book_reading_progress (" +
+                        "studentScopeId TEXT NOT NULL, bookId TEXT NOT NULL, " +
+                        "currentPageIndex INTEGER NOT NULL, zoom REAL NOT NULL, " +
+                        "updatedAtEpochMillis INTEGER NOT NULL, " +
+                        "PRIMARY KEY(studentScopeId, bookId))"
+                )
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -148,7 +161,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { instance = it }
             }
     }
 }
