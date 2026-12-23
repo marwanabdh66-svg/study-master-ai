@@ -298,7 +298,7 @@ private fun HomeScreen(
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CompanionAvatar(stage = companion.stage, size = 84.dp)
+                    CompanionAvatar(stage = companion.stage, gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 84.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         StudySectionTitle(companion.stage.titleAr)
                         Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
@@ -529,6 +529,7 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
 @Composable
 private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit) {
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
+    var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
     var track by remember(profile.educationTrack) { mutableStateOf(profile.educationTrack) }
     var region by remember(profile.region) { mutableStateOf(profile.region) }
@@ -569,7 +570,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
             program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
             if (stableStudentId == profile.studentId) profile.companionExperience else 0, stableStudentId
-        )
+        ).copy(companionGender = companionGender)
     }
 
     fun pathError(candidate: StudentStudyProfile): String {
@@ -611,6 +612,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("إعداد مدرستك الذكية")
+        StudySectionTitle("اختر رفيقك التعليمي")
+        Text("يمكنك اختيار شخصية أنثى أو ذكر، وسيظهر اختيارك مع تطور الرفيق في رحلتك الدراسية.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf("female" to "أنثى", "male" to "ذكر").forEach { (value, label) ->
+                val selected = companionGender == value
+                (if (selected) Button(onClick = { companionGender = value }) { Text(label) } else OutlinedButton(onClick = { companionGender = value }) { Text(label) })
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            CompanionAvatar(stage = com.studymaster.ai.learning.CompanionStage.HATCHLING, gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 112.dp)
+        }
         if (savedProfiles.isNotEmpty()) {
             StudySectionTitle("ملفات الطلاب على هذا الجهاز")
             Text("كل ملف يحتفظ بمساره ونقاطه بشكل مستقل. أضف ملفاً جديداً أو بدّل بين الملفات المحفوظة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
@@ -632,7 +644,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""
+                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
