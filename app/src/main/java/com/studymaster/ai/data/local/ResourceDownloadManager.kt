@@ -15,6 +15,7 @@ import java.net.InetAddress
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ConcurrentHashMap
+import java.util.Collections
 
 data class DownloadSnapshot(
     val downloadId: Long,
@@ -264,7 +265,7 @@ class ResourceDownloadManager(context: Context) {
     private fun isLegacyDownloadId(id: Long): Boolean = id in 1 until FIRST_HTTP_DOWNLOAD_ID
 
     private companion object {
-        val inFlightDownloadIds = ConcurrentHashMap.newKeySet<Long>()
+        val inFlightDownloadIds: MutableSet<Long> = Collections.newSetFromMap(ConcurrentHashMap<Long, Boolean>())
         const val FIRST_HTTP_DOWNLOAD_ID = 0x534D000000000001L
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
         const val PROGRESS_WRITE_INTERVAL_BYTES = 256L * 1024L
