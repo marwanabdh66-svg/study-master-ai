@@ -2,9 +2,17 @@ package com.studymaster.ai.data.local
 
 import android.app.DownloadManager
 import android.content.Context
-import android.database.Cursor
 import android.net.Uri
 import android.os.Environment
+import okhttp3.Dns
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.File
+import java.io.FileOutputStream
+import java.net.InetAddress
+import java.net.Proxy
+import java.util.concurrent.TimeUnit
 
 data class DownloadSnapshot(
     val downloadId: Long,
@@ -17,141 +25,193 @@ data class DownloadSnapshot(
         get() = totalBytes.takeIf { it > 0 }?.let {
             (bytesDownloaded.toFloat() / it.toFloat()).coerceIn(0f, 1f)
         }
-
     val isComplete: Boolean get() = status == DownloadManager.STATUS_SUCCESSFUL
     val isActive: Boolean get() = status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING
 }
 
-/** App-owned download IDs are recorded privately and bound to the exact academic student scope. */
+/**
+ * Controlled downloader: redirects are validated hop-by-hop and DNS results
+ * are checked by the resolver used by the actual HTTP connection.
+ * Files remain in app-private storage and IDs are scoped to their student.
+ */
 class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
-    private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     private val ownership = appContext.getSharedPreferences("resource_download_ownership", Context.MODE_PRIVATE)
+    private val records = appContext.getSharedPreferences("resource_download_records", Context.MODE_PRIVATE)
+    private val downloadDirectory: File
+        get() = File(appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir, "study_resources")
+
+    private val client = OkHttpClient.Builder()
+        .proxy(Proxy.NO_PROXY)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(5, TimeUnit.MINUTES)
+        .dns(Dns { hostname ->
+            val addresses = InetAddress.getAllByName(hostname).toList()
+            require(addresses.isNotEmpty() && addresses.all(ResourceDownloadUrlPolicy::isPublicAddress)) {
+                "عنوان المصدر يحل إلى عنوان شبكة غير عام أو غير مسموح."
+            }
+            addresses
+        })
+        .build()
 
     fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
-        require(policy.isConfigured && policy.allows(record)) {
-            "resource is outside the active student's academic scope"
-        }
+        require(policy.isConfigured && policy.allows(record)) { "resource is outside the active student's academic scope" }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
             "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
-        val url = record.sourceUrl?.trim().orEmpty()
+
+        val id = records.getLong("next_id", 1L).coerceAtLeast(1L)
+        check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
+        check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
+        check(records.edit()
+            .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
+            .putLong(id.toString() + ".bytes", 0L)
+            .putLong(id.toString() + ".total", -1L)
+            .putInt(id.toString() + ".reason", 0)
+            .commit()) { "تعذر حفظ حالة التنزيل." }
 
         val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
         val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
-        val sourceName = Uri.parse(url).lastPathSegment.orEmpty()
+        val sourceName = Uri.parse(record.sourceUrl!!.trim()).lastPathSegment.orEmpty()
         val extension = sourceName.substringAfterLast('.', "").takeIf {
             it.matches(Regex("[A-Za-z0-9]{2,5}"))
         } ?: "bin"
-        val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle(record.courseName)
-            .setDescription("STUDY MASTER AI — تنزيل مورد تعليمي — " + record.institutionName)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setAllowedOverRoaming(false)
-            .setDestinationInExternalFilesDir(
-                appContext,
-                Environment.DIRECTORY_DOWNLOADS,
-                "${safeInstitution}_${safeCode}.${extension}"
-            )
-        val downloadId = manager.enqueue(request)
-        // Persist ownership synchronously before exposing the ID to the rest of the app.
-        // If the private registry cannot be written, remove the just-created download.
-        val ownershipSaved = ownership.edit()
-            .putString(downloadId.toString(), policy.studentScopeId)
-            .commit()
-        if (!ownershipSaved) {
-            manager.remove(downloadId)
-            throw IllegalStateException("تعذر حفظ ملكية التنزيل؛ تم إلغاء العملية.")
+        val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
+        val temporary = File(downloadDirectory, id.toString() + ".part")
+
+        try {
+            downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id)
+            check(temporary.renameTo(target)) { "تعذر حفظ الملف بعد اكتمال التنزيل." }
+            check(records.edit()
+                .putString(id.toString() + ".path", target.absolutePath)
+                .putInt(id.toString() + ".status", DownloadManager.STATUS_SUCCESSFUL)
+                .putLong(id.toString() + ".bytes", target.length())
+                .putLong(id.toString() + ".total", target.length())
+                .commit()) { "تعذر حفظ حالة التنزيل." }
+            return id
+        } catch (error: Exception) {
+            temporary.delete()
+            target.delete()
+            records.edit()
+                .putInt(id.toString() + ".status", DownloadManager.STATUS_FAILED)
+                .putInt(id.toString() + ".reason", DownloadManager.ERROR_HTTP_DATA_ERROR)
+                .remove(id.toString() + ".path")
+                .commit()
+            ownership.edit().remove(id.toString()).commit()
+            throw error
         }
-        return downloadId
     }
 
-    /**
-     * Removes only downloads whose IDs this app recorded in its private ownership store.
-     * DownloadManager is shared by the device; descriptions are user-controlled metadata
-     * and are not sufficient proof that a row belongs to this application.
-     */
+    private fun downloadFollowingValidatedRedirects(initialUrl: String, destination: File, id: Long) {
+        var current = initialUrl.toHttpUrlOrNull() ?: throw IllegalArgumentException("رابط المصدر غير صالح.")
+        for (hop in 0..MAX_REDIRECTS) {
+            require(ResourceDownloadUrlPolicy.isAllowed(current.toString())) {
+                "تم رفض وجهة التنزيل لأنها لا تطابق سياسة HTTPS الآمنة."
+            }
+            val request = Request.Builder().url(current).get().build()
+            client.newCall(request).execute().use { response ->
+                if (response.code in REDIRECT_CODES) {
+                    require(hop < MAX_REDIRECTS) { "تجاوز المصدر الحد المسموح للتحويلات." }
+                    val location = response.header("Location") ?: throw IllegalStateException("أعاد المصدر تحويلاً دون وجهة.")
+                    current = current.resolve(location) ?: throw IllegalStateException("وجهة التحويل غير صالحة.")
+                } else {
+                    if (!response.isSuccessful) throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
+                    val body = response.body ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
+                    require(body.contentLength() <= MAX_DOWNLOAD_BYTES) { "حجم الملف يتجاوز الحد المسموح للتنزيل." }
+                    downloadDirectory.mkdirs()
+                    body.byteStream().use { input ->
+                        FileOutputStream(destination).use { output ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            var total = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= MAX_DOWNLOAD_BYTES) { "حجم الملف تجاوز الحد المسموح أثناء التنزيل." }
+                                output.write(buffer, 0, count)
+                                records.edit().putLong(id.toString() + ".bytes", total).apply()
+                            }
+                            output.fd.sync()
+                        }
+                    }
+                    return
+                }
+            }
+        }
+        throw IllegalStateException("تعذر إكمال التنزيل.")
+    }
+
     fun cancelDownloadsOutsideScope(policy: StudentExperiencePolicy): Int {
         require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId)) {
             "a configured student policy is required"
         }
-        val editor = ownership.edit()
         var cancelled = 0
         ownership.all.forEach { (rawId, rawScope) ->
-            val downloadId = rawId.toLongOrNull()
-            if (downloadId == null || rawScope !is String || rawScope.isBlank()) {
-                editor.remove(rawId)
-            } else if (rawScope != policy.studentScopeId) {
-                try {
-                    cancelled += manager.remove(downloadId)
-                    editor.remove(rawId)
-                } catch (_: Exception) {
-                    // Keep ownership metadata if the system service cannot remove this row.
-                }
-            }
+            val id = rawId.toLongOrNull()
+            if (id == null || rawScope !is String || rawScope.isBlank()) {
+                ownership.edit().remove(rawId).commit()
+            } else if (rawScope != policy.studentScopeId && deleteOwnedDownload(id)) cancelled++
         }
-        editor.apply()
         return cancelled
     }
 
-    /**
-     * Removes only app-owned downloads when no configured student scope is active.
-     * Unrelated DownloadManager entries are never touched.
-     */
     fun cancelAllOwnedDownloads(): Int {
-        val editor = ownership.edit()
         var cancelled = 0
-        ownership.all.forEach { (rawId, _) ->
-            val downloadId = rawId.toLongOrNull()
-            if (downloadId == null) {
-                editor.remove(rawId)
-            } else {
-                try {
-                    cancelled += manager.remove(downloadId)
-                    editor.remove(rawId)
-                } catch (_: Exception) {
-                    // Retain the ownership record so a later cleanup can retry.
-                }
-            }
+        ownership.all.keys.toList().forEach { rawId ->
+            val id = rawId.toLongOrNull()
+            if (id == null) ownership.edit().remove(rawId).commit()
+            else if (deleteOwnedDownload(id)) cancelled++
         }
-        check(editor.commit()) { "تعذر تحديث سجل ملكية التنزيلات." }
         return cancelled
     }
 
-    /** A download is visible only to the student scope that created it. */
     fun query(downloadId: Long, policy: StudentExperiencePolicy): DownloadSnapshot? {
-        if (downloadId <= 0 || !policy.isConfigured ||
-            !policy.ownsStudentScope(policy.studentScopeId) ||
-            ownership.getString(downloadId.toString(), null) != policy.studentScopeId
-        ) return null
-        val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return null
-        return cursor.use { c ->
-            if (!c.moveToFirst()) null else c.toSnapshot(downloadId)
-        }
-    }
-
-    /** Returns a local content URI only after a completed download owned by this student. */
-    fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {
-        val snapshot = query(downloadId, policy) ?: return null
-        if (!snapshot.isComplete) return null
-        return runCatching { manager.getUriForDownloadedFile(downloadId) }.getOrNull()
-    }
-
-    /** Prevents one student from cancelling another student's download. */
-    fun cancel(downloadId: Long, policy: StudentExperiencePolicy): Boolean {
-        if (query(downloadId, policy) == null) return false
-        val removed = manager.remove(downloadId) > 0
-        if (removed) ownership.edit().remove(downloadId.toString()).apply()
-        return removed
-    }
-
-    private fun Cursor.toSnapshot(downloadId: Long): DownloadSnapshot =
-        DownloadSnapshot(
+        if (!owns(downloadId, policy)) return null
+        return DownloadSnapshot(
             downloadId = downloadId,
-            status = getInt(getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)),
-            bytesDownloaded = getLong(getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)),
-            totalBytes = getLong(getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)),
-            reason = getInt(getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+            status = records.getInt(downloadId.toString() + ".status", DownloadManager.STATUS_FAILED),
+            bytesDownloaded = records.getLong(downloadId.toString() + ".bytes", 0L),
+            totalBytes = records.getLong(downloadId.toString() + ".total", -1L),
+            reason = records.getInt(downloadId.toString() + ".reason", 0)
         )
+    }
+
+    fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {
+        if (query(downloadId, policy)?.isComplete != true) return null
+        val path = records.getString(downloadId.toString() + ".path", null) ?: return null
+        val file = File(path).canonicalFile
+        val root = downloadDirectory.canonicalFile
+        if (!file.path.startsWith(root.path + File.separator) || !file.isFile) return null
+        return Uri.fromFile(file)
+    }
+
+    fun cancel(downloadId: Long, policy: StudentExperiencePolicy): Boolean {
+        if (!owns(downloadId, policy)) return false
+        return deleteOwnedDownload(downloadId)
+    }
+
+    private fun owns(downloadId: Long, policy: StudentExperiencePolicy): Boolean =
+        downloadId > 0 && policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId) &&
+            ownership.getString(downloadId.toString(), null) == policy.studentScopeId
+
+    private fun deleteOwnedDownload(id: Long): Boolean {
+        if (ownership.getString(id.toString(), null) == null) return false
+        val path = records.getString(id.toString() + ".path", null)
+        val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
+        if (!fileDeleted) return false
+        val editor = records.edit()
+        listOf("path", "status", "bytes", "total", "reason").forEach { editor.remove(id.toString() + "." + it) }
+        if (!editor.commit()) return false
+        return ownership.edit().remove(id.toString()).commit()
+    }
+
+    private companion object {
+        const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
+        const val MAX_REDIRECTS = 5
+        val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
+    }
 }
