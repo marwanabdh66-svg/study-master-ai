@@ -73,10 +73,17 @@ object BookLabBindingResolver {
             }
             LabDomain.GENERAL_SCIENCE -> "general-scientific-method"
         } ?: return null
-        val modes = when (item.domain) {
-            LabDomain.MEDICINE -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.OBSERVE_SIMULATION)
-            LabDomain.CYBERSECURITY -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.DEFENSIVE_SANDBOX)
-            LabDomain.MATHEMATICS -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.MEASURE_AND_COMPARE)
+        val modes = when {
+            experimentId == "physics-ohm" -> setOf(
+                BookLabInteractionMode.ADJUST_PARAMETERS,
+                BookLabInteractionMode.CONNECT_COMPONENTS,
+                BookLabInteractionMode.DISCONNECT_COMPONENTS,
+                BookLabInteractionMode.OBSERVE_SIMULATION,
+                BookLabInteractionMode.MEASURE_AND_COMPARE
+            )
+            item.domain == LabDomain.MEDICINE -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.OBSERVE_SIMULATION)
+            item.domain == LabDomain.CYBERSECURITY -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.DEFENSIVE_SANDBOX)
+            item.domain == LabDomain.MATHEMATICS -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.MEASURE_AND_COMPARE)
             else -> setOf(BookLabInteractionMode.ADJUST_PARAMETERS, BookLabInteractionMode.OBSERVE_SIMULATION)
         }
         val safety = when (item.domain) {
