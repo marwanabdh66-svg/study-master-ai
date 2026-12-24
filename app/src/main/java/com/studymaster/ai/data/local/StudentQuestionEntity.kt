@@ -3,7 +3,6 @@ package com.studymaster.ai.data.local
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 
 /**
  * Student-authored offline question. It is never presented as an official curriculum
@@ -18,7 +17,7 @@ import androidx.room.PrimaryKey
     ]
 )
 data class StudentQuestionEntity(
-    @PrimaryKey val questionId: String,
+    val questionId: String,
     val studentScopeId: String,
     val institutionId: String,
     val subjectId: String,
