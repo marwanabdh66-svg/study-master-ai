@@ -6,15 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Slider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -57,10 +61,52 @@ data class CircuitLabState(
 @Composable
 fun CircuitLessonLab(modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(CircuitLabState()) }
+    var dragStart by remember { mutableStateOf<Offset?>(null) }
+    var draggedWireId by remember { mutableStateOf<Int?>(null) }
     val lit = state.bulbIsLit()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("مختبر الدائرة الكهربائية", style = MaterialTheme.typography.titleMedium)
-        Canvas(Modifier.fillMaxWidth().height(190.dp)) {
+        Canvas(
+            Modifier.fillMaxWidth().height(210.dp)
+                .pointerInput(state) {
+                    detectTapGestures { point ->
+                        val nx = point.x / size.width
+                        val ny = point.y / size.height
+                        if (nx in 0.39f..0.61f && ny in 0.12f..0.32f) {
+                            state = state.toggleSwitch()
+                        }
+                    }
+                }
+                .pointerInput(state) {
+                    detectDragGestures(
+                        onDragStart = { point ->
+                            dragStart = point
+                            val nx = point.x / size.width
+                            val ny = point.y / size.height
+                            draggedWireId = when {
+                                nx in 0.18f..0.82f && kotlin.math.abs(ny - 0.22f) < 0.09f -> 1
+                                ny in 0.22f..0.78f && kotlin.math.abs(nx - 0.18f) < 0.09f -> 2
+                                nx in 0.18f..0.82f && kotlin.math.abs(ny - 0.78f) < 0.09f -> 3
+                                else -> null
+                            }
+                        },
+                        onDrag = { change, _ -> change.consume() },
+                        onDragEnd = {
+                            val start = dragStart
+                            val selectedWire = draggedWireId
+                            if (start != null && selectedWire != null) {
+                                state = state.toggleWire(selectedWire)
+                            }
+                            dragStart = null
+                            draggedWireId = null
+                        },
+                        onDragCancel = {
+                            dragStart = null
+                            draggedWireId = null
+                        }
+                    )
+                }
+        ) {
             val left = size.width * 0.18f
             val right = size.width * 0.82f
             val top = size.height * 0.22f
@@ -110,24 +156,14 @@ fun CircuitLessonLab(modifier: Modifier = Modifier) {
         Text("التيار: %.2f أمبير   |   الجهد: %.1f فولت   |   المقاومة: %.1f أوم".format(
             state.currentAmps(), state.voltage, state.resistance
         ))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = { state = state.toggleSwitch() }) {
-                Text(if (state.switchClosed) "فتح المفتاح" else "إغلاق المفتاح")
-            }
-            Button(onClick = { state = state.toggleWireConnection() }) {
-                Text(if (state.wiresConnected) "فصل سلك" else "توصيل السلك")
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            (1..3).forEach { wireId ->
-                Button(onClick = { state = state.toggleWire(wireId) }) {
-                    Text(if (state.isWireConnected(wireId)) "فصل $wireId" else "وصل $wireId")
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = { state = state.changeResistance(-1.0) }) { Text("تقليل المقاومة") }
-            Button(onClick = { state = state.changeResistance(1.0) }) { Text("زيادة المقاومة") }
-        }
+        Text("اسحب إصبعك على أي سلك لفصله أو إعادته، والمس المفتاح المرسوم لفتحه أو إغلاقه.")
+        Text("قيمة المقاومة: %.1f أوم".format(state.resistance))
+        Slider(
+            value = state.resistance.toFloat(),
+            onValueChange = { value ->
+                state = state.copy(resistance = value.toDouble().coerceIn(1.0, 100.0))
+            },
+            valueRange = 1f..100f
+        )
     }
 }
