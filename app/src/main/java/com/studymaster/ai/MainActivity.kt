@@ -1243,6 +1243,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                                 )
                             }
+                            if (savedDownloadId != null) {
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            val removed = withContext(Dispatchers.IO) {
+                                                downloader.cancel(savedDownloadId, experiencePolicy)
+                                            }
+                                            if (removed) {
+                                                runCatching {
+                                                    repository.markDownloaded(savedRecord, experiencePolicy, false)
+                                                }.onSuccess {
+                                                    downloadMessage = "أُزيل الملف من هذا الجهاز."
+                                                }.onFailure {
+                                                    downloadMessage = "أُزيل الملف، لكن تعذر تحديث سجل المكتبة."
+                                                }
+                                            } else {
+                                                downloadMessage = "تعذر إزالة الملف؛ تحقق من وجوده وصلاحية نطاق الطالب."
+                                            }
+                                        }
+                                    }
+                                ) { Text("إزالة من جهازي") }
+                            }
                         }
                     }
                 }
