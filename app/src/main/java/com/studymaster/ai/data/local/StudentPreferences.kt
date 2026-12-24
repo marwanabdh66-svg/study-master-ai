@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import java.security.MessageDigest
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -264,18 +265,19 @@ class StudentPreferences(private val context: Context) {
         return awarded
     }
 
-    /** Shows the companion introduction once for each locally stored student profile. */
-    suspend fun claimCompanionIntroduction(studentId: String): Boolean {
+    /** Checks whether the first-use companion introduction has been acknowledged. */
+    suspend fun shouldShowCompanionIntroduction(studentId: String): Boolean {
         require(studentId.isNotBlank()) { "studentId is required" }
-        var shouldShow = false
+        val key = scopedKey("companion_introduction_shown", studentId)
+        return context.studentDataStore.data.first()[key] != "shown"
+    }
+
+    /** Persists the introduction only after the student closes it. */
+    suspend fun markCompanionIntroductionShown(studentId: String) {
+        require(studentId.isNotBlank()) { "studentId is required" }
         context.studentDataStore.edit { p ->
-            val key = scopedKey("companion_introduction_shown", studentId)
-            if (p[key] != "shown") {
-                p[key] = "shown"
-                shouldShow = true
-            }
+            p[scopedKey("companion_introduction_shown", studentId)] = "shown"
         }
-        return shouldShow
     }
 
     private fun readActiveProfile(p: Preferences): StudentStudyProfile {
