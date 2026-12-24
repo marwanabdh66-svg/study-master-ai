@@ -128,6 +128,7 @@ class MainActivity : ComponentActivity() {
             val savedProfile = preferences.profile.first()
             val policy = StudentExperiencePolicy.resolve(savedProfile)
             withContext(Dispatchers.IO) {
+                resourceDownloadManager.recoverInterruptedDownloads()
                 if (policy.isConfigured) {
                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
                 } else {
