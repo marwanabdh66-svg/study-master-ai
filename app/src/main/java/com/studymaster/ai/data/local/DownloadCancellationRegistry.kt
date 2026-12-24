@@ -37,7 +37,7 @@ internal object DownloadCancellationRegistry {
      */
     @Synchronized
     fun complete(id: Long): Boolean {
-        if (id !in active || id in cancelled) return false
+        if (id !in active || id in cancelled || id in completed) return false
         completed.add(id)
         return true
     }
