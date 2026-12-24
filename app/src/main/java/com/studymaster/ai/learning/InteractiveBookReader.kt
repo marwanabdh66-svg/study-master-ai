@@ -300,6 +300,10 @@ fun PersistedInteractiveBookReader(
             progressLoaded = true
         }
     }
+    if (studentScopeId.isBlank() || bookId.isBlank()) {
+        Text("تعذر استعادة موضع القراءة: نطاق الطالب أو معرف الكتاب غير صالح.")
+        return
+    }
     if (!progressLoaded) {
         Text("جارٍ استعادة موضع القراءة المحفوظ...")
         return
