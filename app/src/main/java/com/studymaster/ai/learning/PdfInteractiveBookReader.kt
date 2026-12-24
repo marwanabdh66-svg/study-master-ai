@@ -160,11 +160,14 @@ fun PdfInteractiveBookReader(
             (!forward && pageIndex <= 0)) return
         scope.launch {
             if (flipAngle.isRunning) return@launch
-            flipAngle.animateTo(if (forward) 90f else -90f, tween(190))
+            flipAngle.animateTo(
+                if (forward) BookPageFlipGeometry.TURN_ANGLE_DEGREES
+                else -BookPageFlipGeometry.TURN_ANGLE_DEGREES,
+                tween(320)
+            )
             pageIndex = if (forward) (pageIndex + 1).coerceAtMost(pageCount - 1)
                 else (pageIndex - 1).coerceAtLeast(0)
-            flipAngle.snapTo(if (forward) -90f else 90f)
-            flipAngle.animateTo(0f, tween(170))
+            flipAngle.snapTo(0f)
         }
     }
 
@@ -255,7 +258,7 @@ fun PdfInteractiveBookReader(
                                     pivotFractionY = 0.5f
                                 )
                                 cameraDistance = 24f * density
-                                scaleX = zoom
+                                scaleX = zoom * BookPageFlipGeometry.horizontalScale(flipAngle.value)
                                 scaleY = zoom
                             }
                     ) {
