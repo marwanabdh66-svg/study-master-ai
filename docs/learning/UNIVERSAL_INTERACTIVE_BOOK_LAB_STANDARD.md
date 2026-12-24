@@ -60,3 +60,9 @@
 - يدعم مختبر الدائرة لمس المفتاح المرسوم، وسحب الإصبع على مسار أحد الأسلاك لتبديل حالة اتصاله، وتغيير المقاومة عبر شريط تمرير، مع إظهار أثر ذلك على اكتمال المسار والتيار. هذا تفاعل لمس أولي وليس محاكاة لسحب طرف السلك بحرية إلى نقطة توصيل يحددها الطالب؛ لا يزال تحريك الأطراف واختبار التلامس الفعلي بين نقاط التوصيل مطلوباً.
 - لا يزال مطلوباً دعم GLB/GLTF والخامات والأنيميشن، وإضافة تقليب صفحات واقعي، وربط ملفات الكتب الفعلية المرخصة، وإضافة محاكاة متخصصة لكل جهاز/عضو/مفهوم، وتوليد روابط كل عنصر من فهرس الكتب، وحفظ تقدم المختبرات. لا تُعتبر هذه النواة تغطية كاملة للكتب.
 - أضيفت إلى PersistedInteractiveBookReader مدخلات اختيارية لسياسة الطالب ومستودع نشاط المذاكرة ومعرّف المادة، مع رصد لمس القارئ لبدء التتبع المحلي. هذا تكامل قابل لإعادة الاستخدام فقط؛ لم يُعثر على استدعاء لهذا الغلاف من واجهة التطبيق، لذلك لا يُحتسب ضمن تغطية الطالب الفعلية حتى يُربط بمسار فتح كتاب حقيقي.
+
+## Reading-progress restoration ordering
+
+- `PersistedInteractiveBookReader` now waits for the first Room progress emission for the exact `(studentScopeId, bookId)` pair before mounting the interactive reader. This avoids presenting a temporary page-zero state while the saved position is still loading, where an early student interaction could otherwise overwrite the saved position.
+- If either identifier is blank, the reader does not query a blank scope and proceeds with the default initial position; the reader package itself remains responsible for validating its content.
+- This change is source-reviewed only. It does not establish a non-PDF book callsite in the current student UI, and no Android runtime, lifecycle, or persistence test was run.
