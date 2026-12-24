@@ -1074,11 +1074,19 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         activeDownloadBookId = stableBookId
                                         scope.launch {
                                             runCatching { repository.attachDownload(record, experiencePolicy, id) }
-                                                .onFailure { downloadMessage = it.message ?: "تعذر حفظ رقم التنزيل." }
+                                                .onFailure {
+                                                    // Do not leave an active download that the student's library cannot track.
+                                                    downloader.cancel(id, experiencePolicy)
+                                                    if (activeDownloadId == id) {
+                                                        activeDownloadId = null
+                                                        activeDownloadBookId = ""
+                                                    }
+                                                    downloadMessage = it.message ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
+                                                }
                                         }
                                         "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
-                                    } catch (error: IllegalArgumentException) {
-                                        error.message ?: "تعذر بدء التنزيل"
+                                    } catch (error: Exception) {
+                                        error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
