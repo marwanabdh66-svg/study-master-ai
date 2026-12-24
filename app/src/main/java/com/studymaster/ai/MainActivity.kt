@@ -1162,8 +1162,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var semester by remember(profile.semester) { mutableStateOf(profile.semester) }
     var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
     var validationMessage by remember { mutableStateOf("") }
-    var formStep by remember { mutableIntStateOf(0) }
     var questionIndex by remember(profile.studentId) { mutableIntStateOf(0) }
+    var questionDirection by remember(profile.studentId) { mutableIntStateOf(1) }
     var backupText by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
     var backupPassphrase by remember { mutableStateOf("") }
@@ -1265,7 +1265,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    formStep = 0; validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
+                    validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
@@ -1432,8 +1432,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             AnimatedContent(
                 targetState = currentQuestion,
                 transitionSpec = {
-                    (slideInHorizontally(animationSpec = tween(300)) { it / 3 } + fadeIn(tween(250))) togetherWith
-                        (slideOutHorizontally(animationSpec = tween(220)) { -it / 4 } + fadeOut(tween(180)))
+                    val enterOffset: (Int) -> Int = { width -> if (questionDirection > 0) -width / 3 else width / 3 }
+                    val exitOffset: (Int) -> Int = { width -> if (questionDirection > 0) width / 4 else -width / 4 }
+                    (slideInHorizontally(animationSpec = tween(300), initialOffsetX = enterOffset) + fadeIn(tween(250))) togetherWith
+                        (slideOutHorizontally(animationSpec = tween(220), targetOffsetX = exitOffset) + fadeOut(tween(180)))
                 },
                 label = "registration-question-transition"
             ) { key ->
@@ -1443,7 +1445,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
                         "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                             if (it != track) {
-                                track = it; validationMessage = ""; questionIndex = 2
+                                track = it; validationMessage = ""; questionDirection = 1; questionIndex = 2
                                 region = ""; system = ""; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                                 school = ""; grade = ""; institutionId = ""; institution = ""; college = ""; department = ""
                                 program = ""; level = ""; semester = ""; year = ""
@@ -1518,7 +1520,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
-                    onClick = { if (questionIndex > 0) { questionIndex--; validationMessage = "" } },
+                    onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex--; validationMessage = "" } },
                     enabled = questionIndex > 0,
                     modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
                     shape = RoundedCornerShape(18.dp)
@@ -1532,7 +1534,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                         if (validationMessage.isBlank()) {
                             if (currentQuestion == "review") onSave(buildCandidate())
-                            else questionIndex = (questionIndex + 1).coerceAtMost(questionKeys.lastIndex)
+                            else { questionDirection = 1; questionIndex = (questionIndex + 1).coerceAtMost(questionKeys.lastIndex) }
                         }
                     },
                     modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
@@ -1548,40 +1550,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
         }
 
-        if (validationMessage.isNotBlank()) {
-            Text(validationMessage, color = MaterialTheme.colorScheme.error, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        }
-
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (formStep > 0) {
-                OutlinedButton(
-                    onClick = { formStep--; validationMessage = "" },
-                    modifier = Modifier.weight(1f).heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
-                    shape = MaterialTheme.shapes.small
-                ) { Text("السابق") }
-            }
-            Button(
-                onClick = {
-                    validationMessage = when (formStep) {
-                        0 -> StudentRegistrationValidator.validateIdentity(name, age, track).orEmpty()
-                        1 -> pathError(buildCandidate())
-                        else -> pathError(buildCandidate())
-                    }
-                    if (validationMessage.isBlank()) {
-                        if (formStep < 2) {
-                            formStep++
-                        } else {
-                            onSave(buildCandidate())
-                        }
-                    }
-                },
-                modifier = Modifier.weight(1f).heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
-                shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text(if (formStep == 2) "حفظ الملف الدراسي" else "التالي")
-            }
-        }
         Spacer(Modifier.height(12.dp))
     }
 }
