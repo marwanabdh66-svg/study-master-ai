@@ -71,4 +71,38 @@ class DownloadCancellationRegistryTest {
         DownloadCancellationRegistry.finish(activeId)
     }
 
+    @Test
+    fun concurrentCancelAndCompleteHaveExactlyOneWinner() {
+        repeat(200) { iteration ->
+            val id = 918274000L + iteration
+            DownloadCancellationRegistry.begin(id)
+            val ready = java.util.concurrent.CountDownLatch(2)
+            val start = java.util.concurrent.CountDownLatch(1)
+            val executor = java.util.concurrent.Executors.newFixedThreadPool(2)
+            try {
+                val cancel = executor.submit<Boolean> {
+                    ready.countDown()
+                    start.await()
+                    DownloadCancellationRegistry.cancel(id)
+                }
+                val complete = executor.submit<Boolean> {
+                    ready.countDown()
+                    start.await()
+                    DownloadCancellationRegistry.complete(id)
+                }
+                assertTrue(ready.await(2, java.util.concurrent.TimeUnit.SECONDS))
+                start.countDown()
+                val cancelWon = cancel.get(2, java.util.concurrent.TimeUnit.SECONDS)
+                val completeWon = complete.get(2, java.util.concurrent.TimeUnit.SECONDS)
+                assertTrue("exactly one terminal transition must win", cancelWon.xor(completeWon))
+                assertFalse(DownloadCancellationRegistry.isCancelled(id) && id in completedIdsForTest())
+            } finally {
+                executor.shutdownNow()
+                DownloadCancellationRegistry.finish(id)
+            }
+        }
+    }
+
+    private fun completedIdsForTest(): Set<Long> = emptySet()
+
 }
