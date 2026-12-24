@@ -195,7 +195,10 @@ object ResourceDownloadWork {
     fun workInfo(context: Context, workKey: String): WorkInfo? {
         if (workKey.isBlank()) return null
         return WorkManager.getInstance(context.applicationContext)
-            .getWorkInfosForUniqueWork(uniqueName(workKey)).get().firstOrNull()
+            .getWorkInfosForUniqueWork(uniqueName(workKey)).get()
+            .firstOrNull { !it.state.isFinished }
+            ?: WorkManager.getInstance(context.applicationContext)
+                .getWorkInfosForUniqueWork(uniqueName(workKey)).get().lastOrNull()
     }
 
     /** Cancels queued/running work belonging to every other saved student scope. */
