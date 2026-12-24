@@ -1,0 +1,157 @@
+package com.studymaster.ai.learning
+
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import com.studymaster.ai.data.local.StudentExperiencePolicy
+import com.studymaster.ai.data.local.StudyActivitySessionRepository
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+
+/**
+ * Tracks only recently interacted-with, foreground book sessions.
+ * Monotonic elapsedRealtime measures segments; wall-clock timestamps are
+ * metadata only and must never be used as proof of a weekly deadline.
+ */
+@Composable
+fun rememberBookStudyInteraction(
+    enabled: Boolean,
+    policy: StudentExperiencePolicy,
+    repository: StudyActivitySessionRepository,
+    subjectId: String,
+    bookId: String
+): () -> Unit {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val application = context.applicationContext as? Application
+    val lastInteraction = remember(policy.studentScopeId, bookId) { mutableLongStateOf(0L) }
+    var resumed by remember(activity) { mutableStateOf(
+        (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
+    ) }
+    var sessionId by remember(policy.studentScopeId, bookId) { mutableStateOf<String?>(null) }
+    var sessionPaused by remember(policy.studentScopeId, bookId) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    DisposableEffect(application, activity) {
+        if (application == null || activity == null) {
+            resumed = false
+            onDispose { }
+        } else {
+            val callbacks = object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityResumed(candidate: Activity) {
+                    if (candidate === activity) resumed = true
+                }
+                override fun onActivityPaused(candidate: Activity) {
+                    if (candidate === activity) resumed = false
+                }
+                override fun onActivityCreated(candidate: Activity, state: Bundle?) = Unit
+                override fun onActivityStarted(candidate: Activity) = Unit
+                override fun onActivitySaveInstanceState(candidate: Activity, state: Bundle) = Unit
+                override fun onActivityStopped(candidate: Activity) = Unit
+                override fun onActivityDestroyed(candidate: Activity) = Unit
+            }
+            application.registerActivityLifecycleCallbacks(callbacks)
+            onDispose {
+                application.unregisterActivityLifecycleCallbacks(callbacks)
+                resumed = false
+            }
+        }
+    }
+
+    LaunchedEffect(enabled, resumed, policy.studentScopeId, subjectId, bookId) {
+        if (!enabled || !resumed || !policy.isConfigured ||
+            !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
+            subjectId.isBlank() || bookId.isBlank()
+        ) return@LaunchedEffect
+
+        var lastCheckpointElapsed = SystemClock.elapsedRealtime()
+        try {
+            while (isActive) {
+                delay(CHECKPOINT_INTERVAL_MILLIS)
+                val nowElapsed = SystemClock.elapsedRealtime()
+                val interactionElapsed = lastInteraction.longValue
+                val activelyEngaged = interactionElapsed > 0L &&
+                    nowElapsed >= interactionElapsed &&
+                    nowElapsed - interactionElapsed <= IDLE_TIMEOUT_MILLIS
+
+                if (!activelyEngaged) {
+                    val activeId = sessionId
+                    if (activeId != null && !sessionPaused) {
+                        repository.pause(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                        sessionPaused = true
+                    }
+                    continue
+                }
+
+                var activeId = sessionId
+                if (activeId == null) {
+                    activeId = repository.begin(
+                        policy = policy,
+                        institutionId = policy.contentScope.institutionId,
+                        subjectId = subjectId,
+                        sourceType = "BOOK_LESSON",
+                        sourceId = bookId,
+                        nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                    )
+                    sessionId = activeId
+                    sessionPaused = false
+                    lastCheckpointElapsed = nowElapsed
+                    continue
+                }
+
+                if (sessionPaused) {
+                    repository.resume(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                    sessionPaused = false
+                    lastCheckpointElapsed = nowElapsed
+                    continue
+                }
+
+                val elapsedDelta = nowElapsed - lastCheckpointElapsed
+                if (elapsedDelta in 1L..StudyActivitySessionRepository.MAX_CHECKPOINT_MILLIS) {
+                    repository.checkpoint(
+                        sessionId = activeId,
+                        policy = policy,
+                        checkpointId = UUID.randomUUID().toString(),
+                        activeDurationMillis = elapsedDelta,
+                        nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                    )
+                }
+                lastCheckpointElapsed = nowElapsed
+            }
+        } finally {
+            val activeId = sessionId
+            if (activeId != null && !sessionPaused) {
+                withContext(NonCancellable) {
+                    repository.pause(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                }
+                sessionPaused = true
+            }
+        }
+    }
+
+    return remember(policy.studentScopeId, bookId) {
+        {
+            lastInteraction.longValue = SystemClock.elapsedRealtime().coerceAtLeast(1L)
+        }
+    }
+}
+
+private const val CHECKPOINT_INTERVAL_MILLIS = 15_000L
+private const val IDLE_TIMEOUT_MILLIS = 60_000L
