@@ -47,10 +47,12 @@ object GlbMeshImporter {
             }
             input.position(input.position() + length)
         }
+        require(input.remaining() == 0)
         val root = requireNotNull(json)
         val bin = requireNotNull(binary)
         val buffers = root.getJSONArray("buffers")
         require(buffers.length() == 1)
+        require(!buffers.getJSONObject(0).has("uri"))
         require(buffers.getJSONObject(0).optInt("byteLength", -1) in 1..bin.limit())
         val views = root.getJSONArray("bufferViews")
         val accessors = root.getJSONArray("accessors")
@@ -70,7 +72,7 @@ object GlbMeshImporter {
             val accessorOffset = accessor.optInt("byteOffset", 0)
             val start = viewOffset.toLong() + accessorOffset
             val end = viewOffset.toLong() + viewLength
-            require(start >= 0 && end <= bin.limit() && start <= end)
+            require(start >= 0 && end <= bin.limit() && start <= end.toLong())
             return start.toInt() to end.toInt()
         }
 
@@ -90,7 +92,7 @@ object GlbMeshImporter {
                 val positionViewIndex = positionAccessor.getInt("bufferView")
                 val (positionStart, positionEnd) = viewRange(positionViewIndex, positionAccessorIndex)
                 val stride = views.getJSONObject(positionViewIndex).optInt("byteStride", 12)
-                require(stride >= 12 && stride <= 252 && positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd)
+                require(stride >= 12 && stride <= 252 && positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd.toLong())
                 val baseVertex = vertices.size
                 repeat(vertexCount) { index ->
                     val offset = positionStart + index * stride
