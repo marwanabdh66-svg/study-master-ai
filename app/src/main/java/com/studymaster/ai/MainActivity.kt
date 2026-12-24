@@ -1175,14 +1175,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     val isInstitute = track == "معهد"
     val curriculumUriHandler = LocalUriHandler.current
     val schoolMatches = remember(school, region) {
-        YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
+        if (school.trim().length < 2) emptyList()
+        else YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
     }
     val universityMatches = remember(institutionSearchQuery) {
-        YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.UNIVERSITY) +
+        if (institutionSearchQuery.trim().length < 2) emptyList()
+        else YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.UNIVERSITY) +
             YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.COLLEGE)
     }
     val instituteMatches = remember(instituteSearchQuery) {
-        YemenEducationCatalog.searchInstitutions(instituteSearchQuery, InstitutionType.INSTITUTE)
+        if (instituteSearchQuery.trim().length < 2) emptyList()
+        else YemenEducationCatalog.searchInstitutions(instituteSearchQuery, InstitutionType.INSTITUTE)
     }
 
     fun buildCandidate(): StudentStudyProfile {
