@@ -14,7 +14,7 @@ object StlMeshImporter {
     private const val MAX_ASCII_BYTES = 8 * 1024 * 1024
 
     fun parse(bytes: ByteArray): ThreeDMesh? {
-        if (bytes.isEmpty() || bytes.size > ThreeDAssetPolicy.MAX_ASSET_BYTES) return null
+        if (bytes.isEmpty() || bytes.size.toLong() > ThreeDAssetPolicy.MAX_ASSET_BYTES) return null
         return parseBinary(bytes) ?: parseAscii(bytes)
     }
 
@@ -30,7 +30,6 @@ object StlMeshImporter {
         val edges = ArrayList<MeshEdge>((count * 3).toInt())
         var offset = HEADER_BYTES
         repeat(count.toInt()) {
-            // Skip the stored normal; the viewer derives its own perspective.
             offset += 12
             val start = vertices.size
             repeat(3) {
@@ -44,20 +43,20 @@ object StlMeshImporter {
             edges += MeshEdge(start, start + 1)
             edges += MeshEdge(start + 1, start + 2)
             edges += MeshEdge(start + 2, start)
-            offset += 2 // attribute byte count
+            offset += 2
         }
         return ThreeDMesh(vertices, edges).takeIf { it.isValid() }
     }
 
     private fun parseAscii(bytes: ByteArray): ThreeDMesh? {
         if (bytes.size > MAX_ASCII_BYTES) return null
-        val source = runCatching { bytes.toString(Charsets.US_ASCII) }.getOrNull() ?: return null
+        val source = bytes.toString(Charsets.US_ASCII)
         if (!source.trimStart().startsWith("solid", ignoreCase = true)) return null
-        val vertices = mutableListOf<MeshVertex>()
         val vertexPattern = Regex(
             """^\\s*vertex\\s+([^\\s]+)\\s+([^\\s]+)\\s+([^\\s]+)\\s*$""",
             RegexOption.IGNORE_CASE
         )
+        val vertices = mutableListOf<MeshVertex>()
         for (line in source.lineSequence()) {
             if (line.length > 512) return null
             val match = vertexPattern.matchEntire(line) ?: continue

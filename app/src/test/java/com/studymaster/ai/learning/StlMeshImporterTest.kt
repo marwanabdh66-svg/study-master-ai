@@ -64,7 +64,7 @@ class StlMeshImporterTest {
         buffer.putInt(triangles.size)
         triangles.forEach { values ->
             repeat(3) { buffer.putFloat(0f) } // normal
-            values.forEach(buffer::putFloat)
+            values.forEach { value -> buffer.putFloat(value) }
             buffer.putShort(0)
         }
         val mesh = StlMeshImporter.parse(buffer.array())
