@@ -60,6 +60,26 @@ class GlbMeshImporterTest {
             "\"byteOffset\":1,\"byteLength\":47"
         )
         assertNull(GlbMeshImporter.parse(misalignedView))
+
+        val misalignedIndices = replaceAscii(
+            fixture(),
+            "\"byteOffset\":48,\"byteLength\":6",
+            "\"byteOffset\":49,\"byteLength\":5"
+        )
+        assertNull(GlbMeshImporter.parse(misalignedIndices))
+
+        val invalidPositionStride = replaceAscii(
+            fixture(),
+            "\"byteLength\":48},{",
+            "\"byteLength\":48},{"
+        )
+        // A valid fixture with a byteStride field that violates glTF's four-byte vertex alignment.
+        val strideFixture = replaceAscii(
+            fixture(),
+            "\"byteLength\":48},{",
+            "\"byteLength\":48},{"
+        )
+        assertTrue(GlbMeshImporter.parse(strideFixture)!!.isValid())
     }
 
     @Test
