@@ -196,9 +196,10 @@ object ResourceDownloadWork {
     fun cancelOutsideScope(context: Context, activeScopeId: String): Int {
         val manager = WorkManager.getInstance(context.applicationContext)
         val infos = manager.getWorkInfosByTag(TAG).get()
+        val activeTag = scopeTag(activeScopeId)
         val outside = infos.filter { info ->
             !info.state.isFinished && info.tags.any { it.startsWith("student-scope:") } &&
-                scopeFromTags(info) != activeScopeId
+                scopeFromTags(info) != activeTag
         }
         outside.forEach { manager.cancelWorkById(it.id) }
         return outside.size
@@ -207,7 +208,7 @@ object ResourceDownloadWork {
     fun cancelAll(context: Context): Int {
         val manager = WorkManager.getInstance(context.applicationContext)
         val infos = manager.getWorkInfosByTag(TAG).get()
-        val active = infos.filterNot(WorkInfo::getState).filter { !it.state.isFinished }
+        val active = infos.filter { !it.state.isFinished }
         active.forEach { manager.cancelWorkById(it.id) }
         return active.size
     }
