@@ -252,7 +252,8 @@ fun PdfInteractiveBookReader(
                                         val targetPage = BookPageSwipe.targetPage(
                                             currentPage = pageIndex,
                                             pageCount = pageCount,
-                                            horizontalTravelPx = horizontalTravel
+                                            horizontalTravelPx = horizontalTravel,
+                                            isRightToLeft = isRightToLeft
                                         )
                                         targetPage?.let { target -> turnPage(target > pageIndex) }
                                         horizontalTravel = 0f
@@ -262,7 +263,12 @@ fun PdfInteractiveBookReader(
                             .graphicsLayer {
                                 rotationY = flipAngle.value
                                 transformOrigin = TransformOrigin(
-                                    pivotFractionX = if (flipAngle.value >= 0f) 0f else 1f,
+                                    pivotFractionX = when {
+                                        flipAngle.value >= 0f && isRightToLeft -> 1f
+                                        flipAngle.value >= 0f -> 0f
+                                        isRightToLeft -> 0f
+                                        else -> 1f
+                                    },
                                     pivotFractionY = 0.5f
                                 )
                                 cameraDistance = 24f * density
