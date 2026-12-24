@@ -59,7 +59,7 @@ The current change was reviewed by fetching the committed source and checking th
 ## Additional source change: provisional local study-activity ledger
 
 - Added `StudyActivitySessionEntity` with student scope, institution, subject, source type/reference, start/update/end timestamps, accumulated active duration, lifecycle status, and last checkpoint identifier.
-- Added scoped DAO operations and `StudyActivitySessionRepository` APIs to explicitly begin, checkpoint, pause, resume, complete, or abandon a session. A checkpoint is bounded to two minutes and repeated checkpoint identifiers are rejected by the database update condition.
+- Added scoped DAO operations and `StudyActivitySessionRepository` APIs to explicitly begin, checkpoint, pause, resume, complete, or abandon a session. A checkpoint is bounded to two minutes; the database rejects a retry using the most recently stored checkpoint identifier. Callers must generate a fresh unique identifier for each new segment.
 - Added Room migration 15→16 and indexes for student-scoped chronological, status, and subject queries.
 - The ledger does not create sessions from opening a book, app launch, task completion, or Compose recomposition. A future UI integration must explicitly define a meaningful study activity and checkpoint only while the student is engaged.
 - This is provisional local-device accounting. Device wall-clock timestamps and caller-reported active durations can be manipulated; the ledger is not a trusted seven-day clock, cannot establish an authoritative weekly due date, and must not activate the mandatory assessment gate.
