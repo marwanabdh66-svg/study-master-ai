@@ -1211,10 +1211,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     downloadStarting = true
                                     activeDownloadBookId = stableBookId
                                     downloadMessage = "جارٍ تجهيز مهمة التنزيل في الخلفية..."
+                                    val workKey = ResourceDownloadWork.workKey(record.id, experiencePolicy.studentScopeId)
+                                    activeDownloadWorkKey = workKey
                                     scope.launch {
-                                        val workKey = ResourceDownloadWork.workKey(record.id, experiencePolicy.studentScopeId)
                                         try {
-                                            activeDownloadWorkKey = workKey
                                             ResourceDownloadWork.enqueue(context, record, experiencePolicy)
                                             var finished = false
                                             var succeeded = false
