@@ -119,7 +119,7 @@ class UniversalLabCatalogTest {
     fun astronomyLabUsesSimplifiedKeplerOrbitRelation() {
         val orbit = UniversalLabCatalog.experiments.single { it.id == "astronomy-orbit" }
         assertEquals(1.0, UniversalLabEngine.evaluate(orbit, 1.0, 1.0).value, 0.0001)
-        assertEquals(2.0, UniversalLabEngine.evaluate(orbit, 2.0, 1.0).value, 0.0001)
+        assertEquals(kotlin.math.sqrt(8.0), UniversalLabEngine.evaluate(orbit, 2.0, 1.0).value, 0.0001)
     }
 
     @Test
