@@ -49,6 +49,7 @@ class ResourceDownloadWorker(
         val repository = StudyLibraryRepository(dao)
         val downloader = ResourceDownloadManager(applicationContext)
         val existingId = downloader.downloadIdForWorkKey(workKey)
+        activePolicy = policy
 
         return try {
             val id = withContext(Dispatchers.IO) {
@@ -85,6 +86,10 @@ class ResourceDownloadWorker(
                     retainPartialOnFailure = true
                 )
             }
+            if (isStopped) {
+                cleanup(recordId, scopeId, workKey, id, policy, downloader, dao)
+                return Result.failure()
+            }
             repository.markDownloaded(record, policy, true)
             setProgress(
                 Data.Builder()
@@ -115,10 +120,12 @@ class ResourceDownloadWorker(
     }
 
     override fun onStopped() {
-        val id = activeDownloadId
         val policy = activePolicy
+        val downloader = ResourceDownloadManager(applicationContext)
+        val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
+        val id = activeDownloadId ?: downloader.downloadIdForWorkKey(workKey)
         if (id != null && policy != null) {
-            ResourceDownloadManager(applicationContext).cancel(id, policy)
+            downloader.cancel(id, policy)
         }
         super.onStopped()
     }
