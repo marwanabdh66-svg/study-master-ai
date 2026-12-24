@@ -1132,6 +1132,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var year by remember(profile.academicYear) { mutableStateOf(profile.academicYear) }
     var validationMessage by remember { mutableStateOf("") }
     var formStep by remember { mutableIntStateOf(0) }
+    var questionIndex by remember(profile.studentId) { mutableIntStateOf(0) }
     var backupText by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
     var backupPassphrase by remember { mutableStateOf("") }
@@ -1306,377 +1307,210 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
             )
         }
-        Text("الخطوة ${formStep + 1} من 3", color = MaterialTheme.colorScheme.primary, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp, fontWeight = FontWeight.Bold)
-        LinearProgressIndicator(
-            progress = { (formStep + 1) / 3f },
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        if (formStep == 0) {
-            StudySectionTitle("بيانات الطالب")
-            ProfileField("اسم الطالب", name) { name = it }
-            ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
-            ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
-                if (it != track) {
-                    track = it
-                    validationMessage = ""
-                    region = ""
-                    system = ""
-                    institutionSearchQuery = ""
-                    instituteSearchQuery = ""
-                    schoolSearchQuery = ""
-                    school = ""
-                    grade = ""
-                    institutionId = ""
-                    institution = ""
-                    college = ""
-                    department = ""
-                    program = ""
-                    level = ""
-                    semester = ""
-                    year = ""
-                }
+        val questionKeys = buildList {
+            add("name"); add("age"); add("track")
+            when (track) {
+                "مدرسي" -> { add("region"); add("system"); add("school"); add("grade") }
+                "جامعي" -> { add("universitySearch"); add("institution"); add("college"); add("department"); add("program"); add("level"); add("semester"); add("year") }
+                "معهد" -> { add("instituteSearch"); add("institution"); add("program"); add("level"); add("semester"); add("year") }
             }
+            add("review")
         }
-
-        if (formStep == 1 && isSchool) {
-            StudySectionTitle("المسار المدرسي")
-            ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
-            ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
-            ProfileField("ابحث عن المدرسة", schoolSearchQuery) {
-                schoolSearchQuery = it
-            }
-            val schoolOptions = YemenEducationCatalog.searchInstitutions(
-                schoolSearchQuery,
-                InstitutionType.SCHOOL,
-                region
-            )
-            if (schoolOptions.isNotEmpty()) {
-                ProfileChoiceField("نتائج دليل المدارس", school, schoolOptions.map { it.nameAr }) {
-                    school = it
-                }
-            }
-            ProfileField("اسم المدرسة", school) { school = it }
-            ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
-            val selectedSchoolSystem = when (system) {
-                "صنعاء" -> SchoolSystem.SANAA
-                "عدن" -> SchoolSystem.ADEN
-                else -> SchoolSystem.OTHER
-            }
-            val curriculumEdition = YemenSchoolCurriculumCatalog.editionFor(selectedSchoolSystem)
-            if (curriculumEdition != null) {
-                val curriculumMessage = when (curriculumEdition.verification) {
-                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLICATION_INDEXED_SUBJECTS_PENDING ->
-                        "تتوفر إحالات رسمية محددة للعام 1448هـ / 2026–2027م، وما زالت فهرسة مواد وكتب بقية الصفوف قيد الاستكمال."
-                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_SOURCE_PENDING ->
-                        "سيتم عرض كتب نظام عدن بعد التحقق من مصادرها الرسمية، ولن تختلط بكتب نظام صنعاء."
-                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_PUBLISHED_OUTDATED ->
-                        "خطة عدن الرسمية المفهرسة المتاحة تعود إلى 2023–2024. يتوفر تقويم مدرسي ومتابعة اختبارات للعام 2026–2027، لكنهما لا يتضمنان فهرس المواد والكتب لكل صف؛ لذلك لن تُعرض كمنهج حالي."
-                    com.studymaster.ai.data.catalog.CurriculumVerification.OFFICIAL_REGIONAL_PORTAL_SUBJECT_LISTED ->
-                        "تتوفر بيانات مواد من مصدر تعليمي إقليمي، وتخضع مطابقتها لنظام مدرستك للتحقق."
-                }
-                Text(
-                    curriculumMessage,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-            }
-            if (selectedSchoolSystem == SchoolSystem.SANAA) {
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
-                }) {
-                    Text("فتح الخطة الدراسية 1448هـ / 2026–2027م")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaSecondSemesterTeacherPlan1448)
-                }) {
-                    Text("فتح الخطة الدراسية للمعلمين للفصل الثاني 1448هـ")
-                }
-                Text(
-                    "مرجع تنظيمي للمعلمين للفصل الثاني، وليس فهرس كتب أو بديلاً عن مقررات كل صف.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaBooksPortal)
-                }) {
-                    Text("فتح بوابة الكتب الدراسية الرسمية")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksChannel)
-                }) {
-                    Text("متابعة قناة الكتب الرسمية للعام 1448هـ")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaOfficial1448BooksAnnouncement)
-                }) {
-                    Text("فتح إعلان توفر مناهج 1448هـ على بوابة الوزارة")
-                }
-                Text(
-                    "ملف المقررات المنشور بعد التصحيح بتاريخ 27 أكتوبر 2026؛ لا تعتمد النسخة الأولية السابقة التي نُبّه إلى وجود خطأ مطبعي فيها.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448)
-                }) {
-                    Text("فتح المقررات الدراسية المصححة لجميع المواد 1448هـ")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaDevelopedCurricula1448)
-                }) {
-                    Text("فتح مقررات الكتب المطورة 1448هـ")
-                }
-                if (grade == "الثالث الثانوي") {
-                    Text(
-                        "تتوفر معاينة مستقلة لوثيقة توزيع مقررات الصف الثالث الثانوي 1448. النسخة مستضافة على Scribd وليست على خادم الوزارة؛ تحمل الصفحات ترويسة الوزارة والإدارة العامة للتوجيه، لكن جهة الرفع وحقوق إعادة النشر غير متحققة. لا تُعامل كنسخة رسمية معتمدة.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                    )
-                    TextButton(onClick = {
-                        curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaGrade12SyllabusMirror1448)
-                    }) {
-                        Text("معاينة توزيع مقررات الثالث الثانوي 1448 (نسخة مستقلة)")
+        if (questionIndex > questionKeys.lastIndex) questionIndex = questionKeys.lastIndex.coerceAtLeast(0)
+        val currentQuestion = questionKeys[questionIndex]
+        val questionNumber = questionIndex + 1
+        val questionTitle = when (currentQuestion) {
+            "name" -> "ما اسمك؟"
+            "age" -> "كم عمرك؟"
+            "track" -> "ما نوع تعليمك؟"
+            "region" -> "في أي محافظة تدرس؟"
+            "system" -> "أي نظام دراسي تتبع؟"
+            "school" -> "ما اسم مدرستك؟"
+            "grade" -> "في أي صف تدرس؟"
+            "universitySearch" -> "ابحث عن جامعتك"
+            "institution" -> if (isInstitute) "ما اسم المعهد؟" else "ما اسم الجامعة أو الكلية؟"
+            "college" -> "في أي كلية تدرس؟"
+            "department" -> "ما القسم الذي تنتمي إليه؟"
+            "program" -> if (isInstitute) "ما برنامجك التدريبي؟" else "ما تخصصك؟"
+            "level" -> "ما مستواك الدراسي؟"
+            "semester" -> "في أي فصل دراسي أنت؟"
+            "year" -> "ما سنتك الأكاديمية؟"
+            else -> "راجع بياناتك الدراسية"
+        }
+        val questionSubtitle = when (currentQuestion) {
+            "name" -> "نريد أن نناديك باسمك ونرحب بك."
+            "age" -> "سنضبط شكل الواجهة وطريقة الشرح بما يناسب عمرك."
+            "track" -> "اختر المسار الذي تدرسه حتى نعرض لك المحتوى المناسب."
+            "region" -> "سنستخدمها لتحديد المنهج والموارد الأقرب إلى منطقتك."
+            "system" -> "نحتاج معرفة المنهج حتى لا تختلط عليك الكتب والمقررات."
+            "school" -> "اكتب اسم المدرسة أو اخترها من النتائج المقترحة."
+            "grade" -> "سنخصص الكتب والاختبارات حسب صفك الدراسي."
+            "universitySearch" -> "اكتب جزءاً من الاسم للبحث في دليل الجامعات والكليات."
+            "institution" -> "يمكنك اختيار اسم من الدليل أو كتابته بنفسك."
+            "college" -> "اختر كليتك من القائمة أو أدخل اسمها."
+            "department" -> "اكتب القسم أو اختره إذا كان متاحاً."
+            "program" -> "أدخل التخصص أو البرنامج الذي تدرسه."
+            "level" -> "حدد مستواك الحالي."
+            "semester" -> "حدد الفصل الدراسي الحالي."
+            "year" -> "اكتب السنة الأكاديمية الحالية."
+            else -> "تأكد من صحة البيانات قبل حفظ ملفك."
+        }
+        val questionArt = when (currentQuestion) {
+            "name" -> "👋"; "age" -> "🎂"; "track" -> "🎓"; "region" -> "🗺️"
+            "system" -> "🏫"; "school" -> "🏛️"; "grade" -> "📚"
+            "universitySearch", "institution" -> "🏢"; "college" -> "🎓"
+            "department" -> "🧪"; "program" -> "🔬"; "level" -> "📖"
+            "semester" -> "🗓️"; "year" -> "✨"; else -> "🌟"
+        }
+        val progress = (questionNumber.toFloat() / questionKeys.size.toFloat()).coerceIn(0f, 1f)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("رحلتك إلى التفوق", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                        Text("$questionNumber / ${questionKeys.size}", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                     }
-                }
-            }
-            if (selectedSchoolSystem == SchoolSystem.ADEN) {
-                Text(
-                    "يوجد فهرس كتب مستقل يعرض بعض كتب عدن لعام 2026، لكنه ليس موقعاً رسمياً للوزارة؛ استخدمه للاستكشاف فقط ولا يُعد إثباتاً لاعتماد الكتاب أو ملاءمته لمدرستك.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenIndependentBookIndex)
-                }) {
-                    Text("استعراض فهرس عدن المستقل 2026 (غير رسمي)")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenReadiness2026_2027)
-                }) {
-                    Text("فتح خبر الاستعداد للعام الدراسي 2026–2027 (ليس فهرس مناهج)")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenBookPrintingAnnouncement2026)
-                }) {
-                    Text("فتح خبر مناقصة طباعة الكتب 2026 (لا يحدد مواد الصفوف)")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenSchoolCalendar2026_2027)
-                }) {
-                    Text("فتح التقويم المدرسي لعدن 2026–2027 (مرجع زمني فقط)")
-                }
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(YemenSchoolCurriculumCatalog.adenCurrentExamReadiness2026_2027)
-                }) {
-                    Text("فتح متابعة اختبارات عدن 2026–2027 (ليست قائمة مقررات)")
-                }
-            }
-            val sanaaGradeBooksUrl = YemenSchoolCurriculumCatalog.archivedGradeFor(
-                selectedSchoolSystem, grade
-            )?.archiveUrl
-            if (sanaaGradeBooksUrl != null) {
-                TextButton(onClick = { curriculumUriHandler.openUri(sanaaGradeBooksUrl) }) {
-                    Text("فتح إعلان كتب 2025 (أرشيف)")
-                }
-            }
-            val currentBookReferences = YemenSchoolCurriculumCatalog.currentBookReferencesFor(
-                selectedSchoolSystem, grade
-            )
-            if (selectedSchoolSystem == SchoolSystem.SANAA && currentBookReferences.isEmpty()) {
-                Text(
-                    "لم تُفهرس بعد إحالات كتب موثقة لهذا الصف للعام 1448هـ / 2026–2027م؛ ولن تُعرض كتب 2025 كبديل.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-            }
-            if (selectedSchoolSystem == SchoolSystem.SANAA) {
-                Text(
-                    "إحالات الكتب التي أمكن توثيقها لهذا الصف: ${currentBookReferences.size}. هذا عدد المراجع المتاحة فقط، وليس دليلاً على اكتمال قائمة مواد الصف أو مقرراته.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-            }
-            currentBookReferences.forEach { book ->
-                TextButton(onClick = { curriculumUriHandler.openUri(book.sourceUrl) }) {
-                    Text(book.title)
-                }
-            }
-            val currentCurriculumNotices = YemenSchoolCurriculumCatalog.currentNoticesFor(
-                selectedSchoolSystem, grade
-            )
-            currentCurriculumNotices.forEach { notice ->
-                Text(
-                    notice.noteAr,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(notice.sourceUrl)
-                }) {
-                    Text("فتح تعميم المقررات للفصل الدراسي الثاني")
-                }
-            }
-            val regionalSubjectReference = YemenSchoolCurriculumCatalog.regionalSubjectsFor(region, grade)
-            if (regionalSubjectReference != null) {
-                Text(
-                    "مواد ظاهرة في مرجع حضرموت الإقليمي: " + regionalSubjectReference.subjects.joinToString("، ") +
-                        ". وتعرض البوابة " + regionalSubjectReference.listedPdfCount + " ملف PDF لهذا الصف (قد تشمل نسخاً وأنشطة متعددة). هذا مرجع إقليمي منفصل وليس بديلاً عن تحديد نظام المنهج.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                TextButton(onClick = {
-                    curriculumUriHandler.openUri(regionalSubjectReference.sourceUrl)
-                }) {
-                    Text("فتح فهرس كتب ومواد حضرموت")
-                }
-                val regionalBookFiles = YemenSchoolCurriculumCatalog.regionalBookFilesFor(region, grade)
-                if (regionalBookFiles.isNotEmpty()) {
-                    Text(
-                        "روابط مباشرة لبعض ملفات هذا الصف (${regionalBookFiles.size}) من البوابة الإقليمية. القائمة جزئية ولا تعني اكتمال كتب الصف، وحقوق إعادة التوزيع غير مؤكدة.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(8.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
                     )
-                    regionalBookFiles.forEach { file ->
-                        TextButton(onClick = { curriculumUriHandler.openUri(file.sourceUrl) }) {
-                            Text(file.title)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(
+                            modifier = Modifier.size(76.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.tertiaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) { Text(questionArt, fontSize = 40.sp) }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(questionTitle, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                            Text(questionSubtitle, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
             }
-            Text("سيتم تخصيص المحتوى حسب المحافظة والنظام والصف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        }
-
-        if (formStep == 1 && isUniversity) {
-            StudySectionTitle("المسار الجامعي")
-            ProfileField("ابحث عن الجامعة أو الكلية", institutionSearchQuery) {
-                institutionSearchQuery = it
-            }
-            val universityOptions = YemenEducationCatalog.searchInstitutions(
-                institutionSearchQuery,
-                InstitutionType.UNIVERSITY
-            ) + YemenEducationCatalog.searchInstitutions(
-                institutionSearchQuery,
-                InstitutionType.COLLEGE
-            )
-            ProfileChoiceField(
-                "نتائج دليل الجامعات والكليات",
-                institution,
-                universityOptions.distinctBy { it.id }.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)"
-            ) { selected ->
-                if (selected == "مؤسسة أخرى (إدخال يدوي)") {
-                    institution = ""
-                    institutionId = ""
-                } else {
-                    institution = selected
-                    institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
-                }
-                college = ""
-                department = ""
-                program = ""
-            }
-            if (institutionId.isBlank() || institutionId.startsWith("ye-higher-education-user-")) {
-                ProfileField("اسم الجامعة أو الكلية غير المدرجة", institution) {
-                    institution = it
-                    institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
-                        ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalHigherEducationId(it)
-                }
-            }
-            Text(
-                YemenEducationCatalog.institutionVerificationMessageAr(institutionId)
-                    ?: "الدليل مرجعي أولي، والمؤسسة غير المدرجة تحصل على معرف محلي مؤقت لا يثبت الترخيص.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-            )
-            val institutionSource = YemenEducationCatalog.institutionSourceFor(institutionId)
-            if (institutionSource != null) {
-                TextButton(onClick = { curriculumUriHandler.openUri(institutionSource) }) {
-                    Text("فتح مصدر إدراج المؤسسة")
-                }
-            }
-            val collegeOptions = YemenEducationCatalog.collegesFor(institutionId)
-            if (collegeOptions.isNotEmpty()) {
-                ProfileChoiceField("الكلية", college, collegeOptions.map { it.nameAr }) {
-                    college = it
-                    department = ""
-                    program = ""
-                }
-            } else {
-                ProfileField("الكلية", college) { college = it }
-            }
-            val collegeSource = YemenEducationCatalog.collegeSourceFor(institutionId, college)
-            if (collegeSource != null) {
-                TextButton(onClick = { curriculumUriHandler.openUri(collegeSource) }) {
-                    Text("عرض صفحة الكلية الرسمية والأقسام المنشورة")
-                }
-            }
-            val departmentOptions = YemenEducationCatalog.departmentsFor(institutionId, college)
-            if (departmentOptions.isNotEmpty()) {
-                ProfileChoiceField("القسم", department, departmentOptions) {
-                    department = it
-                    program = ""
-                }
-            } else {
-                ProfileField("القسم", department) { department = it }
-            }
-            val programOptions = YemenEducationCatalog.programsFor(institutionId, college, department)
-            if (programOptions.isNotEmpty()) {
-                ProfileChoiceField("التخصص", program, programOptions) { program = it }
-            } else {
-                ProfileField("التخصص", program) { program = it }
-            }
-            val selectedProgramReference = YemenEducationCatalog.programReferenceFor(
-                institutionId, college, program, department
-            )
-            if (selectedProgramReference != null) {
-                TextButton(onClick = { curriculumUriHandler.openUri(selectedProgramReference.sourceUrl) }) {
-                    Text("مصدر التخصص: " + selectedProgramReference.academicYearLabel)
+            AnimatedContent(
+                targetState = currentQuestion,
+                transitionSpec = {
+                    (slideInHorizontally(animationSpec = tween(300)) { it / 3 } + fadeIn(tween(250))) togetherWith
+                        (slideOutHorizontally(animationSpec = tween(220)) { -it / 4 } + fadeOut(tween(180)))
+                },
+                label = "registration-question-transition"
+            ) { key ->
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when (key) {
+                        "name" -> ProfileField("اسم الطالب", name) { name = it }
+                        "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
+                        "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
+                            if (it != track) {
+                                track = it; validationMessage = ""; questionIndex = 2
+                                region = ""; system = ""; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
+                                school = ""; grade = ""; institutionId = ""; institution = ""; college = ""; department = ""
+                                program = ""; level = ""; semester = ""; year = ""
+                            }
+                        }
+                        "region" -> ProfileChoiceField("المحافظة أو المنطقة", region, YemenEducationCatalog.governorates) { region = it }
+                        "system" -> ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
+                        "school" -> {
+                            ProfileField("اسم المدرسة", school) { school = it }
+                            val matches = YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
+                            if (matches.isNotEmpty()) ProfileChoiceField("مدارس مقترحة", school, matches.map { it.nameAr }) { school = it }
+                        }
+                        "grade" -> ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
+                        "universitySearch" -> {
+                            ProfileField("ابحث عن الجامعة أو الكلية", institutionSearchQuery) { institutionSearchQuery = it }
+                            val matches = YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.UNIVERSITY) +
+                                YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.COLLEGE)
+                            if (matches.isNotEmpty()) ProfileChoiceField("نتائج الدليل", institution, matches.distinctBy { it.id }.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)") { selected ->
+                                if (selected == "مؤسسة أخرى (إدخال يدوي)") { institution = ""; institutionId = "" }
+                                else { institution = selected; institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty() }
+                                college = ""; department = ""; program = ""
+                            }
+                        }
+                        "institution" -> {
+                            ProfileField("اسم المؤسسة التعليمية", institution) {
+                                institution = it
+                                institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
+                                    ?: if (isInstitute) YemenEducationCatalog.provisionalInstituteId(it) else YemenEducationCatalog.provisionalHigherEducationId(it)
+                            }
+                            if (isInstitute) {
+                                val matches = YemenEducationCatalog.searchInstitutions(instituteSearchQuery, InstitutionType.INSTITUTE)
+                                if (matches.isNotEmpty()) ProfileChoiceField("معاهد مقترحة", institution, matches.map { it.nameAr }) {
+                                    institution = it; institutionId = YemenEducationCatalog.canonicalInstitutionId(it).orEmpty()
+                                }
+                            }
+                        }
+                        "college" -> {
+                            val options = YemenEducationCatalog.collegesFor(institutionId).map { it.nameAr }
+                            if (options.isNotEmpty()) ProfileChoiceField("الكلية", college, options) { college = it; department = ""; program = "" }
+                            else ProfileField("الكلية", college) { college = it }
+                        }
+                        "department" -> {
+                            val options = YemenEducationCatalog.departmentsFor(institutionId, college)
+                            if (options.isNotEmpty()) ProfileChoiceField("القسم", department, options) { department = it; program = "" }
+                            else ProfileField("القسم", department) { department = it }
+                        }
+                        "program" -> {
+                            val options = YemenEducationCatalog.programsFor(institutionId, college, department)
+                            if (options.isNotEmpty() && isUniversity) ProfileChoiceField("التخصص", program, options) { program = it }
+                            else ProfileField(if (isInstitute) "البرنامج التدريبي" else "التخصص", program) { program = it }
+                        }
+                        "level" -> ProfileChoiceField("المستوى الدراسي", level, if (isInstitute) YemenEducationCatalog.instituteLevels else YemenEducationCatalog.universityLevels) { level = it }
+                        "semester" -> ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
+                        "year" -> ProfileField("السنة الأكاديمية", year) { year = it }
+                        "review" -> {
+                            val candidate = buildCandidate()
+                            val details = when (candidate.educationTrack) {
+                                "مدرسي" -> listOf(candidate.region, candidate.schoolSystem, candidate.schoolName, candidate.grade)
+                                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester)
+                                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester)
+                                else -> emptyList()
+                            }.filter { it.isNotBlank() }.joinToString(" • ")
+                            InfoCard(candidate.studentName, candidate.educationTrack + " • " + details)
+                            Text("يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
-            ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.universityLevels) { level = it }
-            ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
-            ProfileField("السنة الأكاديمية", year) { year = it }
-        }
-
-        if (formStep == 1 && isInstitute) {
-            StudySectionTitle("مسار المعهد")
-            ProfileField("ابحث عن المعهد", instituteSearchQuery) {
-                instituteSearchQuery = it
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = { if (questionIndex > 0) { questionIndex--; validationMessage = "" } },
+                    enabled = questionIndex > 0,
+                    modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
+                    shape = RoundedCornerShape(18.dp)
+                ) { Text("السابق", fontWeight = FontWeight.Bold) }
+                Button(
+                    onClick = {
+                        validationMessage = when (currentQuestion) {
+                            "track" -> StudentRegistrationValidator.validateIdentity(name, age, track).orEmpty()
+                            "review" -> pathError(buildCandidate())
+                            else -> ""
+                        }
+                        if (validationMessage.isBlank()) {
+                            if (currentQuestion == "review") onSave(buildCandidate())
+                            else questionIndex = (questionIndex + 1).coerceAtMost(questionKeys.lastIndex)
+                        }
+                    },
+                    modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
+                    shape = RoundedCornerShape(18.dp)
+                ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.Bold) }
             }
-            val instituteOptions = YemenEducationCatalog.searchInstitutions(
-                instituteSearchQuery,
-                InstitutionType.INSTITUTE
-            )
-            if (instituteOptions.isNotEmpty()) {
-                ProfileChoiceField("نتائج دليل المعاهد", institution, instituteOptions.map { it.nameAr }) { selected ->
-                    institution = selected
-                    institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty()
-                }
+            if (validationMessage.isNotBlank()) {
+                Text(validationMessage, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
             }
-            ProfileField("اسم المعهد", institution) {
-                institution = it
-                institutionId = YemenEducationCatalog.canonicalInstitutionId(it)
-                    ?: if (it.isBlank()) "" else YemenEducationCatalog.provisionalInstituteId(it)
-            }
-            Text("بيانات المعاهد تاريخية وغير مكتملة؛ تحقق من استمرار عمل المعهد واعتماده. الاسم غير المدرج يحصل على معرف محلي مؤقت فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-            ProfileField("البرنامج التدريبي", program) { program = it }
-            ProfileChoiceField("المستوى الدراسي", level, YemenEducationCatalog.instituteLevels) { level = it }
-            ProfileChoiceField("الفصل الدراسي", semester, YemenEducationCatalog.semesters) { semester = it }
-            ProfileField("السنة الأكاديمية", year) { year = it }
-        }
-
-        if (formStep == 2) {
-            val candidate = buildCandidate()
-            val summary = when (candidate.educationTrack) {
-                "مدرسي" -> listOf(candidate.region, candidate.schoolSystem, candidate.schoolName, candidate.grade)
-                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester)
-                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester)
-                else -> emptyList()
-            }.filter { it.isNotBlank() }.joinToString(" • ")
-            StudySectionTitle("مراجعة المسار الدراسي")
-            InfoCard(candidate.studentName, candidate.educationTrack + " • " + summary)
-            InfoCard("حماية المحتوى", "لن تظهر الكتب أو المقررات أو التنزيلات إلا إذا تطابقت مع هوية الطالب ومؤسسته ومرحلته.")
         }
 
         if (validationMessage.isNotBlank()) {
