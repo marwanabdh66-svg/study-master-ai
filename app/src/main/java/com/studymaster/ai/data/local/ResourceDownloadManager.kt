@@ -310,9 +310,9 @@ class ResourceDownloadManager(context: Context) {
     }
 
     /**
-     * A process restart cannot resume a synchronous HTTP call. Mark orphaned
-     * RUNNING records as failed and remove their partial files instead of
-     * presenting a download that can never finish.
+     * Recover legacy synchronous downloads only. WorkManager-owned records keep
+     * their partial file and stable ID because WorkManager will recreate the
+     * worker and continue with a validated HTTP Range request.
      */
     fun recoverInterruptedDownloads() {
         records.all.forEach { (key, value) ->
