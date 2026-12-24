@@ -349,6 +349,32 @@ class ResourceDownloadManager(context: Context) {
         editor.commit()
     }
 
+    /** Removes an orphaned task whose resource or saved student profile no longer exists. */
+    fun discardWorkDownload(workKey: String) {
+        val id = downloadIdForWorkKey(workKey) ?: return
+        if (inFlightDownloadIds.contains(id) || DownloadCancellationRegistry.isActive(id)) {
+            DownloadCancellationRegistry.cancel(id)
+            activeCalls[id]?.cancel()
+            return
+        }
+        val path = records.getString(id.toString() + ".path", null)
+        val targetDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
+        val partialDeleted = File(downloadDirectory, id.toString() + ".part").delete() ||
+            !File(downloadDirectory, id.toString() + ".part").exists()
+        if (!targetDeleted || !partialDeleted) return
+        records.edit()
+            .remove(workMappingKey(workKey))
+            .remove(id.toString() + ".path")
+            .remove(id.toString() + ".status")
+            .remove(id.toString() + ".bytes")
+            .remove(id.toString() + ".total")
+            .remove(id.toString() + ".reason")
+            .remove(id.toString() + ".workManaged")
+            .remove(id.toString() + ".workKey")
+            .commit()
+        ownership.edit().remove(id.toString()).commit()
+    }
+
     private fun workMappingKey(workKey: String): String {
         val digest = java.security.MessageDigest.getInstance("SHA-256")
             .digest(workKey.toByteArray(Charsets.UTF_8))
