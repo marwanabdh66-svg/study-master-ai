@@ -247,7 +247,7 @@ fun PdfInteractiveBookReader(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(onClick = {
-                val text = pageTranslations[pageIndex].orEmpty().joinToString("\\n") { it.sourceText }
+                val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.sourceText }
                 val spoken = speechController.speak(text, "en")
                 speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
             }, enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty()) {
@@ -256,7 +256,7 @@ fun PdfInteractiveBookReader(
             Button(
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = {
-                    val text = pageTranslations[pageIndex].orEmpty().joinToString("\\n") { it.translatedText }
+                    val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.translatedText }
                     val spoken = speechController.speak(text, "ar")
                     speechMessage = if (spoken) "أُرسل النص العربي إلى محرك الصوت." else "الصوت العربي غير جاهز على هذا الجهاز."
                 }
