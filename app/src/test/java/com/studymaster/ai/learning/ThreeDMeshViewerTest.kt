@@ -36,6 +36,16 @@ class ThreeDMeshViewerTest {
         assertEquals(150f, projected.y, 0.001f)
     }
 
+    @Test fun projectionZoomScalesDistanceFromViewportCenter() {
+        val vertex = MeshVertex(1f, 0f, 0f)
+        val normal = ThreeDMeshProjection.project(vertex, 0f, 0f, 400f, 300f)
+        val zoomed = ThreeDMeshProjection.project(vertex, 0f, 0f, 400f, 300f, 2f)
+        assertNotNull(normal)
+        assertNotNull(zoomed)
+        assertEquals((normal!!.x - 200f) * 2f + 200f, zoomed!!.x, 0.001f)
+        assertNull(ThreeDMeshProjection.project(vertex, 0f, 0f, 400f, 300f, 0f))
+    }
+
     @Test fun projectionRejectsInvalidViewportAndNonFiniteRotation() {
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), 0f, 0f, 0f, 300f))
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), Float.NaN, 0f, 300f, 300f))
