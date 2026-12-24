@@ -531,6 +531,20 @@ private fun HomeScreen(
                         ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
                     }
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        CompanionDialogueTopic.REVIEW_MISTAKES to "راجع أخطائي",
+                        CompanionDialogueTopic.REST_BREAK to "أحتاج استراحة"
+                    ).forEach { (topic, label) ->
+                        OutlinedButton(
+                            onClick = { dialogueTopic = topic },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
+                    }
+                }
                 dialogueTopic?.let { topic ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
