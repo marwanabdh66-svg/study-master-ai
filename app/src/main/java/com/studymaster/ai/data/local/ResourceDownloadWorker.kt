@@ -35,7 +35,9 @@ class ResourceDownloadWorker(
         val recordId = inputData.getLong(KEY_RECORD_ID, -1L)
         val scopeId = inputData.getString(KEY_SCOPE_ID).orEmpty()
         val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
-        if (recordId <= 0L || scopeId.isBlank() || workKey.isBlank()) return Result.failure()
+        if (recordId <= 0L || scopeId.isBlank() || workKey.isBlank() ||
+            workKey != ResourceDownloadWork.workKey(recordId, scopeId)
+        ) return Result.failure()
 
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val dao = database.studyRecordDao()
