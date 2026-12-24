@@ -24,6 +24,23 @@ class DownloadedResourceValidationTest {
     }
 
     @Test
+    fun rejectsTransferShorterThanDeclaredContentLength() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DownloadedResourceValidation.requireExpectedLength(1024L, 768L)
+        }
+    }
+
+    @Test
+    fun acceptsUnknownContentLengthWhenBytesWereReceived() {
+        DownloadedResourceValidation.requireExpectedLength(-1L, 12L)
+    }
+
+    @Test
+    fun acceptsTransferMatchingDeclaredContentLength() {
+        DownloadedResourceValidation.requireExpectedLength(12L, 12L)
+    }
+
+    @Test
     fun rejectsEmptyFilesForEveryExtension() {
         withTempFile(byteArrayOf()) { file ->
             assertThrows(IllegalArgumentException::class.java) {
