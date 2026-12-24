@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Build
 import android.os.StrictMode
 import android.net.Uri
+import android.content.Intent
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -172,6 +173,7 @@ private fun StudyMasterApp(
     onGainExperience: (String) -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
+    val contextForReview = LocalContext.current
     val savedProfiles by preferences.savedProfiles.collectAsState(initial = emptyList())
     val profileScope = rememberCoroutineScope()
     val switchStudentProfile: (String) -> Unit = { id ->
@@ -188,9 +190,11 @@ private fun StudyMasterApp(
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     var showCompanionIntroduction by remember { mutableStateOf(false) }
+    var showAppReviewPrompt by remember { mutableStateOf(false) }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
             showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
+            showAppReviewPrompt = preferences.shouldShowAppReviewPrompt()
         }
     }
     val allTabs = remember {
@@ -326,6 +330,28 @@ private fun StudyMasterApp(
                     showCompanionIntroduction = false
                 }
             }
+        }
+        if (showAppReviewPrompt && !showCompanionIntroduction) {
+            AppReviewPromptDialog(
+                onLater = {
+                    profileScope.launch {
+                        preferences.postponeAppReviewPrompt()
+                        showAppReviewPrompt = false
+                    }
+                },
+                onSubmit = { rating, feedback ->
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "ملاحظات تطبيق STUDY MASTER AI")
+                        putExtra(Intent.EXTRA_TEXT, "تقييم الطالب: $rating/5 نجوم\\nالملاحظات: $feedback")
+                    }
+                    contextForReview.startActivity(Intent.createChooser(shareIntent, "إرسال ملاحظاتك"))
+                    profileScope.launch {
+                        preferences.completeAppReviewPrompt()
+                        showAppReviewPrompt = false
+                    }
+                }
+            )
         }
     }
     }
@@ -1885,4 +1911,49 @@ private fun CompanionIntroductionDialog(
             }
         }
     }
+}
+
+
+@Composable
+private fun AppReviewPromptDialog(
+    onLater: () -> Unit,
+    onSubmit: (Int, String) -> Unit
+) {
+    var rating by remember { mutableIntStateOf(0) }
+    var feedback by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onLater,
+        title = { Text("الرجاء تقييم التطبيق", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("رأيك يساعدنا على تحسين تجربتك التعليمية. كيف تقيّم التطبيق؟")
+                Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                    (1..5).forEach { value ->
+                        IconButton(onClick = { rating = value }) {
+                            Icon(
+                                imageVector = if (value <= rating) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                contentDescription = "$value نجوم",
+                                tint = if (value <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = feedback,
+                    onValueChange = { feedback = it.take(1000) },
+                    label = { Text("ملاحظاتك (اختياري)") },
+                    placeholder = { Text("ما الذي أعجبك؟ وما الذي تريد تحسينه؟") },
+                    minLines = 3,
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (rating > 0) onSubmit(rating, feedback.trim()) }, enabled = rating > 0) {
+                Text("إرسال التقييم والملاحظات")
+            }
+        },
+        dismissButton = { TextButton(onClick = onLater) { Text("لاحقاً") } }
+    )
 }
