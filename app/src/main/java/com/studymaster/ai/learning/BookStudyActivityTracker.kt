@@ -147,7 +147,10 @@ fun rememberBookStudyInteraction(
 
     return remember(policy?.studentScopeId, bookId) {
         {
-            lastInteraction.longValue = SystemClock.elapsedRealtime().coerceAtLeast(1L)
+            val now = SystemClock.elapsedRealtime().coerceAtLeast(1L)
+            if (now - lastInteraction.longValue >= INTERACTION_THROTTLE_MILLIS) {
+                lastInteraction.longValue = now
+            }
         }
     }
 }
