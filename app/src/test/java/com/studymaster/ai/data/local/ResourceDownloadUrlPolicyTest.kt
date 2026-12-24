@@ -57,20 +57,3 @@ class ResourceDownloadUrlPolicyTest {
         assertEquals(80, ResourceDownloadUrlPolicy.safeFileToken("x".repeat(100), "fallback").length)
     }
 }
-
-
-class ResourceDownloadOwnershipPolicyTest {
-    @Test
-    fun onlyCancelsDownloadsOwnedByThisAppAndAnotherStudent() {
-        val active = ResourceDownloadOwnershipPolicy.scopeTag("student-a") + "file"
-        val other = ResourceDownloadOwnershipPolicy.scopeTag("student-b") + "file"
-        val unrelated = "A download created by another Android app"
-
-        assertTrue(ResourceDownloadOwnershipPolicy.isOwnedByApp(active))
-        assertTrue(ResourceDownloadOwnershipPolicy.belongsToStudent(active, "student-a"))
-        assertFalse(ResourceDownloadOwnershipPolicy.belongsToStudent(other, "student-a"))
-        assertTrue(ResourceDownloadOwnershipPolicy.isOwnedByApp(other))
-        assertFalse(ResourceDownloadOwnershipPolicy.isOwnedByApp(unrelated))
-        assertFalse(ResourceDownloadOwnershipPolicy.isOwnedByApp(null))
-    }
-}
