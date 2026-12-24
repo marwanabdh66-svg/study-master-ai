@@ -80,9 +80,15 @@ class ResourceDownloadManager(context: Context) {
         var cancelled = 0
         ownership.all.forEach { (rawId, rawScope) ->
             val downloadId = rawId.toLongOrNull()
-            if (downloadId != null && rawScope is String && rawScope != policy.studentScopeId) {
-                cancelled += manager.remove(downloadId)
+            if (downloadId == null || rawScope !is String || rawScope.isBlank()) {
                 editor.remove(rawId)
+            } else if (rawScope != policy.studentScopeId) {
+                try {
+                    cancelled += manager.remove(downloadId)
+                    editor.remove(rawId)
+                } catch (_: Exception) {
+                    // Keep ownership metadata if the system service cannot remove this row.
+                }
             }
         }
         editor.apply()
