@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** Imports a user-selected OBJ only when the manifest's rights and SHA-256 match. */
+/** Imports a permitted OBJ or STL asset only when its manifest size and SHA-256 match. */
 @Composable
 fun VerifiedObjModelImportControl(
     asset: ThreeDAssetDescriptor,
@@ -27,6 +27,8 @@ fun VerifiedObjModelImportControl(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember(asset.assetId) { mutableStateOf("") }
+    val previewable = ThreeDAssetPolicy.canPreviewLocally(asset)
+    val formatLabel = if (asset.format == ThreeDAssetFormat.STL) "STL" else "OBJ"
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) {
             status = "لم يتم اختيار ملف."
@@ -35,20 +37,25 @@ fun VerifiedObjModelImportControl(
                 status = "جارٍ التحقق من الملف..."
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        require(ThreeDAssetPolicy.canPreviewLocally(asset))
+                        require(previewable)
                         val bytes = context.contentResolver.openInputStream(uri)?.use {
                             it.readBounded(ThreeDAssetPolicy.MAX_ASSET_BYTES)
-                        } ?: error("تعذر قراءة الملف.")
+                        } ?: error("تعذر قراءة الملف أو تجاوز حد الحجم.")
                         require(bytes.size.toLong() == asset.fileSizeBytes) { "حجم الملف لا يطابق البيان." }
                         val digest = ThreeDAssetPolicy.sha256Hex(bytes)
                         require(digest.equals(asset.sha256, ignoreCase = true)) { "بصمة الملف لا تطابق المصدر المتحقق." }
-                        val source = bytes.toString(Charsets.UTF_8)
-                        ObjMeshImporter.parse(source) ?: error("صيغة OBJ غير صالحة أو تتجاوز الحدود.")
+                        when (asset.format) {
+                            ThreeDAssetFormat.OBJ -> ObjMeshImporter.parse(bytes.toString(Charsets.UTF_8))
+                                ?: error("صيغة OBJ غير صالحة أو تتجاوز الحدود.")
+                            ThreeDAssetFormat.STL -> StlMeshImporter.parse(bytes)
+                                ?: error("صيغة STL غير صالحة أو تتجاوز الحدود.")
+                            else -> error("هذه الصيغة غير مدعومة في العارض الحالي.")
+                        }
                     }
                 }
                 result.onSuccess { mesh ->
                     onImported(mesh)
-                    status = "تم التحقق من المجسم واستيراده."
+                    status = "تم التحقق من مجسم $formatLabel واستيراده."
                 }.onFailure {
                     status = it.message?.take(180) ?: "تعذر استيراد المجسم."
                 }
@@ -60,13 +67,13 @@ fun VerifiedObjModelImportControl(
     asset.attribution?.takeIf { it.isNotBlank() }?.let { Text("نسبة الأصل: $it") }
     Button(
         modifier = modifier,
-        enabled = ThreeDAssetPolicy.canPreviewLocally(asset),
+        enabled = previewable,
         onClick = { picker.launch(arrayOf("*/*")) }
     ) {
-        Text("استيراد مجسم OBJ موثق")
+        Text("استيراد مجسم $formatLabel موثق")
     }
-    if (!ThreeDAssetPolicy.canPreviewLocally(asset)) {
-        Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وملف OBJ.")
+    if (!previewable) {
+        Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وصيغة OBJ أو STL.")
     }
     if (status.isNotBlank()) Text(status)
 }

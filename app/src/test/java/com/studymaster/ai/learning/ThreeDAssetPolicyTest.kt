@@ -12,7 +12,7 @@ class ThreeDAssetPolicyTest {
     ) = ThreeDAssetDescriptor(
         assetId = "model-001",
         title = "Educational model",
-        sourceUrl = "https://models.example.edu/asset.obj",
+        sourceUrl = "https://models.example.edu/asset.${format.name.lowercase()}",
         publisher = "Educational publisher",
         format = format,
         fileSizeBytes = 1024,
@@ -32,9 +32,11 @@ class ThreeDAssetPolicyTest {
     }
 
     @Test
-    fun onlySupportedObjAssetsCanBePreviewed() {
+    fun objAndStlCanBePreviewedButGltfFormatsCannotYet() {
         assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset()))
+        assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.STL)))
         assertFalse(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.GLB)))
+        assertFalse(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.GLTF)))
         assertTrue(ThreeDAssetPolicy.canDownload(asset(format = ThreeDAssetFormat.GLB)))
     }
 

@@ -46,9 +46,9 @@ object ThreeDAssetPolicy {
                 ThreeDAssetVerification.OFFICIALLY_VERIFIED
             )
 
-    /** Only OBJ is currently parsed by the in-app wireframe mesh importer. */
+    /** OBJ and STL have local wireframe parsers; GLB/GLTF remain import-disabled. */
     fun canPreviewLocally(asset: ThreeDAssetDescriptor): Boolean =
-        canDownload(asset) && asset.format == ThreeDAssetFormat.OBJ
+        canDownload(asset) && asset.format in setOf(ThreeDAssetFormat.OBJ, ThreeDAssetFormat.STL)
 
     fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { byte ->
