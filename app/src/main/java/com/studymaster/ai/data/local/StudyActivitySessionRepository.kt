@@ -1,0 +1,131 @@
+package com.studymaster.ai.data.local
+
+import androidx.room.withTransaction
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import java.util.UUID
+
+/**
+ * Device-local activity accounting only. It deliberately does not infer study time
+ * from book page opens, task completion, app foreground time, or screen recomposition.
+ */
+class StudyActivitySessionRepository(
+    private val dao: StudyActivitySessionDao,
+    private val database: StudyMasterDatabase? = null
+) {
+    fun observe(policy: StudentExperiencePolicy): Flow<List<StudyActivitySessionEntity>> =
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
+            flowOf(emptyList())
+        } else dao.observeSessions(policy.studentScopeId)
+
+    suspend fun begin(
+        policy: StudentExperiencePolicy,
+        institutionId: String,
+        subjectId: String,
+        sourceType: String,
+        sourceId: String,
+        nowEpochMillis: Long
+    ): String {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(institutionId.isNotBlank() && institutionId.length <= 256)
+        require(subjectId.isNotBlank() && subjectId.length <= 160)
+        require(sourceType in StudyActivitySessionEntity.SOURCE_TYPES)
+        require(sourceId.isNotBlank() && sourceId.length <= 512)
+        require(nowEpochMillis >= 0L)
+        val session = StudyActivitySessionEntity(
+            sessionId = UUID.randomUUID().toString(),
+            studentScopeId = policy.studentScopeId,
+            institutionId = institutionId.trim(),
+            subjectId = subjectId.trim(),
+            sourceType = sourceType,
+            sourceId = sourceId.trim(),
+            startedAtEpochMillis = nowEpochMillis,
+            updatedAtEpochMillis = nowEpochMillis
+        )
+        require(session.isValid())
+        inTransaction { dao.insert(session) }
+        return session.sessionId
+    }
+
+    /**
+     * Adds one explicitly measured active segment. Callers must checkpoint only
+     * while the learner is actively engaged; each segment is capped at two minutes.
+     * checkpointId makes a retried identical checkpoint idempotent.
+     */
+    suspend fun checkpoint(
+        sessionId: String,
+        policy: StudentExperiencePolicy,
+        checkpointId: String,
+        activeDurationMillis: Long,
+        nowEpochMillis: Long
+    ): Boolean {
+        require(sessionId.isNotBlank() && checkpointId.isNotBlank())
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(activeDurationMillis in 1L..MAX_CHECKPOINT_MILLIS)
+        require(nowEpochMillis >= 0L)
+        return inTransaction {
+            dao.addCheckpoint(
+                sessionId = sessionId,
+                studentScopeId = policy.studentScopeId,
+                checkpointId = checkpointId,
+                durationDeltaMillis = activeDurationMillis,
+                updatedAtEpochMillis = nowEpochMillis,
+                maximumDurationMillis = StudyActivitySessionEntity.MAX_SESSION_DURATION_MILLIS
+            ) > 0
+        }
+    }
+
+    suspend fun pause(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean =
+        transition(sessionId, policy, StudyActivitySessionEntity.STATUS_ACTIVE,
+            StudyActivitySessionEntity.STATUS_PAUSED, nowEpochMillis, null)
+
+    suspend fun resume(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean =
+        transition(sessionId, policy, StudyActivitySessionEntity.STATUS_PAUSED,
+            StudyActivitySessionEntity.STATUS_ACTIVE, nowEpochMillis, null)
+
+    suspend fun complete(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean =
+        transition(sessionId, policy, StudyActivitySessionEntity.STATUS_ACTIVE,
+            StudyActivitySessionEntity.STATUS_COMPLETED, nowEpochMillis, nowEpochMillis)
+
+    suspend fun abandon(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        val current = dao.find(sessionId, policy.studentScopeId) ?: return false
+        if (current.status !in setOf(
+                StudyActivitySessionEntity.STATUS_ACTIVE,
+                StudyActivitySessionEntity.STATUS_PAUSED
+            )) return false
+        return inTransaction {
+            dao.transition(
+                sessionId, policy.studentScopeId, current.status,
+                StudyActivitySessionEntity.STATUS_ABANDONED, nowEpochMillis, nowEpochMillis
+            ) > 0
+        }
+    }
+
+    private suspend fun transition(
+        sessionId: String,
+        policy: StudentExperiencePolicy,
+        expected: String,
+        next: String,
+        nowEpochMillis: Long,
+        endedAtEpochMillis: Long?
+    ): Boolean {
+        require(sessionId.isNotBlank() && policy.isConfigured &&
+            policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0L)
+        return inTransaction {
+            dao.transition(
+                sessionId, policy.studentScopeId, expected, next,
+                nowEpochMillis, endedAtEpochMillis
+            ) > 0
+        }
+    }
+
+    private suspend fun <T> inTransaction(block: suspend () -> T): T {
+        val db = database ?: return block()
+        return db.withTransaction { block() }
+    }
+
+    companion object {
+        const val MAX_CHECKPOINT_MILLIS = 2L * 60L * 1_000L
+    }
+}
