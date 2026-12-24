@@ -132,13 +132,17 @@ class ResourceDownloadManager(context: Context) {
                         FileOutputStream(destination).use { output ->
                             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                             var total = 0L
+                            var lastProgressWrite = 0L
                             while (true) {
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 total += count
                                 require(total <= MAX_DOWNLOAD_BYTES) { "حجم الملف تجاوز الحد المسموح أثناء التنزيل." }
                                 output.write(buffer, 0, count)
-                                records.edit().putLong(id.toString() + ".bytes", total).apply()
+                                if (total - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
+                                    records.edit().putLong(id.toString() + ".bytes", total).apply()
+                                    lastProgressWrite = total
+                                }
                             }
                             output.fd.sync()
                         }
@@ -236,6 +240,7 @@ class ResourceDownloadManager(context: Context) {
     private companion object {
         const val FIRST_HTTP_DOWNLOAD_ID = 0x534D000000000001L
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
+        const val PROGRESS_WRITE_INTERVAL_BYTES = 256L * 1024L
         const val MAX_REDIRECTS = 5
         val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
     }
