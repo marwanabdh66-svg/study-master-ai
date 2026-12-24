@@ -296,6 +296,10 @@ class ResourceDownloadManager(context: Context) {
                                 }
                             }
                             DownloadedResourceValidation.requireExpectedLength(totalLength, downloadedBytes)
+                            records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
+                            onProgress?.invoke(
+                                DownloadSnapshot(id, DownloadManager.STATUS_RUNNING, downloadedBytes, totalLength, 0)
+                            )
                             return
                         }
                     }
