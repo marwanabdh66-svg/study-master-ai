@@ -184,11 +184,11 @@ object UniversalLabCatalog {
         val value = subjectOrTopic.lowercase()
         return when {
             listOf("رياض", "math", "هندسة تحليلية").any { keyword -> value.contains(keyword) } -> LabDomain.MATHEMATICS
-            listOf("فيزياء", "physics", "كهرب", "ميكانيك").any { keyword -> value.contains(keyword) } -> LabDomain.PHYSICS
+            listOf("هندس", "engineering", "محرك", "جسر", "آلة", "ميكانيك").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
+            listOf("فيزياء", "physics", "كهرب").any { keyword -> value.contains(keyword) } -> LabDomain.PHYSICS
             listOf("كيمياء", "chem", "تفاعل", "ذرة").any { keyword -> value.contains(keyword) } -> LabDomain.CHEMISTRY
             listOf("أحياء", "احياء", "biology", "وراث", "خلية").any { keyword -> value.contains(keyword) } -> LabDomain.BIOLOGY
             listOf("طب", "medicine", "تشريح", "جسم", "صحة").any { keyword -> value.contains(keyword) } -> LabDomain.MEDICINE
-            listOf("هندس", "engineering", "محرك", "جسر", "آلة").any { keyword -> value.contains(keyword) } -> LabDomain.ENGINEERING
             listOf("حاسوب", "كمبيوتر", "برمجة", "خوارزم", "computer", "programming", "algorithm").any { keyword -> value.contains(keyword) } -> LabDomain.COMPUTER_SCIENCE
             listOf("فلك", "فضاء", "كوكب", "مدار", "astronomy", "orbit", "planet").any { keyword -> value.contains(keyword) } -> LabDomain.ASTRONOMY
             listOf("جغرافيا", "خريطة", "مقياس رسم", "geography", "map scale").any { keyword -> value.contains(keyword) } -> LabDomain.GEOGRAPHY
