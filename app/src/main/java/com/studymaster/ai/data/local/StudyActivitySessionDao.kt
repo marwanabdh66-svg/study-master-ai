@@ -17,6 +17,15 @@ interface StudyActivitySessionDao {
     @Query("SELECT * FROM study_activity_sessions WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId LIMIT 1")
     suspend fun find(sessionId: String, studentScopeId: String): StudyActivitySessionEntity?
 
+    @Query("UPDATE study_activity_sessions SET status = 'PAUSED', updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND sourceType = :sourceType AND sourceId = :sourceId AND status = 'ACTIVE'")
+    suspend fun pauseActiveForSource(
+        studentScopeId: String,
+        institutionId: String,
+        sourceType: String,
+        sourceId: String,
+        updatedAtEpochMillis: Long
+    ): Int
+
     @Query("UPDATE study_activity_sessions SET durationMillis = durationMillis + :durationDeltaMillis, updatedAtEpochMillis = :updatedAtEpochMillis, lastCheckpointId = :checkpointId WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId AND status = 'ACTIVE' AND (lastCheckpointId IS NULL OR lastCheckpointId != :checkpointId) AND durationMillis <= :maximumDurationMillis - :durationDeltaMillis")
     suspend fun addCheckpoint(
         sessionId: String,
