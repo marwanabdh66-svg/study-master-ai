@@ -44,7 +44,7 @@ object BookLabBindingResolver {
                 title.containsAny("جسر", "bridge") -> "engineering-bridge"
                 title.containsAny("محرك", "motor", "موتور") -> "engineering-motor"
                 title.containsAny("رافعة", "lever") -> "engineering-lever"
-                title.containsAny("ترس", "gear") -> "engineering-gears"
+                title.containsAny("ترس", "تروس", "gear") -> "engineering-gears"
                 else -> null
             }
             LabDomain.ECONOMICS -> when {
