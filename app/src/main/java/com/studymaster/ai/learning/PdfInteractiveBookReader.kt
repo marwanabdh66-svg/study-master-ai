@@ -35,6 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -132,9 +136,11 @@ fun PdfInteractiveBookReader(
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
+        if (pageCount <= 0 || (forward && pageIndex >= pageCount - 1) ||
+            (!forward && pageIndex <= 0)) return
         scope.launch {
             if (flipAngle.isRunning) return@launch
-            flipAngle.animateTo(if (forward) 90f else -90f, tween(150))
+            flipAngle.animateTo(if (forward) 90f else -90f, tween(190))
             pageIndex = if (forward) (pageIndex + 1).coerceAtMost(pageCount - 1)
                 else (pageIndex - 1).coerceAtLeast(0)
             flipAngle.snapTo(if (forward) -90f else 90f)
@@ -206,8 +212,26 @@ fun PdfInteractiveBookReader(
                         modifier = Modifier.fillMaxWidth()
                             .aspectRatio(bitmap!!.width.toFloat() / bitmap!!.height.toFloat())
                             .heightIn(max = 620.dp)
+                            .shadow(8.dp, RoundedCornerShape(4.dp))
+                            .pointerInput(pageIndex, pageCount) {
+                                var horizontalTravel = 0f
+                                detectHorizontalDragGestures(
+                                    onHorizontalDrag = { _, delta -> horizontalTravel += delta },
+                                    onDragEnd = {
+                                        when {
+                                            horizontalTravel <= -72f -> turnPage(true)
+                                            horizontalTravel >= 72f -> turnPage(false)
+                                        }
+                                        horizontalTravel = 0f
+                                    }
+                                )
+                            }
                             .graphicsLayer {
                                 rotationY = flipAngle.value
+                                transformOrigin = TransformOrigin(
+                                    pivotFractionX = if (flipAngle.value >= 0f) 0f else 1f,
+                                    pivotFractionY = 0.5f
+                                )
                                 cameraDistance = 24f * density
                                 scaleX = zoom
                                 scaleY = zoom
@@ -239,7 +263,10 @@ fun PdfInteractiveBookReader(
                 } else {
                     Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
                 }
-                Text("صفحة ${pageIndex + 1} من $pageCount")
+                Text(
+                    "صفحة ${pageIndex + 1} من $pageCount • اسحب الصفحة يميناً أو يساراً للتقليب",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
