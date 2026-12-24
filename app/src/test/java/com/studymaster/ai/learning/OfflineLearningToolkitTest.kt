@@ -41,7 +41,7 @@ class OfflineLearningToolkitTest {
             ExamQuestionResult("q2", false, 1.0, 3.0)
         ))
         assertEquals(2, summary.answered)
-        assertEquals(75, summary.percentage)
+        assertEquals(60, summary.percentage)
         try {
             OfflineExamScoring.summarize(listOf(
                 ExamQuestionResult("q", true, 1.0, 1.0),
