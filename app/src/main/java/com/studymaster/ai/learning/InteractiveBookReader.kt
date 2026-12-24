@@ -37,9 +37,13 @@ data class BookLineTranslation(
         '\\n' !in sourceText && '\\n' !in translatedText
 }
 
-private fun translatedBookText(text: String, translations: List<BookLineTranslation>): String {
-    val bySource = translations.associate { it.sourceText to it.translatedText }
-    return text.split('\\n').joinToString("\\n") { line -> bySource[line] ?: line }
+object BookTranslationEngine {
+    fun translateLines(text: String, translations: List<BookLineTranslation>): String {
+        require(translations.all { it.isValid() })
+        require(translations.map { it.sourceText }.distinct().size == translations.size)
+        val bySource = translations.associate { it.sourceText to it.translatedText }
+        return text.split('\\n').joinToString("\\n") { line -> bySource[line] ?: line }
+    }
 }
 
 data class InteractiveBookPage(
@@ -132,7 +136,7 @@ fun InteractiveBookReader(
     val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            if (showArabic) translatedBookText(page.title, page.lineTranslations) else page.title,
+            if (showArabic) BookTranslationEngine.translateLines(page.title, page.lineTranslations) else page.title,
             style = MaterialTheme.typography.titleLarge
         )
         Card(
@@ -143,7 +147,7 @@ fun InteractiveBookReader(
         ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    if (showArabic) translatedBookText(page.body, page.lineTranslations) else page.body,
+                    if (showArabic) BookTranslationEngine.translateLines(page.body, page.lineTranslations) else page.body,
                     modifier = Modifier.fillMaxWidth(),
                     fontSize = (16f * session.zoom).sp,
                     lineHeight = (25f * session.zoom).sp
