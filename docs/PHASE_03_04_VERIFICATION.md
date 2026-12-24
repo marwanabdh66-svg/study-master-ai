@@ -14,7 +14,7 @@ Required verification still includes:
 
 ## Phase 04 — 3D books, models, and embedded labs
 
-Implemented source areas include GLB validation, OBJ face triangulation with rejection of self-intersecting polygon faces, touch rotation/pinch zoom/reset in the mesh viewer, and a registry that covers the current universal lab catalog. Circuit lesson interactions include connecting and disconnecting components. A focused OBJ regression test was added for a self-intersecting star polygon; its execution remains pending CI.
+Implemented source areas include GLB validation, OBJ face triangulation with rejection of self-intersecting polygon faces, touch rotation/pinch zoom/reset in the mesh viewer, and a registry that covers the current universal lab catalog. Circuit lesson interactions include connecting and disconnecting components. A focused OBJ regression test was added for a self-intersecting star polygon; it passed in the Android Quality Gate on commit `d5d0532d4c6ce1a8153c10eda6af9c521dd0e434`.
 
 Required verification still includes:
 - Gradle unit tests for GLB/OBJ parsing and projection/gesture behavior.
@@ -24,6 +24,8 @@ Required verification still includes:
 
 ## CI/build status
 
-The latest Android Quality Gate and CodeQL workflow runs for the current branch completed as failures, but the jobs exposed no steps and no downloadable logs. Therefore these runs do not establish a source-code test failure, and they do not establish a successful build either.
+On commit `d5d0532d4c6ce1a8153c10eda6af9c521dd0e434`, the Android Quality Gate completed successfully: unit tests, Android lint, debug APK assembly, and debug APK artifact upload all passed. CodeQL also completed successfully, including the Android build and analysis steps. The same results were observed for both push and pull-request workflow events.
 
-No successful Gradle test/lint/build result or verified APK artifact is currently recorded. Do not report the phases as complete until those checks and the remaining functional verification pass.
+These results verify the tested source revision only. They do not establish installation or operation on a physical Android device, complete download lifecycle behavior, full PDF/GLB/OBJ user flows, or completion of either phase. The workflow artifact is a debug build artifact, not a signed production release APK.
+
+Do not report the phases as complete until the remaining functional, data/source, rights, student-isolation, and device verification requirements above pass.
