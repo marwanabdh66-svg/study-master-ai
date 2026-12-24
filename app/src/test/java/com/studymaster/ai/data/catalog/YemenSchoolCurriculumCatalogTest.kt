@@ -123,7 +123,7 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals(3, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
             SchoolSystem.SANAA, "التاسع الأساسي"
         ).size)
-        assertEquals(2, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+        assertEquals(3, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
             SchoolSystem.SANAA, "السابع الأساسي"
         ).size)
         assertTrue(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
@@ -169,6 +169,10 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals(
             "https://moe-ye.net/37121",
             YemenSchoolCurriculumCatalog.adenReadiness2026_2027
+        )
+        assertEquals(
+            "https://moe-ye.net/37532",
+            YemenSchoolCurriculumCatalog.adenSchoolYearLaunch2026_2027
         )
         assertEquals(
             "https://moe-ye.net/36921",
@@ -394,7 +398,7 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals("https://e-learning-moe.edu.ye/book.php", YemenSchoolCurriculumCatalog.sanaaBooksPortal)
         assertEquals("https://t.me/yemeneducation2/43613", YemenSchoolCurriculumCatalog.sanaaAcademicPlan1448)
         assertEquals("1448هـ / 2026–2027م", YemenSchoolCurriculumCatalog.sanaaCurrentYearLabel)
-        assertEquals(10, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
+        assertEquals(11, YemenSchoolCurriculumCatalog.currentSanaaBookReferences.size)
         assertEquals(
             listOf(
                 "https://t.me/yeducation2/8784",
@@ -406,7 +410,8 @@ class YemenSchoolCurriculumCatalogTest {
                 "https://t.me/yeducation2/8790",
                 "https://t.me/yeducation2/8791",
                 "https://t.me/yemeneducation2/44140",
-                "https://t.me/yemeneducation2/44141"
+                "https://t.me/yemeneducation2/44141",
+            "https://t.me/yemeneducation2/44142"
             ),
             YemenSchoolCurriculumCatalog.currentSanaaBookReferences.map { it.sourceUrl }
         )
@@ -505,6 +510,10 @@ class YemenSchoolCurriculumCatalogTest {
         assertEquals(
             "https://moe-ye.net/34787",
             YemenSchoolCurriculumCatalog.adenBookPrintingAnnouncement2026
+        )
+        assertEquals(
+            "https://moe-ye.net/37532",
+            YemenSchoolCurriculumCatalog.adenSchoolYearLaunch2026_2027
         )
         val aden = YemenSchoolCurriculumCatalog.editionFor(SchoolSystem.ADEN)
         assertEquals("2023-2024", aden?.academicYear)
