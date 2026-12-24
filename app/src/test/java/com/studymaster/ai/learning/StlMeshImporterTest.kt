@@ -49,6 +49,7 @@ class StlMeshImporterTest {
         assertTrue(mesh!!.isValid())
         assertEquals(12, mesh.vertices.size)
         assertEquals(12, mesh.edges.size)
+        assertEquals(4, mesh.triangles.size)
     }
 
     @Test
@@ -71,6 +72,7 @@ class StlMeshImporterTest {
         assertNotNull(mesh)
         assertTrue(mesh!!.isValid())
         assertEquals(12, mesh.vertices.size)
+        assertEquals(4, mesh.triangles.size)
     }
 
     @Test
