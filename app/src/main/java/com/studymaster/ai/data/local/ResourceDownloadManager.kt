@@ -86,7 +86,7 @@ class ResourceDownloadManager(context: Context) {
         .build()
 
     @Synchronized
-    fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
+    fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy, onStarted: ((Long) -> Unit)? = null): Long {
         require(policy.isConfigured && policy.allows(record)) { "resource is outside the active student's academic scope" }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
@@ -107,6 +107,7 @@ class ResourceDownloadManager(context: Context) {
 
         DownloadCancellationRegistry.begin(id)
         inFlightDownloadIds.add(id)
+        onStarted?.invoke(id)
         try {
             check(records.edit()
                 .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
