@@ -78,6 +78,11 @@ fun PdfInteractiveBookReader(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val speechController = remember(bookId, documentUri) { BilingualSpeechController(context) }
+    DisposableEffect(speechController) {
+        onDispose { speechController.shutdown() }
+    }
+    var speechMessage by remember(bookId, documentUri) { mutableStateOf("") }
     if (pageTranslations.any { (index, regions) -> index < 0 || regions.any { !it.isValid() } }) {
         Text("تعذر عرض الترجمة: بيانات مواضع النص غير صالحة.", modifier = modifier)
         return
@@ -240,6 +245,24 @@ fun PdfInteractiveBookReader(
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
             Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(onClick = {
+                val text = pageTranslations[pageIndex].orEmpty().joinToString("\\n") { it.sourceText }
+                val spoken = speechController.speak(text, "en")
+                speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
+            }, enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty()) {
+                Text("استمع بالإنجليزية")
+            }
+            Button(
+                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                onClick = {
+                    val text = pageTranslations[pageIndex].orEmpty().joinToString("\\n") { it.translatedText }
+                    val spoken = speechController.speak(text, "ar")
+                    speechMessage = if (spoken) "أُرسل النص العربي إلى محرك الصوت." else "الصوت العربي غير جاهز على هذا الجهاز."
+                }
+            ) { Text("استمع بالعربية") }
+        }
+        if (speechMessage.isNotBlank()) Text(speechMessage)
         if (pageObjects[pageIndex].isNullOrEmpty()) {
             Text(
                 "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
