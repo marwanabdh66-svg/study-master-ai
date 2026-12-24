@@ -120,6 +120,11 @@ fun StudyReminderCard(studentName: String) {
         androidx.compose.runtime.mutableIntStateOf(StudyReminderScheduler.minute(context))
     }
     var status by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    androidx.compose.runtime.LaunchedEffect(studentName) {
+        if (StudyReminderScheduler.isEnabled(context)) {
+            StudyReminderScheduler.configure(context, true, hour, minute, studentName)
+        }
+    }
     val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
