@@ -58,7 +58,12 @@ fun rememberBookStudyInteraction(
                     if (candidate === activity) resumed = true
                 }
                 override fun onActivityPaused(candidate: Activity) {
-                    if (candidate === activity) resumed = false
+                    if (candidate === activity) {
+                        // A touch from before backgrounding must never restart a
+                        // study session automatically when the Activity resumes.
+                        lastInteraction.longValue = 0L
+                        resumed = false
+                    }
                 }
                 override fun onActivityCreated(candidate: Activity, state: Bundle?) = Unit
                 override fun onActivityStarted(candidate: Activity) = Unit
@@ -69,6 +74,7 @@ fun rememberBookStudyInteraction(
             application.registerActivityLifecycleCallbacks(callbacks)
             onDispose {
                 application.unregisterActivityLifecycleCallbacks(callbacks)
+                lastInteraction.longValue = 0L
                 resumed = false
             }
         }
