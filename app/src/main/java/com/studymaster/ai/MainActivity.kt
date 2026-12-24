@@ -931,9 +931,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         val correctText = options.getOrNull(item.correctOptionIndex) ?: "غير متاحة"
                         InfoCard(
                             "السؤال ${index + 1} • " + if (item.isCorrect) "إجابة صحيحة" else "إجابة غير صحيحة",
-                            item.prompt + "\\nإجابتك: " + selectedText +
-                                "\\nالإجابة الصحيحة: " + correctText +
-                                (if (item.explanation.isBlank()) "" else "\\nالتفسير: " + item.explanation)
+                            item.prompt + "\nإجابتك: " + selectedText +
+                                "\nالإجابة الصحيحة: " + correctText +
+                                (if (item.explanation.isBlank()) "" else "\nالتفسير: " + item.explanation)
                         )
                     }
                 }
