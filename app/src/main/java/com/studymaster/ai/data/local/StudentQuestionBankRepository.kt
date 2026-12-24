@@ -5,6 +5,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class StudentQuestionBankRepository(private val dao: StudentQuestionDao) {
+    fun observeAvailableSubjectIds(policy: StudentExperiencePolicy): Flow<List<String>> {
+        require(policy.isConfigured && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
+        val scope = policy.contentScope
+        return dao.observeAvailableSubjectIds(
+            studentScopeId = policy.studentScopeId,
+            institutionId = scope.institutionId,
+            gradeOrLevel = scope.grade.ifBlank { scope.level },
+            semester = scope.semester.ifBlank { "غير محدد" },
+            academicYear = scope.academicYear.ifBlank { "غير محدد" },
+            schoolSystem = scope.schoolSystem,
+            college = scope.college,
+            department = scope.department,
+            program = scope.program
+        ).map { ids -> ids.map(String::trim).filter(String::isNotBlank).distinct() }
+    }
+
     fun observeForStudent(policy: StudentExperiencePolicy, subjectId: String): Flow<List<StudentQuestionEntity>> {
         require(policy.isConfigured && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
         require(subjectId.isNotBlank())
