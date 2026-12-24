@@ -155,57 +155,90 @@ class ResourceDownloadManager(context: Context) {
     }
 
     private fun downloadFollowingValidatedRedirects(initialUrl: String, destination: File, id: Long) {
-        var current = initialUrl.toHttpUrlOrNull() ?: throw IllegalArgumentException("رابط المصدر غير صالح.")
-        for (hop in 0..MAX_REDIRECTS) {
-            require(ResourceDownloadUrlPolicy.isAllowed(current.toString())) {
-                "تم رفض وجهة التنزيل لأنها لا تطابق سياسة HTTPS الآمنة."
-            }
-            DownloadCancellationRegistry.throwIfCancelled(id)
-            val request = Request.Builder().url(current).get().build()
-            val call = client.newCall(request)
-            activeCalls[id] = call
-            if (DownloadCancellationRegistry.isCancelled(id)) call.cancel()
-            call.execute().use { response ->
-                if (response.code in REDIRECT_CODES) {
-                    require(hop < MAX_REDIRECTS) { "تجاوز المصدر الحد المسموح للتحويلات." }
-                    val location = response.header("Location") ?: throw IllegalStateException("أعاد المصدر تحويلاً دون وجهة.")
-                    current = current.resolve(location) ?: throw IllegalStateException("وجهة التحويل غير صالحة.")
-                } else {
-                    if (response.code == 206) {
-                        throw IllegalStateException("أعاد المصدر جزءاً من الملف دون طلب استئناف؛ رُفض الملف الجزئي.")
+        var lastNetworkError: java.io.IOException? = null
+        for (attempt in 0..MAX_RESUME_RETRIES) {
+            var current = initialUrl.toHttpUrlOrNull()
+                ?: throw IllegalArgumentException("رابط المصدر غير صالح.")
+            val offset = destination.takeIf { it.isFile }?.length() ?: 0L
+            try {
+                for (hop in 0..MAX_REDIRECTS) {
+                    require(ResourceDownloadUrlPolicy.isAllowed(current.toString())) {
+                        "تم رفض وجهة التنزيل لأنها لا تطابق سياسة HTTPS الآمنة."
                     }
-                    if (!response.isSuccessful) throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
-                    val body = response.body ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
-                    val declaredLength = body.contentLength()
-                    require(declaredLength <= MAX_DOWNLOAD_BYTES) { "حجم الملف يتجاوز الحد المسموح للتنزيل." }
-                    records.edit().putLong(id.toString() + ".total", declaredLength).apply()
-                    downloadDirectory.mkdirs()
-                    var downloadedBytes = 0L
-                    body.byteStream().use { input ->
-                        FileOutputStream(destination).use { output ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            var lastProgressWrite = 0L
-                            while (true) {
-                                DownloadCancellationRegistry.throwIfCancelled(id)
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                downloadedBytes += count
-                                require(downloadedBytes <= MAX_DOWNLOAD_BYTES) { "حجم الملف تجاوز الحد المسموح أثناء التنزيل." }
-                                output.write(buffer, 0, count)
-                                if (downloadedBytes - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
-                                    records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
-                                    lastProgressWrite = downloadedBytes
+                    DownloadCancellationRegistry.throwIfCancelled(id)
+                    val requestBuilder = Request.Builder().url(current).get()
+                    if (offset > 0L) requestBuilder.header("Range", "bytes=$offset-")
+                    val call = client.newCall(requestBuilder.build())
+                    activeCalls[id] = call
+                    if (DownloadCancellationRegistry.isCancelled(id)) call.cancel()
+                    call.execute().use { response ->
+                        if (response.code in REDIRECT_CODES) {
+                            require(hop < MAX_REDIRECTS) { "تجاوز المصدر الحد المسموح للتحويلات." }
+                            val location = response.header("Location")
+                                ?: throw IllegalStateException("أعاد المصدر تحويلاً دون وجهة.")
+                            current = current.resolve(location)
+                                ?: throw IllegalStateException("وجهة التحويل غير صالحة.")
+                        } else {
+                            if (response.code != 200 && response.code != 206) {
+                                throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
+                            }
+                            val resumed = response.code == 206
+                            val contentRange = response.header("Content-Range")
+                            val rangeStart = contentRange?.let {
+                                Regex("^bytes (\\\\d+)-(\\\\d+)/(\\\\d+|\\\\*)$").matchEntire(it)
+                                    ?.groupValues?.get(1)?.toLongOrNull()
+                            }
+                            if (resumed) {
+                                require(offset > 0L && rangeStart == offset) {
+                                    "رفض التطبيق استجابة الاستئناف لأن موضع الملف الجزئي لا يطابق Content-Range."
                                 }
                             }
-                            output.fd.sync()
+                            val body = response.body
+                                ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
+                            val declaredLength = body.contentLength()
+                            val totalLength = if (resumed) {
+                                contentRange?.substringAfterLast('/')?.toLongOrNull()
+                                    ?: throw IllegalStateException("استجابة الاستئناف لا تعلن الحجم الكلي.")
+                            } else declaredLength
+                            require(totalLength <= MAX_DOWNLOAD_BYTES) {
+                                "حجم الملف يتجاوز الحد المسموح للتنزيل."
+                            }
+                            records.edit().putLong(id.toString() + ".total", totalLength).apply()
+                            downloadDirectory.mkdirs()
+                            var downloadedBytes = if (resumed) offset else 0L
+                            body.byteStream().use { input ->
+                                FileOutputStream(destination, resumed).use { output ->
+                                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                    var lastProgressWrite = downloadedBytes
+                                    while (true) {
+                                        DownloadCancellationRegistry.throwIfCancelled(id)
+                                        val count = input.read(buffer)
+                                        if (count < 0) break
+                                        downloadedBytes += count
+                                        require(downloadedBytes <= MAX_DOWNLOAD_BYTES) {
+                                            "حجم الملف تجاوز الحد المسموح أثناء التنزيل."
+                                        }
+                                        output.write(buffer, 0, count)
+                                        if (downloadedBytes - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
+                                            records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
+                                            lastProgressWrite = downloadedBytes
+                                        }
+                                    }
+                                    output.fd.sync()
+                                }
+                            }
+                            DownloadedResourceValidation.requireExpectedLength(totalLength, downloadedBytes)
+                            return
                         }
                     }
-                    DownloadedResourceValidation.requireExpectedLength(declaredLength, downloadedBytes)
-                    return
                 }
+                throw IllegalStateException("تعذر إكمال التنزيل.")
+            } catch (error: java.io.IOException) {
+                if (DownloadCancellationRegistry.isCancelled(id) || attempt == MAX_RESUME_RETRIES) throw error
+                lastNetworkError = error
             }
         }
-        throw IllegalStateException("تعذر إكمال التنزيل.")
+        throw lastNetworkError ?: java.io.IOException("تعذر استئناف التنزيل.")
     }
 
     /**
@@ -327,6 +360,7 @@ class ResourceDownloadManager(context: Context) {
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
         const val PROGRESS_WRITE_INTERVAL_BYTES = 256L * 1024L
         const val MAX_REDIRECTS = 5
+        const val MAX_RESUME_RETRIES = 2
         val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
     }
 }
