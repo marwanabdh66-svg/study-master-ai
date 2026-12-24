@@ -367,7 +367,7 @@ private fun HomeScreen(
         Spacer(Modifier.height(4.dp))
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        StudyReminderCard(profile.studentName)
+        StudyReminderCard()
         StudyProgressCard(tasks)
         WeeklyStudyScheduleCard(tasks, policy)
         Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
