@@ -38,6 +38,7 @@ class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
     private val ownership = appContext.getSharedPreferences("resource_download_ownership", Context.MODE_PRIVATE)
     private val records = appContext.getSharedPreferences("resource_download_records", Context.MODE_PRIVATE)
+    private val legacyDownloadManager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     private val downloadDirectory: File
         get() = File(appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir, "study_resources")
 
@@ -57,6 +58,7 @@ class ResourceDownloadManager(context: Context) {
         })
         .build()
 
+    @Synchronized
     fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
         require(policy.isConfigured && policy.allows(record)) { "resource is outside the active student's academic scope" }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
@@ -64,7 +66,7 @@ class ResourceDownloadManager(context: Context) {
             "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
 
-        val id = records.getLong("next_id", 1L).coerceAtLeast(1L)
+        val id = records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
         check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
         check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
         check(records.edit()
@@ -154,6 +156,12 @@ class ResourceDownloadManager(context: Context) {
             val id = rawId.toLongOrNull()
             if (id == null || rawScope !is String || rawScope.isBlank()) {
                 ownership.edit().remove(rawId).commit()
+            } else if (isLegacyDownloadId(id)) {
+                // Stop downloads queued by older app versions before they can
+                // continue using DownloadManager's automatic redirect handling.
+                legacyDownloadManager.remove(id)
+                ownership.edit().remove(rawId).commit()
+                cancelled++
             } else if (rawScope != policy.studentScopeId && deleteOwnedDownload(id)) cancelled++
         }
         return cancelled
@@ -164,7 +172,11 @@ class ResourceDownloadManager(context: Context) {
         ownership.all.keys.toList().forEach { rawId ->
             val id = rawId.toLongOrNull()
             if (id == null) ownership.edit().remove(rawId).commit()
-            else if (deleteOwnedDownload(id)) cancelled++
+            else if (isLegacyDownloadId(id)) {
+                legacyDownloadManager.remove(id)
+                ownership.edit().remove(rawId).commit()
+                cancelled++
+            } else if (deleteOwnedDownload(id)) cancelled++
         }
         return cancelled
     }
@@ -200,6 +212,10 @@ class ResourceDownloadManager(context: Context) {
 
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
+        if (isLegacyDownloadId(id)) {
+            legacyDownloadManager.remove(id)
+            return ownership.edit().remove(id.toString()).commit()
+        }
         val path = records.getString(id.toString() + ".path", null)
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
         if (!fileDeleted) return false
@@ -209,7 +225,10 @@ class ResourceDownloadManager(context: Context) {
         return ownership.edit().remove(id.toString()).commit()
     }
 
+    private fun isLegacyDownloadId(id: Long): Boolean = id in 1 until FIRST_HTTP_DOWNLOAD_ID
+
     private companion object {
+        const val FIRST_HTTP_DOWNLOAD_ID = 0x534D000000000001L
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
         const val MAX_REDIRECTS = 5
         val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
