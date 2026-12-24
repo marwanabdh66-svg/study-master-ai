@@ -164,17 +164,21 @@ class StudentPreferences(private val context: Context) {
         context.studentDataStore.edit { p ->
             if (p[Keys.reviewCompleted] == "yes") return@edit
             val firstUse = p[Keys.appFirstOpenedAt] ?: nowMillis.also { p[Keys.appFirstOpenedAt] = it }
-            val nextPrompt = p[Keys.reviewNextPromptAt] ?: (firstUse + 7L * 24 * 60 * 60 * 1000).also {
+            val nextPrompt = p[Keys.reviewNextPromptAt] ?: AppReviewPromptPolicy.firstPromptAt(firstUse).also {
                 p[Keys.reviewNextPromptAt] = it
             }
-            show = nowMillis >= nextPrompt
+            show = AppReviewPromptPolicy.shouldShow(
+                nowMillis = nowMillis,
+                nextPromptAtMillis = nextPrompt,
+                completed = false
+            )
         }
         return show
     }
 
     suspend fun postponeAppReviewPrompt(nowMillis: Long = System.currentTimeMillis()) {
         context.studentDataStore.edit { p ->
-            p[Keys.reviewNextPromptAt] = nowMillis + 7L * 24 * 60 * 60 * 1000
+            p[Keys.reviewNextPromptAt] = AppReviewPromptPolicy.postponeUntil(nowMillis)
         }
     }
 
