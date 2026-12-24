@@ -115,7 +115,9 @@ class ResourceDownloadManager(context: Context) {
                 .putInt(id.toString() + ".reason", 0)
                 .commit()) { "تعذر حفظ حالة التنزيل." }
             downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id)
+            DownloadCancellationRegistry.throwIfCancelled(id)
             DownloadedResourceValidation.requireValid(temporary, extension)
+            DownloadCancellationRegistry.throwIfCancelled(id)
             check(temporary.renameTo(target)) { "تعذر حفظ الملف بعد اكتمال التنزيل." }
             check(records.edit()
                 .putString(id.toString() + ".path", target.absolutePath)
@@ -272,7 +274,7 @@ class ResourceDownloadManager(context: Context) {
 
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
-        if (inFlightDownloadIds.contains(id)) {
+        if (inFlightDownloadIds.contains(id) || DownloadCancellationRegistry.isActive(id)) {
             DownloadCancellationRegistry.cancel(id)
             activeCalls[id]?.cancel()
             return true
