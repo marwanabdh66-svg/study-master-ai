@@ -192,6 +192,8 @@ class StudyLibraryRepositoryTest {
         )
         assertTrue(repository.observeDownloaded(otherScope).first().isEmpty())
         assertFalse(runCatching { repository.markDownloaded(record, otherScope, true) }.isSuccess)
+        repository.markDownloaded(record, policy, false)
+        assertTrue(repository.observeDownloaded(policy).first().isEmpty())
         repository.attachDownload(record, otherScope, 5678L)
         assertEquals(otherScope.studentScopeId, dao.savedRecords.single().downloadStudentScopeId)
     }
