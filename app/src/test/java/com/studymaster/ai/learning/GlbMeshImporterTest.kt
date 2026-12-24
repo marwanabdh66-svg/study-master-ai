@@ -9,7 +9,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GlbMeshImporterTest {
-    private fun fixture(minVersion: String? = null): ByteArray {
+    private fun fixture(
+        minVersion: String? = null,
+        normalizedPosition: Boolean = false,
+        normalizedIndices: Boolean = false
+    ): ByteArray {
         val binary = ByteBuffer.allocate(60).order(ByteOrder.LITTLE_ENDIAN)
         listOf(
             0f, 0f, 0f, 1f, 0f, 0f,
@@ -18,7 +22,17 @@ class GlbMeshImporterTest {
         binary.putShort(0).putShort(1).putShort(2)
         val assetJson = if (minVersion == null) """{"version":"2.0"}"""
             else """{"version":"2.0","minVersion":"$minVersion"}"""
-        val json = """{"asset":$assetJson,"buffers":[{"byteLength":60}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":6}],"accessors":[{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3"},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
+        val positionAccessor = if (normalizedPosition) {
+            """{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3","normalized":true}"""
+        } else {
+            """{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3"}"""
+        }
+        val indexAccessor = if (normalizedIndices) {
+            """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR","normalized":true}"""
+        } else {
+            """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}"""
+        }
+        val json = """{"asset":$assetJson,"buffers":[{"byteLength":60}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":6}],"accessors":[$positionAccessor,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
         val jsonBytesRaw = json.toByteArray(Charsets.UTF_8)
         val jsonLength = (jsonBytesRaw.size + 3) and -4
         val binLength = 60
@@ -56,6 +70,8 @@ class GlbMeshImporterTest {
         val unsupportedVersion = replaceAscii(fixture(), "\"version\":\"2.0\"", "\"version\":\"1.0\"")
         assertNull(GlbMeshImporter.parse(unsupportedVersion))
         assertNull(GlbMeshImporter.parse(fixture(minVersion = "2.1")))
+        assertNull(GlbMeshImporter.parse(fixture(normalizedPosition = true)))
+        assertNull(GlbMeshImporter.parse(fixture(normalizedIndices = true)))
 
         val misalignedView = replaceAscii(
             fixture(),
