@@ -69,6 +69,7 @@ import com.studymaster.ai.data.local.DownloadSnapshot
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.data.local.BookReadingProgressRepository
+import com.studymaster.ai.data.local.StudyActivitySessionRepository
 import com.studymaster.ai.learning.CompanionProgression
 import com.studymaster.ai.learning.CompanionDialogue
 import com.studymaster.ai.learning.CompanionDialogueTopic
@@ -1212,9 +1213,14 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var activeDownloadWorkKey by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
+    var openedSubjectId by remember { mutableStateOf("") }
     val context = LocalContext.current
-    val readingProgressRepository = remember(context) {
-        BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
+    val studyDatabase = remember(context) { StudyMasterDatabase.getInstance(context) }
+    val readingProgressRepository = remember(studyDatabase) {
+        BookReadingProgressRepository(studyDatabase.bookReadingProgressDao())
+    }
+    val studyActivityRepository = remember(studyDatabase) {
+        StudyActivitySessionRepository(studyDatabase.studyActivitySessionDao(), studyDatabase)
     }
     val scope = rememberCoroutineScope()
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
@@ -1235,6 +1241,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         activeDownloadWorkKey = ""
         openedPdfUri = null
         openedBookId = ""
+        openedSubjectId = ""
     }
     LaunchedEffect(activeDownloadId, experiencePolicy.studentScopeId) {
         val pollingId = activeDownloadId ?: return@LaunchedEffect
@@ -1535,6 +1542,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         if (uri != null) {
                                             openedPdfUri = uri
                                             openedBookId = stableBookId
+                                            openedSubjectId = record.courseCode.ifBlank { record.courseName }
                                             scope.launch {
                                                 runCatching { repository.markDownloaded(record, experiencePolicy, true) }
                                                     .onFailure { downloadMessage = it.message ?: "تعذر تحديث حالة التنزيل." }
@@ -1563,6 +1571,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         bookId = openedBookId,
                         documentUri = openedPdfUri!!,
                         repository = readingProgressRepository,
+                        studyPolicy = experiencePolicy,
+                        studyActivityRepository = studyActivityRepository,
+                        studySubjectId = openedSubjectId,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
