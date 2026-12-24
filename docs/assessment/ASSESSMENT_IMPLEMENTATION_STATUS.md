@@ -73,3 +73,10 @@ The current change was reviewed by fetching the committed source and checking th
 - Segment durations use Android monotonic `SystemClock.elapsedRealtime()`; wall-clock timestamps are stored only as metadata. Repeated pointer movement is throttled before updating Compose state.
 - The integration currently covers the PDF reader path opened from the Courses screen. It does not yet cover the non-PDF `InteractiveBookReader`, practice/lab sessions, or all lesson surfaces.
 - This is an interaction-proximity estimate, not proof of continuous attention. The idle window can include some inactive time, the most recent uncheckpointed segment may be lost on abrupt termination, and an interrupted process can leave a session marked ACTIVE. No authoritative weekly deadline or assessment lock is enabled.
+
+## Interrupted PDF study-session recovery (source change)
+
+- The book tracker now unwraps nested Android ContextWrapper instances to locate its hosting Activity; a plain context cast could otherwise miss valid Activity contexts.
+- The local session DAO/repository now expose pauseInterruptedForSource, scoped by exact student scope, institution, source type, and source ID. It changes matching ACTIVE rows to PAUSED and does not add elapsed time; accumulated duration remains the last committed checkpoint.
+- Recovery is an explicit cold-start API only. It is not called automatically by the PDF composable: callers must invoke it once during process initialization, before opening that exact source and before any live tracker starts. Calling it from a screen effect or during concurrent use could pause a valid session, so no automatic invocation was added.
+- This does not recover the uncheckpointed tail after process death, prove attention, establish a trusted weekly interval, or enable the mandatory assessment gate. Recovery ordering and concurrent-process behavior remain unverified.
