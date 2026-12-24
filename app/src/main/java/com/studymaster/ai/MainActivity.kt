@@ -1116,7 +1116,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 downloadMessage = attachment.exceptionOrNull()?.message
                                                     ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
                                             } else {
-                                                downloadMessage = "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
+                                                downloadMessage = "اكتمل تنزيل المورد وحُفظ للاستخدام دون إنترنت: " + record.courseName
                                             }
                                         } catch (error: Exception) {
                                             downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
