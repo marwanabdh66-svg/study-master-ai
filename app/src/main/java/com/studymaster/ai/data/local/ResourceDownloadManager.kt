@@ -22,7 +22,7 @@ data class DownloadSnapshot(
     val isActive: Boolean get() = status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING
 }
 
-/** App-owned downloads are tagged with the exact academic student scope. */
+/** App-owned download IDs are recorded privately and bound to the exact academic student scope. */
 class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
@@ -46,7 +46,7 @@ class ResourceDownloadManager(context: Context) {
         } ?: "bin"
         val request = DownloadManager.Request(Uri.parse(url))
             .setTitle(record.courseName)
-            .setDescription(scopeTag(policy.studentScopeId) + "تنزيل مورد تعليمي — " + record.institutionName)
+            .setDescription("STUDY MASTER AI — تنزيل مورد تعليمي — " + record.institutionName)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverRoaming(false)
             .setDestinationInExternalFilesDir(
