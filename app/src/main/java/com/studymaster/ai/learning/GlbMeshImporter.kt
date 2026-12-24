@@ -27,10 +27,14 @@ object GlbMeshImporter {
         require(input.int == bytes.size)
         var json: JSONObject? = null
         var binary: ByteBuffer? = null
+        var chunkIndex = 0
         while (input.remaining() >= CHUNK_HEADER_BYTES) {
             val length = input.int
             val type = input.int
-            require(length >= 0 && length <= input.remaining())
+            require(length >= 0 && length <= input.remaining() && length % 4 == 0)
+            if (chunkIndex == 0) require(type == JSON_CHUNK)
+            if (chunkIndex == 1) require(type == BIN_CHUNK)
+            chunkIndex++
             val chunk = input.slice().order(ByteOrder.LITTLE_ENDIAN)
             chunk.limit(length)
             when (type) {
