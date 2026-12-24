@@ -809,3 +809,12 @@
 
 ### حالة الإغلاق
 لا تُعد المراحل 1–10 مدمجة بالكامل أو مكتملة بعد. هذه مراجعة كود ونطاق موثقة، وليست شهادة نجاح وظيفي. النواقص التفصيلية وبوابات الإغلاق موضحة في `docs/roadmap/PHASES_01_10_INTEGRATION.md`.
+
+### تدقيق مسارات استيراد وتنزيل أصول 3D — 2026-12-24
+- تمت مراجعة VerifiedObjModelImportControl وPdfInteractiveBookReader وObjMeshImporter وGlbMeshImporter واستخدامات sourceUrl وThreeDLearningAsset في المستودع.
+- مسار الاستيراد الشبكي الحالي ليس تنزيلًا عن بُعد: VerifiedObjModelImportControl يتيح اختيار ملف محلي، ولا يمرر البايتات إلى المستورد إلا بعد نجاح ThreeDAssetPolicy.canPreviewLocally، ثم يتحقق من الحجم الفعلي وSHA-256 قبل التحليل.
+- ObjMeshImporter وGlbMeshImporter محللان للبايتات/النصوص فقط ولا يستقبلان روابط URL أو ينفذان اتصالات شبكة؛ لم يظهر مسار استيراد مباشر يتجاوز بوابة التحكم.
+- كُشف مسار سياسة مستقل في ThreeDLearningAsset.canBeDownloaded كان يفحص HTTPS بصورة سطحية ويسمح بحالات تحقق غير مكتملة. تم توحيده مع ResourceDownloadUrlPolicy.isAllowed، وحصر التحقق في SOURCE_CHECKED أو OFFICIALLY_VERIFIED، مع الحفاظ على شروط الحقوق.
+- أضيفت اختبارات للمسار المستقل لرفض localhost وIP خاصة ونطاقات local/internal وHTTP وبيانات الدخول والمنافذ غير القياسية والمصدر غير المتحقق.
+- لم يُشغّل Gradle أو CI لهذه التعديلات حتى الآن؛ تبقى نتائج الاختبارات وAndroid Quality Gate وCodeQL غير مؤكدة إلى حين تشغيلها على آخر SHA.
+- لا يوجد حالياً مدير تنزيل شبكي مخصص لـ ThreeDLearningAsset؛ لذا لا يُدّعى اكتمال تنزيل حزم 3D عن بُعد. عند إضافة هذا المسار يجب أن يستخدم بوابة السياسة نفسها ومحلل DNS الآمن والتحقق من التحويلات.
