@@ -75,6 +75,25 @@ internal object DownloadRangeResponse {
         }
         return total
     }
+
+    /** Require the body to contain exactly the byte interval declared by Content-Range. */
+    fun requireSegmentLength(contentRange: String?, expectedStart: Long, actualSegmentLength: Long) {
+        require(expectedStart > 0L && actualSegmentLength > 0L) {
+            "A resumed response must contain a non-empty byte segment."
+        }
+        val match = contentRange?.let {
+            Regex("^bytes (\\\\d+)-(\\\\d+)/(\\\\d+)$").matchEntire(it)
+        } ?: throw IllegalArgumentException("Missing or invalid Content-Range.")
+        val start = match.groupValues[1].toLong()
+        val end = match.groupValues[2].toLong()
+        val total = match.groupValues[3].toLong()
+        require(start == expectedStart && end >= start && total > end) {
+            "Content-Range does not continue the existing partial file."
+        }
+        require(actualSegmentLength == end - start + 1L) {
+            "Response body length does not match the declared Content-Range interval."
+        }
+    }
 }
 
 /**
@@ -319,6 +338,11 @@ class ResourceDownloadManager(context: Context) {
                                 }
                             }
                             DownloadedResourceValidation.requireExpectedLength(totalLength, downloadedBytes)
+                            if (resumed) {
+                                DownloadRangeResponse.requireSegmentLength(
+                                    contentRange, offset, downloadedBytes - offset
+                                )
+                            }
                             records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
                             onProgress?.invoke(
                                 DownloadSnapshot(id, DownloadManager.STATUS_RUNNING, downloadedBytes, totalLength, 0)
