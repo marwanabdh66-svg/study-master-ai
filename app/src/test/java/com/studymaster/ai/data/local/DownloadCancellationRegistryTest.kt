@@ -36,4 +36,38 @@ class DownloadCancellationRegistryTest {
         DownloadCancellationRegistry.finish(first)
         DownloadCancellationRegistry.finish(second)
     }
+    @Test
+    fun successfulFinalizationRejectsLateCancellation() {
+        val id = 918273648L
+        DownloadCancellationRegistry.begin(id)
+        assertTrue(DownloadCancellationRegistry.complete(id))
+        assertFalse(DownloadCancellationRegistry.cancel(id))
+        assertFalse(DownloadCancellationRegistry.isCancelled(id))
+        DownloadCancellationRegistry.finish(id)
+        assertFalse(DownloadCancellationRegistry.isActive(id))
+    }
+
+    @Test
+    fun cancelledDownloadCannotEnterSuccessfulFinalization() {
+        val id = 918273649L
+        DownloadCancellationRegistry.begin(id)
+        assertTrue(DownloadCancellationRegistry.cancel(id))
+        assertFalse(DownloadCancellationRegistry.complete(id))
+        DownloadCancellationRegistry.finish(id)
+    }
+
+    @Test
+    fun completionAndCancellationAreIsolatedAcrossDownloads() {
+        val completedId = 918273650L
+        val activeId = 918273651L
+        DownloadCancellationRegistry.begin(completedId)
+        DownloadCancellationRegistry.begin(activeId)
+        assertTrue(DownloadCancellationRegistry.complete(completedId))
+        assertTrue(DownloadCancellationRegistry.cancel(activeId))
+        assertFalse(DownloadCancellationRegistry.cancel(completedId))
+        assertFalse(DownloadCancellationRegistry.complete(activeId))
+        DownloadCancellationRegistry.finish(completedId)
+        DownloadCancellationRegistry.finish(activeId)
+    }
+
 }
