@@ -23,6 +23,8 @@ internal object DownloadCancellationRegistry {
         return true
     }
 
+    fun isActive(id: Long): Boolean = id in active
+
     fun isCancelled(id: Long): Boolean = id in cancelled
 
     fun throwIfCancelled(id: Long) {
