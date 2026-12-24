@@ -34,6 +34,32 @@ data class ThreeDMesh(
             triangles.size <= 60_000 &&
             triangles.all { it.a in vertices.indices && it.b in vertices.indices && it.c in vertices.indices &&
                 it.a != it.b && it.b != it.c && it.a != it.c }
+
+    /** Centers and uniformly scales imported geometry so small/large source units fit the viewer. */
+    fun normalizedForDisplay(): ThreeDMesh? {
+        if (!isValid()) return null
+        val minX = vertices.minOf { it.x }
+        val maxX = vertices.maxOf { it.x }
+        val minY = vertices.minOf { it.y }
+        val maxY = vertices.maxOf { it.y }
+        val minZ = vertices.minOf { it.z }
+        val maxZ = vertices.maxOf { it.z }
+        val extent = maxOf(maxX - minX, maxY - minY, maxZ - minZ)
+        if (!extent.isFinite() || extent <= 0f) return null
+        val centerX = (minX + maxX) / 2f
+        val centerY = (minY + maxY) / 2f
+        val centerZ = (minZ + maxZ) / 2f
+        val scale = 2f / extent
+        if (!scale.isFinite()) return null
+        val centered = vertices.map { vertex ->
+            MeshVertex(
+                (vertex.x - centerX) * scale,
+                (vertex.y - centerY) * scale,
+                (vertex.z - centerZ) * scale
+            )
+        }
+        return copy(vertices = centered).takeIf { it.isValid() }
+    }
 }
 
 data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
@@ -80,6 +106,7 @@ fun ThreeDMeshViewer(
     lineColor: Color = Color(0xFF68D8FF),
     backgroundColor: Color = Color(0xFF101A2B)
 ) {
+    val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
     var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
     var rotationY by remember(mesh) { mutableFloatStateOf(0.55f) }
 
@@ -93,21 +120,22 @@ fun ThreeDMeshViewer(
         }
     ) {
         drawRect(backgroundColor)
-        if (!mesh.isValid()) return@Canvas
-        val points = mesh.vertices.map {
+        val renderMesh = displayMesh ?: return@Canvas
+        if (!renderMesh.isValid()) return@Canvas
+        val points = renderMesh.vertices.map {
             ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height)
         }
 
         // Painter's order: distant faces first, then nearer faces.
-        mesh.triangles.mapNotNull { triangle ->
+        renderMesh.triangles.mapNotNull { triangle ->
             val a = points[triangle.a] ?: return@mapNotNull null
             val b = points[triangle.b] ?: return@mapNotNull null
             val c = points[triangle.c] ?: return@mapNotNull null
             Triple(triangle, listOf(a, b, c), (a.depth + b.depth + c.depth) / 3f)
         }.sortedByDescending { it.third }.forEach { (triangle, projected, _) ->
-            val va = mesh.vertices[triangle.a]
-            val vb = mesh.vertices[triangle.b]
-            val vc = mesh.vertices[triangle.c]
+            val va = renderMesh.vertices[triangle.a]
+            val vb = renderMesh.vertices[triangle.b]
+            val vc = renderMesh.vertices[triangle.c]
             val abx = vb.x - va.x
             val aby = vb.y - va.y
             val abz = vb.z - va.z
@@ -136,7 +164,7 @@ fun ThreeDMeshViewer(
             drawPath(path, faceColor)
         }
 
-        mesh.edges.forEach { edge ->
+        renderMesh.edges.forEach { edge ->
             val start = points[edge.start] ?: return@forEach
             val end = points[edge.end] ?: return@forEach
             drawLine(
