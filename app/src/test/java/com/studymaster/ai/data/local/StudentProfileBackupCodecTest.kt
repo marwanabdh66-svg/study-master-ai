@@ -44,16 +44,16 @@ class StudentProfileBackupCodecTest {
             StudentProfileBackupCodec.encode(sample, shortPassphrase)
             throw AssertionError("Expected short password rejection")
         } catch (_: IllegalArgumentException) { }
-        assertEquals('\\u0000', shortPassphrase.first())
+        assertEquals('\u0000', shortPassphrase.first())
     }
 
     @Test fun encryptionAndDecryptionClearMutablePassphraseArrays() {
         val encodePassword = "my-safe-passphrase".toCharArray()
         val backup = StudentProfileBackupCodec.encode(sample, encodePassword)
-        assertEquals('\\u0000', encodePassword.first())
+        assertEquals('\u0000', encodePassword.first())
 
         val decodePassword = "my-safe-passphrase".toCharArray()
         assertEquals(sample, StudentProfileBackupCodec.decode(backup, decodePassword))
-        assertEquals('\\u0000', decodePassword.first())
+        assertEquals('\u0000', decodePassword.first())
     }
 }
