@@ -21,7 +21,6 @@ import com.studymaster.ai.data.local.StudyActivitySessionRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -33,8 +32,8 @@ import java.util.UUID
 @Composable
 fun rememberBookStudyInteraction(
     enabled: Boolean,
-    policy: StudentExperiencePolicy,
-    repository: StudyActivitySessionRepository,
+    policy: StudentExperiencePolicy?,
+    repository: StudyActivitySessionRepository?,
     subjectId: String,
     bookId: String
 ): () -> Unit {
@@ -47,7 +46,6 @@ fun rememberBookStudyInteraction(
     ) }
     var sessionId by remember(policy.studentScopeId, bookId) { mutableStateOf<String?>(null) }
     var sessionPaused by remember(policy.studentScopeId, bookId) { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     DisposableEffect(application, activity) {
         if (application == null || activity == null) {
@@ -75,9 +73,11 @@ fun rememberBookStudyInteraction(
         }
     }
 
-    LaunchedEffect(enabled, resumed, policy.studentScopeId, subjectId, bookId) {
-        if (!enabled || !resumed || !policy.isConfigured ||
-            !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
+    LaunchedEffect(enabled, resumed, policy?.studentScopeId, subjectId, bookId) {
+        val activePolicy = policy ?: return@LaunchedEffect
+        val activeRepository = repository ?: return@LaunchedEffect
+        if (!enabled || !resumed || !activePolicy.isConfigured ||
+            !activePolicy.ownsInstitutionScope(activePolicy.studentScopeId, activePolicy.contentScope.institutionId) ||
             subjectId.isBlank() || bookId.isBlank()
         ) return@LaunchedEffect
 
@@ -94,7 +94,7 @@ fun rememberBookStudyInteraction(
                 if (!activelyEngaged) {
                     val activeId = sessionId
                     if (activeId != null && !sessionPaused) {
-                        repository.pause(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                        activeRepository.pause(activeId, activePolicy, System.currentTimeMillis().coerceAtLeast(0L))
                         sessionPaused = true
                     }
                     continue
@@ -102,9 +102,9 @@ fun rememberBookStudyInteraction(
 
                 var activeId = sessionId
                 if (activeId == null) {
-                    activeId = repository.begin(
-                        policy = policy,
-                        institutionId = policy.contentScope.institutionId,
+                    activeId = activeRepository.begin(
+                        policy = activePolicy,
+                        institutionId = activePolicy.contentScope.institutionId,
                         subjectId = subjectId,
                         sourceType = "BOOK_LESSON",
                         sourceId = bookId,
@@ -117,7 +117,7 @@ fun rememberBookStudyInteraction(
                 }
 
                 if (sessionPaused) {
-                    repository.resume(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                    activeRepository.resume(activeId, activePolicy, System.currentTimeMillis().coerceAtLeast(0L))
                     sessionPaused = false
                     lastCheckpointElapsed = nowElapsed
                     continue
@@ -125,9 +125,9 @@ fun rememberBookStudyInteraction(
 
                 val elapsedDelta = nowElapsed - lastCheckpointElapsed
                 if (elapsedDelta in 1L..StudyActivitySessionRepository.MAX_CHECKPOINT_MILLIS) {
-                    repository.checkpoint(
+                    activeRepository.checkpoint(
                         sessionId = activeId,
-                        policy = policy,
+                        policy = activePolicy,
                         checkpointId = UUID.randomUUID().toString(),
                         activeDurationMillis = elapsedDelta,
                         nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
@@ -139,7 +139,7 @@ fun rememberBookStudyInteraction(
             val activeId = sessionId
             if (activeId != null && !sessionPaused) {
                 withContext(NonCancellable) {
-                    repository.pause(activeId, policy, System.currentTimeMillis().coerceAtLeast(0L))
+                    activeRepository.pause(activeId, activePolicy, System.currentTimeMillis().coerceAtLeast(0L))
                 }
                 sessionPaused = true
             }
