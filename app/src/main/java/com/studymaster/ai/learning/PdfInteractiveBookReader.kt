@@ -244,7 +244,7 @@ fun PdfInteractiveBookReader(
                             .aspectRatio(bitmap!!.width.toFloat() / bitmap!!.height.toFloat())
                             .heightIn(max = 620.dp)
                             .shadow(8.dp, RoundedCornerShape(4.dp))
-                            .pointerInput(pageIndex, pageCount) {
+                            .pointerInput(pageIndex, pageCount, isRightToLeft) {
                                 var horizontalTravel = 0f
                                 detectHorizontalDragGestures(
                                     onHorizontalDrag = { _, delta -> horizontalTravel += delta },
