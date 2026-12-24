@@ -22,6 +22,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -237,20 +239,11 @@ private fun StudyMasterApp(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Filled.School,
-                                contentDescription = "شعار STUDY MASTER AI",
-                                tint = MaterialTheme.colorScheme.secondaryContainer,
-                                modifier = Modifier.size(23.dp)
-                            )
-                        }
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.study_master_logo),
+                        contentDescription = "شعار STUDY MASTER AI",
+                        modifier = Modifier.size(46.dp)
+                    )
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text("STUDY MASTER AI", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
