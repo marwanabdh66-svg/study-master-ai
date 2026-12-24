@@ -958,6 +958,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
+        InfoCard(
+            "ابدأ من هنا — خطوات بسيطة",
+            "1) اختر المختبر أو المادة التي تدرسها. 2) غيّر الأرقام أو مكونات التجربة. 3) اضغط زر الحساب أو الاختبار. 4) اقرأ النتيجة ثم جرّب تغيير القيم مرة أخرى. يمكنك الرجوع للرئيسية من شريط التنقل أسفل الشاشة."
+        )
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         InfoCard(
             "اتصال المعلم الذكي",
@@ -1064,6 +1068,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
         OfflineStudyTools(profile, speech)
+        InfoCard("انتهيت من التجربة؟", "ارجع إلى الرئيسية، أكمل مهمة من خطة مذاكرتك، ثم علّمها كمكتملة لمتابعة تقدمك.")
     }
 }
 
