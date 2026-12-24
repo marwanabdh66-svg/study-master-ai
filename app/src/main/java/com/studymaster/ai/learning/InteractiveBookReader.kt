@@ -104,6 +104,12 @@ fun InteractiveBookReader(
         Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
         return
     }
+    val speechContext = LocalContext.current
+    val speechController = remember(bookId) { BilingualSpeechController(speechContext) }
+    DisposableEffect(speechController) {
+        onDispose { speechController.shutdown() }
+    }
+    var speechMessage by remember(bookId, pages.size) { mutableStateOf("") }
     var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
     var showArabic by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
@@ -166,6 +172,24 @@ fun InteractiveBookReader(
         if (showArabic && page.lineTranslations.isEmpty()) {
             Text("لا تتوفر ترجمة موثقة لهذه الصفحة؛ لم يتم إنشاء ترجمة تخمينية.")
         }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Button(onClick = {
+                val spoken = speechController.speak(page.title + "\\n" + page.body, "en")
+                speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز على هذا الجهاز."
+            }) { Text("استمع بالإنجليزية") }
+            Button(
+                enabled = page.lineTranslations.isNotEmpty(),
+                onClick = {
+                    val arabicText = page.lineTranslations.joinToString("\\n") { it.translatedText }
+                    val spoken = speechController.speak(arabicText, "ar")
+                    speechMessage = if (spoken) "أُرسل النص العربي المترجم إلى محرك الصوت." else "الصوت العربي غير جاهز على هذا الجهاز."
+                }
+            ) { Text("استمع بالعربية") }
+        }
+        if (speechMessage.isNotBlank()) Text(speechMessage)
         if (page.learningObjects.isEmpty()) {
             Text(
                 "لم تُفهرس عناصر هذه الصفحة بعد؛ لا تُعد الصفحة مكتملة المختبرات حتى تُراجع عناصرها.",
