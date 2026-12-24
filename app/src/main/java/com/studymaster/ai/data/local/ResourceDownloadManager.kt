@@ -49,12 +49,14 @@ class ResourceDownloadManager(context: Context) {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .callTimeout(5, TimeUnit.MINUTES)
-        .dns(Dns { hostname ->
-            val addresses = InetAddress.getAllByName(hostname).toList()
-            require(addresses.isNotEmpty() && addresses.all(ResourceDownloadUrlPolicy::isPublicAddress)) {
-                "عنوان المصدر يحل إلى عنوان شبكة غير عام أو غير مسموح."
+        .dns(object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> {
+                val addresses = InetAddress.getAllByName(hostname).toList()
+                require(addresses.isNotEmpty() && addresses.all(ResourceDownloadUrlPolicy::isPublicAddress)) {
+                    "عنوان المصدر يحل إلى عنوان شبكة غير عام أو غير مسموح."
+                }
+                return addresses
             }
-            addresses
         })
         .build()
 
