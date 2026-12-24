@@ -34,7 +34,7 @@ private data class AgePalette(
 )
 
 private fun paletteForAge(ageText: String): AgePalette {
-    val age = ageText.toIntOrNull()
+    val age = normalizeStudentAgeInput(ageText).toIntOrNull()
     return when {
         age != null && age in 4..9 -> AgePalette(
             primary = Color(0xFF087F79), onPrimary = Color.White,
