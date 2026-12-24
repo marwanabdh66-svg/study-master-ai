@@ -69,13 +69,6 @@ class ResourceDownloadManager(context: Context) {
         val id = records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
         check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
         check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
-        check(records.edit()
-            .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
-            .putLong(id.toString() + ".bytes", 0L)
-            .putLong(id.toString() + ".total", -1L)
-            .putInt(id.toString() + ".reason", 0)
-            .commit()) { "تعذر حفظ حالة التنزيل." }
-
         val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
         val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
         val sourceName = Uri.parse(record.sourceUrl!!.trim()).lastPathSegment.orEmpty()
@@ -86,6 +79,12 @@ class ResourceDownloadManager(context: Context) {
         val temporary = File(downloadDirectory, id.toString() + ".part")
 
         try {
+            check(records.edit()
+                .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
+                .putLong(id.toString() + ".bytes", 0L)
+                .putLong(id.toString() + ".total", -1L)
+                .putInt(id.toString() + ".reason", 0)
+                .commit()) { "تعذر حفظ حالة التنزيل." }
             downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id)
             check(temporary.renameTo(target)) { "تعذر حفظ الملف بعد اكتمال التنزيل." }
             check(records.edit()
@@ -99,8 +98,10 @@ class ResourceDownloadManager(context: Context) {
             temporary.delete()
             target.delete()
             records.edit()
-                .putInt(id.toString() + ".status", DownloadManager.STATUS_FAILED)
-                .putInt(id.toString() + ".reason", DownloadManager.ERROR_HTTP_DATA_ERROR)
+                .remove(id.toString() + ".status")
+                .remove(id.toString() + ".bytes")
+                .remove(id.toString() + ".total")
+                .remove(id.toString() + ".reason")
                 .remove(id.toString() + ".path")
                 .commit()
             ownership.edit().remove(id.toString()).commit()
