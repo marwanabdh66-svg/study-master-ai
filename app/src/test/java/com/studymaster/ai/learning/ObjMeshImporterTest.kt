@@ -69,8 +69,8 @@ class ObjMeshImporterTest {
             val b = mesh.vertices[triangle.b]
             val c = mesh.vertices[triangle.c]
             kotlin.math.abs(
-                (b.x.toDouble() - a.x) * (c.y.toDouble() - a.y) -
-                    (b.y.toDouble() - a.y) * (c.x.toDouble() - a.x)
+                (b.x.toDouble() - a.x.toDouble()) * (c.y.toDouble() - a.y.toDouble()) -
+                    (b.y.toDouble() - a.y.toDouble()) * (c.x.toDouble() - a.x.toDouble())
             ) / 2.0
         }
         assertEquals(3.0, area, 1e-5)
