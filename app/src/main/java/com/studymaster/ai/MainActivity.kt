@@ -1386,12 +1386,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "year" -> "اكتب السنة الأكاديمية الحالية."
             else -> "تأكد من صحة البيانات قبل حفظ ملفك."
         }
-        val questionArt = when (currentQuestion) {
-            "name" -> "👋"; "age" -> "🎂"; "track" -> "🎓"; "region" -> "🗺️"
-            "system" -> "🏫"; "school" -> "🏛️"; "grade" -> "📚"
-            "universitySearch", "institution" -> "🏢"; "college" -> "🎓"
-            "department" -> "🧪"; "program" -> "🔬"; "level" -> "📖"
-            "semester" -> "🗓️"; "year" -> "✨"; else -> "🌟"
+        val questionIcon = when (currentQuestion) {
+            "name" -> Icons.Filled.Person
+            "age" -> Icons.Filled.Cake
+            "track", "college" -> Icons.Filled.School
+            "region" -> Icons.Filled.Place
+            "system", "school" -> Icons.Filled.AccountBalance
+            "grade", "level" -> Icons.Filled.MenuBook
+            "universitySearch", "institution" -> Icons.Filled.Business
+            "department", "program" -> Icons.Filled.Science
+            "semester", "year" -> Icons.Filled.CalendarToday
+            else -> Icons.Filled.AutoAwesome
         }
         val progress = (questionNumber.toFloat() / questionKeys.size.toFloat()).coerceIn(0f, 1f)
         Column(
@@ -1420,7 +1425,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
-                            Box(contentAlignment = Alignment.Center) { Text(questionArt, fontSize = 40.sp) }
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = questionIcon,
+                                    contentDescription = questionTitle,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(42.dp)
+                                )
+                            }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(questionTitle, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
@@ -1669,16 +1681,15 @@ private fun ProfileQuestionPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val illustration = when {
-        label.contains("اسم") -> "👤"
-        label.contains("عمر") -> "🎂"
-        label.contains("محافظ") || label.contains("منطقة") -> "📍"
-        label.contains("نظام") -> "🏫"
-        label.contains("مدرسة") -> "🏫"
-        label.contains("جامعة") || label.contains("كلية") -> "🎓"
-        label.contains("قسم") || label.contains("تخصص") || label.contains("برنامج") -> "📚"
-        label.contains("صف") || label.contains("مستوى") || label.contains("فصل") -> "📖"
-        label.contains("سنة") -> "🗓️"
-        else -> "✨"
+        label.contains("اسم") -> Icons.Filled.Person
+        label.contains("عمر") -> Icons.Filled.Cake
+        label.contains("محافظ") || label.contains("منطقة") -> Icons.Filled.Place
+        label.contains("نظام") || label.contains("مدرسة") -> Icons.Filled.AccountBalance
+        label.contains("جامعة") || label.contains("كلية") -> Icons.Filled.School
+        label.contains("قسم") || label.contains("تخصص") || label.contains("برنامج") -> Icons.Filled.Science
+        label.contains("صف") || label.contains("مستوى") || label.contains("فصل") -> Icons.Filled.MenuBook
+        label.contains("سنة") -> Icons.Filled.CalendarToday
+        else -> Icons.Filled.AutoAwesome
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1701,7 +1712,12 @@ private fun ProfileQuestionPanel(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(illustration, fontSize = 30.sp)
+                        Icon(
+                            imageVector = illustration,
+                            contentDescription = label,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(34.dp)
+                        )
                     }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
