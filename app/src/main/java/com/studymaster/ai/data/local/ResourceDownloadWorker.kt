@@ -74,6 +74,7 @@ class ResourceDownloadWorker(
                     onStarted = { startedId ->
                         activeDownloadId = startedId
                         activePolicy = policy
+                        if (isStopped) throw java.io.InterruptedIOException("تم إيقاف مهمة التنزيل.")
                         runBlocking {
                             repository.attachDownload(record, policy, startedId)
                             setProgress(
