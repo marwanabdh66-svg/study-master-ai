@@ -40,6 +40,7 @@ import com.studymaster.ai.data.local.StudentQuestionEntity
 import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyTaskEntity
+import com.studymaster.ai.data.local.StudyScheduleRepository
 import com.studymaster.ai.learning.StudyTask
 import com.studymaster.ai.learning.StudyProgressAnalytics
 import com.studymaster.ai.learning.WeeklyStudySlot
@@ -411,38 +412,66 @@ internal fun StudyProgressCard(tasks: List<StudyTaskEntity>) {
 }
 
 @Composable
-internal fun WeeklyStudyScheduleCard(tasks: List<StudyTaskEntity>) {
+internal fun WeeklyStudyScheduleCard(
+    tasks: List<StudyTaskEntity>,
+    policy: StudentExperiencePolicy
+) {
+    val context = LocalContext.current
+    val database = remember(context) { StudyMasterDatabase.getInstance(context) }
+    val repository = remember(database) { StudyScheduleRepository(database.studyScheduleBlockDao()) }
+    val savedBlocks by remember(policy.studentScopeId) {
+        repository.observe(policy)
+    }.collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
     var day by remember { mutableStateOf("1") }
     var start by remember { mutableStateOf("960") }
     var end by remember { mutableStateOf("1080") }
-    var blocks by remember { mutableStateOf(emptyList<com.studymaster.ai.learning.StudyScheduleBlock>()) }
     var message by remember { mutableStateOf("") }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("إنشاء خطة مذاكرة أسبوعية", fontWeight = FontWeight.Bold)
-            Text("أدخل نافذة الوقت التي تناسبك؛ سيقسم التطبيق المهام غير المكتملة حسب الأولوية والموعد دون تداخل.", style = MaterialTheme.typography.bodySmall)
+            Text("خطة مذاكرة أسبوعية محفوظة", fontWeight = FontWeight.Bold)
+            Text("أدخل نافذة الوقت التي تناسبك؛ سيقسم التطبيق المهام غير المكتملة حسب الأولوية والموعد ويحفظ الخطة محلياً لهذا الطالب.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(day, { day = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم: 1 السبت إلى 7 الجمعة") })
             OutlinedTextField(start, { start = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية وقت المذاكرة بالدقائق من منتصف الليل") })
             OutlinedTextField(end, { end = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نهاية وقت المذاكرة بالدقائق من منتصف الليل") })
-            Button(onClick = {
-                runCatching {
-                    val window = StudyTimeWindow(day.toInt(), start.toInt(), end.toInt())
-                    blocks = WeeklyStudyScheduleEngine.create(
-                        tasks.map { SchedulableStudyTask(it.taskId, it.title, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
-                        listOf(window)
-                    )
-                    message = if (blocks.isEmpty()) "لا توجد مهام غير مكتملة أو لا توجد مهام ضمن الفترة." else "تم إنشاء " + blocks.size + " فترة مذاكرة محلية."
-                }.onFailure { message = it.message ?: "تعذر إنشاء الخطة." }
-            }, modifier = Modifier.fillMaxWidth()) { Text("إنشاء الخطة") }
+            Button(
+                enabled = policy.isConfigured,
+                onClick = {
+                    val generated = runCatching {
+                        val window = StudyTimeWindow(day.toInt(), start.toInt(), end.toInt())
+                        WeeklyStudyScheduleEngine.create(
+                            tasks.map { SchedulableStudyTask(it.taskId, it.title, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
+                            listOf(window)
+                        )
+                    }
+                    generated.onSuccess { blocks ->
+                        scope.launch {
+                            runCatching {
+                                repository.replace(policy, blocks, System.currentTimeMillis().coerceAtLeast(0L))
+                            }.onSuccess {
+                                message = if (blocks.isEmpty()) "لا توجد مهام ضمن الفترة؛ تم تحديث الخطة المحفوظة." else "تم حفظ " + blocks.size + " فترة مذاكرة لهذا الطالب."
+                            }.onFailure {
+                                message = it.message ?: "تعذر حفظ الخطة."
+                            }
+                        }
+                    }.onFailure { message = it.message ?: "تعذر إنشاء الخطة." }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("إنشاء وحفظ الخطة") }
+            if (!policy.isConfigured) Text("أكمل الملف الدراسي لحفظ خطة خاصة بك.")
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary)
-            blocks.forEach { block ->
-                Text(
-                    "اليوم " + block.dayOfWeek + ": " + block.title + " — " +
-                        block.startMinute / 60 + ":" + (block.startMinute % 60).toString().padStart(2, '0') +
-                        " إلى " + block.endMinute / 60 + ":" + (block.endMinute % 60).toString().padStart(2, '0') +
-                        if (block.isPartial) " (جزء من المهمة)" else "",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (savedBlocks.isEmpty()) {
+                Text("لا توجد خطة محفوظة حالياً.")
+            } else {
+                savedBlocks.forEach { block ->
+                    Text(
+                        "اليوم " + block.dayOfWeek + ": " + block.title + " — " +
+                            block.startMinute / 60 + ":" + (block.startMinute % 60).toString().padStart(2, '0') +
+                            " إلى " + block.endMinute / 60 + ":" + (block.endMinute % 60).toString().padStart(2, '0') +
+                            if (block.isPartial) " (جزء من المهمة)" else "",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
