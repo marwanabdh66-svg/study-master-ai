@@ -192,6 +192,12 @@ object ResourceDownloadWork {
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork(uniqueName(workKey))
     }
 
+    fun workInfo(context: Context, workKey: String): WorkInfo? {
+        if (workKey.isBlank()) return null
+        return WorkManager.getInstance(context.applicationContext)
+            .getWorkInfosForUniqueWork(uniqueName(workKey)).get().firstOrNull()
+    }
+
     /** Cancels queued/running work belonging to every other saved student scope. */
     fun cancelOutsideScope(context: Context, activeScopeId: String): Int {
         val manager = WorkManager.getInstance(context.applicationContext)
