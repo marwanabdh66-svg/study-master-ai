@@ -155,5 +155,6 @@ fun rememberBookStudyInteraction(
     }
 }
 
+private const val INTERACTION_THROTTLE_MILLIS = 5_000L
 private const val CHECKPOINT_INTERVAL_MILLIS = 15_000L
 private const val IDLE_TIMEOUT_MILLIS = 60_000L
