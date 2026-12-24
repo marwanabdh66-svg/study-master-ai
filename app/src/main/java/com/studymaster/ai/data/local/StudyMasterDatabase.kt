@@ -21,6 +21,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun bookReadingProgressDao(): BookReadingProgressDao
     abstract fun studentQuestionDao(): StudentQuestionDao
     abstract fun studyScheduleBlockDao(): StudyScheduleBlockDao
+    abstract fun studyScheduleBlockDao(): StudyScheduleBlockDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
