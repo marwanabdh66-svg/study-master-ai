@@ -293,7 +293,7 @@ private fun StudyMasterApp(
                                 modifier = Modifier
                                     .size(if (selected) 46.dp else 42.dp)
                                     .animateContentSize(tween(220)),
-                                shape = RoundedCornerShape(16.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 border = androidx.compose.foundation.BorderStroke(
@@ -1456,7 +1456,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1585,7 +1585,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex = StudentRegistrationFlowPolicy.previousIndex(questionIndex, questionKeys.size); validationMessage = "" } },
                     enabled = questionIndex > 0,
                     modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = MaterialTheme.shapes.medium
                 ) { Text("السابق", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = {
@@ -1600,7 +1600,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                     },
                     modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary
