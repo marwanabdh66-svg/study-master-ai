@@ -984,7 +984,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     }
     val scope = rememberCoroutineScope()
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val currentStudentScopeId by rememberUpdatedState(experiencePolicy.studentScopeId)
     LaunchedEffect(experiencePolicy.studentScopeId) {
+        downloadStarting = false
         activeDownloadId = null
         activeDownloadBookId = ""
         openedPdfUri = null
@@ -1078,6 +1080,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             // DownloadManager enqueue and synchronous ownership persistence run off the UI thread.
                                             val id = withContext(Dispatchers.IO) {
                                                 downloader.enqueue(record, experiencePolicy)
+                                            }
+                                            if (currentStudentScopeId != experiencePolicy.studentScopeId) {
+                                                withContext(Dispatchers.IO) {
+                                                    downloader.cancel(id, experiencePolicy)
+                                                }
+                                                downloadMessage = "تغير ملف الطالب أثناء بدء التنزيل؛ أُلغيت العملية."
+                                                return@launch
                                             }
                                             activeDownloadId = id
                                             activeDownloadBookId = stableBookId
