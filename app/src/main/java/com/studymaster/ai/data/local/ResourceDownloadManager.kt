@@ -107,8 +107,8 @@ class ResourceDownloadManager(context: Context) {
 
         DownloadCancellationRegistry.begin(id)
         inFlightDownloadIds.add(id)
-        onStarted?.invoke(id)
         try {
+            onStarted?.invoke(id)
             check(records.edit()
                 .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
                 .putLong(id.toString() + ".bytes", 0L)
