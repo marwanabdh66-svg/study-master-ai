@@ -43,6 +43,14 @@ class CompanionAvatarTest {
     }
 
     @Test
+    fun everyCompanionMoodHasAStableDistinctInteractionState() {
+        assertEquals(
+            setOf(CompanionMood.FRIENDLY, CompanionMood.HAPPY, CompanionMood.THINKING, CompanionMood.CELEBRATING, CompanionMood.POINTING),
+            CompanionMood.values().toSet()
+        )
+    }
+
+    @Test
     fun everyGrowthStageHasAStableGenderSelection() {
         CompanionStage.values().forEach { stage ->
             assertEquals(
