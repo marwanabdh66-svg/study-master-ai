@@ -269,6 +269,10 @@ class ResourceDownloadManager(context: Context) {
                             current = current.resolve(location)
                                 ?: throw IllegalStateException("وجهة التحويل غير صالحة.")
                         } else {
+                            if (response.code == 416 && offset > 0L) {
+                                destination.delete()
+                                throw java.io.IOException("تعذر متابعة النطاق المحفوظ؛ ستتم إعادة المحاولة من بداية الملف.")
+                            }
                             if (response.code != 200 && response.code != 206) {
                                 throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
                             }
