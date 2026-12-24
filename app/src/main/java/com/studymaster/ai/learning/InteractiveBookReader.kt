@@ -165,6 +165,33 @@ fun InteractiveBookReader(
                     lineHeight = (25f * session.zoom).sp
                 )
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
+                if (page.learningObjects.isEmpty()) {
+                    Text(
+                        "لم تُفهرس عناصر هذه الصفحة بعد؛ لا تُعد الصفحة مكتملة المختبرات حتى تُراجع عناصرها.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    val coverage = BookPageLabCoverage.summarize(page)
+                    Text(
+                        "مختبرات هذه الصفحة: ${coverage.readyCount} من ${coverage.totalCount} جاهزة" +
+                            if (coverage.pendingCount > 0) " — ${coverage.pendingCount} قيد الإعداد" else "",
+                        color = if (coverage.isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                    )
+                }
+                page.learningObjects.forEach { learningObject ->
+                    BookObjectLabExperience(
+                        item = learningObject,
+                        binding = page.labBindings[learningObject.objectId],
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (selectedModelId != null) {
+                    val mesh = models[selectedModelId]
+                    if (mesh != null) {
+                        Text("المجسم التفاعلي المرتبط بهذا الدرس", style = MaterialTheme.typography.titleMedium)
+                        ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(230.dp))
+                    }
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -201,33 +228,6 @@ fun InteractiveBookReader(
             ) { Text("استمع بالعربية") }
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
-        if (page.learningObjects.isEmpty()) {
-            Text(
-                "لم تُفهرس عناصر هذه الصفحة بعد؛ لا تُعد الصفحة مكتملة المختبرات حتى تُراجع عناصرها.",
-                color = MaterialTheme.colorScheme.error
-            )
-        } else {
-            val coverage = BookPageLabCoverage.summarize(page)
-            Text(
-                "مختبرات عناصر الصفحة: ${coverage.readyCount} من ${coverage.totalCount} جاهزة" +
-                    if (coverage.pendingCount > 0) " — ${coverage.pendingCount} قيد الإعداد" else "",
-                color = if (coverage.isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-            )
-        }
-        page.learningObjects.forEach { learningObject ->
-            BookObjectLabExperience(
-                item = learningObject,
-                binding = page.labBindings[learningObject.objectId],
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        if (selectedModelId != null) {
-            val mesh = models[selectedModelId]
-            if (mesh != null) {
-                Text("مجسم تفاعلي مرتبط بالصفحة", style = MaterialTheme.typography.titleMedium)
-                ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(230.dp))
-            }
-        }
         if (models.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
