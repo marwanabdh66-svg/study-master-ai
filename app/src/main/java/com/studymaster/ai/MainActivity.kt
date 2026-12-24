@@ -962,9 +962,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 .filter { !it.isNullOrBlank() }.joinToString(" • "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                            if (ResourceDownloadUrlPolicy.isAllowed(record.sourceUrl)) {
-                                TextButton(onClick = { uriHandler.openUri(record.sourceUrl) }) {
-                                    Text("فتح المصدر الأصلي")
+                            record.sourceUrl?.let { sourceUrl ->
+                                if (ResourceDownloadUrlPolicy.isAllowed(sourceUrl)) {
+                                    TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
+                                        Text("فتح المصدر الأصلي")
+                                    }
                                 }
                             }
                             val canDownload = ResourceDownloadUrlPolicy.canDownload(record)
