@@ -89,7 +89,9 @@ data class StudentExperiencePolicy(
             StudentEducationKind.SCHOOL ->
                 contentScope.institutionId.isNotBlank() &&
                     record.levelName.equals(contentScope.grade, ignoreCase = true) &&
-                    record.programName.equals(contentScope.schoolSystem, ignoreCase = true)
+                    record.programName.equals(contentScope.schoolSystem, ignoreCase = true) &&
+                    (contentScope.academicYear.isBlank() ||
+                        record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.UNIVERSITY ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
                     record.semesterName.equals(contentScope.semester, ignoreCase = true) &&
@@ -100,7 +102,11 @@ data class StudentExperiencePolicy(
                         record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.INSTITUTE ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
-                    record.programName.equals(contentScope.program, ignoreCase = true)
+                    record.programName.equals(contentScope.program, ignoreCase = true) &&
+                    (contentScope.semester.isBlank() ||
+                        record.semesterName.equals(contentScope.semester, ignoreCase = true)) &&
+                    (contentScope.academicYear.isBlank() ||
+                        record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.UNSET -> false
         }
     }
