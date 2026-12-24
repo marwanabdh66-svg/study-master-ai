@@ -103,6 +103,44 @@ object ObjMeshImporter {
         fun cross(a: Point2, b: Point2, c: Point2): Double =
             (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
 
+        // Ear clipping is only valid for simple polygons. Reject non-adjacent
+        // edge crossings (including collinear overlaps) before triangulation.
+        val coordinateEpsilon = scale * 1e-10
+        fun onSegment(a: Point2, b: Point2, point: Point2): Boolean =
+            point.x >= minOf(a.x, b.x) - coordinateEpsilon &&
+                point.x <= maxOf(a.x, b.x) + coordinateEpsilon &&
+                point.y >= minOf(a.y, b.y) - coordinateEpsilon &&
+                point.y <= maxOf(a.y, b.y) + coordinateEpsilon
+
+        fun segmentsIntersect(a: Point2, b: Point2, c: Point2, d: Point2): Boolean {
+            val abC = cross(a, b, c)
+            val abD = cross(a, b, d)
+            val cdA = cross(c, d, a)
+            val cdB = cross(c, d, b)
+            val properIntersection =
+                ((abC > epsilon && abD < -epsilon) || (abC < -epsilon && abD > epsilon)) &&
+                    ((cdA > epsilon && cdB < -epsilon) || (cdA < -epsilon && cdB > epsilon))
+            if (properIntersection) return true
+            return (kotlin.math.abs(abC) <= epsilon && onSegment(a, b, c)) ||
+                (kotlin.math.abs(abD) <= epsilon && onSegment(a, b, d)) ||
+                (kotlin.math.abs(cdA) <= epsilon && onSegment(c, d, a)) ||
+                (kotlin.math.abs(cdB) <= epsilon && onSegment(c, d, b))
+        }
+
+        for (firstEdge in points.indices) {
+            val firstNext = (firstEdge + 1) % points.size
+            for (secondEdge in firstEdge + 1 until points.size) {
+                val secondNext = (secondEdge + 1) % points.size
+                val adjacent = firstNext == secondEdge || secondNext == firstEdge
+                if (adjacent) continue
+                if (segmentsIntersect(
+                        points[firstEdge], points[firstNext],
+                        points[secondEdge], points[secondNext]
+                    )
+                ) return null
+            }
+        }
+
         fun insideTriangle(point: Point2, a: Point2, b: Point2, c: Point2): Boolean =
             cross(a, b, point) * orientation >= -epsilon &&
                 cross(b, c, point) * orientation >= -epsilon &&
