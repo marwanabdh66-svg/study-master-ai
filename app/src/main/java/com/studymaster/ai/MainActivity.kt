@@ -1209,7 +1209,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 enabled = canDownload && !downloadStarting,
                                 onClick = {
                                     downloadStarting = true
-                                    downloadMessage = "جارٍ تجهيز التنزيل..."
+                                    activeDownloadBookId = stableBookId
+                                    downloadMessage = "جارٍ تجهيز مهمة التنزيل في الخلفية..."
                                     scope.launch {
                                         val workKey = ResourceDownloadWork.workKey(record.id, experiencePolicy.studentScopeId)
                                         try {
