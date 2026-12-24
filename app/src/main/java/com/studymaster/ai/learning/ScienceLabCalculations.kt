@@ -13,13 +13,13 @@ object ScienceLabCalculations {
         return ScienceLabResult(massGrams / volumeCm3, "g/cm³", "الكثافة = الكتلة ÷ الحجم")
     }
 
-    fun speed(distanceMeters: Double, timeSeconds: Double): LabResult {
+    fun speed(distanceMeters: Double, timeSeconds: Double): ScienceLabResult {
         require(distanceMeters >= 0 && distanceMeters.isFinite()) { "distance must be non-negative" }
         require(timeSeconds > 0 && timeSeconds.isFinite()) { "time must be positive" }
         return LabResult(distanceMeters / timeSeconds, "m/s", "السرعة = المسافة ÷ الزمن")
     }
 
-    fun ohmsLaw(voltageVolts: Double, resistanceOhms: Double): LabResult {
+    fun ohmsLaw(voltageVolts: Double, resistanceOhms: Double): ScienceLabResult {
         require(voltageVolts.isFinite() && resistanceOhms > 0 && resistanceOhms.isFinite()) {
             "voltage must be finite and resistance must be positive"
         }
