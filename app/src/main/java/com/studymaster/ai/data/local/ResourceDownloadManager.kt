@@ -113,11 +113,11 @@ class ResourceDownloadManager(context: Context) {
     fun enqueue(
         record: StudyRecord,
         policy: StudentExperiencePolicy,
-        onStarted: ((Long) -> Unit)? = null,
         onProgress: ((DownloadSnapshot) -> Unit)? = null,
         downloadIdOverride: Long? = null,
         workKey: String? = null,
-        retainPartialOnFailure: Boolean = false
+        retainPartialOnFailure: Boolean = false,
+        onStarted: ((Long) -> Unit)? = null
     ): Long {
         require(policy.isConfigured && policy.allows(record)) { "resource is outside the active student's academic scope" }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
