@@ -46,9 +46,9 @@ data class ThreeDMesh(
         val maxZ = vertices.maxOf { it.z }
         val extent = maxOf(maxX - minX, maxY - minY, maxZ - minZ)
         if (!extent.isFinite() || extent <= 0f) return null
-        val centerX = (minX + maxX) / 2f
-        val centerY = (minY + maxY) / 2f
-        val centerZ = (minZ + maxZ) / 2f
+        val centerX = minX / 2f + maxX / 2f
+        val centerY = minY / 2f + maxY / 2f
+        val centerZ = minZ / 2f + maxZ / 2f
         val scale = 2f / extent
         if (!scale.isFinite()) return null
         val centered = vertices.map { vertex ->
