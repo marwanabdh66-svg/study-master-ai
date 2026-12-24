@@ -264,6 +264,20 @@ class StudentPreferences(private val context: Context) {
         return awarded
     }
 
+    /** Shows the companion introduction once for each locally stored student profile. */
+    suspend fun claimCompanionIntroduction(studentId: String): Boolean {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        var shouldShow = false
+        context.studentDataStore.edit { p ->
+            val key = scopedKey("companion_introduction_shown", studentId)
+            if (p[key] != "shown") {
+                p[key] = "shown"
+                shouldShow = true
+            }
+        }
+        return shouldShow
+    }
+
     private fun readActiveProfile(p: Preferences): StudentStudyProfile {
         val base = StudentStudyProfile(
             studentName = p[Keys.studentName].orEmpty(),
