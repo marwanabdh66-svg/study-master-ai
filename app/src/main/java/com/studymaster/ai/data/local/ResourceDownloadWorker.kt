@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -113,6 +114,16 @@ class ResourceDownloadWorker(
                     .build()
             )
             Result.success(Data.Builder().putLong(KEY_DOWNLOAD_ID, id).build())
+        } catch (_: CancellationException) {
+            val stoppedId = activeDownloadId ?: existingId
+            val resumable = isStopped && stoppedId != null &&
+                downloader.query(stoppedId, policy) != null &&
+                !DownloadCancellationRegistry.isCancelled(stoppedId)
+            if (resumable) Result.retry()
+            else {
+                cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                Result.failure()
+            }
         } catch (error: IOException) {
             val stoppedId = activeDownloadId ?: existingId
             if (isStopped) {
