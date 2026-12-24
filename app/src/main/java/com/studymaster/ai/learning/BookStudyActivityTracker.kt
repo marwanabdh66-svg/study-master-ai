@@ -2,6 +2,8 @@ package com.studymaster.ai.learning
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
@@ -37,7 +39,7 @@ fun rememberBookStudyInteraction(
     bookId: String
 ): () -> Unit {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = context.findHostingActivity()
     val application = context.applicationContext as? Application
     val lastInteraction = remember(policy?.studentScopeId, bookId) { mutableLongStateOf(0L) }
     var resumed by remember(activity) { mutableStateOf(
@@ -158,3 +160,16 @@ fun rememberBookStudyInteraction(
 private const val INTERACTION_THROTTLE_MILLIS = 5_000L
 private const val CHECKPOINT_INTERVAL_MILLIS = 15_000L
 private const val IDLE_TIMEOUT_MILLIS = 60_000L
+
+private fun Context.findHostingActivity(): Activity? {
+    var current: Context = this
+    val visited = mutableSetOf<Context>()
+    while (visited.add(current)) {
+        when (current) {
+            is Activity -> return current
+            is ContextWrapper -> current = current.baseContext
+            else -> return null
+        }
+    }
+    return null
+}
