@@ -95,7 +95,7 @@ class DownloadCancellationRegistryTest {
                 val cancelWon = cancel.get(2, java.util.concurrent.TimeUnit.SECONDS)
                 val completeWon = complete.get(2, java.util.concurrent.TimeUnit.SECONDS)
                 assertTrue("exactly one terminal transition must win", cancelWon.xor(completeWon))
-                assertFalse(DownloadCancellationRegistry.isCancelled(id) && id in completedIdsForTest())
+                assertEquals(cancelWon, DownloadCancellationRegistry.isCancelled(id))
             } finally {
                 executor.shutdownNow()
                 DownloadCancellationRegistry.finish(id)
@@ -103,6 +103,5 @@ class DownloadCancellationRegistryTest {
         }
     }
 
-    private fun completedIdsForTest(): Set<Long> = emptySet()
 
 }
