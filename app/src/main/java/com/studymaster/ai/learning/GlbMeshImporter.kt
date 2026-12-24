@@ -60,7 +60,8 @@ object GlbMeshImporter {
         val buffers = root.getJSONArray("buffers")
         require(buffers.length() == 1)
         require(!buffers.getJSONObject(0).has("uri"))
-        require(buffers.getJSONObject(0).optInt("byteLength", -1) in 1..bin.limit())
+        val bufferByteLength = buffers.getJSONObject(0).optInt("byteLength", -1)
+        require(bufferByteLength in 1..bin.limit())
         val views = root.getJSONArray("bufferViews")
         val accessors = root.getJSONArray("accessors")
         val meshes = root.getJSONArray("meshes")
@@ -79,7 +80,7 @@ object GlbMeshImporter {
             val accessorOffset = accessor.optInt("byteOffset", 0)
             val start = viewOffset.toLong() + accessorOffset
             val end = viewOffset.toLong() + viewLength
-            require(start >= 0 && end <= bin.limit() && start <= end.toLong())
+            require(start >= 0 && end <= bufferByteLength && start <= end.toLong())
             return start.toInt() to end.toInt()
         }
 
