@@ -363,14 +363,16 @@ private fun StudyMasterApp(
                     }
                 },
                 onSubmit = { rating, feedback ->
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "ملاحظات تطبيق STUDY MASTER AI")
-                        putExtra(Intent.EXTRA_TEXT, "تقييم الطالب: $rating/5 نجوم\\nالملاحظات: $feedback")
-                    }
-                    contextForReview.startActivity(Intent.createChooser(shareIntent, "إرسال ملاحظاتك"))
                     profileScope.launch {
-                        preferences.completeAppReviewPrompt()
+                        preferences.saveAppReviewFeedback(rating, feedback)
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "ملاحظات تطبيق STUDY MASTER AI")
+                            putExtra(Intent.EXTRA_TEXT, "تقييم الطالب: $rating/5 نجوم\\nالملاحظات: $feedback")
+                        }
+                        runCatching {
+                            contextForReview.startActivity(Intent.createChooser(shareIntent, "إرسال ملاحظاتك"))
+                        }
                         showAppReviewPrompt = false
                     }
                 }
