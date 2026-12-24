@@ -1353,15 +1353,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
         }
         }
-        val questionKeys = buildList {
-            add("name"); add("age"); add("track")
-            when (track) {
-                "مدرسي" -> { add("region"); add("system"); add("school"); add("grade") }
-                "جامعي" -> { add("universitySearch"); add("institution"); add("college"); add("department"); add("program"); add("level"); add("semester"); add("year") }
-                "معهد" -> { add("instituteSearch"); add("institution"); add("program"); add("level"); add("semester"); add("year") }
-            }
-            add("review")
-        }
+        val questionKeys = StudentRegistrationFlowPolicy.questionKeys(track)
         if (questionIndex > questionKeys.lastIndex) questionIndex = questionKeys.lastIndex.coerceAtLeast(0)
         val currentQuestion = questionKeys[questionIndex]
         val questionNumber = questionIndex + 1
@@ -1546,7 +1538,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
-                    onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex--; validationMessage = "" } },
+                    onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex = StudentRegistrationFlowPolicy.previousIndex(questionIndex, questionKeys.size); validationMessage = "" } },
                     enabled = questionIndex > 0,
                     modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
                     shape = RoundedCornerShape(18.dp)
@@ -1560,7 +1552,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                         if (validationMessage.isBlank()) {
                             if (currentQuestion == "review") onSave(buildCandidate())
-                            else { questionDirection = 1; questionIndex = (questionIndex + 1).coerceAtMost(questionKeys.lastIndex) }
+                            else { questionDirection = 1; questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size) }
                         }
                     },
                     modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
