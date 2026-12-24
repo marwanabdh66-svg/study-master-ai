@@ -127,8 +127,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val savedProfile = preferences.profile.first()
             val policy = StudentExperiencePolicy.resolve(savedProfile)
-            if (policy.isConfigured) {
-                resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+            withContext(Dispatchers.IO) {
+                if (policy.isConfigured) {
+                    resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                } else {
+                    resourceDownloadManager.cancelAllOwnedDownloads()
+                }
             }
         }
         setContent {
