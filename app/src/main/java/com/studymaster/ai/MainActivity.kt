@@ -64,6 +64,7 @@ import com.studymaster.ai.data.local.StudyRecord
 import com.studymaster.ai.data.local.StudyTaskEntity
 import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
+import com.studymaster.ai.data.local.ResourceDownloadWork
 import com.studymaster.ai.data.local.DownloadSnapshot
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
@@ -991,6 +992,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var activeDownloadSnapshot by remember { mutableStateOf<DownloadSnapshot?>(null) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var activeDownloadBookId by remember { mutableStateOf("") }
+    var activeDownloadWorkKey by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -1001,9 +1003,19 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val currentStudentScopeId by rememberUpdatedState(experiencePolicy.studentScopeId)
     LaunchedEffect(experiencePolicy.studentScopeId) {
+        withContext(Dispatchers.IO) {
+            if (experiencePolicy.isConfigured) {
+                ResourceDownloadWork.cancelOutsideScope(context, experiencePolicy.studentScopeId)
+                downloader.cancelDownloadsOutsideScope(experiencePolicy)
+            } else {
+                ResourceDownloadWork.cancelAll(context)
+                downloader.cancelAllOwnedDownloads()
+            }
+        }
         downloadStarting = false
         activeDownloadId = null
         activeDownloadBookId = ""
+        activeDownloadWorkKey = ""
         openedPdfUri = null
         openedBookId = ""
     }
@@ -1199,68 +1211,67 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     downloadStarting = true
                                     downloadMessage = "جارٍ تجهيز التنزيل..."
                                     scope.launch {
+                                        val workKey = ResourceDownloadWork.workKey(record.id, experiencePolicy.studentScopeId)
                                         try {
-                                            // The validated HTTP transfer and ownership persistence run off the UI thread.
-                                            val id = withContext(Dispatchers.IO) {
-                                                downloader.enqueue(record, experiencePolicy) { startedId ->
-                                                    // enqueue runs on IO; Compose state must only be changed on Main.
-                                                    scope.launch {
-                                                        if (currentStudentScopeId == experiencePolicy.studentScopeId) {
-                                                            activeDownloadId = startedId
-                                                            activeDownloadBookId = stableBookId
-                                                        }
+                                            activeDownloadWorkKey = workKey
+                                            ResourceDownloadWork.enqueue(context, record, experiencePolicy)
+                                            var finished = false
+                                            var succeeded = false
+                                            while (!finished) {
+                                                if (currentStudentScopeId != experiencePolicy.studentScopeId) {
+                                                    ResourceDownloadWork.cancel(context, workKey)
+                                                    val runningId = withContext(Dispatchers.IO) {
+                                                        downloader.downloadIdForWorkKey(workKey)
+                                                    }
+                                                    if (runningId != null) {
+                                                        withContext(Dispatchers.IO) { downloader.cancel(runningId, experiencePolicy) }
+                                                    }
+                                                    downloadMessage = "تغير ملف الطالب؛ أُلغيت مهمة التنزيل."
+                                                    break
+                                                }
+                                                val runningId = withContext(Dispatchers.IO) {
+                                                    downloader.downloadIdForWorkKey(workKey)
+                                                }
+                                                if (runningId != null) {
+                                                    activeDownloadId = runningId
+                                                    activeDownloadBookId = stableBookId
+                                                    activeDownloadSnapshot = withContext(Dispatchers.IO) {
+                                                        downloader.query(runningId, experiencePolicy)
                                                     }
                                                 }
-                                            }
-                                            if (currentStudentScopeId != experiencePolicy.studentScopeId) {
-                                                withContext(Dispatchers.IO) {
-                                                    downloader.cancel(id, experiencePolicy)
+                                                val info = withContext(Dispatchers.IO) {
+                                                    ResourceDownloadWork.workInfo(context, workKey)
                                                 }
-                                                downloadMessage = "تغير ملف الطالب أثناء بدء التنزيل؛ أُلغيت العملية."
-                                                return@launch
-                                            }
-                                            activeDownloadId = null
-                                            activeDownloadBookId = ""
-                                            activeDownloadSnapshot = null
-                                            val attachment = runCatching {
-                                                repository.attachDownload(record, experiencePolicy, id)
-                                            }
-                                            if (attachment.isFailure) {
-                                                withContext(Dispatchers.IO) {
-                                                    downloader.cancel(id, experiencePolicy)
-                                                }
-                                                if (activeDownloadId == id) {
-                                                    activeDownloadId = null
-                                                    activeDownloadBookId = ""
-                                                }
-                                                downloadMessage = attachment.exceptionOrNull()?.message
-                                                    ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
-                                            } else {
-                                                val savedState = runCatching {
-                                                    repository.markDownloaded(record, experiencePolicy, true)
-                                                }
-                                                if (savedState.isFailure) {
-                                                    downloadMessage = "اكتمل التنزيل، لكن تعذر تحديث قائمة الكتب المحمّلة: " +
-                                                        (savedState.exceptionOrNull()?.message ?: "خطأ غير معروف")
+                                                if (info != null && info.state.isFinished) {
+                                                    finished = true
+                                                    succeeded = info.state.name == "SUCCEEDED"
                                                 } else {
-                                                    downloadMessage = "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                    delay(500)
+                                                }
+                                            }
+                                            if (finished) {
+                                                downloadMessage = if (succeeded) {
+                                                    "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                } else {
+                                                    "تعذر إكمال التنزيل. تحقق من اتصال الإنترنت ومصدر الملف ثم أعد المحاولة."
                                                 }
                                             }
                                         } catch (error: Exception) {
-                                            downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
+                                            downloadMessage = error.message ?: "تعذر جدولة التنزيل في الخلفية."
                                         } finally {
                                             downloadStarting = false
                                             if (activeDownloadBookId == stableBookId) {
                                                 activeDownloadId = null
                                                 activeDownloadBookId = ""
                                             }
+                                            activeDownloadWorkKey = ""
                                             activeDownloadSnapshot = null
                                         }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
-                            if (downloadStarting && activeDownloadId != null && activeDownloadBookId == stableBookId) {
+                            if (downloadStarting && activeDownloadBookId == stableBookId) {
                                 val snapshot = activeDownloadSnapshot
                                 if (snapshot != null) {
                                     val fraction = snapshot.progress
@@ -1283,13 +1294,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         val cancellingId = activeDownloadId
-                                        if (cancellingId != null) {
-                                            scope.launch {
-                                                val cancelled = withContext(Dispatchers.IO) {
-                                                    downloader.cancel(cancellingId, experiencePolicy)
-                                                }
-                                                downloadMessage = if (cancelled) "جارٍ إيقاف التنزيل وحذف الملف الجزئي..." else "تعذر إيقاف التنزيل."
+                                        val cancellingWorkKey = activeDownloadWorkKey
+                                        scope.launch {
+                                            ResourceDownloadWork.cancel(context, cancellingWorkKey)
+                                            val cancelled = withContext(Dispatchers.IO) {
+                                                cancellingId?.let { downloader.cancel(it, experiencePolicy) } ?: true
                                             }
+                                            downloadMessage = if (cancelled) "جارٍ إيقاف مهمة التنزيل وحذف الملف الجزئي..." else "تعذر إيقاف التنزيل."
                                         }
                                     }
                                 ) { Text("إلغاء التنزيل") }
