@@ -21,6 +21,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
@@ -28,7 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -218,13 +218,6 @@ private fun StudyMasterApp(
         else -> allTabs.filter { it.first != 3 }
     } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
-    var longPressedDestination by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(longPressedDestination) {
-        if (longPressedDestination >= 0) {
-            delay(1600)
-            longPressedDestination = -1
-        }
-    }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
@@ -270,19 +263,42 @@ private fun StudyMasterApp(
                         selected = selectedDestination == destination,
                         onClick = { selectedDestination = destination },
                         icon = {
-                            Icon(
-                                tab.icon,
-                                contentDescription = null,
-                                modifier = Modifier.combinedClickable(
-                                    onClick = { selectedDestination = destination },
-                                    onLongClick = { longPressedDestination = destination }
-                                )
-                            )
+                            val selected = selectedDestination == destination
+                            Surface(
+                                modifier = Modifier
+                                    .size(if (selected) 46.dp else 42.dp)
+                                    .animateContentSize(tween(220)),
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+                                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                ),
+                                shadowElevation = if (selected) 5.dp else 1.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    AnimatedContent(
+                                        targetState = selected,
+                                        transitionSpec = {
+                                            fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                                        },
+                                        label = "glass-navigation-icon"
+                                    ) { active ->
+                                        Icon(
+                                            tab.icon,
+                                            contentDescription = tab.title,
+                                            tint = if (active) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(if (active) 25.dp else 22.dp)
+                                        )
+                                    }
+                                }
+                            }
                         },
                         label = {
-                            if (longPressedDestination == destination) {
-                                Text(tab.title, fontSize = LocalStudentAgeUiProfile.current.navigationLabelSp.sp)
-                            }
+                            Text(tab.title, fontSize = LocalStudentAgeUiProfile.current.navigationLabelSp.sp)
                         },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
