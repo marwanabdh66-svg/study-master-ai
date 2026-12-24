@@ -15,7 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 import com.studymaster.ai.data.local.StudentExperiencePolicy
@@ -287,7 +288,22 @@ fun PersistedInteractiveBookReader(
     studySubjectId: String = "",
     modifier: Modifier = Modifier
 ) {
-    val progress by repository.observe(studentScopeId, bookId).collectAsState(initial = null)
+    var restoredProgress by remember(studentScopeId, bookId) {
+        mutableStateOf<BookReadingProgressEntity?>(null)
+    }
+    var progressLoaded by remember(studentScopeId, bookId) { mutableStateOf(false) }
+    LaunchedEffect(studentScopeId, bookId) {
+        if (studentScopeId.isBlank() || bookId.isBlank()) {
+            progressLoaded = true
+        } else {
+            restoredProgress = repository.observe(studentScopeId, bookId).first()
+            progressLoaded = true
+        }
+    }
+    if (!progressLoaded) {
+        Text("جارٍ استعادة موضع القراءة المحفوظ...")
+        return
+    }
     val scope = rememberCoroutineScope()
     val onStudyInteraction = rememberBookStudyInteraction(
         enabled = pages.isNotEmpty(),
@@ -308,8 +324,8 @@ fun PersistedInteractiveBookReader(
                 }
             }
         },
-        initialPageIndex = progress?.currentPageIndex ?: 0,
-        initialZoom = progress?.zoom ?: 1f,
+        initialPageIndex = restoredProgress?.currentPageIndex ?: 0,
+        initialZoom = restoredProgress?.zoom ?: 1f,
         onProgressChanged = { pageIndex, zoom ->
             scope.launch {
                 repository.save(
