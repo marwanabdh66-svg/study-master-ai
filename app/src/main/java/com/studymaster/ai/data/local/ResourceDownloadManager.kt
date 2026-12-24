@@ -55,7 +55,15 @@ class ResourceDownloadManager(context: Context) {
                 "${safeInstitution}_${safeCode}.${extension}"
             )
         val downloadId = manager.enqueue(request)
-        ownership.edit().putString(downloadId.toString(), policy.studentScopeId).apply()
+        // Persist ownership synchronously before exposing the ID to the rest of the app.
+        // If the private registry cannot be written, remove the just-created download.
+        val ownershipSaved = ownership.edit()
+            .putString(downloadId.toString(), policy.studentScopeId)
+            .commit()
+        if (!ownershipSaved) {
+            manager.remove(downloadId)
+            throw IllegalStateException("تعذر حفظ ملكية التنزيل؛ تم إلغاء العملية.")
+        }
         return downloadId
     }
 
