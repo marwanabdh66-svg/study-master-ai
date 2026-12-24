@@ -190,7 +190,7 @@ private fun StudyMasterApp(
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
-            showCompanionIntroduction = preferences.claimCompanionIntroduction(profile.studentId)
+            showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
         }
     }
     val allTabs = remember {
@@ -320,7 +320,12 @@ private fun StudyMasterApp(
             }
         }
         if (showCompanionIntroduction) {
-            CompanionIntroductionDialog(profile) { showCompanionIntroduction = false }
+            CompanionIntroductionDialog(profile) {
+                profileScope.launch {
+                    preferences.markCompanionIntroductionShown(profile.studentId)
+                    showCompanionIntroduction = false
+                }
+            }
         }
     }
     }
