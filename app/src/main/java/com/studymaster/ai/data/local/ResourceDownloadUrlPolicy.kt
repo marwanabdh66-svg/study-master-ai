@@ -1,13 +1,18 @@
 package com.studymaster.ai.data.local
 
 import java.net.URI
+import java.util.Locale
 
 /** Validates downloadable source URLs before handing them to Android DownloadManager. */
 object ResourceDownloadUrlPolicy {
     fun isAllowed(value: String?): Boolean {
         val uri = runCatching { URI(value?.trim().orEmpty()) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        val isLocalOrLiteralAddress = host == "localhost" || host.endsWith(".localhost") ||
+            host.endsWith(".local") || !host.contains('.') ||
+            host.matches(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) || host.contains(':')
         return uri.scheme.equals("https", ignoreCase = true) &&
-            !uri.host.isNullOrBlank() &&
+            !isLocalOrLiteralAddress &&
             uri.userInfo == null &&
             uri.fragment == null &&
             uri.port in listOf(-1, 443)
@@ -25,4 +30,21 @@ object ResourceDownloadUrlPolicy {
             .take(80)
         return normalize(value).ifBlank { normalize(fallback).ifBlank { "download" } }
     }
+}
+
+
+/** Ownership tags prevent this app from changing downloads created by other apps. */
+object ResourceDownloadOwnershipPolicy {
+    private const val APP_PREFIX = "study-master-ai::student-scope:"
+
+    fun scopeTag(studentScopeId: String): String {
+        require(studentScopeId.isNotBlank())
+        return APP_PREFIX + studentScopeId + "::"
+    }
+
+    fun isOwnedByApp(description: String?): Boolean =
+        description?.startsWith(APP_PREFIX) == true
+
+    fun belongsToStudent(description: String?, studentScopeId: String): Boolean =
+        studentScopeId.isNotBlank() && description?.startsWith(scopeTag(studentScopeId)) == true
 }
