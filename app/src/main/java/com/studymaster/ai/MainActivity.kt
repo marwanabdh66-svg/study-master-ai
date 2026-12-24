@@ -1188,14 +1188,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     downloadMessage = "جارٍ تجهيز التنزيل..."
                                     scope.launch {
                                         try {
-                                            // DownloadManager enqueue and synchronous ownership persistence run off the UI thread.
+                                            // The validated HTTP transfer and ownership persistence run off the UI thread.
                                             val id = withContext(Dispatchers.IO) {
                                                 downloader.enqueue(record, experiencePolicy) { startedId ->
-                                                scope.launch {
-                                                    if (currentStudentScopeId == experiencePolicy.studentScopeId) {
-                                                        activeDownloadId = startedId
-                                                        activeDownloadBookId = stableBookId
-                                                    }
+                                                if (currentStudentScopeId == experiencePolicy.studentScopeId) {
+                                                    activeDownloadId = startedId
+                                                    activeDownloadBookId = stableBookId
                                                 }
                                             }
                                             }
@@ -1236,6 +1234,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
                                         } finally {
                                             downloadStarting = false
+                                            if (activeDownloadBookId == stableBookId) {
+                                                activeDownloadId = null
+                                                activeDownloadBookId = ""
+                                            }
                                         }
                                     }
                                 },
