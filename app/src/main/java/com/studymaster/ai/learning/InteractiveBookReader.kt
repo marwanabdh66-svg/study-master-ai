@@ -173,6 +173,11 @@ fun InteractiveBookReader(
         }
         if (showArabic && page.lineTranslations.isEmpty()) {
             Text("لا تتوفر ترجمة موثقة لهذه الصفحة؛ لم يتم إنشاء ترجمة تخمينية.")
+        } else if (showArabic) {
+            val originalLineCount = (listOf(page.title) + page.body.split('\n')).count { it.isNotBlank() }
+            if (page.lineTranslations.size < originalLineCount) {
+                Text("تنبيه: الترجمة جزئية (" + page.lineTranslations.size + " من " + originalLineCount + " سطراً). بقيت الأسطر غير المترجمة بلغتها الأصلية.")
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
