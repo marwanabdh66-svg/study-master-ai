@@ -68,7 +68,9 @@ class ResourceDownloadManager(context: Context) {
             val descriptionColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION)
             while (c.moveToNext()) {
                 val description = c.getString(descriptionColumn).orEmpty()
-                if (description.startsWith(APP_DOWNLOAD_PREFIX) &&\n                    !description.startsWith(scopeTag(policy.studentScopeId))\n                ) {
+                if (description.startsWith(APP_DOWNLOAD_PREFIX) &&
+                    !description.startsWith(scopeTag(policy.studentScopeId))
+                ) {
                     cancelled += manager.remove(c.getLong(idColumn))
                 }
             }
@@ -85,7 +87,10 @@ class ResourceDownloadManager(context: Context) {
         return cursor.use { c ->
             if (!c.moveToFirst()) null
             else if (c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION))
-                    .orEmpty().let { description ->\n                        description.startsWith(scopeTag(policy.studentScopeId)) ||\n                            description.startsWith(legacyScopeTag(policy.studentScopeId))\n                    }
+                    .orEmpty().let { description ->
+                        description.startsWith(scopeTag(policy.studentScopeId)) ||
+                            description.startsWith(legacyScopeTag(policy.studentScopeId))
+                    }
             ) c.toSnapshot(downloadId) else null
         }
     }
@@ -103,7 +108,13 @@ class ResourceDownloadManager(context: Context) {
         return manager.remove(downloadId) > 0
     }
 
-    private fun scopeTag(studentScopeId: String) = "$APP_DOWNLOAD_PREFIX$studentScopeId::"\n\n    private fun legacyScopeTag(studentScopeId: String) = "student-scope:$studentScopeId::"\n\n    private companion object {\n        const val APP_DOWNLOAD_PREFIX = "study-master-ai:download:"\n    }
+    private fun scopeTag(studentScopeId: String) = "$APP_DOWNLOAD_PREFIX$studentScopeId::"
+
+    private fun legacyScopeTag(studentScopeId: String) = "student-scope:$studentScopeId::"
+
+    private companion object {
+        const val APP_DOWNLOAD_PREFIX = "study-master-ai:download:"
+    }
 
     private fun Cursor.toSnapshot(downloadId: Long): DownloadSnapshot =
         DownloadSnapshot(
