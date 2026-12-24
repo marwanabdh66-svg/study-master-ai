@@ -110,16 +110,39 @@ class ResourceDownloadManager(context: Context) {
         .build()
 
     @Synchronized
-    fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy, onStarted: ((Long) -> Unit)? = null): Long {
+    fun enqueue(
+        record: StudyRecord,
+        policy: StudentExperiencePolicy,
+        onStarted: ((Long) -> Unit)? = null,
+        onProgress: ((DownloadSnapshot) -> Unit)? = null,
+        downloadIdOverride: Long? = null,
+        workKey: String? = null,
+        retainPartialOnFailure: Boolean = false
+    ): Long {
         require(policy.isConfigured && policy.allows(record)) { "resource is outside the active student's academic scope" }
         require(record.institutionId.isNotBlank()) { "institution identity is missing" }
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
             "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
 
-        val id = records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
-        check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
+        val id = downloadIdOverride ?: records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
+        require(id >= FIRST_HTTP_DOWNLOAD_ID) { "معرف التنزيل الدائم غير صالح." }
+        val existingOwner = ownership.getString(id.toString(), null)
+        require(existingOwner == null || existingOwner == policy.studentScopeId) {
+            "معرف التنزيل مرتبط بنطاق طالب آخر."
+        }
+        if (downloadIdOverride == null) {
+            check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
+        }
         check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
+        if (workKey != null) {
+            require(workKey.isNotBlank() && workKey.length <= 240)
+            check(records.edit()
+                .putLong(workMappingKey(workKey), id)
+                .putBoolean(id.toString() + ".workManaged", true)
+                .putString(id.toString() + ".workKey", workKey)
+                .commit()) { "تعذر ربط التنزيل بمهمة الخلفية." }
+        }
         val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
         val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
         val sourceName = Uri.parse(record.sourceUrl!!.trim()).lastPathSegment.orEmpty()
@@ -135,11 +158,11 @@ class ResourceDownloadManager(context: Context) {
             onStarted?.invoke(id)
             check(records.edit()
                 .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
-                .putLong(id.toString() + ".bytes", 0L)
+                .putLong(id.toString() + ".bytes", temporary.length())
                 .putLong(id.toString() + ".total", -1L)
                 .putInt(id.toString() + ".reason", 0)
                 .commit()) { "تعذر حفظ حالة التنزيل." }
-            downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id)
+            downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id, onProgress)
             DownloadCancellationRegistry.throwIfCancelled(id)
             DownloadedResourceValidation.requireValid(temporary, extension)
             DownloadCancellationRegistry.throwIfCancelled(id)
@@ -153,16 +176,26 @@ class ResourceDownloadManager(context: Context) {
             check(DownloadCancellationRegistry.complete(id)) { "تم إلغاء التنزيل قبل اعتماده النهائي." }
             return id
         } catch (error: Exception) {
-            temporary.delete()
-            target.delete()
-            records.edit()
-                .remove(id.toString() + ".status")
-                .remove(id.toString() + ".bytes")
-                .remove(id.toString() + ".total")
-                .remove(id.toString() + ".reason")
-                .remove(id.toString() + ".path")
-                .commit()
-            ownership.edit().remove(id.toString()).commit()
+            if (retainPartialOnFailure && error is java.io.IOException &&
+                !DownloadCancellationRegistry.isCancelled(id)) {
+                records.edit()
+                    .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
+                    .putLong(id.toString() + ".bytes", temporary.length())
+                    .putInt(id.toString() + ".reason", 0)
+                    .commit()
+            } else {
+                temporary.delete()
+                target.delete()
+                records.edit()
+                    .remove(id.toString() + ".status")
+                    .remove(id.toString() + ".bytes")
+                    .remove(id.toString() + ".total")
+                    .remove(id.toString() + ".reason")
+                    .remove(id.toString() + ".path")
+                    .commit()
+                ownership.edit().remove(id.toString()).commit()
+                if (workKey != null) records.edit().remove(workMappingKey(workKey)).commit()
+            }
             throw error
         } finally {
             inFlightDownloadIds.remove(id)
@@ -171,7 +204,12 @@ class ResourceDownloadManager(context: Context) {
         }
     }
 
-    private fun downloadFollowingValidatedRedirects(initialUrl: String, destination: File, id: Long) {
+    private fun downloadFollowingValidatedRedirects(
+        initialUrl: String,
+        destination: File,
+        id: Long,
+        onProgress: ((DownloadSnapshot) -> Unit)?
+    ) {
         var lastNetworkError: java.io.IOException? = null
         for (attempt in 0..MAX_RESUME_RETRIES) {
             var current = initialUrl.toHttpUrlOrNull()
@@ -230,6 +268,9 @@ class ResourceDownloadManager(context: Context) {
                                         if (downloadedBytes - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
                                             records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
                                             lastProgressWrite = downloadedBytes
+                                            onProgress?.invoke(
+                                                DownloadSnapshot(id, DownloadManager.STATUS_RUNNING, downloadedBytes, totalLength, 0)
+                                            )
                                         }
                                     }
                                     output.fd.sync()
@@ -258,7 +299,7 @@ class ResourceDownloadManager(context: Context) {
         records.all.forEach { (key, value) ->
             if (key.endsWith(".status") && value == DownloadManager.STATUS_RUNNING) {
                 val id = key.removeSuffix(".status").toLongOrNull() ?: return@forEach
-                if (id !in inFlightDownloadIds) {
+                if (id !in inFlightDownloadIds && !records.getBoolean(id.toString() + ".workManaged", false)) {
                     File(downloadDirectory, id.toString() + ".part").delete()
                     records.edit()
                         .putInt(key, DownloadManager.STATUS_FAILED)
@@ -267,6 +308,29 @@ class ResourceDownloadManager(context: Context) {
                 }
             }
         }
+    }
+
+    /** Stable WorkManager mapping so a retried worker reuses the same partial-file ID. */
+    fun downloadIdForWorkKey(workKey: String): Long? {
+        if (workKey.isBlank()) return null
+        return records.getLong(workMappingKey(workKey), 0L).takeIf { it >= FIRST_HTTP_DOWNLOAD_ID }
+    }
+
+    fun clearWorkMapping(workKey: String, downloadId: Long? = null) {
+        if (workKey.isBlank()) return
+        val editor = records.edit().remove(workMappingKey(workKey))
+        if (downloadId != null) {
+            editor.remove(downloadId.toString() + ".workManaged")
+                .remove(downloadId.toString() + ".workKey")
+        }
+        editor.commit()
+    }
+
+    private fun workMappingKey(workKey: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(workKey.toByteArray(Charsets.UTF_8))
+        val token = digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        return "work_id_" + token
     }
 
     fun cancelDownloadsOutsideScope(policy: StudentExperiencePolicy): Int {
@@ -344,7 +408,7 @@ class ResourceDownloadManager(context: Context) {
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
         if (!fileDeleted) return false
         val editor = records.edit()
-        listOf("path", "status", "bytes", "total", "reason").forEach { editor.remove(id.toString() + "." + it) }
+        listOf("path", "status", "bytes", "total", "reason", "workManaged", "workKey").forEach { editor.remove(id.toString() + "." + it) }
         if (!editor.commit()) return false
         return ownership.edit().remove(id.toString()).commit()
     }
