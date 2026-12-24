@@ -1203,11 +1203,14 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             // The validated HTTP transfer and ownership persistence run off the UI thread.
                                             val id = withContext(Dispatchers.IO) {
                                                 downloader.enqueue(record, experiencePolicy) { startedId ->
-                                                if (currentStudentScopeId == experiencePolicy.studentScopeId) {
-                                                    activeDownloadId = startedId
-                                                    activeDownloadBookId = stableBookId
+                                                    // enqueue runs on IO; Compose state must only be changed on Main.
+                                                    scope.launch {
+                                                        if (currentStudentScopeId == experiencePolicy.studentScopeId) {
+                                                            activeDownloadId = startedId
+                                                            activeDownloadBookId = stableBookId
+                                                        }
+                                                    }
                                                 }
-                                            }
                                             }
                                             if (currentStudentScopeId != experiencePolicy.studentScopeId) {
                                                 withContext(Dispatchers.IO) {
