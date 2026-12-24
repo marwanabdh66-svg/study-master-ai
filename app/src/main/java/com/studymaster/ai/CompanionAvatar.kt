@@ -80,9 +80,9 @@ fun CompanionAvatar(
 ) {
     val v = CompanionVisualResolver.resolve(stage, gender)
     val transition = rememberInfiniteTransition(label = "fantasy_companion")
-    val bob by transition.animateFloat(0f, if (motionEnabled) -4f else 0f,
+    val bob by transition.animateFloat(0f, if (motionEnabled) -8f else 0f,
         infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "float")
-    val breathe by transition.animateFloat(1f, if (motionEnabled) 1.035f else 1f,
+    val breathe by transition.animateFloat(1f, if (motionEnabled) 1.05f else 1f,
         infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
     val sway by transition.animateFloat(-2.5f, if (motionEnabled) 2.5f else 0f,
         infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")
