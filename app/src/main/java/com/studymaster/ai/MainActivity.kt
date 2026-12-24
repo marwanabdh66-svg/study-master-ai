@@ -777,7 +777,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         studentQuestions.map(questionBank::toQuizQuestion)
     }
     val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
-    val answers = remember(questions) { mutableStateMapOf<String, Int>() }
+    val answers = remember(selectedSubjectId, questions) { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
@@ -798,7 +798,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
             ?: kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsState(initial = emptyList())
-    LaunchedEffect(submitted, questions.size) {
+    LaunchedEffect(submitted, questions.size, selectedSubjectId) {
         while (questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
             delay(1000)
             remainingSeconds -= 1
