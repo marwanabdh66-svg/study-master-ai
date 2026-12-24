@@ -3,7 +3,7 @@ package com.studymaster.ai.learning
 import kotlin.math.sqrt
 
 /** A lightweight, deterministic reading session. Rendering is supplied by the UI layer. */
-data class InteractiveBookSession(
+data class InteractiveStudyBookSession(
     val bookId: String,
     val pageCount: Int,
     val pageIndex: Int = 0,
@@ -19,17 +19,17 @@ data class InteractiveBookSession(
         require(activeModelId == null || activeModelId.isNotBlank())
     }
 
-    fun nextPage(): InteractiveBookSession = copy(pageIndex = (pageIndex + 1).coerceAtMost(pageCount - 1))
-    fun previousPage(): InteractiveBookSession = copy(pageIndex = (pageIndex - 1).coerceAtLeast(0))
-    fun goToPage(oneBasedPage: Int): InteractiveBookSession {
+    fun nextPage(): InteractiveStudyBookSession = copy(pageIndex = (pageIndex + 1).coerceAtMost(pageCount - 1))
+    fun previousPage(): InteractiveStudyBookSession = copy(pageIndex = (pageIndex - 1).coerceAtLeast(0))
+    fun goToPage(oneBasedPage: Int): InteractiveStudyBookSession {
         require(oneBasedPage in 1..pageCount)
         return copy(pageIndex = oneBasedPage - 1)
     }
-    fun zoomBy(factor: Float): InteractiveBookSession {
+    fun zoomBy(factor: Float): InteractiveStudyBookSession {
         require(factor.isFinite() && factor > 0f)
         return copy(zoom = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM))
     }
-    fun selectModel(modelId: String?): InteractiveBookSession {
+    fun selectModel(modelId: String?): InteractiveStudyBookSession {
         require(modelId == null || modelId.isNotBlank())
         return copy(activeModelId = modelId)
     }
