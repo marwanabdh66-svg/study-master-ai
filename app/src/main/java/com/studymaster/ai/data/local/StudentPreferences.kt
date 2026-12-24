@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -149,6 +150,8 @@ class StudentPreferences(private val context: Context) {
         val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
         val reviewNextPromptAt = longPreferencesKey("review_next_prompt_at")
         val reviewCompleted = stringPreferencesKey("app_review_completed")
+        val appReviewRating = intPreferencesKey("app_review_rating")
+        val appReviewFeedback = stringPreferencesKey("app_review_feedback")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
@@ -177,6 +180,18 @@ class StudentPreferences(private val context: Context) {
 
     suspend fun completeAppReviewPrompt() {
         context.studentDataStore.edit { p -> p[Keys.reviewCompleted] = "yes" }
+    }
+
+    /** Saves the student's rating locally before offering the optional Android share sheet. */
+    suspend fun saveAppReviewFeedback(rating: Int, feedback: String) {
+        require(rating in 1..5) { "rating must be between 1 and 5" }
+        val safeFeedback = feedback.trim().take(1000)
+        context.studentDataStore.edit { p ->
+            p[Keys.appReviewRating] = rating
+            if (safeFeedback.isBlank()) p.remove(Keys.appReviewFeedback)
+            else p[Keys.appReviewFeedback] = safeFeedback
+            p[Keys.reviewCompleted] = "yes"
+        }
     }
 
     /** Locally saved student profiles on this device; never mixes their learning progress. */
