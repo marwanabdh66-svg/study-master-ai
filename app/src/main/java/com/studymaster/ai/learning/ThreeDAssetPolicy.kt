@@ -23,7 +23,7 @@ data class ThreeDAssetDescriptor(
         assetId.matches(Regex("[A-Za-z0-9_-]{3,100}")) &&
             title.isNotBlank() && title.length <= 200 &&
             publisher.isNotBlank() && publisher.length <= 200 &&
-            sourceUrl.length <= 2_048 && validHttpsUrl(sourceUrl) &&
+            sourceUrl.length <= 2_048 && ThreeDAssetPolicy.isValidHttpsUrl(sourceUrl) &&
             fileSizeBytes in 1..ThreeDAssetPolicy.MAX_ASSET_BYTES &&
             sha256?.matches(Regex("[A-Fa-f0-9]{64}")) == true &&
             (attribution == null || attribution.length <= 2_000)
@@ -55,7 +55,7 @@ object ThreeDAssetPolicy {
             (byte.toInt() and 0xff).toString(16).padStart(2, '0')
         }
 
-    private fun validHttpsUrl(value: String): Boolean {
+    fun isValidHttpsUrl(value: String): Boolean {
         val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
         return uri.scheme.equals("https", true) &&
             !uri.host.isNullOrBlank() &&
