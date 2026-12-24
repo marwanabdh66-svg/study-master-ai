@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import okhttp3.Dns
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
@@ -104,6 +105,7 @@ class ResourceDownloadManager(context: Context) {
         val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
         val temporary = File(downloadDirectory, id.toString() + ".part")
 
+        DownloadCancellationRegistry.begin(id)
         inFlightDownloadIds.add(id)
         try {
             check(records.edit()
@@ -136,6 +138,8 @@ class ResourceDownloadManager(context: Context) {
             throw error
         } finally {
             inFlightDownloadIds.remove(id)
+            activeCalls.remove(id)?.cancel()
+            DownloadCancellationRegistry.finish(id)
         }
     }
 
@@ -145,8 +149,12 @@ class ResourceDownloadManager(context: Context) {
             require(ResourceDownloadUrlPolicy.isAllowed(current.toString())) {
                 "تم رفض وجهة التنزيل لأنها لا تطابق سياسة HTTPS الآمنة."
             }
+            DownloadCancellationRegistry.throwIfCancelled(id)
             val request = Request.Builder().url(current).get().build()
-            client.newCall(request).execute().use { response ->
+            val call = client.newCall(request)
+            activeCalls[id] = call
+            if (DownloadCancellationRegistry.isCancelled(id)) call.cancel()
+            call.execute().use { response ->
                 if (response.code in REDIRECT_CODES) {
                     require(hop < MAX_REDIRECTS) { "تجاوز المصدر الحد المسموح للتحويلات." }
                     val location = response.header("Location") ?: throw IllegalStateException("أعاد المصدر تحويلاً دون وجهة.")
@@ -162,6 +170,7 @@ class ResourceDownloadManager(context: Context) {
                             var total = 0L
                             var lastProgressWrite = 0L
                             while (true) {
+                                DownloadCancellationRegistry.throwIfCancelled(id)
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 total += count
@@ -263,6 +272,11 @@ class ResourceDownloadManager(context: Context) {
 
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
+        if (inFlightDownloadIds.contains(id)) {
+            DownloadCancellationRegistry.cancel(id)
+            activeCalls[id]?.cancel()
+            return true
+        }
         if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
@@ -287,6 +301,7 @@ class ResourceDownloadManager(context: Context) {
 
     private companion object {
         val inFlightDownloadIds: MutableSet<Long> = Collections.newSetFromMap(ConcurrentHashMap<Long, Boolean>())
+        val activeCalls: MutableMap<Long, Call> = ConcurrentHashMap()
         const val FIRST_HTTP_DOWNLOAD_ID = 0x534D000000000001L
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
         const val PROGRESS_WRITE_INTERVAL_BYTES = 256L * 1024L
