@@ -16,12 +16,15 @@ class StudyLibraryRepositoryTest {
         override fun observeStudentScope(
             institutionId: String, level: String, semester: String, college: String,
             department: String, program: String, academicYear: String
-        ): Flow<List<StudyRecord>> = flowOf(records.filter {
-            it.institutionId == institutionId && it.levelName == level &&
-                it.semesterName == semester && (it.collegeName ?: "") == college &&
-                (it.departmentName ?: "") == department && (it.programName ?: "") == program &&
-                (academicYear.isBlank() || it.academicYear == academicYear)
-        })
+        ): Flow<List<StudyRecord>> {
+            val currentRecords = if (savedRecords.isNotEmpty()) savedRecords else records
+            return flowOf(currentRecords.filter {
+                it.institutionId == institutionId && it.levelName == level &&
+                    it.semesterName == semester && (it.collegeName ?: "") == college &&
+                    (it.departmentName ?: "") == department && (it.programName ?: "") == program &&
+                    (academicYear.isBlank() || it.academicYear == academicYear)
+            })
+        }
 
         override fun searchStudentScope(
             institutionId: String, level: String, semester: String, college: String,
@@ -183,6 +186,11 @@ class StudyLibraryRepositoryTest {
         assertTrue(dao.savedRecords.single().isDownloaded)
 
         val otherScope = policy.copy(contentScope = scope.copy(studentId = "other-student"))
+        assertEquals(
+            listOf(record.courseName),
+            repository.observeDownloaded(policy).first().map { it.courseName }
+        )
+        assertTrue(repository.observeDownloaded(otherScope).first().isEmpty())
         assertFalse(runCatching { repository.markDownloaded(record, otherScope, true) }.isSuccess)
         repository.attachDownload(record, otherScope, 5678L)
         assertEquals(otherScope.studentScopeId, dao.savedRecords.single().downloadStudentScopeId)
