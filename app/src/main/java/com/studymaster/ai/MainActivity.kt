@@ -99,6 +99,8 @@ import com.studymaster.ai.learning.QuizScoring
 import com.studymaster.ai.learning.StudyPlanner
 import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -971,6 +973,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository, downloader: ResourceDownloadManager) {
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
+    var downloadStarting by remember { mutableStateOf(false) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var activeDownloadBookId by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
@@ -1066,27 +1069,39 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             val canDownload = ResourceDownloadUrlPolicy.canDownload(record)
                             Button(
                 shape = MaterialTheme.shapes.medium,
-                                enabled = canDownload,
+                                enabled = canDownload && !downloadStarting,
                                 onClick = {
-                                    downloadMessage = try {
-                                        val id = downloader.enqueue(record, experiencePolicy)
-                                        activeDownloadId = id
-                                        activeDownloadBookId = stableBookId
-                                        scope.launch {
-                                            runCatching { repository.attachDownload(record, experiencePolicy, id) }
-                                                .onFailure {
-                                                    // Do not leave an active download that the student's library cannot track.
+                                    downloadStarting = true
+                                    downloadMessage = "جارٍ تجهيز التنزيل..."
+                                    scope.launch {
+                                        try {
+                                            // DownloadManager enqueue and synchronous ownership persistence run off the UI thread.
+                                            val id = withContext(Dispatchers.IO) {
+                                                downloader.enqueue(record, experiencePolicy)
+                                            }
+                                            activeDownloadId = id
+                                            activeDownloadBookId = stableBookId
+                                            val attachment = runCatching {
+                                                repository.attachDownload(record, experiencePolicy, id)
+                                            }
+                                            if (attachment.isFailure) {
+                                                withContext(Dispatchers.IO) {
                                                     downloader.cancel(id, experiencePolicy)
-                                                    if (activeDownloadId == id) {
-                                                        activeDownloadId = null
-                                                        activeDownloadBookId = ""
-                                                    }
-                                                    downloadMessage = it.message ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
                                                 }
+                                                if (activeDownloadId == id) {
+                                                    activeDownloadId = null
+                                                    activeDownloadBookId = ""
+                                                }
+                                                downloadMessage = attachment.exceptionOrNull()?.message
+                                                    ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
+                                            } else {
+                                                downloadMessage = "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
+                                            }
+                                        } catch (error: Exception) {
+                                            downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
+                                        } finally {
+                                            downloadStarting = false
                                         }
-                                        "بدأ تنزيل: " + record.courseName + " (رقم " + id.toString() + ")"
-                                    } catch (error: Exception) {
-                                        error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
