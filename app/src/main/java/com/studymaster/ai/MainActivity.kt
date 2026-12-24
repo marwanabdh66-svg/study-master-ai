@@ -1542,7 +1542,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         if (uri != null) {
                                             openedPdfUri = uri
                                             openedBookId = stableBookId
-                                            openedSubjectId = record.courseCode.ifBlank { record.courseName }
+                                            openedSubjectId = record.courseCode.ifBlank { record.courseName }.take(160)
                                             scope.launch {
                                                 runCatching { repository.markDownloaded(record, experiencePolicy, true) }
                                                     .onFailure { downloadMessage = it.message ?: "تعذر تحديث حالة التنزيل." }
