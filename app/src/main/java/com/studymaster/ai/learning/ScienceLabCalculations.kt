@@ -1,16 +1,16 @@
 package com.studymaster.ai.learning
 
-data class LabResult(
+data class ScienceLabResult(
     val value: Double,
     val unit: String,
     val formula: String
 )
 
 object ScienceLabCalculations {
-    fun density(massGrams: Double, volumeCm3: Double): LabResult {
+    fun density(massGrams: Double, volumeCm3: Double): ScienceLabResult {
         require(massGrams > 0 && massGrams.isFinite()) { "mass must be positive" }
         require(volumeCm3 > 0 && volumeCm3.isFinite()) { "volume must be positive" }
-        return LabResult(massGrams / volumeCm3, "g/cm³", "الكثافة = الكتلة ÷ الحجم")
+        return ScienceLabResult(massGrams / volumeCm3, "g/cm³", "الكثافة = الكتلة ÷ الحجم")
     }
 
     fun speed(distanceMeters: Double, timeSeconds: Double): LabResult {
