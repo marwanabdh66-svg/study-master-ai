@@ -70,6 +70,12 @@ class BookPageManifestPolicyTest {
                 mapOf(0 to listOf(asset(), asset()))
             )
         )
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, emptyMap(), emptyMap(),
+                mapOf(0 to listOf(asset()), 1 to listOf(asset()))
+            )
+        )
     }
 
     @Test
