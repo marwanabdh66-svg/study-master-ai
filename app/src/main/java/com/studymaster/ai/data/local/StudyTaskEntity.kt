@@ -3,7 +3,6 @@ package com.studymaster.ai.data.local
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "study_tasks",
@@ -14,7 +13,7 @@ import androidx.room.PrimaryKey
     ]
 )
 data class StudyTaskEntity(
-    @PrimaryKey val taskId: String,
+    val taskId: String,
     val title: String,
     val subjectName: String,
     val estimatedMinutes: Int,
