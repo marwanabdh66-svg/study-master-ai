@@ -159,9 +159,7 @@ class ResourceDownloadManager(context: Context) {
             } else if (isLegacyDownloadId(id)) {
                 // Stop downloads queued by older app versions before they can
                 // continue using DownloadManager's automatic redirect handling.
-                legacyDownloadManager.remove(id)
-                ownership.edit().remove(rawId).commit()
-                cancelled++
+                if (cancelLegacyOwnedDownload(id)) cancelled++
             } else if (rawScope != policy.studentScopeId && deleteOwnedDownload(id)) cancelled++
         }
         return cancelled
@@ -173,9 +171,7 @@ class ResourceDownloadManager(context: Context) {
             val id = rawId.toLongOrNull()
             if (id == null) ownership.edit().remove(rawId).commit()
             else if (isLegacyDownloadId(id)) {
-                legacyDownloadManager.remove(id)
-                ownership.edit().remove(rawId).commit()
-                cancelled++
+                if (cancelLegacyOwnedDownload(id)) cancelled++
             } else if (deleteOwnedDownload(id)) cancelled++
         }
         return cancelled
@@ -212,10 +208,7 @@ class ResourceDownloadManager(context: Context) {
 
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
-        if (isLegacyDownloadId(id)) {
-            legacyDownloadManager.remove(id)
-            return ownership.edit().remove(id.toString()).commit()
-        }
+        if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
         if (!fileDeleted) return false
@@ -223,6 +216,16 @@ class ResourceDownloadManager(context: Context) {
         listOf("path", "status", "bytes", "total", "reason").forEach { editor.remove(id.toString() + "." + it) }
         if (!editor.commit()) return false
         return ownership.edit().remove(id.toString()).commit()
+    }
+
+    private fun cancelLegacyOwnedDownload(id: Long): Boolean {
+        if (ownership.getString(id.toString(), null) == null) return false
+        return try {
+            legacyDownloadManager.remove(id)
+            ownership.edit().remove(id.toString()).commit()
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun isLegacyDownloadId(id: Long): Boolean = id in 1 until FIRST_HTTP_DOWNLOAD_ID
