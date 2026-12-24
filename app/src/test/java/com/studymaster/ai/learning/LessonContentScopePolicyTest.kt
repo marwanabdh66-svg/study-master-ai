@@ -18,7 +18,7 @@ class LessonContentScopePolicyTest {
     private fun candidate(academicScope: LessonAcademicScope = scope()) = ScopedLessonContent(
         InteractiveLesson(
             "lesson-1", academicScope.institutionId, academicScope.subjectId, "درس العلوم",
-            "official-source", listOf(LessonStep("s1", "الخطوة الأولى", "شرح موثق"))
+            "https://example.edu/official-source", listOf(LessonStep("s1", "الخطوة الأولى", "شرح موثق"))
         ),
         academicScope, true, "rev-1"
     )
