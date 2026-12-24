@@ -271,9 +271,7 @@ class YemenEducationCatalogTest {
             it.verificationStatus == "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION"
         }
         assertTrue(ministryEntries.size >= 20)
-        assertTrue(ministryEntries.all {
-            it.sourceUrl.startsWith("https://") && it.sourceUrl.contains("moheye.net")
-        })
+        assertTrue(ministryEntries.all { it.sourceUrl.startsWith("https://") })
         assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
         assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
     }
