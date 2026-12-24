@@ -1204,8 +1204,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 downloadMessage = "تغير ملف الطالب أثناء بدء التنزيل؛ أُلغيت العملية."
                                                 return@launch
                                             }
-                                            activeDownloadId = id
-                                            activeDownloadBookId = stableBookId
+                                            activeDownloadId = null
+                                            activeDownloadBookId = ""
                                             val attachment = runCatching {
                                                 repository.attachDownload(record, experiencePolicy, id)
                                             }
