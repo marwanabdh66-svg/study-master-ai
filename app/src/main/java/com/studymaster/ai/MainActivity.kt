@@ -772,44 +772,103 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) {
         questionBank.observeForStudent(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" })
     }.collectAsState(initial = emptyList())
-    // Do not substitute generic arithmetic samples for a missing curriculum-linked question bank.
-    val questions = remember(studentQuestions) {
-        studentQuestions.map(questionBank::toQuizQuestion)
-    }
+    val bankQuestions = remember(studentQuestions) { studentQuestions.map(questionBank::toQuizQuestion) }
+    var restoredQuestions by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<List<QuizQuestion>?>(null) }
+    val questions = restoredQuestions ?: bankQuestions
     val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
-    val answers = remember(selectedSubjectId, questions) { mutableStateMapOf<String, Int>() }
+    val answers = remember(policy.studentScopeId, selectedSubjectId) { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
     var submitted by remember { mutableStateOf(false) }
+    var isSubmitting by remember { mutableStateOf(false) }
+    var activeAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
+    var draftReady by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf(false) }
+    var draftMessage by remember { mutableStateOf("") }
+
     LaunchedEffect(availableSubjectIds) {
         if (selectedSubjectId !in availableSubjectIds) selectedSubjectId = availableSubjectIds.firstOrNull().orEmpty()
     }
-    LaunchedEffect(selectedSubjectId) {
+
+    LaunchedEffect(policy.studentScopeId, selectedSubjectId, bankQuestions.map { it.id }) {
         submitted = false
+        isSubmitting = false
         remainingSeconds = 300
         resultText = ""
         resultFeedback = emptyList()
-    }
-    val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
-    var expandedAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
-    val reviewAttemptId = expandedAttemptId
-    val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId) {
-        reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
-            ?: kotlinx.coroutines.flow.flowOf(emptyList())
-    }.collectAsState(initial = emptyList())
-    LaunchedEffect(submitted, questions.size, selectedSubjectId) {
-        while (questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
-            delay(1000)
-            remainingSeconds -= 1
+        draftMessage = ""
+        restoredQuestions = null
+        activeAttemptId = null
+        draftReady = false
+        answers.clear()
+        if (selectedSubjectId.isBlank() || bankQuestions.isEmpty()) return@LaunchedEffect
+        if (bankQuestions.any { !it.isValid() || it.options.size != 4 }) {
+            draftMessage = "تعذر بدء الحفظ التلقائي: يلزم أن تحتوي كل أسئلة هذه المادة على أربعة خيارات صالحة."
+            return@LaunchedEffect
         }
-        if (questions.isNotEmpty() && remainingSeconds == 0 && !submitted) {
-            val result = QuizScoring.evaluate(
-                quizInstitutionId, questions,
-                answers.map { QuizAnswer(it.key, it.value) }
+        runCatching {
+            val savedDraftId = attemptRepository.findLatestDraftId(policy, selectedSubjectId)
+            val savedRows = savedDraftId?.let {
+                attemptRepository.observeDraftQuestions(policy, it).first()
+            }.orEmpty()
+            val canRestore = savedDraftId != null && savedRows.size == bankQuestions.size &&
+                savedRows.map { it.questionId } == bankQuestions.map { it.id } &&
+                savedRows.all { it.subjectId == selectedSubjectId && it.institutionId == policy.contentScope.institutionId }
+            if (canRestore) {
+                val fixedQuestions = savedRows.map { row ->
+                    QuizQuestion(
+                        id = row.questionId,
+                        institutionId = row.institutionId,
+                        subjectId = row.subjectId,
+                        prompt = row.prompt,
+                        options = listOf(row.optionA, row.optionB, row.optionC, row.optionD),
+                        correctOptionIndex = row.correctOptionIndex,
+                        explanation = row.explanation
+                    )
+                }
+                restoredQuestions = fixedQuestions
+                savedRows.forEach { row -> row.selectedOptionIndex?.let { answers[row.questionId] = it } }
+                remainingSeconds = savedRows.minOf { it.remainingSeconds }.coerceIn(0, savedRows.first().totalSeconds)
+                activeAttemptId = savedDraftId
+                draftMessage = "تم استعادة محاولتك السابقة وإجاباتك المحفوظة."
+            } else {
+                if (savedDraftId != null) attemptRepository.discardDraft(policy, savedDraftId)
+                val newAttemptId = UUID.randomUUID().toString()
+                attemptRepository.beginDraft(
+                    attemptId = newAttemptId,
+                    subjectId = selectedSubjectId,
+                    policy = policy,
+                    questions = bankQuestions,
+                    totalSeconds = 300,
+                    startedAtEpochMillis = System.currentTimeMillis()
+                )
+                activeAttemptId = newAttemptId
+                draftMessage = "بدأت محاولة جديدة، وسيتم حفظ إجاباتك تلقائياً."
+            }
+            draftReady = true
+        }.onFailure {
+            draftMessage = "تعذر تجهيز الحفظ التلقائي لهذه المحاولة. لا تبدأ الإجابة قبل عودة الاتصال بقاعدة البيانات المحلية."
+        }
+    }
+
+    suspend fun submitCurrentAttempt() {
+        val attemptId = activeAttemptId ?: return
+        if (submitted || isSubmitting || !draftReady || questions.isEmpty()) return
+        isSubmitting = true
+        try {
+            val submittedAnswers = answers.map { QuizAnswer(it.key, it.value) }
+            val result = QuizScoring.evaluate(quizInstitutionId, questions, submittedAnswers)
+            attemptRepository.save(
+                attemptId = attemptId,
+                subjectId = selectedSubjectId,
+                policy = policy,
+                result = result,
+                questions = questions,
+                answers = submittedAnswers,
+                submittedAtEpochMillis = System.currentTimeMillis()
             )
-            resultText = "انتهى الوقت. النتيجة: " + result.correctAnswers + " من " +
-                result.totalQuestions + " — " + result.percentage + "%."
+            resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
+                " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
             resultFeedback = result.feedback.map { feedback ->
                 val question = questions.first { it.id == feedback.questionId }
                 (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
@@ -817,19 +876,39 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
             }
             submitted = true
-            scope.launch {
-                attemptRepository.save(
-                    attemptId = UUID.randomUUID().toString(),
-                    subjectId = selectedSubjectId,
-                    policy = policy,
-                    result = result,
-                    questions = questions,
-                    answers = answers.map { QuizAnswer(it.key, it.value) },
-                    submittedAtEpochMillis = System.currentTimeMillis()
-                )
-            }
+            draftMessage = "تم تسليم المحاولة وحفظ نتيجتها."
+        } catch (_: Exception) {
+            draftMessage = "لم نتمكن من حفظ التسليم. بقيت المحاولة محفوظة كمسودة؛ أعد المحاولة."
+        } finally {
+            isSubmitting = false
         }
     }
+
+    LaunchedEffect(submitted, activeAttemptId, draftReady, questions.size) {
+        var checkpointTicks = 0
+        while (draftReady && activeAttemptId != null && questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
+            delay(1000)
+            remainingSeconds = (remainingSeconds - 1).coerceAtLeast(0)
+            checkpointTicks += 1
+            if (checkpointTicks % 5 == 0) {
+                runCatching {
+                    attemptRepository.saveDraftRemainingTime(
+                        policy, activeAttemptId!!, remainingSeconds, System.currentTimeMillis()
+                    )
+                }
+            }
+        }
+        if (draftReady && remainingSeconds == 0 && !submitted) submitCurrentAttempt()
+    }
+
+    val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
+    var expandedAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
+    val reviewAttemptId = expandedAttemptId
+    val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId) {
+        reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
+            ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    }.collectAsState(initial = emptyList())
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
         var subjectMenuExpanded by remember { mutableStateOf(false) }
@@ -849,6 +928,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             InfoCard("لا توجد مواد اختبار مفهرسة", "لا توجد حالياً أسئلة محفوظة ضمن بيانات مؤسستك ومستواك الدراسي. ستظهر المادة هنا بعد إضافة أسئلة مرتبطة بملفك.")
         }
         InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
+        if (draftMessage.isNotBlank()) InfoCard("حالة حفظ المحاولة", draftMessage)
         if (questions.isEmpty()) {
             InfoCard(
                 "لا توجد نماذج موثقة متاحة حالياً",
@@ -866,10 +946,19 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     Text((index + 1).toString() + ". " + question.prompt, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     question.options.forEachIndexed { optionIndex, option ->
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            RadioButton(selected = answers[question.id] == optionIndex, onClick = {
-                                if (!submitted && remainingSeconds > 0) {
+                            RadioButton(selected = answers[question.id] == optionIndex, enabled = !submitted && draftReady && !isSubmitting, onClick = {
+                                if (!submitted && draftReady && !isSubmitting && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
                                     resultText = ""
+                                    val attemptId = activeAttemptId
+                                    if (attemptId != null) scope.launch {
+                                        val saved = runCatching {
+                                            attemptRepository.saveDraftAnswer(
+                                                policy, attemptId, question.id, optionIndex, System.currentTimeMillis()
+                                            )
+                                        }.getOrDefault(false)
+                                        if (!saved) draftMessage = "تعذر تأكيد حفظ إحدى الإجابات؛ لا تغلق التطبيق قبل إعادة المحاولة."
+                                    }
                                 }
                             })
                             Text(option, color = MaterialTheme.colorScheme.onSurface)
@@ -878,33 +967,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
             }
         }
-        Button(shape = MaterialTheme.shapes.medium, enabled = questions.isNotEmpty() && !submitted, onClick = {
-            val result = QuizScoring.evaluate(
-                quizInstitutionId, questions,
-                answers.map { QuizAnswer(it.key, it.value) }
-            )
-            submitted = true
-            resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
-                " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
-            resultFeedback = result.feedback.map { feedback ->
-                val question = questions.first { it.id == feedback.questionId }
-                (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
-                    "\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
-                    (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
-            }
-            scope.launch {
-                attemptRepository.save(
-                    attemptId = UUID.randomUUID().toString(),
-                    subjectId = selectedSubjectId,
-                    policy = policy,
-                    result = result,
-                    questions = questions,
-                    answers = answers.map { QuizAnswer(it.key, it.value) },
-                    submittedAtEpochMillis = System.currentTimeMillis()
-                )
-            }
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text(if (submitted) "انتهى الاختبار" else "إنهاء الاختبار وتصحيحه")
+        Button(
+            shape = MaterialTheme.shapes.medium,
+            enabled = questions.isNotEmpty() && draftReady && !submitted && !isSubmitting,
+            onClick = { scope.launch { submitCurrentAttempt() } },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) {
+            Text(if (submitted) "انتهى الاختبار" else if (isSubmitting) "جارٍ حفظ التسليم..." else "إنهاء الاختبار وتصحيحه")
         }
         if (resultText.isNotBlank()) {
             InfoCard("نتيجة التدريب", resultText)
