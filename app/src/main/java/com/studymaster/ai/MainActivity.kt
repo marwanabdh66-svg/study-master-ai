@@ -1174,6 +1174,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     val isUniversity = track == "جامعي"
     val isInstitute = track == "معهد"
     val curriculumUriHandler = LocalUriHandler.current
+    val schoolMatches = remember(school, region) {
+        YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
+    }
+    val universityMatches = remember(institutionSearchQuery) {
+        YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.UNIVERSITY) +
+            YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.COLLEGE)
+    }
+    val instituteMatches = remember(instituteSearchQuery) {
+        YemenEducationCatalog.searchInstitutions(instituteSearchQuery, InstitutionType.INSTITUTE)
+    }
 
     fun buildCandidate(): StudentStudyProfile {
         val schoolScopeId = if (
@@ -1469,14 +1479,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "system" -> ProfileChoiceField("النظام المدرسي", system, listOf("صنعاء", "عدن")) { system = it }
                         "school" -> {
                             ProfileField("اسم المدرسة", school) { school = it }
-                            val matches = YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
+                            val matches = schoolMatches
                             if (matches.isNotEmpty()) ProfileChoiceField("مدارس مقترحة", school, matches.map { it.nameAr }) { school = it }
                         }
                         "grade" -> ProfileChoiceField("الصف الدراسي", grade, YemenEducationCatalog.schoolGrades) { grade = it }
                         "universitySearch" -> {
                             ProfileField("ابحث عن الجامعة أو الكلية", institutionSearchQuery) { institutionSearchQuery = it }
-                            val matches = YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.UNIVERSITY) +
-                                YemenEducationCatalog.searchInstitutions(institutionSearchQuery, InstitutionType.COLLEGE)
+                            val matches = universityMatches
                             if (matches.isNotEmpty()) ProfileChoiceField("نتائج الدليل", institution, matches.distinctBy { it.id }.map { it.nameAr } + "مؤسسة أخرى (إدخال يدوي)") { selected ->
                                 if (selected == "مؤسسة أخرى (إدخال يدوي)") { institution = ""; institutionId = "" }
                                 else { institution = selected; institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty() }
@@ -1490,7 +1499,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                     ?: if (isInstitute) YemenEducationCatalog.provisionalInstituteId(it) else YemenEducationCatalog.provisionalHigherEducationId(it)
                             }
                             if (isInstitute) {
-                                val matches = YemenEducationCatalog.searchInstitutions(instituteSearchQuery, InstitutionType.INSTITUTE)
+                                val matches = instituteMatches
                                 if (matches.isNotEmpty()) ProfileChoiceField("معاهد مقترحة", institution, matches.map { it.nameAr }) {
                                     institution = it; institutionId = YemenEducationCatalog.canonicalInstitutionId(it).orEmpty()
                                 }
