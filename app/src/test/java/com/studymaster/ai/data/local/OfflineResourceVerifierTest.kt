@@ -21,7 +21,10 @@ class OfflineResourceVerifierTest {
     @Test fun rejectsTamperingAndTruncatedFiles() {
         assertEquals(
             "checksum_mismatch",
-            OfflineResourceVerifier.verify(item().copy(bytes = "عبث".toByteArray()), "student-a").failureReason
+            OfflineResourceVerifier.verify(
+                item().copy(bytes = payload.copyOf().also { it[0] = (it[0].toInt() xor 1).toByte() }),
+                "student-a"
+            ).failureReason
         )
         assertEquals(
             "size_mismatch",
