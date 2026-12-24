@@ -204,6 +204,7 @@ object ResourceDownloadWork {
             .build()
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
+            .result.get()
         return key
     }
 
