@@ -453,6 +453,12 @@ class ResourceDownloadManager(context: Context) {
         return deleteOwnedDownload(downloadId)
     }
 
+    /** Stops an active HTTP call without discarding its partial file for WorkManager rescheduling. */
+    fun interruptWorkDownload(downloadId: Long, policy: StudentExperiencePolicy) {
+        if (!owns(downloadId, policy)) return
+        activeCalls[downloadId]?.cancel()
+    }
+
     private fun owns(downloadId: Long, policy: StudentExperiencePolicy): Boolean =
         downloadId > 0 && policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId) &&
             ownership.getString(downloadId.toString(), null) == policy.studentScopeId
