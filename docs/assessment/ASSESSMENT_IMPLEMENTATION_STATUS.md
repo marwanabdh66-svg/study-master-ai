@@ -20,7 +20,8 @@ This document separates source changes already present from assessment requireme
 ## Current limitations — not implemented
 
 - The assessment screen now discovers subject identifiers from the student's existing question rows, scoped to the exact student, institution, grade/level, semester, academic year, school system, college, department, and program. The student can select among those discovered identifiers, and attempts are saved/read under the selected identifier. This is a selector over existing student-authored question-bank rows, not yet a verified curriculum catalog or centrally curated subject-name directory.
-- The existing attempt record stores aggregate scoring fields, not the full question/answer review payload needed for durable detailed review across sessions.
+- Submitted attempts now persist a per-question snapshot containing the prompt, four options, selected option (or unanswered state), correct option, correctness, and explanation. The saved-attempt screen can reopen these snapshots for review after navigation or app restart. This is local persistence only; it is not yet a server-authoritative or synchronized assessment history.
+- In-progress attempts are still not persisted incrementally, so closing the app before submission can still lose the current attempt and its selected answers.
 - There is no reliable weekly study-activity ledger or due-date scheduler yet.
 - There is no mandatory weekly assessment lock across all application destinations yet.
 - There is no durable in-progress weekly attempt/resume flow yet.
@@ -40,6 +41,15 @@ This document separates source changes already present from assessment requireme
 8. Apply subscription restrictions only after the mandatory assessment can be completed, so an expired subscription cannot trap the student behind an inaccessible exam.
 9. Add an auditable administrator exception path for technical failures and exceptional circumstances.
 10. Verify student isolation, offline recovery, clock manipulation handling, duplicate submissions, and lock/unlock transitions when testing/building is explicitly permitted.
+
+## Additional source change: saved question-level review
+
+- Added `QuizAttemptQuestionEntity`, keyed by attempt, student scope, and question ID, with a composite student-scoped key.
+- Added Room migration 13→14 to create the question-snapshot table and its student-scope indexes.
+- Updated `QuizAttemptRepository.save` to validate the supplied questions, answers, and scoring feedback against each other before writing the summary and snapshots in one Room transaction.
+- Added scoped DAO/repository observation for saved question details.
+- Updated the quiz screen to pass question/answer data on both manual and timer-based submission and to reopen a saved attempt's questions, selected answers, correct answers, and explanations.
+- Reset answer state and the timer when the student changes the selected subject.
 
 ## Verification boundary
 
