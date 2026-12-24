@@ -132,8 +132,10 @@ class MainActivity : ComponentActivity() {
             withContext(Dispatchers.IO) {
                 resourceDownloadManager.recoverInterruptedDownloads()
                 if (policy.isConfigured) {
+                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
                 } else {
+                    ResourceDownloadWork.cancelAll(applicationContext)
                     resourceDownloadManager.cancelAllOwnedDownloads()
                 }
             }
@@ -159,8 +161,10 @@ class MainActivity : ComponentActivity() {
                             val policy = StudentExperiencePolicy.resolve(profile)
                             withContext(Dispatchers.IO) {
                                 if (policy.isConfigured) {
+                                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
                                 } else {
+                                    ResourceDownloadWork.cancelAll(applicationContext)
                                     resourceDownloadManager.cancelAllOwnedDownloads()
                                 }
                             }
@@ -204,8 +208,10 @@ private fun StudyMasterApp(
                 val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
                 withContext(Dispatchers.IO) {
                     if (activePolicy.isConfigured) {
+                        ResourceDownloadWork.cancelOutsideScope(contextForReview, activePolicy.studentScopeId)
                         resourceDownloadManager.cancelDownloadsOutsideScope(activePolicy)
                     } else {
+                        ResourceDownloadWork.cancelAll(contextForReview)
                         resourceDownloadManager.cancelAllOwnedDownloads()
                     }
                 }
