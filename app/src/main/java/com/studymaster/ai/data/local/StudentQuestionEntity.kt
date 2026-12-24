@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "student_question_bank",
+    primaryKeys = ["questionId", "studentScopeId"],
     indices = [
         Index(value = ["studentScopeId", "institutionId", "subjectId", "gradeOrLevel", "semester", "academicYear"]),
         Index(value = ["studentScopeId", "institutionId", "subjectId", "questionId"], unique = true)
