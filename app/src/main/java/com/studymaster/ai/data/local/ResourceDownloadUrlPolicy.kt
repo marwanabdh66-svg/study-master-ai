@@ -58,7 +58,7 @@ object ResourceDownloadUrlPolicy {
         val third = bytes[2].toInt() and 0xff
         val fourth = bytes[3].toInt() and 0xff
         if (second == 0x01 && ((third == 0x0d && fourth == 0xb8) || third == 0x00 || third == 0x10)) return false
-        if (second == 0x02 || (bytes[0].toInt() and 0xff == 0x3f && second == 0xff)) return false
+        if (second == 0x02 || ((bytes[0].toInt() and 0xff) == 0x3f && second == 0xff)) return false
         return true
     }
 
