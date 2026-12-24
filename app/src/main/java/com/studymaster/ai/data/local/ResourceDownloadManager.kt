@@ -25,7 +25,8 @@ data class DownloadSnapshot(
 /** App-owned downloads are tagged with the exact academic student scope. */
 class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
-    private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager\n    private val ownership = appContext.getSharedPreferences("resource_download_ownership", Context.MODE_PRIVATE)
+    private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    private val ownership = appContext.getSharedPreferences("resource_download_ownership", Context.MODE_PRIVATE)
 
     fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
         require(policy.isConfigured && policy.allows(record)) {
@@ -53,7 +54,9 @@ class ResourceDownloadManager(context: Context) {
                 Environment.DIRECTORY_DOWNLOADS,
                 "${safeInstitution}_${safeCode}.${extension}"
             )
-        val downloadId = manager.enqueue(request)\n        ownership.edit().putString(downloadId.toString(), policy.studentScopeId).apply()\n        return downloadId
+        val downloadId = manager.enqueue(request)
+        ownership.edit().putString(downloadId.toString(), policy.studentScopeId).apply()
+        return downloadId
     }
 
     /**
@@ -81,17 +84,12 @@ class ResourceDownloadManager(context: Context) {
     /** A download is visible only to the student scope that created it. */
     fun query(downloadId: Long, policy: StudentExperiencePolicy): DownloadSnapshot? {
         if (downloadId <= 0 || !policy.isConfigured ||
-            !policy.ownsStudentScope(policy.studentScopeId)
+            !policy.ownsStudentScope(policy.studentScopeId) ||
+            ownership.getString(downloadId.toString(), null) != policy.studentScopeId
         ) return null
         val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return null
         return cursor.use { c ->
-            if (!c.moveToFirst()) null
-            else if (c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION))
-                    .orEmpty().let { description ->
-                        description.startsWith(scopeTag(policy.studentScopeId)) ||
-                            description.startsWith(legacyScopeTag(policy.studentScopeId))
-                    }
-            ) c.toSnapshot(downloadId) else null
+            if (!c.moveToFirst()) null else c.toSnapshot(downloadId)
         }
     }
 
@@ -105,15 +103,9 @@ class ResourceDownloadManager(context: Context) {
     /** Prevents one student from cancelling another student's download. */
     fun cancel(downloadId: Long, policy: StudentExperiencePolicy): Boolean {
         if (query(downloadId, policy) == null) return false
-        return manager.remove(downloadId) > 0
-    }
-
-    private fun scopeTag(studentScopeId: String) = "$APP_DOWNLOAD_PREFIX$studentScopeId::"
-
-    private fun legacyScopeTag(studentScopeId: String) = "student-scope:$studentScopeId::"
-
-    private companion object {
-        const val APP_DOWNLOAD_PREFIX = "study-master-ai:download:"
+        val removed = manager.remove(downloadId) > 0
+        if (removed) ownership.edit().remove(downloadId.toString()).apply()
+        return removed
     }
 
     private fun Cursor.toSnapshot(downloadId: Long): DownloadSnapshot =
