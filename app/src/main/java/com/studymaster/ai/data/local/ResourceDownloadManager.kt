@@ -14,6 +14,7 @@ import java.io.FileOutputStream
 import java.net.InetAddress
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 
 data class DownloadSnapshot(
     val downloadId: Long,
@@ -42,6 +43,8 @@ class ResourceDownloadManager(context: Context) {
     private val legacyDownloadManager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     private val downloadDirectory: File
         get() = File(appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir, "study_resources")
+
+    init { recoverInterruptedDownloads() }
 
     private val client = OkHttpClient.Builder()
         .proxy(Proxy.NO_PROXY)
@@ -82,6 +85,7 @@ class ResourceDownloadManager(context: Context) {
         val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
         val temporary = File(downloadDirectory, id.toString() + ".part")
 
+        inFlightDownloadIds.add(id)
         try {
             check(records.edit()
                 .putInt(id.toString() + ".status", DownloadManager.STATUS_RUNNING)
@@ -110,6 +114,8 @@ class ResourceDownloadManager(context: Context) {
                 .commit()
             ownership.edit().remove(id.toString()).commit()
             throw error
+        } finally {
+            inFlightDownloadIds.remove(id)
         }
     }
 
@@ -154,6 +160,26 @@ class ResourceDownloadManager(context: Context) {
             }
         }
         throw IllegalStateException("تعذر إكمال التنزيل.")
+    }
+
+    /**
+     * A process restart cannot resume a synchronous HTTP call. Mark orphaned
+     * RUNNING records as failed and remove their partial files instead of
+     * presenting a download that can never finish.
+     */
+    private fun recoverInterruptedDownloads() {
+        records.all.forEach { (key, value) ->
+            if (key.endsWith(".status") && value == DownloadManager.STATUS_RUNNING) {
+                val id = key.removeSuffix(".status").toLongOrNull() ?: return@forEach
+                if (id !in inFlightDownloadIds) {
+                    File(downloadDirectory, id.toString() + ".part").delete()
+                    records.edit()
+                        .putInt(key, DownloadManager.STATUS_FAILED)
+                        .putInt(id.toString() + ".reason", DownloadManager.ERROR_FILE_ERROR)
+                        .commit()
+                }
+            }
+        }
     }
 
     fun cancelDownloadsOutsideScope(policy: StudentExperiencePolicy): Int {
@@ -240,6 +266,7 @@ class ResourceDownloadManager(context: Context) {
     private fun isLegacyDownloadId(id: Long): Boolean = id in 1 until FIRST_HTTP_DOWNLOAD_ID
 
     private companion object {
+        val inFlightDownloadIds = ConcurrentHashMap.newKeySet<Long>()
         const val FIRST_HTTP_DOWNLOAD_ID = 0x534D000000000001L
         const val MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L
         const val PROGRESS_WRITE_INTERVAL_BYTES = 256L * 1024L
