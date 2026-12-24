@@ -76,6 +76,9 @@ interface StudyRecordDao {
         studentScopeId: String
     ): Flow<List<StudyRecord>>
 
+    @Query("SELECT * FROM study_records WHERE id = :recordId LIMIT 1")
+    suspend fun findById(recordId: Long): StudyRecord?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(records: List<StudyRecord>)
 
@@ -84,6 +87,9 @@ interface StudyRecordDao {
 
     @Query("UPDATE study_records SET isDownloaded = :downloaded WHERE id = :recordId AND institutionId = :institutionId AND downloadStudentScopeId = :studentScopeId AND verificationStatus != 'REJECTED' AND (:downloaded = 0 OR (usageRights IN ('PUBLIC_DOMAIN', 'OPEN_LICENSE', 'PERMISSION_GRANTED') AND verificationStatus IN ('SOURCE_CHECKED', 'OFFICIALLY_VERIFIED')))")
     suspend fun setDownloaded(recordId: Long, institutionId: String, studentScopeId: String, downloaded: Boolean): Int
+
+    @Query("UPDATE study_records SET downloadId = NULL, downloadStudentScopeId = NULL, isDownloaded = 0 WHERE id = :recordId AND downloadStudentScopeId = :studentScopeId")
+    suspend fun clearDownload(recordId: Long, studentScopeId: String): Int
 
     @Query("DELETE FROM study_records WHERE institutionId = :institutionId")
     suspend fun deleteInstitutionRecords(institutionId: String)
