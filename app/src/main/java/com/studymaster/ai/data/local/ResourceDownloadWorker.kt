@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -101,7 +102,9 @@ class ResourceDownloadWorker(
                 )
             }
             if (isStopped) {
-                cleanup(recordId, scopeId, workKey, id, policy, downloader, dao)
+                withContext(NonCancellable) {
+                    cleanup(recordId, scopeId, workKey, id, policy, downloader, dao)
+                }
                 return Result.failure()
             }
             repository.markDownloaded(record, policy, true)
@@ -121,7 +124,9 @@ class ResourceDownloadWorker(
                 !DownloadCancellationRegistry.isCancelled(stoppedId)
             if (resumable) Result.retry()
             else {
-                cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                withContext(NonCancellable) {
+                    cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                }
                 Result.failure()
             }
         } catch (error: IOException) {
@@ -133,7 +138,9 @@ class ResourceDownloadWorker(
                 if (resumable) {
                     Result.retry()
                 } else {
-                    cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                    withContext(NonCancellable) {
+                        cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                    }
                     Result.failure()
                 }
             } else if (runAttemptCount < MAX_WORK_RETRIES) {
