@@ -49,6 +49,7 @@ object GlbMeshImporter {
         }
         require(input.remaining() == 0)
         val root = requireNotNull(json)
+        require(root.getJSONObject("asset").getString("version") == "2.0")
         val bin = requireNotNull(binary)
         val buffers = root.getJSONArray("buffers")
         require(buffers.length() == 1)
@@ -91,8 +92,10 @@ object GlbMeshImporter {
                 require(vertexCount in 3..MAX_VERTICES && vertices.size + vertexCount <= MAX_VERTICES)
                 val positionViewIndex = positionAccessor.getInt("bufferView")
                 val (positionStart, positionEnd) = viewRange(positionViewIndex, positionAccessorIndex)
-                val stride = views.getJSONObject(positionViewIndex).optInt("byteStride", 12)
-                require(stride >= 12 && stride <= 252 && positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd.toLong())
+                val positionView = views.getJSONObject(positionViewIndex)
+                val stride = positionView.optInt("byteStride", 12)
+                require(positionStart % 4 == 0 && stride in 12..252 && stride % 4 == 0 &&
+                    positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd.toLong())
                 val baseVertex = vertices.size
                 repeat(vertexCount) { index ->
                     val offset = positionStart + index * stride
@@ -116,7 +119,9 @@ object GlbMeshImporter {
                     val (start, end) = viewRange(viewIndex, accessorIndex)
                     val view = views.getJSONObject(viewIndex)
                     val strideBytes = view.optInt("byteStride", bytesPerIndex)
-                    require(strideBytes >= bytesPerIndex && start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
+                    require(start % bytesPerIndex == 0 && strideBytes >= bytesPerIndex &&
+                        strideBytes % bytesPerIndex == 0 &&
+                        start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
                     repeat(count) { i ->
                         val offset = start + i * strideBytes
                         val value = when (componentType) {
