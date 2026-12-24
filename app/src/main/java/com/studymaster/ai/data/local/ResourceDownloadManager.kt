@@ -126,6 +126,7 @@ class ResourceDownloadManager(context: Context) {
                 .putLong(id.toString() + ".bytes", target.length())
                 .putLong(id.toString() + ".total", target.length())
                 .commit()) { "تعذر حفظ حالة التنزيل." }
+            check(DownloadCancellationRegistry.complete(id)) { "تم إلغاء التنزيل قبل اعتماده النهائي." }
             return id
         } catch (error: Exception) {
             temporary.delete()
@@ -278,9 +279,12 @@ class ResourceDownloadManager(context: Context) {
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
         if (inFlightDownloadIds.contains(id) || DownloadCancellationRegistry.isActive(id)) {
-            DownloadCancellationRegistry.cancel(id)
-            activeCalls[id]?.cancel()
-            return true
+            if (DownloadCancellationRegistry.cancel(id)) {
+                activeCalls[id]?.cancel()
+                return true
+            }
+            // Completion already won the atomic terminal-state race. Continue
+            // through the normal owned-file deletion path below.
         }
         if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
