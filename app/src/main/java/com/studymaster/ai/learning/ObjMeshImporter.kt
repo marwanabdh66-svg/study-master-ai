@@ -74,7 +74,7 @@ object ObjMeshImporter {
             normalZ += (current.x - next.x) * (current.y + next.y)
         }
         val dominantAxis = when {
-            maxOf(kotlin.math.abs(normalX), kotlin.math.abs(normalY), kotlin.math.abs(normalZ)) <= 1e-12 -> return null
+            maxOf(kotlin.math.abs(normalX), kotlin.math.abs(normalY), kotlin.math.abs(normalZ)) <= 1e-24 -> return null
             kotlin.math.abs(normalX) >= kotlin.math.abs(normalY) &&
                 kotlin.math.abs(normalX) >= kotlin.math.abs(normalZ) -> 0
             kotlin.math.abs(normalY) >= kotlin.math.abs(normalZ) -> 1
@@ -89,7 +89,7 @@ object ObjMeshImporter {
             }
         }
         val points = indices.map(::project)
-        val scale = points.maxOf { maxOf(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) }.coerceAtLeast(1.0)
+        val scale = points.maxOf { maxOf(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) }.coerceAtLeast(1e-12)
         val epsilon = scale * scale * 1e-10
         var twiceArea = 0.0
         points.indices.forEach { index ->
