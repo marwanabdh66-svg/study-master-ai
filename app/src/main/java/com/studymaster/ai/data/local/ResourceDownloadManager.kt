@@ -25,7 +25,7 @@ data class DownloadSnapshot(
 /** App-owned downloads are tagged with the exact academic student scope. */
 class ResourceDownloadManager(context: Context) {
     private val appContext = context.applicationContext
-    private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager\n    private val ownership = appContext.getSharedPreferences("resource_download_ownership", Context.MODE_PRIVATE)
 
     fun enqueue(record: StudyRecord, policy: StudentExperiencePolicy): Long {
         require(policy.isConfigured && policy.allows(record)) {
@@ -53,28 +53,28 @@ class ResourceDownloadManager(context: Context) {
                 Environment.DIRECTORY_DOWNLOADS,
                 "${safeInstitution}_${safeCode}.${extension}"
             )
-        return manager.enqueue(request)
+        val downloadId = manager.enqueue(request)\n        ownership.edit().putString(downloadId.toString(), policy.studentScopeId).apply()\n        return downloadId
     }
 
-    /** Removes only app-owned downloads outside the configured active scope. */
+    /**
+     * Removes only downloads whose IDs this app recorded in its private ownership store.
+     * DownloadManager is shared by the device; descriptions are user-controlled metadata
+     * and are not sufficient proof that a row belongs to this application.
+     */
     fun cancelDownloadsOutsideScope(policy: StudentExperiencePolicy): Int {
         require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId)) {
             "a configured student policy is required"
         }
-        val cursor = manager.query(DownloadManager.Query()) ?: return 0
+        val editor = ownership.edit()
         var cancelled = 0
-        cursor.use { c ->
-            val idColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
-            val descriptionColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION)
-            while (c.moveToNext()) {
-                val description = c.getString(descriptionColumn).orEmpty()
-                if (description.startsWith(APP_DOWNLOAD_PREFIX) &&
-                    !description.startsWith(scopeTag(policy.studentScopeId))
-                ) {
-                    cancelled += manager.remove(c.getLong(idColumn))
-                }
+        ownership.all.forEach { (rawId, rawScope) ->
+            val downloadId = rawId.toLongOrNull()
+            if (downloadId != null && rawScope is String && rawScope != policy.studentScopeId) {
+                cancelled += manager.remove(downloadId)
+                editor.remove(rawId)
             }
         }
+        editor.apply()
         return cancelled
     }
 
