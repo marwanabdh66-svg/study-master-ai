@@ -169,6 +169,22 @@ class ResourceDownloadManager(context: Context) {
             target.delete()
         }
 
+        val expectedPartialLength = records.getLong(id.toString() + ".total", -1L)
+        if (temporary.isFile && expectedPartialLength > 0L &&
+            temporary.length() == expectedPartialLength &&
+            runCatching { DownloadedResourceValidation.requireValid(temporary, extension) }.isSuccess
+        ) {
+            check(temporary.renameTo(target)) { "تعذر اعتماد الملف الجزئي المكتمل." }
+            check(records.edit()
+                .putString(id.toString() + ".path", target.absolutePath)
+                .putInt(id.toString() + ".status", DownloadManager.STATUS_SUCCESSFUL)
+                .putLong(id.toString() + ".bytes", target.length())
+                .putLong(id.toString() + ".total", target.length())
+                .commit()) { "تعذر استعادة حالة الملف المكتمل." }
+            onStarted?.invoke(id)
+            return id
+        }
+
         DownloadCancellationRegistry.begin(id)
         inFlightDownloadIds.add(id)
         try {
