@@ -41,15 +41,24 @@ class ResourceDownloadWorker(
 
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val dao = database.studyRecordDao()
-        val record = dao.findById(recordId) ?: return Result.failure()
-        val profile = StudentPreferences(applicationContext).profileForScope(scopeId) ?: return Result.failure()
+        val downloader = ResourceDownloadManager(applicationContext)
+        val record = dao.findById(recordId) ?: run {
+            withContext(Dispatchers.IO) { downloader.discardWorkDownload(workKey) }
+            return Result.failure()
+        }
+        val profile = StudentPreferences(applicationContext).profileForScope(scopeId) ?: run {
+            withContext(Dispatchers.IO) { downloader.discardWorkDownload(workKey) }
+            return Result.failure()
+        }
         val policy = StudentExperiencePolicy.resolve(profile)
         if (!policy.isConfigured || policy.studentScopeId != scopeId || !policy.allows(record) ||
             !ResourceDownloadUrlPolicy.canDownload(record)
-        ) return Result.failure()
+        ) {
+            withContext(Dispatchers.IO) { downloader.discardWorkDownload(workKey) }
+            return Result.failure()
+        }
 
         val repository = StudyLibraryRepository(dao)
-        val downloader = ResourceDownloadManager(applicationContext)
         val existingId = downloader.downloadIdForWorkKey(workKey)
         activePolicy = policy
 
