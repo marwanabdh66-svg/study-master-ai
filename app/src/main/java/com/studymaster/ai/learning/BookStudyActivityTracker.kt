@@ -44,7 +44,7 @@ fun rememberBookStudyInteraction(
         (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
     ) }
     var sessionId by remember(policy?.studentScopeId, bookId) { mutableStateOf<String?>(null) }
-    var sessionPaused by remember(policy.studentScopeId, bookId) { mutableStateOf(false) }
+    var sessionPaused by remember(policy?.studentScopeId, bookId) { mutableStateOf(false) }
 
     DisposableEffect(application, activity) {
         if (application == null || activity == null) {
@@ -145,7 +145,7 @@ fun rememberBookStudyInteraction(
         }
     }
 
-    return remember(policy.studentScopeId, bookId) {
+    return remember(policy?.studentScopeId, bookId) {
         {
             lastInteraction.longValue = SystemClock.elapsedRealtime().coerceAtLeast(1L)
         }
