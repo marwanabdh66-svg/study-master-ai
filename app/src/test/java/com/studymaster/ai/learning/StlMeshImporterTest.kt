@@ -76,6 +76,21 @@ class StlMeshImporterTest {
     }
 
     @Test
+    fun educationalCubeContainsClosedTriangleSurface() {
+        val mesh = educationalCubeMesh()
+        assertTrue(mesh.isValid())
+        assertEquals(12, mesh.triangles.size)
+    }
+
+    @Test
+    fun rejectsTriangleIndicesOutsideVertexBuffer() {
+        val mesh = educationalCubeMesh().copy(
+            triangles = listOf(MeshTriangle(0, 1, 99))
+        )
+        assertTrue(!mesh.isValid())
+    }
+
+    @Test
     fun rejectsMalformedAndOversizedAsciiFiles() {
         assertNull(StlMeshImporter.parse("solid bad\nvertex NaN 0 0".toByteArray()))
         assertNull(StlMeshImporter.parse("solid bad\nvertex 0 0 0".toByteArray()))
