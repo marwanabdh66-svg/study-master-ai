@@ -21,10 +21,10 @@ This document separates source changes already present from assessment requireme
 
 - The assessment screen now discovers subject identifiers from the student's existing question rows, scoped to the exact student, institution, grade/level, semester, academic year, school system, college, department, and program. The student can select among those discovered identifiers, and attempts are saved/read under the selected identifier. This is a selector over existing student-authored question-bank rows, not yet a verified curriculum catalog or centrally curated subject-name directory.
 - Submitted attempts now persist a per-question snapshot containing the prompt, four options, selected option (or unanswered state), correct option, correctness, and explanation. The saved-attempt screen can reopen these snapshots for review after navigation or app restart. This is local persistence only; it is not yet a server-authoritative or synchronized assessment history.
-- In-progress attempts are still not persisted incrementally, so closing the app before submission can still lose the current attempt and its selected answers.
+- A local draft-question schema and repository/DAO operations now exist to snapshot a fixed question set, store selected answers, update remaining time, retrieve a student's latest draft, and discard a draft. The quiz UI does not yet call these operations or restore a draft, so closing the app during the current UI flow can still lose the attempt and answers.
 - There is no reliable weekly study-activity ledger or due-date scheduler yet.
 - There is no mandatory weekly assessment lock across all application destinations yet.
-- There is no durable in-progress weekly attempt/resume flow yet.
+- The durable in-progress attempt/resume flow is not complete: the persistence primitives are present, but UI lifecycle wiring, restoration, duplicate-submit coordination, and end-to-end recovery remain pending.
 - There is no administrative exception workflow for outages or emergencies yet.
 - The local attempt store is not a central authoritative service and cannot by itself prevent tampering with device time or data.
 - Subscription entitlements, wallet payment verification, and activation-code validation are not yet integrated with assessment access.
@@ -51,6 +51,6 @@ This document separates source changes already present from assessment requireme
 - Updated the quiz screen to pass question/answer data on both manual and timer-based submission and to reopen a saved attempt's questions, selected answers, correct answers, and explanations.
 - Reset answer state and the timer when the student changes the selected subject.
 
-## Verification boundary
+## Additional source change: draft persistence foundation\n\n- Added `QuizDraftQuestionEntity` to store an immutable ordered question snapshot per attempt and student scope, including options, correct key, explanation, selected option, total/remaining seconds, and timestamps.\n- Added Room migration 14→15 and student-scope indexes for draft retrieval.\n- Added DAO/repository operations to create a draft snapshot, save an answer, save remaining time, find the latest draft for a subject, observe draft questions, and discard a draft.\n- Successful submission now removes the matching draft inside the same repository transaction as the submitted summary and question snapshots when a Room database is supplied.\n- These are persistence primitives only. The current `QuizScreen` has not yet been connected to them; no automatic draft creation, per-answer saving, timer checkpointing, or restoration is claimed.\n\n## Verification boundary
 
-The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The source review is not runtime verification.
+The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior and Room migration execution remain unverified. The source review is not runtime verification.
