@@ -97,9 +97,13 @@ object StudyReminderScheduler {
 class StudyReminderWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
     override fun doWork(): Result {
         if (!StudyReminderScheduler.isEnabled(applicationContext)) return Result.success()
-        StudyReminderScheduler.showReminder(applicationContext)
-        StudyReminderScheduler.scheduleNext(applicationContext, appendAfterCurrent = true)
-        return Result.success()
+        return try {
+            StudyReminderScheduler.showReminder(applicationContext)
+            StudyReminderScheduler.scheduleNext(applicationContext, appendAfterCurrent = true)
+            Result.success()
+        } catch (_: Exception) {
+            Result.retry()
+        }
     }
 }
 
@@ -143,7 +147,7 @@ fun StudyReminderCard() {
                 androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
                     androidx.compose.material3.Text("رفيقك يذكّرك بالمذاكرة", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     androidx.compose.material3.Text(
-                        "رسالة تشجيعية يومية في الوقت الذي تختاره.",
+                        "رسالة تشجيعية يومية في الوقت الذي تختاره. قد يتغير وقت الوصول قليلاً حسب توفير طاقة الهاتف.",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )
