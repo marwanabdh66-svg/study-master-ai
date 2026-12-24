@@ -1857,11 +1857,11 @@ private fun CompanionIntroductionDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.AutoAwesome,
-                    contentDescription = "الرفيق التعليمي",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(58.dp)
+                CompanionAvatar(
+                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                    gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                    size = 112.dp,
+                    motionEnabled = true
                 )
                 Text(
                     "مرحباً " + profile.studentName.ifBlank { "يا صديقي" } + "!",
