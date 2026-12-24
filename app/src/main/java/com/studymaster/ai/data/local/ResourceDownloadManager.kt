@@ -165,7 +165,9 @@ class ResourceDownloadManager(context: Context) {
                 } else {
                     if (!response.isSuccessful) throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
                     val body = response.body ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
-                    require(body.contentLength() <= MAX_DOWNLOAD_BYTES) { "حجم الملف يتجاوز الحد المسموح للتنزيل." }
+                    val declaredLength = body.contentLength()
+                    require(declaredLength <= MAX_DOWNLOAD_BYTES) { "حجم الملف يتجاوز الحد المسموح للتنزيل." }
+                    records.edit().putLong(id.toString() + ".total", declaredLength).apply()
                     downloadDirectory.mkdirs()
                     body.byteStream().use { input ->
                         FileOutputStream(destination).use { output ->
