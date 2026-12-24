@@ -80,3 +80,8 @@ The current change was reviewed by fetching the committed source and checking th
 - The local session DAO/repository now expose pauseInterruptedForSource, scoped by exact student scope, institution, source type, and source ID. It changes matching ACTIVE rows to PAUSED and does not add elapsed time; accumulated duration remains the last committed checkpoint.
 - Recovery is an explicit cold-start API only. It is not called automatically by the PDF composable: callers must invoke it once during process initialization, before opening that exact source and before any live tracker starts. Calling it from a screen effect or during concurrent use could pause a valid session, so no automatic invocation was added.
 - This does not recover the uncheckpointed tail after process death, prove attention, establish a trusted weekly interval, or enable the mandatory assessment gate. Recovery ordering and concurrent-process behavior remain unverified.
+
+## Foreground transition safeguard
+
+- The PDF study tracker now clears its last-interaction monotonic marker when the hosting Activity pauses and when the lifecycle callback observer is disposed. A touch recorded before the app entered the background therefore cannot, by itself, restart a study session on foreground return; a new pointer interaction is required.
+- This is a source-level lifecycle safeguard only. It has not been exercised on Android runtime, process recreation, multi-window, or device-specific lifecycle behavior. The tracker still uses a local heuristic and is not an authoritative attendance or weekly-study ledger.
