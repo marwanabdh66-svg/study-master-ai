@@ -60,6 +60,23 @@ object DownloadedResourceValidation {
     }
 }
 
+/** Strict parser for byte-range responses; never append a server-chosen offset. */
+internal object DownloadRangeResponse {
+    fun totalLength(contentRange: String?, expectedStart: Long): Long {
+        require(expectedStart > 0L) { "A range response requires a non-zero local offset." }
+        val match = contentRange?.let {
+            Regex("^bytes (\\\\d+)-(\\\\d+)/(\\\\d+)$").matchEntire(it)
+        } ?: throw IllegalArgumentException("Missing or invalid Content-Range.")
+        val start = match.groupValues[1].toLong()
+        val end = match.groupValues[2].toLong()
+        val total = match.groupValues[3].toLong()
+        require(start == expectedStart && end >= start && total > end) {
+            "Content-Range does not continue the existing partial file."
+        }
+        return total
+    }
+}
+
 /**
  * Controlled downloader: redirects are validated hop-by-hop and DNS results
  * are checked by the resolver used by the actual HTTP connection.
@@ -184,22 +201,13 @@ class ResourceDownloadManager(context: Context) {
                             }
                             val resumed = response.code == 206
                             val contentRange = response.header("Content-Range")
-                            val rangeStart = contentRange?.let {
-                                Regex("^bytes (\\d+)-(\\d+)/(\\d+|\\*)$").matchEntire(it)
-                                    ?.groupValues?.get(1)?.toLongOrNull()
-                            }
-                            if (resumed) {
-                                require(offset > 0L && rangeStart == offset) {
-                                    "رفض التطبيق استجابة الاستئناف لأن موضع الملف الجزئي لا يطابق Content-Range."
-                                }
-                            }
+                            val totalFromRange = if (resumed) {
+                                DownloadRangeResponse.totalLength(contentRange, offset)
+                            } else null
                             val body = response.body
                                 ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
                             val declaredLength = body.contentLength()
-                            val totalLength = if (resumed) {
-                                contentRange?.substringAfterLast('/')?.toLongOrNull()
-                                    ?: throw IllegalStateException("استجابة الاستئناف لا تعلن الحجم الكلي.")
-                            } else declaredLength
+                            val totalLength = totalFromRange ?: declaredLength
                             require(totalLength <= MAX_DOWNLOAD_BYTES) {
                                 "حجم الملف يتجاوز الحد المسموح للتنزيل."
                             }
