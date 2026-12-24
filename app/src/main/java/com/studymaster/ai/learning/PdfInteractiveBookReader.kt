@@ -7,6 +7,13 @@ import android.os.ParcelFileDescriptor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,16 +35,33 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
+
+data class PdfPageTextTranslation(
+    val sourceText: String,
+    val translatedText: String,
+    val left: Float,
+    val top: Float,
+    val width: Float,
+    val height: Float
+) {
+    fun isValid(): Boolean = sourceText.isNotBlank() && translatedText.isNotBlank() &&
+        sourceText.length <= 2_000 && translatedText.length <= 4_000 &&
+        listOf(left, top, width, height).all(Float::isFinite) &&
+        left >= 0f && top >= 0f && width > 0f && height > 0f &&
+        left + width <= 1f && top + height <= 1f
+}
 
 /**
  * Offline PDF page reader for a permitted local book file. Page-specific learning
@@ -52,9 +76,14 @@ fun PdfInteractiveBookReader(
     pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
+    pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    if (pageTranslations.any { (index, regions) -> index < 0 || regions.any { !it.isValid() } }) {
+        Text("تعذر عرض الترجمة: بيانات مواضع النص غير صالحة.", modifier = modifier)
+        return
+    }
     if (pageModels.values.any { models -> models.keys.any(String::isBlank) || models.values.any { !it.isValid() } }) {
         Text("تعذر فتح المجسم: بيانات النموذج غير صالحة.", modifier = modifier)
         return
@@ -84,6 +113,7 @@ fun PdfInteractiveBookReader(
     val pageCount = renderer?.pageCount ?: 0
     var pageIndex by remember(bookId, documentUri) { mutableIntStateOf(0) }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
+    var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
@@ -161,23 +191,56 @@ fun PdfInteractiveBookReader(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (bitmap != null) {
-                    Image(
-                        bitmap = bitmap!!.asImageBitmap(),
-                        contentDescription = "صفحة من الكتاب",
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxWidth()
+                            .aspectRatio(bitmap!!.width.toFloat() / bitmap!!.height.toFloat())
+                            .heightIn(max = 620.dp)
                             .graphicsLayer {
                                 rotationY = flipAngle.value
                                 cameraDistance = 24f * density
                                 scaleX = zoom
                                 scaleY = zoom
-                            },
-                        contentScale = ContentScale.Fit
-                    )
+                            }
+                    ) {
+                        Image(
+                            bitmap = bitmap!!.asImageBitmap(),
+                            contentDescription = "صفحة من الكتاب",
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp),
+                            contentScale = ContentScale.FillBounds
+                        )
+                        if (showArabic) {
+                            pageTranslations[pageIndex].orEmpty().forEach { region ->
+                                Text(
+                                    text = region.translatedText,
+                                    modifier = Modifier
+                                        .offset(x = maxWidth * region.left, y = maxHeight * region.top)
+                                        .width(maxWidth * region.width)
+                                        .heightIn(min = 12.dp)
+                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
+                                        .padding(horizontal = 2.dp, vertical = 1.dp),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 10.sp,
+                                    lineHeight = 12.sp
+                                )
+                            }
+                        }
+                    }
                 } else {
                     Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
                 }
                 Text("صفحة ${pageIndex + 1} من $pageCount")
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(
+                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                onClick = { showArabic = !showArabic }
+            ) {
+                Text(if (showArabic) "إظهار النص الأصلي" else "ترجمة الصفحة في مواضعها")
+            }
+        }
+        if (pageTranslations[pageIndex].isNullOrEmpty()) {
+            Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
         }
         if (pageObjects[pageIndex].isNullOrEmpty()) {
             Text(
