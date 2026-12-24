@@ -18,7 +18,11 @@ object ResourceDownloadUrlPolicy {
             record.verificationStatus in setOf("SOURCE_CHECKED", "OFFICIALLY_VERIFIED") &&
             isAllowed(record.sourceUrl)
 
-    fun safeFileToken(value: String, fallback: String): String =
-        value.trim().replace(Regex("[^A-Za-z0-9._-]"), "_")
-            .take(80).ifBlank { fallback }
+    fun safeFileToken(value: String, fallback: String): String {
+        fun normalize(candidate: String): String = candidate.trim()
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .trim('.', '_', '-')
+            .take(80)
+        return normalize(value).ifBlank { normalize(fallback).ifBlank { "download" } }
+    }
 }
