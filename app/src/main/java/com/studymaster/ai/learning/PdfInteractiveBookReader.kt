@@ -150,6 +150,17 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    if (pageCount > 0 && !BookPageManifestPolicy.isValid(
+            bookId = bookId,
+            pageCount = pageCount,
+            pageObjects = pageObjects,
+            pageModels = pageModels,
+            pageAssets = pageAssets
+        )
+    ) {
+        Text("تعذر فتح محتوى الكتاب التفاعلي: بيان الصفحات أو المجسمات غير صالح.", modifier = modifier)
+        return
+    }
     if (pageCount > 0 && pageTranslations.keys.any { it !in 0 until pageCount }) {
         Text("تعذر فتح الترجمة: توجد صفحة خارج نطاق ملف PDF.", modifier = modifier)
         return
