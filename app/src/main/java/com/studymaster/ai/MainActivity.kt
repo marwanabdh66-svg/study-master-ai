@@ -521,7 +521,7 @@ private fun HomeScreen(
                     Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = (20f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.Bold)
                     Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                     Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
-                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
+                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "عرض ملفي الدراسي")
                     }
                 }
             }
