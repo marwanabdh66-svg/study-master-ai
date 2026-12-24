@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "study_records",
-    indices = [Index(value = ["institutionId", "courseCode", "academicYear", "levelName", "semesterName"], unique = true)]
+    indices = [Index(value = ["institutionId", "collegeName", "departmentName", "programName", "courseCode", "academicYear", "levelName", "semesterName"], unique = true)]
 )
 data class StudyRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -31,5 +31,7 @@ data class StudyRecord(
     val verificationStatus: String = "NEEDS_VERIFICATION",
     val usageRights: String = "UNKNOWN",
     val isDownloaded: Boolean = false,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val downloadId: Long? = null,
+    val downloadStudentScopeId: String? = null
 )

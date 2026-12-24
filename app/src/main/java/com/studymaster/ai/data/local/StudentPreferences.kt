@@ -5,10 +5,12 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import java.security.MessageDigest
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -145,10 +147,55 @@ class StudentPreferences(private val context: Context) {
         val savedProfileIds = stringPreferencesKey("saved_profile_ids")
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
+        val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
+        val reviewNextPromptAt = longPreferencesKey("review_next_prompt_at")
+        val reviewCompleted = stringPreferencesKey("app_review_completed")
+        val appReviewRating = intPreferencesKey("app_review_rating")
+        val appReviewFeedback = stringPreferencesKey("app_review_feedback")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
         readActiveProfile(p)
+    }
+
+    /** Shows the review prompt seven days after first app use, then at most every seven days. */
+    suspend fun shouldShowAppReviewPrompt(nowMillis: Long = System.currentTimeMillis()): Boolean {
+        var show = false
+        context.studentDataStore.edit { p ->
+            if (p[Keys.reviewCompleted] == "yes") return@edit
+            val firstUse = p[Keys.appFirstOpenedAt] ?: nowMillis.also { p[Keys.appFirstOpenedAt] = it }
+            val nextPrompt = p[Keys.reviewNextPromptAt] ?: AppReviewPromptPolicy.firstPromptAt(firstUse).also {
+                p[Keys.reviewNextPromptAt] = it
+            }
+            show = AppReviewPromptPolicy.shouldShow(
+                nowMillis = nowMillis,
+                nextPromptAtMillis = nextPrompt,
+                completed = false
+            )
+        }
+        return show
+    }
+
+    suspend fun postponeAppReviewPrompt(nowMillis: Long = System.currentTimeMillis()) {
+        context.studentDataStore.edit { p ->
+            p[Keys.reviewNextPromptAt] = AppReviewPromptPolicy.postponeUntil(nowMillis)
+        }
+    }
+
+    suspend fun completeAppReviewPrompt() {
+        context.studentDataStore.edit { p -> p[Keys.reviewCompleted] = "yes" }
+    }
+
+    /** Saves the student's rating locally before offering the optional Android share sheet. */
+    suspend fun saveAppReviewFeedback(rating: Int, feedback: String) {
+        require(rating in 1..5) { "rating must be between 1 and 5" }
+        val safeFeedback = feedback.trim().take(1000)
+        context.studentDataStore.edit { p ->
+            p[Keys.appReviewRating] = rating
+            if (safeFeedback.isBlank()) p.remove(Keys.appReviewFeedback)
+            else p[Keys.appReviewFeedback] = safeFeedback
+            p[Keys.reviewCompleted] = "yes"
+        }
     }
 
     /** Locally saved student profiles on this device; never mixes their learning progress. */
@@ -262,6 +309,21 @@ class StudentPreferences(private val context: Context) {
             awarded = applyTaskCompanionReward(p, taskId, studentId, points)
         }
         return awarded
+    }
+
+    /** Checks whether the first-use companion introduction has been acknowledged. */
+    suspend fun shouldShowCompanionIntroduction(studentId: String): Boolean {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        val key = scopedKey("companion_introduction_shown", studentId)
+        return context.studentDataStore.data.first()[key] != "shown"
+    }
+
+    /** Persists the introduction only after the student closes it. */
+    suspend fun markCompanionIntroductionShown(studentId: String) {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        context.studentDataStore.edit { p ->
+            p[scopedKey("companion_introduction_shown", studentId)] = "shown"
+        }
     }
 
     private fun readActiveProfile(p: Preferences): StudentStudyProfile {

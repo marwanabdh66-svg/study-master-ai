@@ -21,6 +21,13 @@ object SpacedRepetition {
     ): ReviewSchedule {
         require(quality in 0..5) { "quality must be between 0 and 5" }
         require(reviewedAtEpochMillis >= 0) { "review time must be non-negative" }
+        require(previous.repetitionCount in 0 until Int.MAX_VALUE && previous.intervalDays >= 0) {
+            "previous repetition state must be non-negative"
+        }
+        require(previous.easeFactor.isFinite() && previous.easeFactor >= 1.3) {
+            "previous ease factor is invalid"
+        }
+        require(previous.dueAtEpochMillis >= 0) { "previous due date must be non-negative" }
 
         val easeAdjustment = 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)
         val newEase = (previous.easeFactor + easeAdjustment).coerceAtLeast(1.3)
@@ -39,11 +46,17 @@ object SpacedRepetition {
             }
         }
 
+        val intervalMillis = interval.toLong() * DAY_MILLIS
+        val dueAt = if (reviewedAtEpochMillis > Long.MAX_VALUE - intervalMillis) {
+            Long.MAX_VALUE
+        } else {
+            reviewedAtEpochMillis + intervalMillis
+        }
         return ReviewSchedule(
             repetitionCount = repetitions,
             intervalDays = interval,
             easeFactor = newEase,
-            dueAtEpochMillis = reviewedAtEpochMillis + interval * DAY_MILLIS
+            dueAtEpochMillis = dueAt
         )
     }
 }

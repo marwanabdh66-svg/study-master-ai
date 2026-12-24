@@ -20,7 +20,10 @@ object StudentProfileBackupCodec {
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
     fun encode(profile: StudentStudyProfile, passphrase: CharArray): String {
-        require(passphrase.size >= 10) { "Passphrase must contain at least 10 characters" }
+        if (passphrase.size < 10) {
+            passphrase.fill('\u0000')
+            throw IllegalArgumentException("Passphrase must contain at least 10 characters")
+        }
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
         val nonce = ByteArray(NONCE_BYTES).also { SecureRandom().nextBytes(it) }
         val key = deriveKey(passphrase, salt)
@@ -97,17 +100,36 @@ object StudentProfileBackupCodec {
 
     private fun deriveKey(password: CharArray, salt: ByteArray): ByteArray {
         val mac = Mac.getInstance("HmacSHA256")
-        val passwordBytes = String(password).toByteArray(Charsets.UTF_8)
-        mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
-        passwordBytes.fill(0)
-        var u = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
-        val result = u.copyOf()
-        repeat(ITERATIONS - 1) {
-            u = mac.doFinal(u)
-            for (i in result.indices) result[i] = (result[i].toInt() xor u[i].toInt()).toByte()
+        var passwordBytes: ByteArray? = null
+        var currentBlock: ByteArray? = null
+        var accumulator: ByteArray? = null
+        try {
+            // Encode the mutable char array directly; avoid creating an immutable String
+            // containing the passphrase that cannot be explicitly cleared.
+            val encoded = Charsets.UTF_8.encode(java.nio.CharBuffer.wrap(password))
+            val encodedPassword = ByteArray(encoded.remaining())
+            encoded.get(encodedPassword)
+            passwordBytes = encodedPassword
+            if (encoded.hasArray()) encoded.array().fill(0)
+            mac.init(SecretKeySpec(encodedPassword, "HmacSHA256"))
+
+            currentBlock = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+            accumulator = currentBlock.copyOf()
+            repeat(ITERATIONS - 1) {
+                val nextBlock = mac.doFinal(currentBlock!!)
+                currentBlock!!.fill(0)
+                currentBlock = nextBlock
+                for (i in accumulator!!.indices) {
+                    accumulator!![i] = (accumulator!![i].toInt() xor nextBlock[i].toInt()).toByte()
+                }
+            }
+            return accumulator!!.copyOf(KEY_BYTES)
+        } finally {
+            passwordBytes?.fill(0)
+            currentBlock?.fill(0)
+            accumulator?.fill(0)
+            password.fill('\u0000')
         }
-        u.fill(0)
-        return result.copyOf(KEY_BYTES).also { result.fill(0) }
     }
 
     private fun base64(input: ByteArray): String {

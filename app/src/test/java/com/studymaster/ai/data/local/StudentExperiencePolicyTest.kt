@@ -119,6 +119,8 @@ class StudentExperiencePolicyTest {
         assertFalse(StudentExperiencePolicy.resolve(invalidAge).isConfigured)
         assertFalse(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "abc")).isConfigured)
         assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "15")).isConfigured)
+        assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "١٥")).isConfigured)
+        assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "۱۵")).isConfigured)
     }
 
     @Test
@@ -234,7 +236,8 @@ class StudentExperiencePolicyTest {
             schoolSystem = "صنعاء",
             schoolName = "مدرسة تجريبية",
             institutionId = "ye-school-صنعاء-صنعاء",
-            grade = "الثامن الأساسي"
+            grade = "الثامن الأساسي",
+            academicYear = "2026"
         )
         val policy = StudentExperiencePolicy.resolve(profile)
         fun resource(grade: String, system: String) = StudyRecord(
@@ -253,6 +256,7 @@ class StudentExperiencePolicyTest {
         assertTrue(policy.allows(resource("الثامن الأساسي", "صنعاء")))
         assertFalse(policy.allows(resource("الأول الثانوي", "صنعاء")))
         assertFalse(policy.allows(resource("الثامن الأساسي", "عدن")))
+        assertFalse(policy.allows(resource("الثامن الأساسي", "صنعاء").copy(academicYear = "2025")))
     }
 
     @Test

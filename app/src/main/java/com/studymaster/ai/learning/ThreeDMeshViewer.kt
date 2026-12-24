@@ -1,0 +1,202 @@
+package com.studymaster.ai.learning
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+data class MeshVertex(val x: Float, val y: Float, val z: Float)
+data class MeshEdge(val start: Int, val end: Int)
+data class MeshTriangle(val a: Int, val b: Int, val c: Int)
+
+data class ThreeDMesh(
+    val vertices: List<MeshVertex>,
+    val edges: List<MeshEdge>,
+    val triangles: List<MeshTriangle> = emptyList()
+) {
+    fun isValid(): Boolean =
+        vertices.size in 4..20_000 &&
+            vertices.all { it.x.isFinite() && it.y.isFinite() && it.z.isFinite() } &&
+            edges.isNotEmpty() && edges.size <= 60_000 &&
+            edges.all { it.start in vertices.indices && it.end in vertices.indices && it.start != it.end } &&
+            triangles.size <= 60_000 &&
+            triangles.all { it.a in vertices.indices && it.b in vertices.indices && it.c in vertices.indices &&
+                it.a != it.b && it.b != it.c && it.a != it.c }
+
+    /** Centers and uniformly scales imported geometry so small/large source units fit the viewer. */
+    fun normalizedForDisplay(): ThreeDMesh? {
+        if (!isValid()) return null
+        val minX = vertices.minOf { it.x }
+        val maxX = vertices.maxOf { it.x }
+        val minY = vertices.minOf { it.y }
+        val maxY = vertices.maxOf { it.y }
+        val minZ = vertices.minOf { it.z }
+        val maxZ = vertices.maxOf { it.z }
+        val extent = maxOf(maxX - minX, maxY - minY, maxZ - minZ)
+        if (!extent.isFinite() || extent <= 0f) return null
+        val centerX = minX / 2f + maxX / 2f
+        val centerY = minY / 2f + maxY / 2f
+        val centerZ = minZ / 2f + maxZ / 2f
+        val scale = 2f / extent
+        if (!scale.isFinite()) return null
+        val centered = vertices.map { vertex ->
+            MeshVertex(
+                (vertex.x - centerX) * scale,
+                (vertex.y - centerY) * scale,
+                (vertex.z - centerZ) * scale
+            )
+        }
+        return copy(vertices = centered).takeIf { it.isValid() }
+    }
+}
+
+data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
+
+object ThreeDMeshProjection {
+    fun project(
+        vertex: MeshVertex,
+        rotationX: Float,
+        rotationY: Float,
+        viewportWidth: Float,
+        viewportHeight: Float
+    ): ProjectedMeshPoint? {
+        if (!rotationX.isFinite() || !rotationY.isFinite() ||
+            !viewportWidth.isFinite() || !viewportHeight.isFinite() ||
+            viewportWidth <= 0f || viewportHeight <= 0f ||
+            !vertex.x.isFinite() || !vertex.y.isFinite() || !vertex.z.isFinite()
+        ) return null
+
+        val cosX = cos(rotationX)
+        val sinX = sin(rotationX)
+        val cosY = cos(rotationY)
+        val sinY = sin(rotationY)
+        val y1 = vertex.y * cosX - vertex.z * sinX
+        val z1 = vertex.y * sinX + vertex.z * cosX
+        val x2 = vertex.x * cosY + z1 * sinY
+        val z2 = -vertex.x * sinY + z1 * cosY
+        val cameraDistance = 4.5f
+        val denominator = cameraDistance + z2
+        if (denominator <= 0.1f) return null
+        val scale = minOf(viewportWidth, viewportHeight) * 0.34f * cameraDistance / denominator
+        return ProjectedMeshPoint(
+            x = viewportWidth / 2f + x2 * scale,
+            y = viewportHeight / 2f - y1 * scale,
+            depth = z2
+        )
+    }
+}
+
+/** Interactive shaded triangle-mesh renderer with a wireframe overlay and drag rotation. */
+@Composable
+fun ThreeDMeshViewer(
+    mesh: ThreeDMesh,
+    modifier: Modifier = Modifier,
+    lineColor: Color = Color(0xFF68D8FF),
+    backgroundColor: Color = Color(0xFF101A2B)
+) {
+    val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
+    var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
+    var rotationY by remember(mesh) { mutableFloatStateOf(0.55f) }
+
+    Canvas(
+        modifier = modifier.pointerInput(mesh) {
+            detectDragGestures { change, drag ->
+                change.consume()
+                rotationY += drag.x * 0.012f
+                rotationX = (rotationX + drag.y * 0.012f).coerceIn(-1.5f, 1.5f)
+            }
+        }
+    ) {
+        drawRect(backgroundColor)
+        val renderMesh = displayMesh ?: return@Canvas
+        if (!renderMesh.isValid()) return@Canvas
+        val points = renderMesh.vertices.map {
+            ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height)
+        }
+
+        // Painter's order: distant faces first, then nearer faces.
+        renderMesh.triangles.mapNotNull { triangle ->
+            val a = points[triangle.a] ?: return@mapNotNull null
+            val b = points[triangle.b] ?: return@mapNotNull null
+            val c = points[triangle.c] ?: return@mapNotNull null
+            Triple(triangle, listOf(a, b, c), (a.depth + b.depth + c.depth) / 3f)
+        }.sortedByDescending { it.third }.forEach { (triangle, projected, _) ->
+            val va = renderMesh.vertices[triangle.a]
+            val vb = renderMesh.vertices[triangle.b]
+            val vc = renderMesh.vertices[triangle.c]
+            val abx = vb.x - va.x
+            val aby = vb.y - va.y
+            val abz = vb.z - va.z
+            val acx = vc.x - va.x
+            val acy = vc.y - va.y
+            val acz = vc.z - va.z
+            val nx = aby * acz - abz * acy
+            val ny = abz * acx - abx * acz
+            val nz = abx * acy - aby * acx
+            val normalLength = sqrt(nx * nx + ny * ny + nz * nz).coerceAtLeast(0.0001f)
+            val lightLength = sqrt(0.16f + 0.49f + 0.36f)
+            val diffuse = abs((nx * -0.4f + ny * 0.7f + nz * -0.6f) / (normalLength * lightLength))
+            val shade = (0.24f + diffuse * 0.76f).coerceIn(0.24f, 1f)
+            val faceColor = Color(
+                red = (lineColor.red * shade).coerceIn(0f, 1f),
+                green = (lineColor.green * shade).coerceIn(0f, 1f),
+                blue = (lineColor.blue * shade).coerceIn(0f, 1f),
+                alpha = 0.82f
+            )
+            val path = Path().apply {
+                moveTo(projected[0].x, projected[0].y)
+                lineTo(projected[1].x, projected[1].y)
+                lineTo(projected[2].x, projected[2].y)
+                close()
+            }
+            drawPath(path, faceColor)
+        }
+
+        renderMesh.edges.forEach { edge ->
+            val start = points[edge.start] ?: return@forEach
+            val end = points[edge.end] ?: return@forEach
+            drawLine(
+                color = lineColor.copy(alpha = (0.62f + ((start.depth + end.depth) / 12f)).coerceIn(0.4f, 1f)),
+                start = Offset(start.x, start.y),
+                end = Offset(end.x, end.y),
+                strokeWidth = 1.8f
+            )
+        }
+    }
+}
+
+/** Small local solid used to demonstrate the renderer without downloading assets. */
+fun educationalCubeMesh(): ThreeDMesh {
+    val vertices = listOf(
+        MeshVertex(-1f, -1f, -1f), MeshVertex(1f, -1f, -1f),
+        MeshVertex(1f, 1f, -1f), MeshVertex(-1f, 1f, -1f),
+        MeshVertex(-1f, -1f, 1f), MeshVertex(1f, -1f, 1f),
+        MeshVertex(1f, 1f, 1f), MeshVertex(-1f, 1f, 1f)
+    )
+    val edges = listOf(
+        MeshEdge(0, 1), MeshEdge(1, 2), MeshEdge(2, 3), MeshEdge(3, 0),
+        MeshEdge(4, 5), MeshEdge(5, 6), MeshEdge(6, 7), MeshEdge(7, 4),
+        MeshEdge(0, 4), MeshEdge(1, 5), MeshEdge(2, 6), MeshEdge(3, 7)
+    )
+    val triangles = listOf(
+        MeshTriangle(0, 1, 2), MeshTriangle(0, 2, 3),
+        MeshTriangle(4, 6, 5), MeshTriangle(4, 7, 6),
+        MeshTriangle(0, 4, 5), MeshTriangle(0, 5, 1),
+        MeshTriangle(1, 5, 6), MeshTriangle(1, 6, 2),
+        MeshTriangle(2, 6, 7), MeshTriangle(2, 7, 3),
+        MeshTriangle(3, 7, 4), MeshTriangle(3, 4, 0)
+    )
+    return ThreeDMesh(vertices, edges, triangles)
+}

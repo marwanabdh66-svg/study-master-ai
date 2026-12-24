@@ -1,47 +1,71 @@
 package com.studymaster.ai
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
-import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.learning.CompanionStage
 
+enum class CompanionGender(
+    val labelAr: String,
+    val companionNameAr: String,
+    val companionDescriptionAr: String
+) {
+    FEMALE("أنثى", "ساحرة القمر", "ساحرة القمر الخيالية"),
+    MALE("ذكر", "ساحر النجوم", "ساحر النجوم الخيالي")
+}
+
 data class CompanionVisual(
     val body: Color,
-    val wing: Color,
-    val accessory: CompanionAccessory
+    val light: Color,
+    val accent: Color,
+    val shadow: Color,
+    val eye: Color,
+    val aura: Color
 )
 
-enum class CompanionAccessory { NONE, SPARK, LEARNER_CAP, MASTER_CROWN }
-enum class CompanionGender(val labelAr: String) { FEMALE("أنثى"), MALE("ذكر") }
-
+/** Original upright fantasy game companions: the Star Mage and the Moon Sorceress. */
 object CompanionVisualResolver {
-    fun resolve(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE): CompanionVisual = when (stage) {
-        CompanionStage.EGG -> CompanionVisual(Color(0xFFFFD76A), Color(0xFFFFE9A8), CompanionAccessory.NONE)
-        CompanionStage.HATCHLING -> CompanionVisual(Color(0xFFFFC85A), Color(0xFFFFE29A), CompanionAccessory.SPARK)
-        CompanionStage.EXPLORER -> CompanionVisual(Color(0xFFFFB84D), Color(0xFFFFD28A), CompanionAccessory.SPARK)
-        CompanionStage.SCHOLAR -> CompanionVisual(Color(0xFF8CC9D8), Color(0xFFB9E0E8), CompanionAccessory.LEARNER_CAP)
-        CompanionStage.MASTER -> CompanionVisual(Color(0xFFB79BE8), Color(0xFFD4C4F3), CompanionAccessory.MASTER_CROWN)
+    fun resolve(stage: CompanionStage, gender: CompanionGender = CompanionGender.FEMALE): CompanionVisual {
+        val level = when (stage) {
+            CompanionStage.EGG, CompanionStage.HATCHLING -> 0
+            CompanionStage.EXPLORER -> 1
+            CompanionStage.SCHOLAR -> 2
+            CompanionStage.MASTER -> 3
+        }
+        val palettes = if (gender == CompanionGender.MALE) listOf(
+            CompanionVisual(Color(0xFF36A7B8), Color(0xFF9CE8E7), Color(0xFFFFC857), Color(0xFF17627D), Color(0xFF12354C), Color(0x5536D6E5)),
+            CompanionVisual(Color(0xFF318FC2), Color(0xFF9CD9F4), Color(0xFFFFC857), Color(0xFF185B91), Color(0xFF102E50), Color(0x5546BDF2)),
+            CompanionVisual(Color(0xFF3479C6), Color(0xFF9CC7FF), Color(0xFFFFD166), Color(0xFF234D91), Color(0xFF10284C), Color(0x554D8DFF)),
+            CompanionVisual(Color(0xFF6859C8), Color(0xFFC2B8FF), Color(0xFFFFD166), Color(0xFF40318F), Color(0xFF21194E), Color(0x666E58FF))
+        ) else listOf(
+            CompanionVisual(Color(0xFFB66BC8), Color(0xFFF0B9F2), Color(0xFFFFD166), Color(0xFF75418F), Color(0xFF42214E), Color(0x55D78BFF)),
+            CompanionVisual(Color(0xFFBA69B8), Color(0xFFF3B9E9), Color(0xFFFFD166), Color(0xFF82468D), Color(0xFF45234F), Color(0x55E18DFF)),
+            CompanionVisual(Color(0xFF9870D5), Color(0xFFD8BFFF), Color(0xFFFFD166), Color(0xFF63469D), Color(0xFF35225F), Color(0x666E8DFF)),
+            CompanionVisual(Color(0xFF7660C9), Color(0xFFC9BFFF), Color(0xFFFFE08A), Color(0xFF4A378E), Color(0xFF282052), Color(0x667F6BFF))
+        )
+        return palettes[level]
     }
 }
 
-/** Original lightweight vector companion, drawn locally without remote assets. */
 @Composable
 fun CompanionAvatar(
     stage: CompanionStage,
@@ -50,104 +74,119 @@ fun CompanionAvatar(
     size: Dp = 92.dp,
     motionEnabled: Boolean = true
 ) {
-    val visual = CompanionVisualResolver.resolve(stage, gender)
-    val transition = rememberInfiniteTransition(label = "companion_idle")
-    val bob by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = if (motionEnabled) -3.5f else 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "companion_bob"
-    )
-    val breathing by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (motionEnabled) 1.025f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "companion_breathe"
-    )
-    Canvas(modifier = modifier.size(size).offset(y = bob.dp).graphicsLayer {
-        scaleX = breathing
-        scaleY = breathing
-    }.semantics {
-        contentDescription = "الرفيق التعليمي ${gender.labelAr}، ${stage.titleAr}"
+    val v = CompanionVisualResolver.resolve(stage, gender)
+    val transition = rememberInfiniteTransition(label = "fantasy_companion")
+    val bob by transition.animateFloat(0f, if (motionEnabled) -4f else 0f,
+        infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "float")
+    val breathe by transition.animateFloat(1f, if (motionEnabled) 1.035f else 1f,
+        infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
+
+    Canvas(modifier.size(size).offset(y = bob.dp).graphicsLayer { scaleX = breathe; scaleY = breathe }.semantics {
+        val creature = gender.companionDescriptionAr
+        contentDescription = "$creature، الرفيق ${gender.labelAr}، ${stage.titleAr}"
     }) {
         val w = this.size.width
         val h = this.size.height
-        val cx = w / 2f
-        val cy = h * 0.54f
-        drawCircle(Color(0x1F6D7F91), radius = w * 0.43f, center = androidx.compose.ui.geometry.Offset(cx, cy + h * 0.035f))
-        val body = Path().apply {
-            moveTo(cx, cy - h * 0.36f)
-            cubicTo(w * 0.16f, cy - h * 0.34f, w * 0.12f, cy + h * 0.30f, cx, cy + h * 0.34f)
-            cubicTo(w * 0.88f, cy + h * 0.30f, w * 0.84f, cy - h * 0.34f, cx, cy - h * 0.36f)
+        val cx = w * .5f
+        fun p(x: Float, y: Float) = Offset(w * x, h * y)
+        val stroke = w * .025f
+
+        // Ground glow and a small magical halo.
+        drawOval(v.aura, p(.18f, .91f), Size(w * .64f, h * .07f))
+        drawCircle(v.aura, w * .39f, p(.5f, .43f))
+        drawCircle(v.accent, w * .025f, p(.16f, .20f))
+        drawCircle(v.light, w * .022f, p(.84f, .27f))
+
+        // A flowing cape behind the upright mage.
+        val cape = Path().apply {
+            moveTo(w * .34f, h * .36f)
+            cubicTo(w * .12f, h * .47f, w * .18f, h * .78f, w * .25f, h * .88f)
+            quadraticTo(w * .50f, h * .82f, w * .75f, h * .88f)
+            cubicTo(w * .82f, h * .70f, w * .88f, h * .47f, w * .66f, h * .36f)
             close()
         }
-        drawPath(body, visual.body)
-        if (gender == CompanionGender.FEMALE) {
-            val ribbon = Path().apply {
-                moveTo(cx + w * 0.18f, cy - h * 0.34f)
-                lineTo(cx + w * 0.30f, cy - h * 0.45f)
-                lineTo(cx + w * 0.29f, cy - h * 0.30f)
-                lineTo(cx + w * 0.42f, cy - h * 0.33f)
-                lineTo(cx + w * 0.30f, cy - h * 0.22f)
-                close()
+        drawPath(cape, v.shadow)
+        drawPath(cape, v.accent.copy(alpha = .8f), style = Stroke(stroke))
+
+        // Two visible legs and boots: both companions stand upright on two feet.
+        drawRoundRect(v.shadow, p(.365f, .68f), Size(w * .105f, h * .20f), androidx.compose.ui.geometry.CornerRadius(w * .04f))
+        drawRoundRect(v.shadow, p(.53f, .68f), Size(w * .105f, h * .20f), androidx.compose.ui.geometry.CornerRadius(w * .04f))
+        drawRoundRect(v.body, p(.38f, .69f), Size(w * .075f, h * .18f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(v.body, p(.545f, .69f), Size(w * .075f, h * .18f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(v.accent, p(.345f, .84f), Size(w * .14f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(v.accent, p(.515f, .84f), Size(w * .14f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(v.shadow, p(.36f, .855f), Size(w * .11f, h * .035f), androidx.compose.ui.geometry.CornerRadius(w * .02f))
+        drawRoundRect(v.shadow, p(.53f, .855f), Size(w * .11f, h * .035f), androidx.compose.ui.geometry.CornerRadius(w * .02f))
+
+        // Long fantasy coat with a clear waist and two separate arms.
+        val robe = Path().apply {
+            moveTo(w * .39f, h * .34f)
+            lineTo(w * .61f, h * .34f)
+            cubicTo(w * .68f, h * .48f, w * .70f, h * .67f, w * .76f, h * .79f)
+            lineTo(w * .24f, h * .79f)
+            cubicTo(w * .30f, h * .65f, w * .32f, h * .48f, w * .39f, h * .34f)
+            close()
+        }
+        drawPath(robe, v.body)
+        drawPath(robe, v.accent, style = Stroke(stroke))
+        drawRoundRect(v.shadow, p(.30f, .57f), Size(w * .40f, h * .055f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
+        drawRoundRect(v.accent, p(.455f, .55f), Size(w * .09f, h * .09f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
+
+        // Sleeves and hands are posed outward like welcoming game companions.
+        drawLine(v.shadow, p(.38f, .39f), p(.19f, .54f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(v.body, p(.38f, .39f), p(.19f, .54f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(v.shadow, p(.62f, .39f), p(.81f, .52f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(v.body, p(.62f, .39f), p(.81f, .52f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawCircle(v.light, w * .045f, p(.18f, .55f))
+        drawCircle(v.light, w * .045f, p(.82f, .53f))
+        drawCircle(v.accent, w * .022f, p(.18f, .55f))
+        drawCircle(v.accent, w * .022f, p(.82f, .53f))
+
+        // Head, hair/hood silhouette, expressive eyes and a friendly smile.
+        drawCircle(v.shadow, w * .185f, p(.50f, .235f))
+        drawCircle(v.light, w * .158f, p(.50f, .235f))
+        val hair = Path().apply {
+            moveTo(w * .345f, h * .24f)
+            cubicTo(w * .31f, h * .04f, w * .66f, h * .045f, w * .655f, h * .24f)
+            lineTo(w * .60f, h * .18f)
+            lineTo(w * .55f, h * .22f)
+            lineTo(w * .50f, h * .16f)
+            lineTo(w * .44f, h * .22f)
+            close()
+        }
+        drawPath(hair, v.body)
+        drawPath(hair, v.accent.copy(alpha = .9f), style = Stroke(stroke * .7f))
+        drawCircle(v.eye, w * .018f, p(.445f, .245f))
+        drawCircle(v.eye, w * .018f, p(.555f, .245f))
+        drawCircle(Color.White, w * .007f, p(.451f, .238f))
+        drawCircle(Color.White, w * .007f, p(.561f, .238f))
+        val smile = Path().apply {
+            moveTo(w * .455f, h * .29f)
+            quadraticTo(w * .50f, h * .325f, w * .545f, h * .29f)
+        }
+        drawPath(smile, v.shadow, style = Stroke(stroke * .7f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+
+        // Gender-specific magical crest: star for the boy, crescent-like gem for the girl.
+        if (gender == CompanionGender.MALE) {
+            val crest = Path().apply {
+                moveTo(cx, h * .055f); lineTo(w * .535f, h * .105f)
+                lineTo(cx, h * .145f); lineTo(w * .465f, h * .105f); close()
             }
-            drawPath(ribbon, Color(0xFFFF80AB))
-            drawCircle(Color(0xFFFFD1E0), w * 0.035f, androidx.compose.ui.geometry.Offset(cx + w * 0.29f, cy - h * 0.33f))
+            drawPath(crest, v.accent)
         } else {
-            val tuft = Path().apply {
-                moveTo(cx - w * 0.20f, cy - h * 0.30f)
-                cubicTo(cx - w * 0.23f, cy - h * 0.50f, cx - w * 0.02f, cy - h * 0.48f, cx + w * 0.02f, cy - h * 0.36f)
-                cubicTo(cx + w * 0.13f, cy - h * 0.47f, cx + w * 0.24f, cy - h * 0.40f, cx + w * 0.20f, cy - h * 0.28f)
-                close()
-            }
-            drawPath(tuft, Color(0xFF315B78))
+            drawCircle(v.accent, w * .055f, p(.50f, .105f))
+            drawCircle(v.shadow, w * .045f, p(.52f, .095f))
         }
-        drawOval(visual.wing, androidx.compose.ui.geometry.Offset(w * 0.13f, cy - h * 0.03f), androidx.compose.ui.geometry.Size(w * 0.30f, h * 0.24f))
-        drawOval(visual.wing, androidx.compose.ui.geometry.Offset(w * 0.57f, cy - h * 0.03f), androidx.compose.ui.geometry.Size(w * 0.30f, h * 0.24f))
-        drawCircle(Color.White, w * 0.115f, androidx.compose.ui.geometry.Offset(cx - w * 0.13f, cy - h * 0.09f))
-        drawCircle(Color.White, w * 0.115f, androidx.compose.ui.geometry.Offset(cx + w * 0.13f, cy - h * 0.09f))
-        drawCircle(Color(0xFF243447), w * 0.052f, androidx.compose.ui.geometry.Offset(cx - w * 0.105f, cy - h * 0.08f))
-        drawCircle(Color(0xFF243447), w * 0.052f, androidx.compose.ui.geometry.Offset(cx + w * 0.105f, cy - h * 0.08f))
-        val beak = Path().apply {
-            moveTo(cx, cy + h * 0.015f)
-            lineTo(cx - w * 0.075f, cy + h * 0.12f)
-            lineTo(cx + w * 0.075f, cy + h * 0.12f)
-            close()
+
+        // A luminous study crystal on the chest signals the learning companion.
+        val crystal = Path().apply {
+            moveTo(cx, h * .39f); lineTo(w * .555f, h * .435f)
+            lineTo(cx, h * .48f); lineTo(w * .445f, h * .435f); close()
         }
-        drawPath(beak, Color(0xFFFFA33B))
-        drawLine(Color(0xFF8A5B38), androidx.compose.ui.geometry.Offset(cx - w * 0.12f, cy + h * 0.29f), androidx.compose.ui.geometry.Offset(cx - w * 0.19f, cy + h * 0.35f), strokeWidth = w * 0.025f)
-        drawLine(Color(0xFF8A5B38), androidx.compose.ui.geometry.Offset(cx + w * 0.12f, cy + h * 0.29f), androidx.compose.ui.geometry.Offset(cx + w * 0.19f, cy + h * 0.35f), strokeWidth = w * 0.025f)
-        when (visual.accessory) {
-            CompanionAccessory.NONE -> Unit
-            CompanionAccessory.SPARK -> {
-                drawCircle(Color(0xFFFFD166), w * 0.055f, androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.16f))
-                drawCircle(Color(0xFFFFD166), w * 0.035f, androidx.compose.ui.geometry.Offset(w * 0.19f, h * 0.23f))
-            }
-            CompanionAccessory.LEARNER_CAP -> {
-                val cap = Path().apply { moveTo(cx - w * 0.25f, cy - h * 0.29f); lineTo(cx, cy - h * 0.43f); lineTo(cx + w * 0.25f, cy - h * 0.29f); close() }
-                drawPath(cap, Color(0xFF315B78))
-                drawLine(Color(0xFFFFD166), androidx.compose.ui.geometry.Offset(cx, cy - h * 0.43f), androidx.compose.ui.geometry.Offset(cx + w * 0.22f, cy - h * 0.34f), strokeWidth = w * 0.025f)
-            }
-            CompanionAccessory.MASTER_CROWN -> {
-                val crown = Path().apply {
-                    moveTo(cx - w * 0.24f, cy - h * 0.28f)
-                    lineTo(cx - w * 0.20f, cy - h * 0.43f)
-                    lineTo(cx - w * 0.04f, cy - h * 0.32f)
-                    lineTo(cx, cy - h * 0.47f)
-                    lineTo(cx + w * 0.08f, cy - h * 0.32f)
-                    lineTo(cx + w * 0.22f, cy - h * 0.42f)
-                    lineTo(cx + w * 0.24f, cy - h * 0.28f)
-                    close()
-                }
-                drawPath(crown, Color(0xFFFFD166))
-                drawPath(crown, Color(0xFFB9852E), style = Stroke(width = w * 0.018f))
-            }
+        drawPath(crystal, v.accent)
+        drawPath(crystal, v.light, style = Stroke(stroke * .6f))
+        if (stage == CompanionStage.SCHOLAR || stage == CompanionStage.MASTER) {
+            drawCircle(v.accent, w * .035f, p(.50f, .035f))
         }
     }
 }

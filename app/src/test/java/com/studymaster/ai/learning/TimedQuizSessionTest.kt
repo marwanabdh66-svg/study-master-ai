@@ -14,6 +14,12 @@ class TimedQuizSessionTest {
         assertEquals(0L, session.remainingSeconds(70_000L))
     }
 
+    @Test fun remainingTimeRoundingDoesNotOverflowNearLongMaximum() {
+        val duration = Long.MAX_VALUE / 1000L
+        val longSession = TimedQuizSession("long", "institution", 0L, duration)
+        assertEquals(duration, longSession.remainingSeconds(0L))
+    }
+
     @Test fun expiresAtDeadline() {
         assertFalse(session.isExpired(69_999L))
         assertTrue(session.isExpired(70_000L))

@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import com.studymaster.ai.normalizeStudentAgeInput
 import com.studymaster.ai.data.catalog.SchoolSystem
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 
@@ -89,7 +90,9 @@ data class StudentExperiencePolicy(
             StudentEducationKind.SCHOOL ->
                 contentScope.institutionId.isNotBlank() &&
                     record.levelName.equals(contentScope.grade, ignoreCase = true) &&
-                    record.programName.equals(contentScope.schoolSystem, ignoreCase = true)
+                    record.programName.equals(contentScope.schoolSystem, ignoreCase = true) &&
+                    (contentScope.academicYear.isBlank() ||
+                        record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.UNIVERSITY ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
                     record.semesterName.equals(contentScope.semester, ignoreCase = true) &&
@@ -100,7 +103,11 @@ data class StudentExperiencePolicy(
                         record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.INSTITUTE ->
                 record.levelName.equals(contentScope.level, ignoreCase = true) &&
-                    record.programName.equals(contentScope.program, ignoreCase = true)
+                    record.programName.equals(contentScope.program, ignoreCase = true) &&
+                    (contentScope.semester.isBlank() ||
+                        record.semesterName.equals(contentScope.semester, ignoreCase = true)) &&
+                    (contentScope.academicYear.isBlank() ||
+                        record.academicYear.equals(contentScope.academicYear, ignoreCase = true))
             StudentEducationKind.UNSET -> false
         }
     }
@@ -109,7 +116,7 @@ data class StudentExperiencePolicy(
         private fun hasValidStudentIdentity(profile: StudentStudyProfile): Boolean =
             profile.studentId.isNotBlank() &&
                 profile.studentName.isNotBlank() &&
-                profile.studentAge.toIntOrNull()?.let { it in 3..100 } == true
+                normalizeStudentAgeInput(profile.studentAge).toIntOrNull()?.let { it in 3..100 } == true
 
         fun resolve(profile: StudentStudyProfile): StudentExperiencePolicy {
             val track = profile.educationTrack.trim().lowercase()

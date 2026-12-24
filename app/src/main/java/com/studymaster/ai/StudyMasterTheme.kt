@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private data class AgePalette(
+internal data class AgePalette(
     val primary: Color,
     val onPrimary: Color,
     val primaryContainer: Color,
@@ -33,8 +33,8 @@ private data class AgePalette(
     val inversePrimary: Color
 )
 
-private fun paletteForAge(ageText: String): AgePalette {
-    val age = ageText.toIntOrNull()
+internal fun paletteForAge(ageText: String): AgePalette {
+    val age = normalizeStudentAgeInput(ageText).toIntOrNull()
     return when {
         age != null && age in 4..9 -> AgePalette(
             primary = Color(0xFF087F79), onPrimary = Color.White,

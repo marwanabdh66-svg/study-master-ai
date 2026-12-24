@@ -30,6 +30,15 @@ data class CollegeOption(
     val departments: List<String> = emptyList()
 )
 
+data class AcademicProgramReference(
+    val institutionId: String,
+    val collegeNameAr: String,
+    val programNameAr: String,
+    val academicYearLabel: String,
+    val sourceUrl: String,
+    val departmentNameAr: String? = null
+)
+
 data class InstitutionOption(
     val id: String,
     val nameAr: String,
@@ -51,6 +60,16 @@ object YemenEducationCatalog {
     const val sanaaProgramsSource = "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/حصر-برامج-جامعة-صنعاء-انجليزي-1-1.pdf"
     const val adenAcademicDirectorySource = "https://www.aden-univ.net/pag/86"
     const val adenEngineeringDepartmentsSource = "https://www.aden-univ.net/pag/20"
+    const val adenScienceDepartmentsSource = "https://www.aden-univ.net/pag/133"
+    const val adenEducationDepartmentsSource = "https://www.aden-univ.net/pag/15"
+    const val adenArtsDepartmentsSource = "https://arts.aden-univ.net/depts.aspx?Pageid=18&sec=0"
+    const val adenDhalaaDepartmentsSource = "https://www.aden-univ.net/pag/28"
+    const val sanaaScienceDepartmentsSource = "https://su.edu.ye/coss/ar/"
+    const val sanaaArtsDepartmentsSource = "https://su.edu.ye/fah/ar/"
+    const val taizOfficialStudentAffairsSource = "https://taiz.edu.ye/studentaffairs"
+    const val ibbOfficialUniversitySource = "https://www.ibbuniv.edu.ye/"
+    const val hadhramoutOfficialUniversitySource = "https://hu.edu.ye/"
+    const val ministryPublicUniversitiesDirectorySource = "https://www.moheye.net/public-universities/"
     const val instituteHistoricalSource = "https://www.unicef.org/yemen/media/4061/file/IMSEA%20Market%20Assessment%20Report%20English%20Version.pdf"
 
     val governorates = listOf(
@@ -92,10 +111,10 @@ object YemenEducationCatalog {
         InstitutionOption("ye-univ-dar-al-salam", "جامعة دار السلام الدولية للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-emirates", "الجامعة الإماراتية الدولية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-future", "جامعة المستقبل", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-hadhramout", "جامعة حضرموت", InstitutionType.UNIVERSITY, "حضرموت"),
+        InstitutionOption("ye-univ-hadhramout", "جامعة حضرموت", InstitutionType.UNIVERSITY, "حضرموت", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = hadhramoutOfficialUniversitySource),
         InstitutionOption("ye-univ-hajjah", "جامعة حجة", InstitutionType.UNIVERSITY, "حجة"),
         InstitutionOption("ye-univ-hodeidah", "جامعة الحديدة", InstitutionType.UNIVERSITY, "الحديدة"),
-        InstitutionOption("ye-univ-ibb", "جامعة إب", InstitutionType.UNIVERSITY, "إب"),
+        InstitutionOption("ye-univ-ibb", "جامعة إب", InstitutionType.UNIVERSITY, "إب", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ibbOfficialUniversitySource),
         InstitutionOption("ye-univ-ibn-khaldoun", "جامعة ابن خلدون", InstitutionType.UNIVERSITY, "عدن"),
         InstitutionOption("ye-univ-twintech", "الجامعة الدولية للتكنولوجيا (توأم تك)", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-iqraa", "جامعة اقرأ للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
@@ -104,12 +123,12 @@ object YemenEducationCatalog {
         InstitutionOption("ye-college-may-22", "كلية 22 مايو للعلوم الطبية التطبيقية", InstitutionType.COLLEGE, "تعز"),
         InstitutionOption("ye-univ-national", "الجامعة الوطنية", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
         InstitutionOption("ye-univ-queen-arwa", "جامعة الملكة أروى", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-saba", "جامعة سبأ", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
+        InstitutionOption("ye-univ-saba", "جامعة سبأ", InstitutionType.UNIVERSITY, "أمانة العاصمة", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = ministryPublicUniversitiesSource),
         InstitutionOption("ye-univ-sanaa", "جامعة صنعاء", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-taiz", "جامعة تعز", InstitutionType.UNIVERSITY, "تعز"),
+        InstitutionOption("ye-univ-taiz", "جامعة تعز", InstitutionType.UNIVERSITY, "تعز", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = taizOfficialStudentAffairsSource),
         InstitutionOption("ye-univ-thamar", "جامعة ذمار", InstitutionType.UNIVERSITY, "ذمار"),
         InstitutionOption("ye-univ-union-science-tech", "جامعة الاتحاد للعلوم والتكنولوجيا", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
-        InstitutionOption("ye-univ-aden", "جامعة عدن", InstitutionType.UNIVERSITY, "عدن"),
+        InstitutionOption("ye-univ-aden", "جامعة عدن", InstitutionType.UNIVERSITY, "عدن", verificationStatus = "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", sourceUrl = adenAcademicDirectorySource),
         InstitutionOption("ye-univ-civilization", "جامعة الحضارة", InstitutionType.UNIVERSITY, "عدن"),
         InstitutionOption("ye-univ-islamic-sciences-hodeidah", "جامعة العلوم الإسلامية - الحديدة", InstitutionType.UNIVERSITY, "الحديدة"),
         InstitutionOption("ye-univ-modern-sciences", "جامعة العلوم الحديثة", InstitutionType.UNIVERSITY, "أمانة العاصمة"),
@@ -230,27 +249,87 @@ object YemenEducationCatalog {
             CollegeOption("كلية التربية والعلوم الإنسانية")
         ),
         "ye-univ-aden" to listOf(
-            CollegeOption("كلية التربية - عدن"),
+            CollegeOption("كلية التربية - عدن", listOf(
+                "قسم اللغة العربية", "قسم الدراسات الإسلامية", "قسم اللغة الإنجليزية",
+                "قسم الأصول والإدارة التربوية", "قسم المناهج وطرائق التدريس", "قسم التاريخ",
+                "قسم الجغرافيا", "قسم علم الاجتماع والإرشاد التربوي", "قسم علم النفس",
+                "قسم الكيمياء", "قسم الأحياء", "قسم الفيزياء", "قسم الرياضيات", "قسم الحاسوب",
+                "قسم معلم علوم", "قسم معلم اجتماعيات"
+            )),
             CollegeOption("كلية الطب والعلوم الصحية"),
             CollegeOption("كلية العلوم الإدارية"),
             CollegeOption("كلية الاقتصاد والعلوم السياسية"),
             CollegeOption("كلية الهندسة", listOf(
                 "قسم العلوم الأساسية", "قسم الهندسة المدنية", "قسم الهندسة الميكانيكية",
                 "قسم الهندسة الكهربائية", "قسم الهندسة المعمارية", "قسم علوم وهندسة الحاسوب",
-                "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات"
+                "قسم الهندسة الإلكترونية والاتصالات", "قسم تكنولوجيا المعلومات", "قسم الهندسة البحرية"
             )),
             CollegeOption("كلية الحقوق"),
-            CollegeOption("كلية الآداب"),
-            CollegeOption("كلية الضالع الجامعية"),
+            CollegeOption("كلية الآداب", listOf(
+                "قسم التاريخ", "قسم الجغرافيا ونظم المعلومات الجغرافية", "قسم الفلسفة",
+                "قسم علم الاجتماع", "قسم اللغة الفرنسية", "قسم علم النفس", "قسم الآثار والسياحة",
+                "قسم الخدمة الاجتماعية", "قسم اللغة العربية وآدابها", "قسم المكتبات والمعلومات",
+                "قسم اللغة والدراسات الألمانية", "قسم الفنون والتصميم",
+                "قسم اللغة الإنجليزية وآدابها", "قسم الدراسات الإسلامية وعلوم القرآن"
+            )),
+            CollegeOption("كلية الضالع الجامعية", listOf(
+                "قسم الدراسات الإسلامية", "قسم اللغة العربية", "قسم الرياضيات", "قسم الفيزياء",
+                "قسم الأحياء", "قسم الكيمياء", "قسم اللغة الإنجليزية", "قسم التربية وعلم النفس",
+                "قسم الحاسوب"
+            )),
             CollegeOption("كلية طب الأسنان"),
             CollegeOption("كلية الصيدلة"),
             CollegeOption("كلية اللغات والترجمة"),
-            CollegeOption("كلية العلوم"),
+            CollegeOption("كلية العلوم", listOf(
+                "قسم علوم الحياة", "قسم الرياضيات", "قسم الكيمياء", "قسم الفيزياء"
+            )),
             CollegeOption("كلية التمريض"),
             CollegeOption("كلية الحاسوب وتكنولوجيا المعلومات"),
             CollegeOption("كلية التربية الرياضية والتغذية العلاجية"),
             CollegeOption("كلية العلوم الاجتماعية والإنسانية - التعليم عن بعد"),
             CollegeOption("كلية الإعلام")
+        ),
+        "ye-univ-taiz" to listOf(
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية السعيد للهندسة وتقنية المعلومات"),
+            CollegeOption("كلية العلوم الإدارية", listOf(
+                "قسم المحاسبة", "قسم إدارة الأعمال", "قسم العلوم المالية والمصرفية",
+                "قسم التسويق", "قسم علوم البيانات وتكنولوجيا المعلومات"
+            )),
+            CollegeOption("كلية العلوم التطبيقية", listOf(
+                "قسم الأمن السيبراني", "قسم الذكاء الاصطناعي", "قسم علوم الحاسوب"
+            )),
+            CollegeOption("كلية الآداب", listOf(
+                "قسم الجرافيكس", "قسم اللغة الإنجليزية وآدابها", "قسم الإعلام وعلوم الاتصال"
+            )),
+            CollegeOption("كلية التربية"),
+            CollegeOption("كلية اللغات والترجمة"),
+            CollegeOption("كلية الحقوق")
+        ),
+        "ye-univ-ibb" to listOf(
+            CollegeOption("كلية القانون"),
+            CollegeOption("كلية التربية"),
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية طب الأسنان"),
+            CollegeOption("كلية العلوم الإدارية"),
+            CollegeOption("كلية الحاسبات والعلوم التطبيقية"),
+            CollegeOption("كلية الآداب"),
+            CollegeOption("كلية الزراعة وعلوم الأغذية")
+        ),
+        "ye-univ-hadhramout" to listOf(
+            CollegeOption("كلية الآداب"),
+            CollegeOption("كلية القانون"),
+            CollegeOption("كلية البنات"),
+            CollegeOption("كلية التربية - المكلا"),
+            CollegeOption("كلية التربية - سقطرى"),
+            CollegeOption("كلية التعليم المفتوح"),
+            CollegeOption("كلية الطب والعلوم الصحية"),
+            CollegeOption("كلية الهندسة والبترول"),
+            CollegeOption("كلية العلوم الإدارية"),
+            CollegeOption("كلية العلوم"),
+            CollegeOption("كلية العلوم البيئية والأحياء البحرية"),
+            CollegeOption("كلية الحاسبات وتقنية المعلومات"),
+            CollegeOption("كلية التمريض")
         )
     )
 
@@ -260,7 +339,63 @@ object YemenEducationCatalog {
     fun departmentsFor(institutionId: String, collegeName: String): List<String> =
         collegesFor(institutionId).firstOrNull { it.nameAr == collegeName }?.departments.orEmpty()
 
+    /** Official faculty page used to verify the selected college and its listed departments. */
+    fun collegeSourceFor(institutionId: String, collegeName: String): String? {
+        if (collegesFor(institutionId).none { it.nameAr == collegeName }) return null
+        return when (institutionId) {
+            "ye-univ-aden" -> when (collegeName) {
+                "كلية العلوم" -> adenScienceDepartmentsSource
+                "كلية التربية - عدن" -> adenEducationDepartmentsSource
+                "كلية الآداب" -> adenArtsDepartmentsSource
+                "كلية الهندسة" -> adenEngineeringDepartmentsSource
+                "كلية الضالع الجامعية" -> adenDhalaaDepartmentsSource
+                else -> adenAcademicDirectorySource
+            }
+            "ye-univ-sanaa" -> when (collegeName) {
+                "كلية العلوم" -> sanaaScienceDepartmentsSource
+                "كلية الآداب والعلوم الإنسانية" -> sanaaArtsDepartmentsSource
+                else -> sanaaAcademicDirectorySource
+            }
+            "ye-univ-taiz" -> taizOfficialStudentAffairsSource
+            "ye-univ-ibb" -> ibbOfficialUniversitySource
+            "ye-univ-hadhramout" -> hadhramoutOfficialUniversitySource
+            else -> null
+        }
+    }
+
+    private val sourcedAcademicPrograms = listOf(
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "الطب العام والجراحة", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "طب وجراحة الفم والأسنان", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "الصيدلة", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "المختبرات الطبية", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-taiz", "كلية الطب والعلوم الصحية", "التمريض العالي", "قبول 2026/2027", taizOfficialStudentAffairsSource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "الطب البشري", "برامج الكلية المنشورة", ibbOfficialUniversitySource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "المختبرات الطبية", "برامج الكلية المنشورة", ibbOfficialUniversitySource),
+        AcademicProgramReference("ye-univ-ibb", "كلية الطب والعلوم الصحية", "التغذية السريرية والحميات", "برامج الكلية المنشورة", ibbOfficialUniversitySource)
+    )
+
+    fun programReferencesFor(
+        institutionId: String,
+        collegeName: String,
+        departmentName: String = ""
+    ): List<AcademicProgramReference> = sourcedAcademicPrograms.filter { reference ->
+        reference.institutionId == institutionId &&
+            reference.collegeNameAr == collegeName &&
+            (reference.departmentNameAr == null || reference.departmentNameAr == departmentName)
+    }
+
+    fun programReferenceFor(
+        institutionId: String,
+        collegeName: String,
+        programName: String,
+        departmentName: String = ""
+    ): AcademicProgramReference? = programReferencesFor(institutionId, collegeName, departmentName)
+        .firstOrNull { it.programNameAr == programName }
+
     fun programsFor(institutionId: String, collegeName: String, departmentName: String): List<String> {
+        val sourcedPrograms = programReferencesFor(institutionId, collegeName, departmentName)
+            .map { it.programNameAr }
+        if (sourcedPrograms.isNotEmpty()) return sourcedPrograms
         if (institutionId == "ye-univ-sanaa" && collegeName == "كلية العلوم") {
             return when (departmentName) {
                 "قسم الفيزياء" -> listOf("الفيزياء")
@@ -315,6 +450,24 @@ object YemenEducationCatalog {
         if (normalized.isBlank()) return null
         return institutions.firstOrNull { normalizeArabic(it.nameAr) == normalized }
     }
+
+    fun institutionVerificationMessageAr(id: String): String? =
+        when (institutionById(id)?.verificationStatus) {
+            "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION" ->
+                "مدرجة في دليل وزارة التعليم العالي؛ الإدراج لا يثبت الاعتماد البرامجي أو استمرار تشغيل كل برنامج."
+            "MINISTRY_ADMISSION_PORTAL_LISTED_NEEDS_CURRENT_CONFIRMATION" ->
+                "مدرجة في بوابة القبول الحكومية؛ يلزم تأكيد استمرار فتح المعهد والبرامج في العام الحالي."
+            "HISTORICAL_CANDIDATE_NEEDS_CURRENT_CONFIRMATION" ->
+                "هذا مرجع تاريخي فقط، ويحتاج إلى تحقق حديث قبل اعتماده."
+            "SCHOOL_DIRECTORY_CANDIDATE_NEEDS_CONFIRMATION" ->
+                "مرشح من دليل مدارس مستقل، ويحتاج إلى تأكيد مباشر من المدرسة والجهة التعليمية."
+            "NEEDS_MINISTRY_VERIFICATION" ->
+                "مرشح من دليل مؤسسات مستقل؛ يلزم التحقق من إدراجه الحالي لدى الوزارة."
+            else -> null
+        }
+
+    fun institutionSourceFor(id: String): String? =
+        institutionById(id)?.sourceUrl?.takeIf { it.startsWith("https://") }
 
     fun canonicalInstitutionId(name: String): String? =
         institutionByName(name)?.id

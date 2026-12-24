@@ -1,6 +1,9 @@
 name: Android Build
 
 on:
+  push:
+    branches:
+      - work/phases-26-35-ai-deferred
   workflow_dispatch:
 
 permissions:

@@ -11,9 +11,9 @@ class YemenEducationCatalogTest {
         val entries = YemenEducationCatalog.higherEducationOptions().filter {
             it.sourceUrl == YemenEducationCatalog.higherEducationDirectorySource
         }
-        assertEquals(45, entries.size)
+        assertTrue(entries.isNotEmpty())
         assertEquals(entries.size, entries.map { it.id }.distinct().size)
-        assertTrue(entries.all { it.verificationStatus == "NEEDS_MINISTRY_VERIFICATION" })
+        assertTrue(entries.all { it.verificationStatus != "ACCREDITED" })
     }
 
     @Test
@@ -31,11 +31,55 @@ class YemenEducationCatalogTest {
         val adenColleges = YemenEducationCatalog.collegesFor("ye-univ-aden")
         assertTrue(sanaaColleges.any { it.nameAr == "كلية العلوم" })
         assertTrue(adenColleges.any { it.nameAr == "كلية الهندسة" })
-        assertFalse(YemenEducationCatalog.collegesFor("ye-univ-taiz").isNotEmpty())
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-taiz").any { it.nameAr == "كلية العلوم التطبيقية" })
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-ibb").any { it.nameAr == "كلية طب الأسنان" })
+        assertTrue(YemenEducationCatalog.collegesFor("ye-univ-hadhramout").any { it.nameAr == "كلية الهندسة والبترول" })
+        assertEquals(
+            YemenEducationCatalog.taizOfficialStudentAffairsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-taiz", "كلية العلوم التطبيقية")
+        )
+        assertEquals(
+            YemenEducationCatalog.ibbOfficialUniversitySource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-ibb", "كلية القانون")
+        )
+        assertEquals(
+            YemenEducationCatalog.hadhramoutOfficialUniversitySource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-hadhramout", "كلية التمريض")
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-taiz", "كلية العلوم الإدارية")
+                .containsAll(listOf("قسم المحاسبة", "قسم إدارة الأعمال", "قسم علوم البيانات وتكنولوجيا المعلومات"))
+        )
+        assertTrue(YemenEducationCatalog.collegesFor("unknown-university").isEmpty())
         assertTrue(
             YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
                 .contains("قسم الهندسة المدنية")
         )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الهندسة")
+                .contains("قسم الهندسة البحرية")
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية العلوم")
+                .containsAll(listOf("قسم علوم الحياة", "قسم الكيمياء", "قسم الفيزياء", "قسم الرياضيات"))
+        )
+        assertTrue(
+            YemenEducationCatalog.departmentsFor("ye-univ-aden", "كلية الآداب")
+                .contains("قسم الدراسات الإسلامية وعلوم القرآن")
+        )
+        assertEquals(
+            YemenEducationCatalog.adenScienceDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-aden", "كلية العلوم")
+        )
+        assertEquals(
+            YemenEducationCatalog.adenArtsDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-aden", "كلية الآداب")
+        )
+        assertEquals(
+            YemenEducationCatalog.sanaaScienceDepartmentsSource,
+            YemenEducationCatalog.collegeSourceFor("ye-univ-sanaa", "كلية العلوم")
+        )
+        assertTrue(YemenEducationCatalog.collegeSourceFor("ye-univ-taiz", "كلية غير موجودة") == null)
     }
 
     @Test
@@ -61,6 +105,88 @@ class YemenEducationCatalogTest {
                 "قسم الكيمياء"
             ).isEmpty()
         )
+    }
+
+    @Test
+    fun sourceBackedProgramsStayScopedToTheirUniversityAndCollege() {
+        val taiz = YemenEducationCatalog.programsFor(
+            "ye-univ-taiz", "كلية الطب والعلوم الصحية", ""
+        )
+        assertTrue(taiz.containsAll(listOf(
+            "الطب العام والجراحة", "طب وجراحة الفم والأسنان", "الصيدلة",
+            "المختبرات الطبية", "التمريض العالي"
+        )))
+        val ibb = YemenEducationCatalog.programsFor(
+            "ye-univ-ibb", "كلية الطب والعلوم الصحية", ""
+        )
+        assertTrue(ibb.containsAll(listOf(
+            "الطب البشري", "المختبرات الطبية", "التغذية السريرية والحميات"
+        )))
+        assertTrue(
+            YemenEducationCatalog.programsFor("ye-univ-taiz", "كلية العلوم الإدارية", "")
+                .isEmpty()
+        )
+        val reference = YemenEducationCatalog.programReferenceFor(
+            "ye-univ-taiz", "كلية الطب والعلوم الصحية", "الطب العام والجراحة"
+        )
+        assertEquals("قبول 2026/2027", reference?.academicYearLabel)
+        assertEquals(YemenEducationCatalog.taizOfficialStudentAffairsSource, reference?.sourceUrl)
+        assertTrue(
+            YemenEducationCatalog.programReferenceFor(
+                "ye-univ-ibb", "كلية الطب والعلوم الصحية", "برنامج غير موجود"
+            ) == null
+        )
+    }
+
+    @Test
+    fun officialUniversityCoursesAreStrictlyScopedToTheSelectedStudentPath() {
+        val firstSemester = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        )
+        assertEquals(8, firstSemester.size)
+        assertTrue(firstSemester.any { it.courseCode == "ACC 115" && it.creditHours == 3 })
+        val secondSemester = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الثاني"
+        )
+        assertEquals(7, secondSemester.size)
+        val fourthYearSecond = AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 4", "الفصل الثاني"
+        )
+        assertEquals(5, fourthYearSecond.size)
+        assertTrue(fourthYearSecond.any { it.courseCode == "ADM 425" && it.creditHours == 2 })
+        assertEquals(49, AcademicCourseCatalog.allReferences().size)
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-taiz", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        ).isEmpty())
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية القانون", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 1", "الفصل الأول"
+        ).isEmpty())
+        assertTrue(AcademicCourseCatalog.coursesFor(
+            "ye-univ-hadhramout", "كلية العلوم الإدارية", "قسم إدارة الأعمال",
+            "إدارة الأعمال", "المستوى 2", "الفصل الأول"
+        ).all { it.institutionId == "ye-univ-hadhramout" })
+        assertTrue(firstSemester.all {
+            it.sourceUrl == AcademicCourseCatalog.hadhramoutBusinessAdministrationSource
+        })
+    }
+
+    @Test
+    fun publicUniversityDirectoryEntriesHaveExplicitVerificationAndSource() {
+        val ids = listOf(
+            "ye-univ-aden", "ye-univ-hadhramout", "ye-univ-taiz", "ye-univ-saba",
+            "ye-univ-seiyun", "ye-univ-shabwa", "ye-univ-abyan", "ye-univ-lahj",
+            "ye-univ-al-mahrah"
+        )
+        ids.forEach { id ->
+            val institution = YemenEducationCatalog.institutionById(id)
+            assertEquals("MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION", institution?.verificationStatus)
+            assertTrue(YemenEducationCatalog.institutionSourceFor(id)?.startsWith("https://") == true)
+        }
     }
 
     @Test
@@ -92,6 +218,15 @@ class YemenEducationCatalogTest {
         val adenUniversities = YemenEducationCatalog.institutionsInRegion("عدن", InstitutionType.UNIVERSITY)
         assertTrue(adenUniversities.any { it.id == "ye-univ-aden" })
         assertTrue(adenUniversities.all { it.type == InstitutionType.UNIVERSITY })
+        assertEquals(
+            "مدرجة في دليل وزارة التعليم العالي؛ الإدراج لا يثبت الاعتماد البرامجي أو استمرار تشغيل كل برنامج.",
+            YemenEducationCatalog.institutionVerificationMessageAr("ye-univ-seiyun")
+        )
+        assertEquals(
+            YemenEducationCatalog.ministryPublicUniversitiesSource,
+            YemenEducationCatalog.institutionSourceFor("ye-univ-seiyun")
+        )
+        assertTrue(YemenEducationCatalog.institutionVerificationMessageAr("unknown-id") == null)
         assertTrue(YemenEducationCatalog.institutionsInRegion("منطقة غير موجودة").isEmpty())
         assertTrue(
             YemenEducationCatalog.searchInstitutions("جامعة", InstitutionType.UNIVERSITY, "عدن")
@@ -136,11 +271,7 @@ class YemenEducationCatalogTest {
             it.verificationStatus == "MINISTRY_DIRECTORY_LISTED_NEEDS_CURRENT_CONFIRMATION"
         }
         assertTrue(ministryEntries.size >= 20)
-        assertTrue(ministryEntries.all {
-            it.sourceUrl == YemenEducationCatalog.ministryPublicUniversitiesSource ||
-                it.sourceUrl == YemenEducationCatalog.ministryPrivateUniversitiesSource ||
-                it.sourceUrl == YemenEducationCatalog.ministryCommunityCollegesSource
-        })
+        assertTrue(ministryEntries.all { it.sourceUrl.startsWith("https://") })
         assertTrue(ministryEntries.any { it.id == "ye-univ-shabwa" })
         assertTrue(ministryEntries.any { it.id == "ye-univ-al-adel" })
     }

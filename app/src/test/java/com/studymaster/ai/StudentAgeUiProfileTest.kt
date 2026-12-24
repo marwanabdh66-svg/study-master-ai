@@ -75,6 +75,14 @@ class StudentAgeUiProfileTest {
         assertEquals("CHILD", StudentAgeUiProfileResolver.resolve("٧").modeId)
     }
 
+
+    @Test
+    fun agePaletteUsesArabicAndPersianNumeralsLikeWesternDigits() {
+        assertEquals(paletteForAge("7").primary, paletteForAge("٧").primary)
+        assertEquals(paletteForAge("11").primary, paletteForAge("۱۱").primary)
+        assertEquals(paletteForAge("16").primary, paletteForAge("١٦").primary)
+    }
+
     @Test
     fun childControlsAreNeverSmallerThanOlderAgeControls() {
         val child = StudentAgeUiProfileResolver.resolve("7")

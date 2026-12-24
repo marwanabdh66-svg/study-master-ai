@@ -5,13 +5,17 @@ package com.studymaster.ai.learning
  * Supports +, -, *, /, unary signs, decimals and parentheses; no code execution.
  */
 object MathLabCalculator {
+    const val MAX_ABSOLUTE_RESULT = 1_000_000_000_000.0
+
     fun evaluate(expression: String): Double {
         require(expression.isNotBlank()) { "expression is empty" }
         val parser = Parser(expression)
         val result = parser.parseExpression()
         parser.skipSpaces()
         require(parser.isAtEnd()) { "unexpected character at position ${parser.position() + 1}" }
-        require(result.isFinite()) { "result is not finite" }
+        require(result.isFinite() && kotlin.math.abs(result) <= MAX_ABSOLUTE_RESULT) {
+            "result is outside the supported range"
+        }
         return result
     }
 
@@ -73,7 +77,11 @@ object MathLabCalculator {
                 } else break
             }
             require(index > start) { "number expected at position ${index + 1}" }
-            return input.substring(start, index).toDouble()
+            val value = input.substring(start, index).toDouble()
+            require(value.isFinite() && kotlin.math.abs(value) <= MAX_ABSOLUTE_RESULT) {
+                "number is outside the supported range"
+            }
+            return value
         }
 
         private fun consume(char: Char): Boolean {

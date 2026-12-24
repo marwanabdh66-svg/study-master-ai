@@ -23,15 +23,19 @@ data class ThreeDLearningAsset(
             (fileSizeBytes == null || fileSizeBytes > 0) &&
             (checksumSha256 == null || checksumSha256.matches(Regex("[a-fA-F0-9]{64}")))
 
-    fun canBeDownloaded(): Boolean =
-        isValid() &&
-            sourceUrl?.startsWith("https://", ignoreCase = true) == true &&
+    fun canBeDownloaded(): Boolean {
+        val uri = runCatching { java.net.URI(sourceUrl?.trim().orEmpty()) }.getOrNull()
+        return isValid() &&
+            uri != null && uri.scheme.equals("https", ignoreCase = true) &&
+            !uri.host.isNullOrBlank() && uri.userInfo == null &&
+            uri.fragment == null && uri.port in listOf(-1, 443) &&
             usageRights in setOf(
                 ContentUsageRights.PUBLIC_DOMAIN,
                 ContentUsageRights.OPEN_LICENSE,
                 ContentUsageRights.PERMISSION_GRANTED
             ) &&
             verification != ContentVerification.REJECTED
+    }
 }
 
 data class OfflineLearningBundle(

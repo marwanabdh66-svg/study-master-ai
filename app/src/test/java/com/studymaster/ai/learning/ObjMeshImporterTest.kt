@@ -1,0 +1,60 @@
+package com.studymaster.ai.learning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ObjMeshImporterTest {
+    @Test
+    fun importsPolygonFacesAndDeduplicatesEdges() {
+        val source = """
+            # educational cube sample
+            v -1 -1 -1
+            v 1 -1 -1
+            v 1 1 -1
+            v -1 1 -1
+            v -1 -1 1
+            v 1 -1 1
+            v 1 1 1
+            v -1 1 1
+            f 1 2 3 4
+            f 5 6 7 8
+            f 1 5 8 4
+            f 2 6 7 3
+            f 1 2 6 5
+            f 4 3 7 8
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertTrue(mesh!!.isValid())
+        assertEquals(8, mesh.vertices.size)
+        assertEquals(12, mesh.edges.size)
+        assertEquals(12, mesh.triangles.size)
+    }
+
+    @Test
+    fun supportsNegativeFaceIndicesAndTextureCoordinateSuffixes() {
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            f -4/1/1 -3/2/1 -2/3/1 -1/4/1
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(4, mesh!!.edges.size)
+        assertEquals(2, mesh.triangles.size)
+    }
+
+    @Test
+    fun rejectsMalformedFacesNonFiniteVerticesAndOversizedInput() {
+        assertNull(ObjMeshImporter.parse("v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 9"))
+        assertNull(ObjMeshImporter.parse("v NaN 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3 4"))
+        assertNull(ObjMeshImporter.parse("x".repeat(8_000_001)))
+        assertFalse(ObjMeshImporter.parse("v 0 0 0")?.isValid() ?: false)
+    }
+}
