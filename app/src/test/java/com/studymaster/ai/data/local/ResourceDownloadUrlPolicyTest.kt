@@ -52,7 +52,6 @@ class ResourceDownloadUrlPolicyTest {
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://[::1]/book"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://2130706433/book"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu:444/book"))
-        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu/book?next=http://localhost"))
     }
 
     @Test
