@@ -2,7 +2,7 @@ package com.studymaster.ai.learning
 
 /**
  * Small, dependency-free Wavefront OBJ mesh importer for licensed educational assets.
- * Supports vertex records and polygon faces, triangulating each polygon as a fan while deduplicating boundary edges.
+ * Supports vertex records and polygon faces, using bounded ear clipping for concave polygons and deduplicating boundary edges.
  * Materials, textures, animation, and binary GLB/glTF buffers are intentionally unsupported.
  */
 object ObjMeshImporter {
