@@ -68,9 +68,7 @@ class ResourceDownloadManager(context: Context) {
             val descriptionColumn = c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION)
             while (c.moveToNext()) {
                 val description = c.getString(descriptionColumn).orEmpty()
-                if (ResourceDownloadOwnershipPolicy.isOwnedByApp(description) &&
-                    !ResourceDownloadOwnershipPolicy.belongsToStudent(description, policy.studentScopeId)
-                ) {
+                if (!description.startsWith(scopeTag(policy.studentScopeId))) {
                     cancelled += manager.remove(c.getLong(idColumn))
                 }
             }
@@ -87,7 +85,7 @@ class ResourceDownloadManager(context: Context) {
         return cursor.use { c ->
             if (!c.moveToFirst()) null
             else if (c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_DESCRIPTION))
-                    .orEmpty().let { ResourceDownloadOwnershipPolicy.belongsToStudent(it, policy.studentScopeId) }
+                    .orEmpty().startsWith(scopeTag(policy.studentScopeId))
             ) c.toSnapshot(downloadId) else null
         }
     }
@@ -105,7 +103,7 @@ class ResourceDownloadManager(context: Context) {
         return manager.remove(downloadId) > 0
     }
 
-    private fun scopeTag(studentScopeId: String) = ResourceDownloadOwnershipPolicy.scopeTag(studentScopeId)
+    private fun scopeTag(studentScopeId: String) = "student-scope:$studentScopeId::"
 
     private fun Cursor.toSnapshot(downloadId: Long): DownloadSnapshot =
         DownloadSnapshot(
