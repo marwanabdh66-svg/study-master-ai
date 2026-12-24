@@ -103,7 +103,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
-    private lateinit var speechController: ArabicSpeechController
+    private val speechControllerDelegate = lazy(LazyThreadSafetyMode.NONE) {
+        ArabicSpeechController(applicationContext)
+    }
+    private val speechController: ArabicSpeechController
+        get() = speechControllerDelegate.value
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +116,6 @@ class MainActivity : ComponentActivity() {
                 StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
             )
         }
-        speechController = ArabicSpeechController(this)
         val preferences = StudentPreferences(applicationContext)
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val libraryRepository = StudyLibraryRepository(database.studyRecordDao())
@@ -157,7 +160,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (::speechController.isInitialized) speechController.shutdown()
+        if (speechControllerDelegate.isInitialized()) speechControllerDelegate.value.shutdown()
         super.onDestroy()
     }
 }
@@ -220,6 +223,7 @@ private fun StudyMasterApp(
         else -> allTabs.filter { it.first != 3 }
     } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
+    var navigationDirection by remember { mutableIntStateOf(1) }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
@@ -263,7 +267,12 @@ private fun StudyMasterApp(
                 visibleTabs.forEach { (destination, tab) ->
                     NavigationBarItem(
                         selected = selectedDestination == destination,
-                        onClick = { selectedDestination = destination },
+                        onClick = {
+                            if (destination != selectedDestination) {
+                                navigationDirection = if (destination > selectedDestination) 1 else -1
+                                selectedDestination = destination
+                            }
+                        },
                         icon = {
                             val selected = selectedDestination == destination
                             Surface(
@@ -318,8 +327,10 @@ private fun StudyMasterApp(
             AnimatedContent(
                 targetState = selectedDestination,
                 transitionSpec = {
-                    (fadeIn(tween(260)) + slideInHorizontally(tween(280)) { it / 12 } + scaleIn(tween(280), initialScale = 0.985f)) togetherWith
-                        (fadeOut(tween(190)) + slideOutHorizontally(tween(220)) { -it / 16 } + scaleOut(tween(220), targetScale = 0.99f))
+                    val enterOffset: (Int) -> Int = { width -> if (navigationDirection > 0) -width / 12 else width / 12 }
+                    val exitOffset: (Int) -> Int = { width -> if (navigationDirection > 0) width / 16 else -width / 16 }
+                    (fadeIn(tween(260)) + slideInHorizontally(tween(280), initialOffsetX = enterOffset) + scaleIn(tween(280), initialScale = 0.985f)) togetherWith
+                        (fadeOut(tween(190)) + slideOutHorizontally(tween(220), targetOffsetX = exitOffset) + scaleOut(tween(220), targetScale = 0.99f))
                 },
                 label = "main-page-transition"
             ) { destination ->
