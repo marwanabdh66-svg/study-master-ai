@@ -64,6 +64,7 @@ import com.studymaster.ai.data.local.StudyRecord
 import com.studymaster.ai.data.local.StudyTaskEntity
 import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
+import com.studymaster.ai.data.local.DownloadSnapshot
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.data.local.BookReadingProgressRepository
@@ -987,6 +988,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var query by remember { mutableStateOf("") }
     var downloadMessage by remember { mutableStateOf("") }
     var downloadStarting by remember { mutableStateOf(false) }
+    var activeDownloadSnapshot by remember { mutableStateOf<DownloadSnapshot?>(null) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var activeDownloadBookId by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
@@ -1004,6 +1006,16 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         activeDownloadBookId = ""
         openedPdfUri = null
         openedBookId = ""
+    }
+    LaunchedEffect(activeDownloadId, experiencePolicy.studentScopeId) {
+        val pollingId = activeDownloadId ?: return@LaunchedEffect
+        while (activeDownloadId == pollingId) {
+            activeDownloadSnapshot = withContext(Dispatchers.IO) {
+                downloader.query(pollingId, experiencePolicy)
+            }
+            delay(600)
+        }
+        activeDownloadSnapshot = null
     }
     val uriHandler = LocalUriHandler.current
     val recordsFlow = remember(profile, query) { repository.searchForStudent(profile, query) }
@@ -1206,6 +1218,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             }
                                             activeDownloadId = null
                                             activeDownloadBookId = ""
+                                            activeDownloadSnapshot = null
                                             val attachment = runCatching {
                                                 repository.attachDownload(record, experiencePolicy, id)
                                             }
@@ -1238,12 +1251,31 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 activeDownloadId = null
                                                 activeDownloadBookId = ""
                                             }
+                                            activeDownloadSnapshot = null
                                         }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
                             if (downloadStarting && activeDownloadId != null && activeDownloadBookId == stableBookId) {
+                                val snapshot = activeDownloadSnapshot
+                                if (snapshot != null) {
+                                    val fraction = snapshot.progress
+                                    if (fraction != null) {
+                                        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                                    } else {
+                                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    }
+                                    Text(
+                                        if (snapshot.totalBytes > 0L) {
+                                            "تم تنزيل " + (snapshot.bytesDownloaded / 1024) + " من " + (snapshot.totalBytes / 1024) + " كيلوبايت"
+                                        } else {
+                                            "تم تنزيل " + (snapshot.bytesDownloaded / 1024) + " كيلوبايت"
+                                        },
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                }
                                 OutlinedButton(
                                     shape = MaterialTheme.shapes.medium,
                                     onClick = {
