@@ -46,9 +46,9 @@ object ThreeDAssetPolicy {
                 ThreeDAssetVerification.OFFICIALLY_VERIFIED
             )
 
-    /** OBJ and STL have local wireframe parsers; GLB/GLTF remain import-disabled. */
+    /** OBJ, STL and bounded GLB geometry can be previewed locally; JSON glTF remains disabled. */
     fun canPreviewLocally(asset: ThreeDAssetDescriptor): Boolean =
-        canDownload(asset) && asset.format in setOf(ThreeDAssetFormat.OBJ, ThreeDAssetFormat.STL)
+        canDownload(asset) && asset.format in setOf(ThreeDAssetFormat.OBJ, ThreeDAssetFormat.STL, ThreeDAssetFormat.GLB)
 
     fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { byte ->
