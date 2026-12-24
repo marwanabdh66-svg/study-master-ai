@@ -97,15 +97,15 @@ object OfflineExamScoring {
     }
 }
 
-data class ReviewSchedule(val intervalDays: Int, val dueAtEpochMillis: Long)
+data class OfflineReviewSchedule(val intervalDays: Int, val dueAtEpochMillis: Long)
 object OfflineReviewScheduler {
     private val intervals = listOf(1, 3, 7, 14, 30, 60)
-    fun next(repetition: Int, nowEpochMillis: Long): ReviewSchedule {
+    fun next(repetition: Int, nowEpochMillis: Long): OfflineReviewSchedule {
         require(repetition >= 0 && nowEpochMillis >= 0) { "بيانات المراجعة غير صالحة." }
         val days = intervals[repetition.coerceIn(0, intervals.lastIndex)]
         val delta = days.toLong() * 86_400_000L
         val due = if (Long.MAX_VALUE - nowEpochMillis < delta) Long.MAX_VALUE else nowEpochMillis + delta
-        return ReviewSchedule(days, due)
+        return OfflineReviewSchedule(days, due)
     }
 }
 
