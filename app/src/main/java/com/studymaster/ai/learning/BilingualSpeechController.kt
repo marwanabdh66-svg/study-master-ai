@@ -15,6 +15,7 @@ class BilingualSpeechController(context: Context) : TextToSpeech.OnInitListener 
     @Volatile private var initialized = false
     @Volatile private var arabicAvailable = false
     @Volatile private var englishAvailable = false
+    @Volatile private var englishUkAvailable = false
 
     override fun onInit(status: Int) {
         val active = engine
@@ -22,16 +23,19 @@ class BilingualSpeechController(context: Context) : TextToSpeech.OnInitListener 
             initialized = false
             arabicAvailable = false
             englishAvailable = false
+            englishUkAvailable = false
             return
         }
         arabicAvailable = isSupported(active.isLanguageAvailable(Locale.forLanguageTag("ar")))
         englishAvailable = isSupported(active.isLanguageAvailable(Locale.US))
+        englishUkAvailable = isSupported(active.isLanguageAvailable(Locale.UK))
         initialized = true
     }
 
     fun isLanguageAvailable(languageCode: String): Boolean = when (languageCode.lowercase(Locale.ROOT)) {
         "ar", "ar-ye" -> initialized && arabicAvailable
-        "en", "en-us", "en-gb" -> initialized && englishAvailable
+        "en", "en-us" -> initialized && englishAvailable
+        "en-gb" -> initialized && englishUkAvailable
         else -> false
     }
 
@@ -42,7 +46,7 @@ class BilingualSpeechController(context: Context) : TextToSpeech.OnInitListener 
         val locale = when (normalized) {
             "ar", "ar-ye" -> if (arabicAvailable) Locale.forLanguageTag("ar") else return false
             "en", "en-us" -> if (englishAvailable) Locale.US else return false
-            "en-gb" -> if (englishAvailable) Locale.UK else return false
+            "en-gb" -> if (englishUkAvailable) Locale.UK else return false
             else -> return false
         }
         val active = engine ?: return false
@@ -64,6 +68,7 @@ class BilingualSpeechController(context: Context) : TextToSpeech.OnInitListener 
         initialized = false
         arabicAvailable = false
         englishAvailable = false
+        englishUkAvailable = false
         val active = engine
         engine = null
         active?.stop()
