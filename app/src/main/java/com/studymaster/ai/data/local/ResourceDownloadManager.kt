@@ -65,7 +65,7 @@ internal object DownloadRangeResponse {
     fun totalLength(contentRange: String?, expectedStart: Long): Long {
         require(expectedStart > 0L) { "A range response requires a non-zero local offset." }
         val match = contentRange?.let {
-            Regex("^bytes (\\\\d+)-(\\\\d+)/(\\\\d+)$").matchEntire(it)
+            Regex("^bytes (\\d+)-(\\d+)/(\\d+)$").matchEntire(it)
         } ?: throw IllegalArgumentException("Missing or invalid Content-Range.")
         val start = match.groupValues[1].toLong()
         val end = match.groupValues[2].toLong()
