@@ -39,6 +39,29 @@ class GlbMeshImporterTest {
         assertEquals(3, mesh.edges.size)
     }
 
+    private fun replaceAscii(source: ByteArray, before: String, after: String): ByteArray {
+        require(before.length == after.length)
+        val copy = source.copyOf()
+        val text = copy.toString(Charsets.ISO_8859_1)
+        val index = text.indexOf(before)
+        require(index >= 0)
+        after.toByteArray(Charsets.ISO_8859_1).copyInto(copy, index)
+        return copy
+    }
+
+    @Test
+    fun rejectsUnsupportedAssetVersionAndMisalignedPositionView() {
+        val unsupportedVersion = replaceAscii(fixture(), "\"version\":\"2.0\"", "\"version\":\"1.0\"")
+        assertNull(GlbMeshImporter.parse(unsupportedVersion))
+
+        val misalignedView = replaceAscii(
+            fixture(),
+            "\"byteOffset\":0,\"byteLength\":48",
+            "\"byteOffset\":1,\"byteLength\":47"
+        )
+        assertNull(GlbMeshImporter.parse(misalignedView))
+    }
+
     @Test
     fun rejectsInvalidHeaderAndTruncatedChunks() {
         val bytes = fixture()
