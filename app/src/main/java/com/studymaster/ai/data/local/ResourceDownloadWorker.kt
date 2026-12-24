@@ -13,11 +13,14 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Durable download execution.
@@ -66,6 +69,12 @@ class ResourceDownloadWorker(
         val repository = StudyLibraryRepository(dao)
         val existingId = downloader.downloadIdForWorkKey(workKey)
         activePolicy = policy
+        val cancellationDownloadId = AtomicReference(existingId)
+        currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
+            if (cause is CancellationException) {
+                cancellationDownloadId.get()?.let { downloader.interruptWorkDownload(it, policy) }
+            }
+        }
 
         return try {
             val id = withContext(Dispatchers.IO) {
@@ -75,6 +84,7 @@ class ResourceDownloadWorker(
                     onStarted = { startedId ->
                         synchronized(lifecycleLock) {
                             activeDownloadId = startedId
+                            cancellationDownloadId.set(startedId)
                             activePolicy = policy
                             if (isStopped) throw java.io.InterruptedIOException("تم إيقاف مهمة التنزيل.")
                             runBlocking {
@@ -169,28 +179,6 @@ class ResourceDownloadWorker(
             activeDownloadId = null
             activePolicy = null
         }
-    }
-
-    override fun onStopped() {
-        synchronized(lifecycleLock) {
-            val policy = activePolicy
-            val downloader = ResourceDownloadManager(applicationContext)
-            val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
-            val id = activeDownloadId ?: downloader.downloadIdForWorkKey(workKey)
-            if (id != null && policy != null) {
-                downloader.interruptWorkDownload(id, policy)
-            }
-            val recordId = inputData.getLong(KEY_RECORD_ID, -1L)
-            val scopeId = inputData.getString(KEY_SCOPE_ID).orEmpty()
-            if (recordId > 0L && scopeId.isNotBlank()) {
-                runBlocking {
-                    StudyMasterDatabase.getInstance(applicationContext)
-                        .studyRecordDao()
-                        .clearDownload(recordId, scopeId)
-                }
-            }
-        }
-        super.onStopped()
     }
 
     private suspend fun cleanup(
