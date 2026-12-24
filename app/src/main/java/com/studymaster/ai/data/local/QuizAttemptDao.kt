@@ -32,4 +32,22 @@ interface QuizAttemptDao {
 
     @Query("SELECT COUNT(*) FROM quiz_attempts WHERE studentScopeId = :studentScopeId")
     fun observeAttemptCount(studentScopeId: String): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDraftQuestions(questions: List<QuizDraftQuestionEntity>)
+
+    @Query("SELECT * FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND attemptId = :attemptId ORDER BY questionOrder ASC")
+    fun observeDraftQuestions(studentScopeId: String, attemptId: String): Flow<List<QuizDraftQuestionEntity>>
+
+    @Query("UPDATE quiz_draft_questions SET selectedOptionIndex = :selectedOptionIndex, updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND attemptId = :attemptId AND questionId = :questionId")
+    suspend fun updateDraftAnswer(studentScopeId: String, attemptId: String, questionId: String, selectedOptionIndex: Int, updatedAtEpochMillis: Long): Int
+
+    @Query("UPDATE quiz_draft_questions SET remainingSeconds = :remainingSeconds, updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND attemptId = :attemptId")
+    suspend fun updateDraftRemainingTime(studentScopeId: String, attemptId: String, remainingSeconds: Int, updatedAtEpochMillis: Long): Int
+
+    @Query("DELETE FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND attemptId = :attemptId")
+    suspend fun deleteDraft(studentScopeId: String, attemptId: String): Int
+
+    @Query("SELECT DISTINCT attemptId FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND subjectId = :subjectId ORDER BY updatedAtEpochMillis DESC LIMIT 1")
+    suspend fun findLatestDraftId(studentScopeId: String, subjectId: String): String?
 }
