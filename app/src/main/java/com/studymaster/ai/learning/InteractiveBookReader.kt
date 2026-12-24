@@ -28,19 +28,36 @@ import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 
+data class BookLineTranslation(
+    val sourceText: String,
+    val translatedText: String
+) {
+    fun isValid(): Boolean = sourceText.isNotBlank() && translatedText.isNotBlank() &&
+        sourceText.length <= 2_000 && translatedText.length <= 4_000 &&
+        '\\n' !in sourceText && '\\n' !in translatedText
+}
+
+private fun translatedBookText(text: String, translations: List<BookLineTranslation>): String {
+    val bySource = translations.associate { it.sourceText to it.translatedText }
+    return text.split('\\n').joinToString("\\n") { line -> bySource[line] ?: line }
+}
+
 data class InteractiveBookPage(
     val pageId: String,
     val title: String,
     val body: String,
     val modelId: String? = null,
     val learningObjects: List<BookLearningObject> = emptyList(),
-    val labBindings: Map<String, BookLabBinding> = emptyMap()
+    val labBindings: Map<String, BookLabBinding> = emptyMap(),
+    val lineTranslations: List<BookLineTranslation> = emptyList()
 ) {
     fun isValid(): Boolean = pageId.isNotBlank() && title.isNotBlank() &&
         title.length <= 200 && body.length <= 30_000 &&
         learningObjects.all { it.isValid() && it.pageId == pageId } &&
         learningObjects.map { it.objectId }.distinct().size == learningObjects.size &&
-        labBindings.all { (objectId, binding) -> objectId == binding.objectId && learningObjects.any { it.objectId == objectId } }
+        labBindings.all { (objectId, binding) -> objectId == binding.objectId && learningObjects.any { it.objectId == objectId } } &&
+        lineTranslations.all { it.isValid() && it.sourceText in (listOf(title) + body.split('\\n')) } &&
+        lineTranslations.map { it.sourceText }.distinct().size == lineTranslations.size
 }
 
 
@@ -84,6 +101,7 @@ fun InteractiveBookReader(
         return
     }
     var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
+    var showArabic by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
         mutableStateOf(
             InteractiveBookSession(
@@ -113,7 +131,10 @@ fun InteractiveBookReader(
     }
     val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(page.title, style = MaterialTheme.typography.titleLarge)
+        Text(
+            if (showArabic) translatedBookText(page.title, page.lineTranslations) else page.title,
+            style = MaterialTheme.typography.titleLarge
+        )
         Card(
             modifier = Modifier.fillMaxWidth().graphicsLayer {
                 rotationY = flipAngle.value
@@ -122,13 +143,24 @@ fun InteractiveBookReader(
         ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    page.body,
+                    if (showArabic) translatedBookText(page.body, page.lineTranslations) else page.body,
                     modifier = Modifier.fillMaxWidth(),
                     fontSize = (16f * session.zoom).sp,
                     lineHeight = (25f * session.zoom).sp
                 )
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(
+                enabled = page.lineTranslations.isNotEmpty(),
+                onClick = { showArabic = !showArabic }
+            ) {
+                Text(if (showArabic) "عرض الإنجليزية" else "ترجمة الصفحة")
+            }
+        }
+        if (showArabic && page.lineTranslations.isEmpty()) {
+            Text("لا تتوفر ترجمة موثقة لهذه الصفحة؛ لم يتم إنشاء ترجمة تخمينية.")
         }
         if (page.learningObjects.isEmpty()) {
             Text(
