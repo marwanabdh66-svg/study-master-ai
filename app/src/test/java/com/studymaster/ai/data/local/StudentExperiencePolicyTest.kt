@@ -119,6 +119,8 @@ class StudentExperiencePolicyTest {
         assertFalse(StudentExperiencePolicy.resolve(invalidAge).isConfigured)
         assertFalse(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "abc")).isConfigured)
         assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "15")).isConfigured)
+        assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "١٥")).isConfigured)
+        assertTrue(StudentExperiencePolicy.resolve(invalidAge.copy(studentAge = "۱۵")).isConfigured)
     }
 
     @Test
