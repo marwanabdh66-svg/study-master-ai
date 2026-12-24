@@ -18,9 +18,9 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.studymaster.ai.MainActivity
-import com.studymaster.ai.R
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
+import androidx.compose.ui.unit.dp
 
 object StudyReminderScheduler {
     private const val PREFS = "study_reminder_settings"
@@ -48,7 +48,7 @@ object StudyReminderScheduler {
         if (enabled) scheduleNext(context) else WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
     }
 
-    internal fun scheduleNext(context: Context) {
+    internal fun scheduleNext(context: Context, appendAfterCurrent: Boolean = false) {
         if (!isEnabled(context)) return
         val now = Calendar.getInstance()
         val next = Calendar.getInstance().apply {
@@ -62,7 +62,8 @@ object StudyReminderScheduler {
         val request = OneTimeWorkRequestBuilder<StudyReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK, ExistingWorkPolicy.REPLACE, request)
+        val policy = if (appendAfterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK, policy, request)
     }
 
     internal fun showReminder(context: Context) {
@@ -101,7 +102,7 @@ class StudyReminderWorker(context: Context, parameters: WorkerParameters) : Work
     override fun doWork(): Result {
         if (!StudyReminderScheduler.isEnabled(applicationContext)) return Result.success()
         StudyReminderScheduler.showReminder(applicationContext)
-        StudyReminderScheduler.scheduleNext(applicationContext)
+        StudyReminderScheduler.scheduleNext(applicationContext, appendAfterCurrent = true)
         return Result.success()
     }
 }
@@ -177,7 +178,7 @@ fun StudyReminderCard(studentName: String) {
                         minute = selectedMinute
                         StudyReminderScheduler.configure(context, enabled, hour, minute, studentName)
                         status = "وقت التذكير: %02d:%02d".format(hour, minute)
-                    }, hour, minute, false).show()
+                    }, hour, minute, true).show()
                 },
                 enabled = true
             ) {
