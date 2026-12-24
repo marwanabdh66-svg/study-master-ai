@@ -64,3 +64,12 @@ The current change was reviewed by fetching the committed source and checking th
 - The ledger does not create sessions from opening a book, app launch, task completion, or Compose recomposition. A future UI integration must explicitly define a meaningful study activity and checkpoint only while the student is engaged.
 - This is provisional local-device accounting. Device wall-clock timestamps and caller-reported active durations can be manipulated; the ledger is not a trusted seven-day clock, cannot establish an authoritative weekly due date, and must not activate the mandatory assessment gate.
 - Existing reading progress remains only a saved page/zoom position; it does not measure study duration. Study tasks remain planning/completion records, not proof of learning activity.
+
+
+## PDF reader study-session integration (source change)
+
+- The in-app PDF reader now observes pointer interaction events in its reader surface and passes them to a session tracker scoped to the active student, institution, subject, and book.
+- The tracker listens to the hosting Activity foreground lifecycle. It begins a local session only after a learner interaction, checkpoints approximately every 15 seconds while a recent interaction has occurred, and pauses after 60 seconds without interaction or when the Activity leaves the foreground / the reader is disposed.
+- Segment durations use Android monotonic `SystemClock.elapsedRealtime()`; wall-clock timestamps are stored only as metadata. Repeated pointer movement is throttled before updating Compose state.
+- The integration currently covers the PDF reader path opened from the Courses screen. It does not yet cover the non-PDF `InteractiveBookReader`, practice/lab sessions, or all lesson surfaces.
+- This is an interaction-proximity estimate, not proof of continuous attention. The idle window can include some inactive time, the most recent uncheckpointed segment may be lost on abrupt termination, and an interrupted process can leave a session marked ACTIVE. No authoritative weekly deadline or assessment lock is enabled.
