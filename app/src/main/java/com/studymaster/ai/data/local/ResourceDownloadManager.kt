@@ -185,7 +185,7 @@ class ResourceDownloadManager(context: Context) {
                             val resumed = response.code == 206
                             val contentRange = response.header("Content-Range")
                             val rangeStart = contentRange?.let {
-                                Regex("^bytes (\\\\d+)-(\\\\d+)/(\\\\d+|\\\\*)$").matchEntire(it)
+                                Regex("^bytes (\\d+)-(\\d+)/(\\d+|\\*)$").matchEntire(it)
                                     ?.groupValues?.get(1)?.toLongOrNull()
                             }
                             if (resumed) {
