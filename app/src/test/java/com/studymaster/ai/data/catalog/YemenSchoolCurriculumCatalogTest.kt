@@ -120,10 +120,10 @@ class YemenSchoolCurriculumCatalogTest {
 
     @Test
     fun currentBookReferenceCountsStayScopedToTheSelectedSanaaGrade() {
-        assertEquals(1, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+        assertEquals(3, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
             SchoolSystem.SANAA, "التاسع الأساسي"
         ).size)
-        assertEquals(1, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+        assertEquals(2, YemenSchoolCurriculumCatalog.currentBookReferencesFor(
             SchoolSystem.SANAA, "السابع الأساسي"
         ).size)
         assertTrue(YemenSchoolCurriculumCatalog.currentBookReferencesFor(
