@@ -32,10 +32,10 @@ class ThreeDAssetPolicyTest {
     }
 
     @Test
-    fun objAndStlCanBePreviewedButGltfFormatsCannotYet() {
+    fun objStlAndBinaryGlbCanBePreviewedButJsonGltfCannotYet() {
         assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset()))
         assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.STL)))
-        assertFalse(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.GLB)))
+        assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.GLB)))
         assertFalse(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.GLTF)))
         assertTrue(ThreeDAssetPolicy.canDownload(asset(format = ThreeDAssetFormat.GLB)))
     }
