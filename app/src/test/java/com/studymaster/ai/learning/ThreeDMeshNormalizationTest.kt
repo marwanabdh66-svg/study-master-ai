@@ -22,9 +22,9 @@ class ThreeDMeshNormalizationTest {
 
         val normalized = source.normalizedForDisplay()
         assertNotNull(normalized)
-        assertEquals(0f, normalized!!.vertices.map { it.x }.average().toFloat(), 0.0001f)
-        assertEquals(0f, normalized.vertices.map { it.y }.average().toFloat(), 0.0001f)
-        assertEquals(0f, normalized.vertices.map { it.z }.average().toFloat(), 0.0001f)
+        assertEquals(0f, (normalized!!.vertices.minOf { it.x } + normalized.vertices.maxOf { it.x }) / 2f, 0.0001f)
+        assertEquals(0f, (normalized.vertices.minOf { it.y } + normalized.vertices.maxOf { it.y }) / 2f, 0.0001f)
+        assertEquals(0f, (normalized.vertices.minOf { it.z } + normalized.vertices.maxOf { it.z }) / 2f, 0.0001f)
         assertEquals(2f, normalized.vertices.maxOf { it.y } - normalized.vertices.minOf { it.y }, 0.0001f)
         assertEquals(source.edges, normalized.edges)
         assertEquals(source.triangles, normalized.triangles)
