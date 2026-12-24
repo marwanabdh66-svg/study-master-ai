@@ -273,6 +273,9 @@ class ResourceDownloadManager(context: Context) {
                                 destination.delete()
                                 throw java.io.IOException("تعذر متابعة النطاق المحفوظ؛ ستتم إعادة المحاولة من بداية الملف.")
                             }
+                            if (response.code in TRANSIENT_HTTP_CODES) {
+                                throw java.io.IOException("استجابة مؤقتة من المصدر (HTTP " + response.code + ").")
+                            }
                             if (response.code != 200 && response.code != 206) {
                                 throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
                             }
@@ -511,5 +514,6 @@ class ResourceDownloadManager(context: Context) {
         const val MAX_REDIRECTS = 5
         const val MAX_RESUME_RETRIES = 2
         val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
+        val TRANSIENT_HTTP_CODES = setOf(408, 425, 429) + (500..599)
     }
 }
