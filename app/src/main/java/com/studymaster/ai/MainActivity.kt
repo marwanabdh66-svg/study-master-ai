@@ -1018,6 +1018,100 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
+        val activeSchoolSystem = when (profile.schoolSystem) {
+            "صنعاء" -> SchoolSystem.SANAA
+            "عدن" -> SchoolSystem.ADEN
+            else -> SchoolSystem.OTHER
+        }
+        if (profile.educationTrack == "مدرسي" && activeSchoolSystem != SchoolSystem.OTHER) {
+            val schoolMatch = YemenSchoolCurriculumCatalog.curriculumFor(activeSchoolSystem, profile.grade)
+            if (schoolMatch != null) {
+                StudySectionTitle("منهجك المدرسي")
+                InfoCard(
+                    schoolMatch.edition.publisherLabelAr,
+                    schoolMatch.edition.academicYear + " • " + schoolMatch.edition.verification.name
+                )
+                if (activeSchoolSystem == SchoolSystem.SANAA) {
+                    val currentBooks = YemenSchoolCurriculumCatalog.currentBookReferencesFor(
+                        activeSchoolSystem, profile.grade
+                    )
+                    val currentNotices = YemenSchoolCurriculumCatalog.currentNoticesFor(
+                        activeSchoolSystem, profile.grade
+                    )
+                    if (currentBooks.isEmpty()) {
+                        InfoCard(
+                            "فهرسة كتب هذا الصف قيد الاستكمال",
+                            "مصدر المقررات الرسمي متاح، لكن قائمة الكتب الكاملة لهذا الصف لم تُفهرس بعد. لن نعرض كتب صف آخر بديلاً عنه."
+                        )
+                    } else {
+                        currentBooks.forEach { book ->
+                            Card(
+                                Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
+                                Column(
+                                    Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(book.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        book.subject + " • " + book.academicYear,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                    Text(
+                                        "رابط المصدر الرسمي؛ حقوق إعادة التوزيع لم تُحسم بعد.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                    TextButton(onClick = { uriHandler.openUri(book.sourceUrl) }) {
+                                        Text("فتح مرجع الكتاب")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    currentNotices.forEach { notice ->
+                        InfoCard(
+                            "تنبيه منهجي • " + notice.semester,
+                            notice.noteAr
+                        )
+                    }
+                    TextButton(onClick = { uriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448) }) {
+                        Text("فتح خطة المقررات الرسمية 1448")
+                    }
+                } else {
+                    InfoCard(
+                        "تنبيه بشأن نظام عدن",
+                        "المتاح داخل الفهرس حالياً خطة 2023–2024 تاريخية فقط. أخبار العام 2026–2027 لا تكفي لإثبات قائمة كتب ومقررات حديثة، لذلك لن نعرض كتب صنعاء بدلاً عنها."
+                    )
+                    schoolMatch.edition.sourceUrl?.let { source ->
+                        TextButton(onClick = { uriHandler.openUri(source) }) {
+                            Text("فتح الخطة التاريخية مع توضيح عامها")
+                        }
+                    }
+                    TextButton(onClick = { uriHandler.openUri(YemenSchoolCurriculumCatalog.adenReadiness2026_2027) }) {
+                        Text("فتح مصدر الاستعداد للعام 2026–2027")
+                    }
+                }
+            }
+        }
+        val regionalSchoolIndex = if (profile.educationTrack == "مدرسي") {
+            YemenSchoolCurriculumCatalog.regionalSubjectsFor(profile.region, profile.grade)
+        } else null
+        if (regionalSchoolIndex != null) {
+            StudySectionTitle("دليل المواد حسب المحافظة")
+            InfoCard(
+                "مواد " + regionalSchoolIndex.governorate + " • " + regionalSchoolIndex.grade,
+                regionalSchoolIndex.subjects.joinToString("، ") +
+                    "\nروابط PDF الظاهرة في البوابة: " + regionalSchoolIndex.listedPdfCount +
+                    " • الفهرس الإقليمي لا يعني اكتمال الكتب أو حقوق تنزيلها."
+            )
+            TextButton(onClick = { uriHandler.openUri(regionalSchoolIndex.sourceUrl) }) {
+                Text("فتح بوابة مكتب التربية بالمحافظة")
+            }
+        }
         val officialPlanCourses = AcademicCourseCatalog.coursesFor(
             profile.institutionId, profile.college, profile.department, profile.program,
             profile.level, profile.semester
