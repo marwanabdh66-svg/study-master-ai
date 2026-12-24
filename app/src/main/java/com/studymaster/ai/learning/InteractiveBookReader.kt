@@ -22,6 +22,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
+import com.studymaster.ai.data.local.StudentExperiencePolicy
+import com.studymaster.ai.data.local.StudyActivitySessionRepository
 
 data class BookLineTranslation(
     val sourceText: String,
@@ -278,15 +282,32 @@ fun PersistedInteractiveBookReader(
     pages: List<InteractiveBookPage>,
     repository: BookReadingProgressRepository,
     models: Map<String, ThreeDMesh> = emptyMap(),
+    studyPolicy: StudentExperiencePolicy? = null,
+    studyActivityRepository: StudyActivitySessionRepository? = null,
+    studySubjectId: String = "",
     modifier: Modifier = Modifier
 ) {
     val progress by repository.observe(studentScopeId, bookId).collectAsState(initial = null)
     val scope = rememberCoroutineScope()
+    val onStudyInteraction = rememberBookStudyInteraction(
+        enabled = pages.isNotEmpty(),
+        policy = studyPolicy,
+        repository = studyActivityRepository,
+        subjectId = studySubjectId,
+        bookId = bookId
+    )
     InteractiveBookReader(
         bookId = bookId,
         pages = pages,
         models = models,
-        modifier = modifier,
+        modifier = modifier.pointerInput(studentScopeId, bookId) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.changes.any { it.pressed }) onStudyInteraction()
+                }
+            }
+        },
         initialPageIndex = progress?.currentPageIndex ?: 0,
         initialZoom = progress?.zoom ?: 1f,
         onProgressChanged = { pageIndex, zoom ->
