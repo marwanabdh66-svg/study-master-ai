@@ -2,6 +2,7 @@ package com.studymaster.ai.data.local
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ResourceDownloadWorkTest {
@@ -10,6 +11,7 @@ class ResourceDownloadWorkTest {
         val first = ResourceDownloadWork.workKey(42L, "student-scope-a")
         val repeated = ResourceDownloadWork.workKey(42L, "student-scope-a")
         assertEquals(first, repeated)
+        assertFalse(first.contains("student-scope-a"))
     }
 
     @Test
