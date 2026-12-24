@@ -44,8 +44,6 @@ class ResourceDownloadManager(context: Context) {
     private val downloadDirectory: File
         get() = File(appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir, "study_resources")
 
-    init { recoverInterruptedDownloads() }
-
     private val client = OkHttpClient.Builder()
         .proxy(Proxy.NO_PROXY)
         .protocols(listOf(Protocol.HTTP_1_1))
@@ -167,7 +165,7 @@ class ResourceDownloadManager(context: Context) {
      * RUNNING records as failed and remove their partial files instead of
      * presenting a download that can never finish.
      */
-    private fun recoverInterruptedDownloads() {
+    fun recoverInterruptedDownloads() {
         records.all.forEach { (key, value) ->
             if (key.endsWith(".status") && value == DownloadManager.STATUS_RUNNING) {
                 val id = key.removeSuffix(".status").toLongOrNull() ?: return@forEach
