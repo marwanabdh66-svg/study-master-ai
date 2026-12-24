@@ -77,5 +77,14 @@ class GlbMeshImporterTest {
         val invalid = bytes.copyOf()
         invalid[0] = 0
         assertNull(GlbMeshImporter.parse(invalid))
+
+        val misalignedChunk = bytes.copyOf()
+        val jsonChunkLength = ByteBuffer.wrap(misalignedChunk).order(ByteOrder.LITTLE_ENDIAN).getInt(12)
+        ByteBuffer.wrap(misalignedChunk).order(ByteOrder.LITTLE_ENDIAN).putInt(12, jsonChunkLength - 1)
+        assertNull(GlbMeshImporter.parse(misalignedChunk))
+
+        val wrongChunkOrder = bytes.copyOf()
+        ByteBuffer.wrap(wrongChunkOrder).order(ByteOrder.LITTLE_ENDIAN).putInt(16, 0x004E4942)
+        assertNull(GlbMeshImporter.parse(wrongChunkOrder))
     }
 }
