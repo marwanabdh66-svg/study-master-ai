@@ -43,7 +43,7 @@ fun rememberBookStudyInteraction(
     var resumed by remember(activity) { mutableStateOf(
         (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
     ) }
-    var sessionId by remember(policy.studentScopeId, bookId) { mutableStateOf<String?>(null) }
+    var sessionId by remember(policy?.studentScopeId, bookId) { mutableStateOf<String?>(null) }
     var sessionPaused by remember(policy.studentScopeId, bookId) { mutableStateOf(false) }
 
     DisposableEffect(application, activity) {
