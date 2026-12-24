@@ -1011,6 +1011,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     val recordsCount by remember(profile) {
         repository.observeCount(StudentExperiencePolicy.resolve(profile))
     }.collectAsState(initial = 0)
+    val downloadedRecordsFlow = remember(profile) {
+        repository.observeDownloaded(experiencePolicy)
+    }
+    val downloadedRecords by downloadedRecordsFlow.collectAsState(initial = emptyList())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
@@ -1117,7 +1121,15 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 downloadMessage = attachment.exceptionOrNull()?.message
                                                     ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
                                             } else {
-                                                downloadMessage = "اكتمل تنزيل المورد وحُفظ للاستخدام دون إنترنت: " + record.courseName
+                                                val savedState = runCatching {
+                                                    repository.markDownloaded(record, experiencePolicy, true)
+                                                }
+                                                if (savedState.isFailure) {
+                                                    downloadMessage = "اكتمل التنزيل، لكن تعذر تحديث قائمة الكتب المحمّلة: " +
+                                                        (savedState.exceptionOrNull()?.message ?: "خطأ غير معروف")
+                                                } else {
+                                                    downloadMessage = "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                }
                                             }
                                         } catch (error: Exception) {
                                             downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
@@ -1170,6 +1182,71 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             }
         } else {
             InfoCard("أكمل إعداد مسارك الدراسي", "لن نعرض أو ننزّل أي مقررات حتى تحدد نوع التعليم والصف أو المستوى والمؤسسة والنظام الدراسي المطلوب.")
+        }
+        if (experiencePolicy.isConfigured) {
+            StudySectionTitle("كتبي وملفاتي المحمّلة")
+            if (downloadedRecords.isEmpty()) {
+                InfoCard(
+                    "مكتبتك المحمّلة فارغة",
+                    "عند اكتمال تنزيل كتاب مسموح به سيظهر هنا، ويمكنك فتح ملفات PDF لاحقاً دون اتصال."
+                )
+            } else {
+                downloadedRecords.forEach { savedRecord ->
+                    val savedDownloadId = savedRecord.downloadId.takeIf {
+                        savedRecord.downloadStudentScopeId == experiencePolicy.studentScopeId
+                    }
+                    val savedIsPdf = savedRecord.sourceUrl?.substringBefore('?')
+                        ?.substringAfterLast('.', "")?.equals("pdf", true) == true
+                    Card(
+                        Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                savedRecord.courseName + " • " + savedRecord.courseCode,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                listOf(savedRecord.levelName, savedRecord.academicYear, savedRecord.edition)
+                                    .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            )
+                            if (savedDownloadId != null && savedIsPdf) {
+                                Button(
+                                    onClick = {
+                                        val localUri = downloader.completedUri(savedDownloadId, experiencePolicy)
+                                        if (localUri == null) {
+                                            downloadMessage = "الملف غير موجود محلياً أو لم يعد مكتملاً؛ أعد تنزيله من مصدره المسموح."
+                                        } else {
+                                            openedPdfUri = localUri
+                                            openedBookId = UUID.nameUUIDFromBytes(
+                                                listOf(
+                                                    profile.institutionId, profile.college, profile.department,
+                                                    profile.program, savedRecord.courseCode,
+                                                    savedRecord.academicYear, savedRecord.edition.orEmpty()
+                                                ).joinToString("|").toByteArray()
+                                            ).toString()
+                                            downloadMessage = "تم فتح الكتاب من التخزين المحلي."
+                                        }
+                                    }
+                                ) { Text("افتح الكتاب دون إنترنت") }
+                            } else {
+                                Text(
+                                    "الملف محفوظ، لكن فتح هذا النوع من الملفات داخل القارئ غير متاح حالياً.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
         InfoCard("حقوق المصادر", "لا يتيح التطبيق تنزيل مورد إلا إذا كانت حقوق استخدامه تسمح بذلك.")
     }
