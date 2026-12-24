@@ -106,9 +106,10 @@ class GlbMeshImporterTest {
         ByteBuffer.wrap(wrongChunkOrder).order(ByteOrder.LITTLE_ENDIAN).putInt(16, 0x004E4942)
         assertNull(GlbMeshImporter.parse(wrongChunkOrder))
     }
+
     @Test
     fun rejectsBufferViewsThatExtendIntoGlbChunkPadding() {
-        val bytes = replaceAscii(fixture(), "\\\"byteLength\\\":60", "\\\"byteLength\\\":48")
+        val bytes = replaceAscii(fixture(), """"byteLength":60""", """"byteLength":48""")
         assertNull(GlbMeshImporter.parse(bytes))
     }
 
