@@ -234,7 +234,8 @@ class StudentExperiencePolicyTest {
             schoolSystem = "صنعاء",
             schoolName = "مدرسة تجريبية",
             institutionId = "ye-school-صنعاء-صنعاء",
-            grade = "الثامن الأساسي"
+            grade = "الثامن الأساسي",
+            academicYear = "2026"
         )
         val policy = StudentExperiencePolicy.resolve(profile)
         fun resource(grade: String, system: String) = StudyRecord(
@@ -253,6 +254,7 @@ class StudentExperiencePolicyTest {
         assertTrue(policy.allows(resource("الثامن الأساسي", "صنعاء")))
         assertFalse(policy.allows(resource("الأول الثانوي", "صنعاء")))
         assertFalse(policy.allows(resource("الثامن الأساسي", "عدن")))
+        assertFalse(policy.allows(resource("الثامن الأساسي", "صنعاء").copy(academicYear = "2025")))
     }
 
     @Test
