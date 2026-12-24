@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,7 +36,7 @@ data class BookLineTranslation(
 ) {
     fun isValid(): Boolean = sourceText.isNotBlank() && translatedText.isNotBlank() &&
         sourceText.length <= 2_000 && translatedText.length <= 4_000 &&
-        '\\n' !in sourceText && '\\n' !in translatedText
+        '\n' !in sourceText && '\n' !in translatedText
 }
 
 object BookTranslationEngine {
@@ -42,7 +44,7 @@ object BookTranslationEngine {
         require(translations.all { it.isValid() })
         require(translations.map { it.sourceText }.distinct().size == translations.size)
         val bySource = translations.associate { it.sourceText to it.translatedText }
-        return text.split('\\n').joinToString("\\n") { line -> bySource[line] ?: line }
+        return text.split('\n').joinToString("\n") { line -> bySource[line] ?: line }
     }
 }
 
@@ -60,7 +62,7 @@ data class InteractiveBookPage(
         learningObjects.all { it.isValid() && it.pageId == pageId } &&
         learningObjects.map { it.objectId }.distinct().size == learningObjects.size &&
         labBindings.all { (objectId, binding) -> objectId == binding.objectId && learningObjects.any { it.objectId == objectId } } &&
-        lineTranslations.all { it.isValid() && it.sourceText in (listOf(title) + body.split('\\n')) } &&
+        lineTranslations.all { it.isValid() && it.sourceText in (listOf(title) + body.split('\n')) } &&
         lineTranslations.map { it.sourceText }.distinct().size == lineTranslations.size
 }
 
@@ -177,13 +179,13 @@ fun InteractiveBookReader(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Button(onClick = {
-                val spoken = speechController.speak(page.title + "\\n" + page.body, "en")
+                val spoken = speechController.speak(page.title + "\n" + page.body, "en")
                 speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز على هذا الجهاز."
             }) { Text("استمع بالإنجليزية") }
             Button(
                 enabled = page.lineTranslations.isNotEmpty(),
                 onClick = {
-                    val arabicText = page.lineTranslations.joinToString("\\n") { it.translatedText }
+                    val arabicText = page.lineTranslations.joinToString("\n") { it.translatedText }
                     val spoken = speechController.speak(arabicText, "ar")
                     speechMessage = if (spoken) "أُرسل النص العربي المترجم إلى محرك الصوت." else "الصوت العربي غير جاهز على هذا الجهاز."
                 }
