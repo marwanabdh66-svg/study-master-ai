@@ -32,6 +32,7 @@ class ResourceDownloadWorker(
 ) : CoroutineWorker(appContext, params) {
     @Volatile private var activeDownloadId: Long? = null
     @Volatile private var activePolicy: StudentExperiencePolicy? = null
+    private val lifecycleLock = Any()
 
     override suspend fun doWork(): Result {
         val recordId = inputData.getLong(KEY_RECORD_ID, -1L)
@@ -72,18 +73,20 @@ class ResourceDownloadWorker(
                     record = record,
                     policy = policy,
                     onStarted = { startedId ->
-                        activeDownloadId = startedId
-                        activePolicy = policy
-                        if (isStopped) throw java.io.InterruptedIOException("تم إيقاف مهمة التنزيل.")
-                        runBlocking {
-                            repository.attachDownload(record, policy, startedId)
-                            setProgress(
-                                Data.Builder()
-                                    .putLong(KEY_DOWNLOAD_ID, startedId)
-                                    .putLong(KEY_BYTES, 0L)
-                                    .putLong(KEY_TOTAL, -1L)
-                                    .build()
-                            )
+                        synchronized(lifecycleLock) {
+                            activeDownloadId = startedId
+                            activePolicy = policy
+                            if (isStopped) throw java.io.InterruptedIOException("تم إيقاف مهمة التنزيل.")
+                            runBlocking {
+                                repository.attachDownload(record, policy, startedId)
+                                setProgress(
+                                    Data.Builder()
+                                        .putLong(KEY_DOWNLOAD_ID, startedId)
+                                        .putLong(KEY_BYTES, downloader.query(startedId, policy)?.bytesDownloaded ?: 0L)
+                                        .putLong(KEY_TOTAL, downloader.query(startedId, policy)?.totalBytes ?: -1L)
+                                        .build()
+                                )
+                            }
                         }
                     },
                     onProgress = { snapshot ->
@@ -169,12 +172,23 @@ class ResourceDownloadWorker(
     }
 
     override fun onStopped() {
-        val policy = activePolicy
-        val downloader = ResourceDownloadManager(applicationContext)
-        val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
-        val id = activeDownloadId ?: downloader.downloadIdForWorkKey(workKey)
-        if (id != null && policy != null) {
-            downloader.interruptWorkDownload(id, policy)
+        synchronized(lifecycleLock) {
+            val policy = activePolicy
+            val downloader = ResourceDownloadManager(applicationContext)
+            val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
+            val id = activeDownloadId ?: downloader.downloadIdForWorkKey(workKey)
+            if (id != null && policy != null) {
+                downloader.interruptWorkDownload(id, policy)
+            }
+            val recordId = inputData.getLong(KEY_RECORD_ID, -1L)
+            val scopeId = inputData.getString(KEY_SCOPE_ID).orEmpty()
+            if (recordId > 0L && scopeId.isNotBlank()) {
+                runBlocking {
+                    StudyMasterDatabase.getInstance(applicationContext)
+                        .studyRecordDao()
+                        .clearDownload(recordId, scopeId)
+                }
+            }
         }
         super.onStopped()
     }
