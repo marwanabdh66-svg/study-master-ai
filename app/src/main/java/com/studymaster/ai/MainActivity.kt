@@ -817,6 +817,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     subjectId = selectedSubjectId,
                     policy = policy,
                     result = result,
+                    questions = questions,
+                    answers = answers.map { QuizAnswer(it.key, it.value) },
                     submittedAtEpochMillis = System.currentTimeMillis()
                 )
             }
@@ -890,6 +892,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     subjectId = selectedSubjectId,
                     policy = policy,
                     result = result,
+                    questions = questions,
+                    answers = answers.map { QuizAnswer(it.key, it.value) },
                     submittedAtEpochMillis = System.currentTimeMillis()
                 )
             }
