@@ -48,6 +48,35 @@ class StudyActivitySessionRepository(
     }
 
     /**
+     * Cold-start recovery for one exact student/institution/source tuple.
+     * Call only once during process initialization, before opening that source;
+     * never call from a screen effect or while another tracker may be active.
+     * Only ACTIVE rows become PAUSED. No time is inferred or added: the saved
+     * duration remains the last committed monotonic checkpoint.
+     */
+    suspend fun pauseInterruptedForSource(
+        policy: StudentExperiencePolicy,
+        sourceType: String,
+        sourceId: String,
+        nowEpochMillis: Long
+    ): Int {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
+        require(sourceType in StudyActivitySessionEntity.SOURCE_TYPES)
+        require(sourceId.isNotBlank() && sourceId.length <= 512)
+        require(nowEpochMillis >= 0L)
+        return inTransaction {
+            dao.pauseActiveForSource(
+                studentScopeId = policy.studentScopeId,
+                institutionId = policy.contentScope.institutionId,
+                sourceType = sourceType,
+                sourceId = sourceId.trim(),
+                updatedAtEpochMillis = nowEpochMillis
+            )
+        }
+    }
+
+    /**
      * Adds one explicitly measured active segment. Callers must checkpoint only
      * while the learner is actively engaged; each segment is capped at two minutes.
      * checkpointId rejects an immediate retry of the most recently stored checkpoint; callers should use a fresh unique identifier for every new segment.
