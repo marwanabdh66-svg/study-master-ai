@@ -108,7 +108,16 @@ class ResourceDownloadWorker(
                 }
                 return Result.failure()
             }
-            repository.markDownloaded(record, policy, true)
+            val latestRecord = dao.findById(recordId)
+                ?: error("لم يعد المورد موجوداً في المكتبة.")
+            require(
+                latestRecord.sourceUrl == record.sourceUrl &&
+                    latestRecord.sourcePublisher == record.sourcePublisher &&
+                    latestRecord.edition == record.edition &&
+                    policy.allows(latestRecord) &&
+                    ResourceDownloadUrlPolicy.canDownload(latestRecord)
+            ) { "تغير مصدر المورد أو نطاقه أثناء التنزيل؛ لن يُعتمد الملف القديم." }
+            repository.markDownloaded(latestRecord, policy, true)
             setProgress(
                 Data.Builder()
                     .putLong(KEY_DOWNLOAD_ID, id)
