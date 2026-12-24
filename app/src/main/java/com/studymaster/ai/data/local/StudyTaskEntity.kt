@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "study_tasks",
+    primaryKeys = ["taskId", "studentScopeId"],
     indices = [
         Index(value = ["studentScopeId", "dueAtEpochMillis"]),
         Index(value = ["studentScopeId", "isCompleted"])
