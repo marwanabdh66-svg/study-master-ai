@@ -283,8 +283,9 @@ class ResourceDownloadManager(context: Context) {
                 activeCalls[id]?.cancel()
                 return true
             }
-            // Completion already won the atomic terminal-state race. Continue
-            // through the normal owned-file deletion path below.
+            // Successful finalization already won. Do not turn a late cancel
+            // tap into deletion while enqueue() is returning its completed ID.
+            return false
         }
         if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
