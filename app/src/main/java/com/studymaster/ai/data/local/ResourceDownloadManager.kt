@@ -89,6 +89,30 @@ class ResourceDownloadManager(context: Context) {
         return cancelled
     }
 
+    /**
+     * Removes only app-owned downloads when no configured student scope is active.
+     * Unrelated DownloadManager entries are never touched.
+     */
+    fun cancelAllOwnedDownloads(): Int {
+        val editor = ownership.edit()
+        var cancelled = 0
+        ownership.all.forEach { (rawId, _) ->
+            val downloadId = rawId.toLongOrNull()
+            if (downloadId == null) {
+                editor.remove(rawId)
+            } else {
+                try {
+                    cancelled += manager.remove(downloadId)
+                    editor.remove(rawId)
+                } catch (_: Exception) {
+                    // Retain the ownership record so a later cleanup can retry.
+                }
+            }
+        }
+        check(editor.commit()) { "تعذر تحديث سجل ملكية التنزيلات." }
+        return cancelled
+    }
+
     /** A download is visible only to the student scope that created it. */
     fun query(downloadId: Long, policy: StudentExperiencePolicy): DownloadSnapshot? {
         if (downloadId <= 0 || !policy.isConfigured ||
