@@ -146,10 +146,37 @@ class StudentPreferences(private val context: Context) {
         val savedProfileIds = stringPreferencesKey("saved_profile_ids")
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
+        val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
+        val reviewNextPromptAt = longPreferencesKey("review_next_prompt_at")
+        val reviewCompleted = stringPreferencesKey("app_review_completed")
     }
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
         readActiveProfile(p)
+    }
+
+    /** Shows the review prompt seven days after first app use, then at most every seven days. */
+    suspend fun shouldShowAppReviewPrompt(nowMillis: Long = System.currentTimeMillis()): Boolean {
+        var show = false
+        context.studentDataStore.edit { p ->
+            if (p[Keys.reviewCompleted] == "yes") return@edit
+            val firstUse = p[Keys.appFirstOpenedAt] ?: nowMillis.also { p[Keys.appFirstOpenedAt] = it }
+            val nextPrompt = p[Keys.reviewNextPromptAt] ?: (firstUse + 7L * 24 * 60 * 60 * 1000).also {
+                p[Keys.reviewNextPromptAt] = it
+            }
+            show = nowMillis >= nextPrompt
+        }
+        return show
+    }
+
+    suspend fun postponeAppReviewPrompt(nowMillis: Long = System.currentTimeMillis()) {
+        context.studentDataStore.edit { p ->
+            p[Keys.reviewNextPromptAt] = nowMillis + 7L * 24 * 60 * 60 * 1000
+        }
+    }
+
+    suspend fun completeAppReviewPrompt() {
+        context.studentDataStore.edit { p -> p[Keys.reviewCompleted] = "yes" }
     }
 
     /** Locally saved student profiles on this device; never mixes their learning progress. */
