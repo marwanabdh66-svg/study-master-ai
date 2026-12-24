@@ -792,6 +792,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         resultFeedback = emptyList()
     }
     val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
+    var expandedAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
+    val reviewAttemptId = expandedAttemptId
+    val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId) {
+        reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
+            ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    }.collectAsState(initial = emptyList())
     LaunchedEffect(submitted, questions.size) {
         while (questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
             delay(1000)
@@ -908,6 +914,29 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             StudySectionTitle("سجل محاولاتك المحفوظة")
             savedAttempts.take(5).forEach { attempt ->
                 InfoCard("محاولة • " + attempt.percentage + "%", "الصحيح: ${attempt.correctAnswers} من ${attempt.totalQuestions} • التاريخ: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(attempt.submittedAtEpochMillis))}")
+                TextButton(
+                    onClick = { expandedAttemptId = if (expandedAttemptId == attempt.attemptId) null else attempt.attemptId },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (expandedAttemptId == attempt.attemptId) "إخفاء مراجعة المحاولة" else "مراجعة الأسئلة والإجابات")
+                }
+            }
+            if (reviewAttemptId != null) {
+                if (savedReviewQuestions.isEmpty()) {
+                    InfoCard("تفاصيل المحاولة", "لا توجد تفاصيل محفوظة لهذه المحاولة.")
+                } else {
+                    savedReviewQuestions.forEachIndexed { index, item ->
+                        val options = listOf(item.optionA, item.optionB, item.optionC, item.optionD)
+                        val selectedText = item.selectedOptionIndex?.let { options.getOrNull(it) } ?: "لم تتم الإجابة"
+                        val correctText = options.getOrNull(item.correctOptionIndex) ?: "غير متاحة"
+                        InfoCard(
+                            "السؤال ${index + 1} • " + if (item.isCorrect) "إجابة صحيحة" else "إجابة غير صحيحة",
+                            item.prompt + "\\nإجابتك: " + selectedText +
+                                "\\nالإجابة الصحيحة: " + correctText +
+                                (if (item.explanation.isBlank()) "" else "\\nالتفسير: " + item.explanation)
+                        )
+                    }
+                }
             }
         }
         InfoCard("الاختبارات الرسمية والسابقة", "لن تظهر هنا إلا بعد إضافة مصدر موثوق والتحقق من مطابقته للمؤسسة والمنهج والصف أو المستوى والفصل الدراسي.")
