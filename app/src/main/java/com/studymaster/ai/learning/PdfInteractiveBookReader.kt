@@ -317,6 +317,26 @@ fun PdfInteractiveBookReader(
                     "صفحة ${pageIndex + 1} من $pageCount • اسحب الصفحة يميناً أو يساراً للتقليب",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (pageObjects[pageIndex].isNullOrEmpty()) {
+                    Text(
+                        "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    Text("مختبرات هذا الدرس", style = MaterialTheme.typography.titleMedium)
+                    pageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }.forEach { item ->
+                        BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                pageAssets[pageIndex].orEmpty().forEach { asset ->
+                    VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
+                        importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
+                    }
+                }
+                (pageModels[pageIndex].orEmpty() + importedModels[pageIndex].orEmpty()).forEach { (modelId, mesh) ->
+                    Text("مجسم الدرس: $modelId", style = MaterialTheme.typography.titleMedium)
+                    ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -348,26 +368,6 @@ fun PdfInteractiveBookReader(
             ) { Text("استمع بالعربية") }
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
-        if (pageObjects[pageIndex].isNullOrEmpty()) {
-            Text(
-                "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        pageAssets[pageIndex].orEmpty().forEach { asset ->
-            VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
-                importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
-            }
-        }
-        (pageModels[pageIndex].orEmpty() + importedModels[pageIndex].orEmpty()).forEach { (modelId, mesh) ->
-            Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
-            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
-        }
-        pageObjects[pageIndex].orEmpty().forEach { item ->
-            if (item.bookId == bookId) {
-                BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
-            }
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }) { Text("السابق") }
             Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }) { Text("التالي") }
