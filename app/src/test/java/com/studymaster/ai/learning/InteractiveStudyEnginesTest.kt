@@ -8,7 +8,7 @@ class InteractiveStudyEnginesTest {
         val session = InteractiveStudyBookSession("book-1", 8)
         assertEquals(0, session.previousPage().pageIndex)
         assertEquals(7, session.goToPage(8).pageIndex)
-        assertEquals(7, session.nextPage().pageIndex)
+        assertEquals(7, session.goToPage(8).nextPage().pageIndex)
         assertEquals(4f, session.zoomBy(10f).zoom)
         assertEquals(1f, session.zoomBy(0.01f).zoom)
         assertTrue(session.copy(lowPowerMode = true).lowPowerMode)
