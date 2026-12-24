@@ -1,0 +1,229 @@
+package com.studymaster.ai.data.local
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/**
+ * Durable download execution.
+ *
+ * WorkManager persists the request and retries the same work key. The downloader
+ * maps that key to one stable file ID, so a process restart can continue from the
+ * verified local byte offset instead of creating a second partial file.
+ */
+class ResourceDownloadWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+    @Volatile private var activeDownloadId: Long? = null
+    @Volatile private var activePolicy: StudentExperiencePolicy? = null
+
+    override suspend fun doWork(): Result {
+        val recordId = inputData.getLong(KEY_RECORD_ID, -1L)
+        val scopeId = inputData.getString(KEY_SCOPE_ID).orEmpty()
+        val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
+        if (recordId <= 0L || scopeId.isBlank() || workKey.isBlank()) return Result.failure()
+
+        val database = StudyMasterDatabase.getInstance(applicationContext)
+        val dao = database.studyRecordDao()
+        val record = dao.findById(recordId) ?: return Result.failure()
+        val profile = StudentPreferences(applicationContext).profileForScope(scopeId) ?: return Result.failure()
+        val policy = StudentExperiencePolicy.resolve(profile)
+        if (!policy.isConfigured || policy.studentScopeId != scopeId || !policy.allows(record) ||
+            !ResourceDownloadUrlPolicy.canDownload(record)
+        ) return Result.failure()
+
+        val repository = StudyLibraryRepository(dao)
+        val downloader = ResourceDownloadManager(applicationContext)
+        val existingId = downloader.downloadIdForWorkKey(workKey)
+
+        return try {
+            val id = withContext(Dispatchers.IO) {
+                downloader.enqueue(
+                    record = record,
+                    policy = policy,
+                    onStarted = { startedId ->
+                        activeDownloadId = startedId
+                        activePolicy = policy
+                        runBlocking {
+                            repository.attachDownload(record, policy, startedId)
+                            setProgress(
+                                Data.Builder()
+                                    .putLong(KEY_DOWNLOAD_ID, startedId)
+                                    .putLong(KEY_BYTES, 0L)
+                                    .putLong(KEY_TOTAL, -1L)
+                                    .build()
+                            )
+                        }
+                    },
+                    onProgress = { snapshot ->
+                        runBlocking {
+                            setProgress(
+                                Data.Builder()
+                                    .putLong(KEY_DOWNLOAD_ID, snapshot.downloadId)
+                                    .putLong(KEY_BYTES, snapshot.bytesDownloaded)
+                                    .putLong(KEY_TOTAL, snapshot.totalBytes)
+                                    .build()
+                            )
+                        }
+                    },
+                    downloadIdOverride = existingId,
+                    workKey = workKey,
+                    retainPartialOnFailure = true
+                )
+            }
+            repository.markDownloaded(record, policy, true)
+            setProgress(
+                Data.Builder()
+                    .putLong(KEY_DOWNLOAD_ID, id)
+                    .putLong(KEY_BYTES, downloader.query(id, policy)?.bytesDownloaded ?: 0L)
+                    .putLong(KEY_TOTAL, downloader.query(id, policy)?.totalBytes ?: -1L)
+                    .putInt(KEY_PERCENT, 100)
+                    .build()
+            )
+            Result.success(Data.Builder().putLong(KEY_DOWNLOAD_ID, id).build())
+        } catch (error: IOException) {
+            if (isStopped) {
+                cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+                Result.failure()
+            } else if (runAttemptCount < MAX_WORK_RETRIES) {
+                Result.retry()
+            } else {
+                cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+                Result.failure()
+            }
+        } catch (_: Exception) {
+            cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+            Result.failure()
+        } finally {
+            activeDownloadId = null
+            activePolicy = null
+        }
+    }
+
+    override fun onStopped() {
+        val id = activeDownloadId
+        val policy = activePolicy
+        if (id != null && policy != null) {
+            ResourceDownloadManager(applicationContext).cancel(id, policy)
+        }
+        super.onStopped()
+    }
+
+    private suspend fun cleanup(
+        recordId: Long,
+        scopeId: String,
+        workKey: String,
+        downloadId: Long?,
+        policy: StudentExperiencePolicy,
+        downloader: ResourceDownloadManager,
+        dao: StudyRecordDao
+    ) {
+        withContext(Dispatchers.IO) {
+            if (downloadId != null) downloader.cancel(downloadId, policy)
+            downloader.clearWorkMapping(workKey, downloadId)
+        }
+        dao.clearDownload(recordId, scopeId)
+    }
+
+    companion object {
+        const val KEY_RECORD_ID = "resource_record_id"
+        const val KEY_SCOPE_ID = "resource_student_scope_id"
+        const val KEY_WORK_KEY = "resource_work_key"
+        const val KEY_DOWNLOAD_ID = "resource_download_id"
+        const val KEY_BYTES = "resource_download_bytes"
+        const val KEY_TOTAL = "resource_download_total"
+        const val KEY_PERCENT = "resource_download_percent"
+        private const val MAX_WORK_RETRIES = 3
+    }
+}
+
+/** Enqueues one durable, student-scoped worker per resource record. */
+object ResourceDownloadWork {
+    const val TAG = "study-resource-download"
+
+    fun workKey(recordId: Long, studentScopeId: String): String {
+        require(recordId > 0L && studentScopeId.isNotBlank())
+        return "resource-download|$studentScopeId|$recordId"
+    }
+
+    fun enqueue(context: Context, record: StudyRecord, policy: StudentExperiencePolicy): String {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId) && policy.allows(record))
+        require(ResourceDownloadUrlPolicy.canDownload(record))
+        val key = workKey(record.id, policy.studentScopeId)
+        val name = uniqueName(key)
+        val request = OneTimeWorkRequestBuilder<ResourceDownloadWorker>()
+            .setInputData(
+                Data.Builder()
+                    .putLong(ResourceDownloadWorker.KEY_RECORD_ID, record.id)
+                    .putString(ResourceDownloadWorker.KEY_SCOPE_ID, policy.studentScopeId)
+                    .putString(ResourceDownloadWorker.KEY_WORK_KEY, key)
+                    .build()
+            )
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .addTag(TAG)
+            .addTag(scopeTag(policy.studentScopeId))
+            .build()
+        WorkManager.getInstance(context.applicationContext)
+            .enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
+        return key
+    }
+
+    fun cancel(context: Context, workKey: String) {
+        if (workKey.isBlank()) return
+        WorkManager.getInstance(context.applicationContext).cancelUniqueWork(uniqueName(workKey))
+    }
+
+    /** Cancels queued/running work belonging to every other saved student scope. */
+    fun cancelOutsideScope(context: Context, activeScopeId: String): Int {
+        val manager = WorkManager.getInstance(context.applicationContext)
+        val infos = manager.getWorkInfosByTag(TAG).get()
+        val outside = infos.filter { info ->
+            !info.state.isFinished && info.tags.any { it.startsWith("student-scope:") } &&
+                scopeFromTags(info) != activeScopeId
+        }
+        outside.forEach { manager.cancelWorkById(it.id) }
+        return outside.size
+    }
+
+    fun cancelAll(context: Context): Int {
+        val manager = WorkManager.getInstance(context.applicationContext)
+        val infos = manager.getWorkInfosByTag(TAG).get()
+        val active = infos.filterNot(WorkInfo::getState).filter { !it.state.isFinished }
+        active.forEach { manager.cancelWorkById(it.id) }
+        return active.size
+    }
+
+    private fun scopeTag(scopeId: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(scopeId.toByteArray(Charsets.UTF_8))
+        return "student-scope:" + digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+
+    private fun scopeFromTags(info: WorkInfo): String =
+        info.tags.firstOrNull { it.startsWith("student-scope:") }.orEmpty()
+
+    private fun uniqueName(workKey: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(workKey.toByteArray(Charsets.UTF_8))
+        return "resource-download-" + digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+}
