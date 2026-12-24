@@ -53,7 +53,7 @@ object StlMeshImporter {
         val source = bytes.toString(Charsets.US_ASCII)
         if (!source.trimStart().startsWith("solid", ignoreCase = true)) return null
         val vertexPattern = Regex(
-            """^\\s*vertex\\s+([^\\s]+)\\s+([^\\s]+)\\s+([^\\s]+)\\s*$""",
+            """^\s*vertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)\s*$""",
             RegexOption.IGNORE_CASE
         )
         val vertices = mutableListOf<MeshVertex>()
