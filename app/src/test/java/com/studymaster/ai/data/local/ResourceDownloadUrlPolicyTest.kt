@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.InetAddress
 
 class ResourceDownloadUrlPolicyTest {
     private fun sampleRecord() = StudyRecord(
@@ -52,6 +53,24 @@ class ResourceDownloadUrlPolicyTest {
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://[::1]/book"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://2130706433/book"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu:444/book"))
+    }
+
+    @Test
+    fun rejectsPrivateLoopbackLinkLocalAndSpecialUseDnsAnswers() {
+        val blocked = listOf(
+            "127.0.0.1", "10.0.0.8", "172.16.0.1", "192.168.1.1",
+            "169.254.10.20", "100.64.0.1", "0.0.0.0", "224.0.0.1",
+            "192.0.2.10", "198.51.100.10", "203.0.113.10"
+        )
+        blocked.forEach { host ->
+            assertFalse(host, ResourceDownloadUrlPolicy.isPublicAddress(InetAddress.getByName(host)))
+        }
+    }
+
+    @Test
+    fun acceptsPublicUnicastDnsAnswers() {
+        assertTrue(ResourceDownloadUrlPolicy.isPublicAddress(InetAddress.getByName("1.1.1.1")))
+        assertTrue(ResourceDownloadUrlPolicy.isPublicAddress(InetAddress.getByName("8.8.8.8")))
     }
 
     @Test
