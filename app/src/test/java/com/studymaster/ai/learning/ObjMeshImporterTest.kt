@@ -32,6 +32,7 @@ class ObjMeshImporterTest {
         assertTrue(mesh!!.isValid())
         assertEquals(8, mesh.vertices.size)
         assertEquals(12, mesh.edges.size)
+        assertEquals(12, mesh.triangles.size)
     }
 
     @Test
@@ -46,6 +47,7 @@ class ObjMeshImporterTest {
         val mesh = ObjMeshImporter.parse(source)
         assertNotNull(mesh)
         assertEquals(4, mesh!!.edges.size)
+        assertEquals(2, mesh.triangles.size)
     }
 
     @Test
