@@ -14,7 +14,7 @@ Required verification still includes:
 
 ## Phase 04 — 3D books, models, and embedded labs
 
-Implemented source areas include GLB validation, OBJ face triangulation, touch rotation/pinch zoom/reset in the mesh viewer, and a registry that covers the current universal lab catalog. Circuit lesson interactions include connecting and disconnecting components.
+Implemented source areas include GLB validation, OBJ face triangulation with rejection of self-intersecting polygon faces, touch rotation/pinch zoom/reset in the mesh viewer, and a registry that covers the current universal lab catalog. Circuit lesson interactions include connecting and disconnecting components. A focused OBJ regression test was added for a self-intersecting star polygon; its execution remains pending CI.
 
 Required verification still includes:
 - Gradle unit tests for GLB/OBJ parsing and projection/gesture behavior.
