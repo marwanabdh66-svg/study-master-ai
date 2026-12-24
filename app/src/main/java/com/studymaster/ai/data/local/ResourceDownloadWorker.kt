@@ -177,7 +177,10 @@ object ResourceDownloadWork {
 
     fun workKey(recordId: Long, studentScopeId: String): String {
         require(recordId > 0L && studentScopeId.isNotBlank())
-        return "resource-download|$studentScopeId|$recordId"
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(studentScopeId.toByteArray(Charsets.UTF_8))
+        val scopeToken = digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        return "resource-download|$scopeToken|$recordId"
     }
 
     fun enqueue(context: Context, record: StudyRecord, policy: StudentExperiencePolicy): String {
