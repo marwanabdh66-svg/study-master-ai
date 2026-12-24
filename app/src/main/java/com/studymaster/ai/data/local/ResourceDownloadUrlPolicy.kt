@@ -35,20 +35,3 @@ object ResourceDownloadUrlPolicy {
         return normalize(value).ifBlank { normalize(fallback).ifBlank { "download" } }
     }
 }
-
-
-/** Ownership tags prevent this app from changing downloads created by other apps. */
-object ResourceDownloadOwnershipPolicy {
-    private const val APP_PREFIX = "study-master-ai::student-scope:"
-
-    fun scopeTag(studentScopeId: String): String {
-        require(studentScopeId.isNotBlank())
-        return APP_PREFIX + studentScopeId + "::"
-    }
-
-    fun isOwnedByApp(description: String?): Boolean =
-        description?.startsWith(APP_PREFIX) == true
-
-    fun belongsToStudent(description: String?, studentScopeId: String): Boolean =
-        studentScopeId.isNotBlank() && description?.startsWith(scopeTag(studentScopeId)) == true
-}
