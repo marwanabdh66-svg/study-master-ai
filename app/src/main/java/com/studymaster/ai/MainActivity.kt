@@ -1221,7 +1221,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     activeDownloadWorkKey = workKey
                                     scope.launch {
                                         try {
-                                            ResourceDownloadWork.enqueue(context, record, experiencePolicy)
+                                            withContext(Dispatchers.IO) {
+                                                ResourceDownloadWork.enqueue(context, record, experiencePolicy)
+                                            }
                                             var finished = false
                                             var succeeded = false
                                             var cancelled = false
