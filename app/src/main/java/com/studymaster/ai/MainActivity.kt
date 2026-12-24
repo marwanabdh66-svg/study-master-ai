@@ -19,6 +19,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
@@ -316,8 +318,8 @@ private fun StudyMasterApp(
             AnimatedContent(
                 targetState = selectedDestination,
                 transitionSpec = {
-                    (fadeIn(tween(180)) + slideInHorizontally(tween(180)) { it / 18 }) togetherWith
-                        (fadeOut(tween(120)) + slideOutHorizontally(tween(120)) { -it / 18 })
+                    (fadeIn(tween(260)) + slideInHorizontally(tween(280)) { it / 12 } + scaleIn(tween(280), initialScale = 0.985f)) togetherWith
+                        (fadeOut(tween(190)) + slideOutHorizontally(tween(220)) { -it / 16 } + scaleOut(tween(220), targetScale = 0.99f))
                 },
                 label = "main-page-transition"
             ) { destination ->
