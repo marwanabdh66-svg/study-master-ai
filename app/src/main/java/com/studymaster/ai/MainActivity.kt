@@ -365,7 +365,7 @@ private fun StudyMasterApp(
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                         else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
-                    else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                    else -> StudentProfileSummaryScreen(profile)
                 }
             }
         }
@@ -1539,6 +1539,94 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
         InfoCard(cardTitle, description)
         InfoCard("المسار المرتبط", context.ifBlank { "أكمل ملفك الدراسي لتخصيص هذه الصفحة." })
         InfoCard("حالة التنفيذ", "هذه الواجهة جزء من البناء التدريجي؛ بعض الخدمات ومصادر المحتوى ستُستكمل لاحقاً.")
+    }
+}
+
+@Composable
+private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
+    val cards = listOf(
+        "الطالب" to profile.studentName,
+        "العمر" to profile.studentAge,
+        "نوع التعليم" to profile.educationTrack,
+        "المحافظة" to profile.region,
+        "النظام الدراسي" to profile.schoolSystem,
+        "المدرسة" to profile.schoolName,
+        "الجامعة أو المؤسسة" to profile.institutionName,
+        "الكلية" to profile.college,
+        "القسم" to profile.department,
+        "التخصص أو البرنامج" to profile.program,
+        "الصف" to profile.grade,
+        "المستوى" to profile.level,
+        "الفصل الدراسي" to profile.semester,
+        "السنة الأكاديمية" to profile.academicYear
+    ).filter { it.second.isNotBlank() }
+    val colors = listOf(
+        MaterialTheme.colorScheme.primaryContainer,
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.tertiaryContainer,
+        MaterialTheme.colorScheme.surfaceVariant
+    )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
+    ) {
+        StudyScreenTitle("ملفي الدراسي المعتمد")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    Icons.Filled.Lock,
+                    contentDescription = "بيانات مقفلة",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(32.dp)
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("بياناتك الدراسية للعرض فقط", fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("تم إيقاف التعديل من واجهة الطالب بعد إعداد الملف. تظهر هنا البيانات التي تم اختيارها.",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        cards.forEachIndexed { index, item ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = colors[index % colors.size])
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(item.first, style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.second, style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Text(
+                "تنبيه تقني: هذا القفل يمنع التعديل من واجهة التطبيق فقط. تسجيل الدخول المركزي وصلاحيات الخادم وقفل البيانات خارج الجهاز لم تُنفّذ بعد؛ لذلك لا يُعد هذا حماية أمنية نهائية.",
+                Modifier.padding(14.dp),
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 
