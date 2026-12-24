@@ -74,6 +74,22 @@ class ResourceDownloadUrlPolicyTest {
     }
 
     @Test
+    fun rejectsLocalAndDocumentationIpv6DnsAnswers() {
+        listOf("::1", "fc00::1", "fe80::1", "2001:db8::1", "2002::1").forEach { host ->
+            assertFalse(host, ResourceDownloadUrlPolicy.isPublicAddress(InetAddress.getByName(host)))
+        }
+        assertTrue(ResourceDownloadUrlPolicy.isPublicAddress(InetAddress.getByName("2606:4700:4700::1111")))
+    }
+
+    @Test
+    fun redirectTargetsMustPassTheSameHttpsHostPolicy() {
+        assertFalse(ResourceDownloadUrlPolicy.isAllowed("http://127.0.0.1/private"))
+        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://192.168.1.1/private"))
+        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://localhost/private"))
+        assertTrue(ResourceDownloadUrlPolicy.isAllowed("https://example.edu/resource.pdf"))
+    }
+
+    @Test
     fun filenameTokensAreBoundedAndContainOnlySafeCharacters() {
         assertEquals("school_name_2026", ResourceDownloadUrlPolicy.safeFileToken(" school/name 2026 ", "fallback"))
         assertEquals("fallback", ResourceDownloadUrlPolicy.safeFileToken(" !!! ", "fallback"))
