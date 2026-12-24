@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
@@ -52,6 +53,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
+import com.studymaster.ai.data.local.StudentExperiencePolicy
+import com.studymaster.ai.data.local.StudyActivitySessionRepository
 
 /** Pure swipe-to-page mapping, separated so edge cases can be unit tested. */
 object BookPageSwipe {
@@ -106,6 +109,9 @@ fun PdfInteractiveBookReader(
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
     pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
+    studyPolicy: StudentExperiencePolicy? = null,
+    studyActivityRepository: StudyActivitySessionRepository? = null,
+    studySubjectId: String = "",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -150,6 +156,13 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    val onStudyInteraction = rememberBookStudyInteraction(
+        enabled = pageCount > 0,
+        policy = studyPolicy,
+        repository = studyActivityRepository,
+        subjectId = studySubjectId,
+        bookId = bookId
+    )
     if (pageCount > 0 && !BookPageManifestPolicy.isValid(
             bookId = bookId,
             pageCount = pageCount,
@@ -245,7 +258,17 @@ fun PdfInteractiveBookReader(
         return
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier.pointerInput(bookId, studentScopeId) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.changes.any { it.pressed }) onStudyInteraction()
+                }
+            }
+        },
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleLarge)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
