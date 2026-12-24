@@ -119,17 +119,12 @@ fun StudyReminderCard() {
         androidx.compose.runtime.mutableIntStateOf(StudyReminderScheduler.minute(context))
     }
     var status by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
-    androidx.compose.runtime.LaunchedEffect(studentName) {
-        if (StudyReminderScheduler.isEnabled(context)) {
-            StudyReminderScheduler.configure(context, true, hour, minute)
-        }
-    }
     val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
             enabled = true
-            StudyReminderScheduler.configure(context, true, hour, minute, studentName)
+            StudyReminderScheduler.configure(context, true, hour, minute)
             status = "تم تفعيل التذكير اليومي."
         } else {
             status = "لم يتم منح إذن الإشعارات؛ يمكنك تفعيله من إعدادات الهاتف."
@@ -169,7 +164,7 @@ fun StudyReminderCard() {
                             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
                             enabled = true
-                            StudyReminderScheduler.configure(context, true, hour, minute, studentName)
+                            StudyReminderScheduler.configure(context, true, hour, minute)
                             status = "تم تفعيل التذكير اليومي."
                         }
                     }
@@ -180,7 +175,7 @@ fun StudyReminderCard() {
                     TimePickerDialog(context, { _, selectedHour, selectedMinute ->
                         hour = selectedHour
                         minute = selectedMinute
-                        StudyReminderScheduler.configure(context, enabled, hour, minute, studentName)
+                        StudyReminderScheduler.configure(context, enabled, hour, minute)
                         status = "وقت التذكير: %02d:%02d".format(hour, minute)
                     }, hour, minute, true).show()
                 },
