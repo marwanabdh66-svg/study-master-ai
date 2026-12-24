@@ -237,21 +237,18 @@ private fun StudyMasterApp(
             4 to MainTab("حسابي", Icons.Filled.Person)
         )
     }
-    val canShowPracticeQuiz = remember(experiencePolicy.showSchoolFields, profile.grade) {
-        experiencePolicy.showSchoolFields && profile.grade in YemenEducationCatalog.primaryGrades
+    // Assessments are part of every configured student's learning path, not only primary grades.
+    val canShowAssessments = experiencePolicy.isConfigured
+    val visibleTabs = remember(experiencePolicy.isConfigured, allTabs) {
+        if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[4])
     }
-    val visibleTabs = remember(experiencePolicy.isConfigured, canShowPracticeQuiz, allTabs) { when {
-        !experiencePolicy.isConfigured -> listOf(allTabs[4])
-        canShowPracticeQuiz -> allTabs
-        else -> allTabs.filter { it.first != 3 }
-    } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var navigationDirection by remember { mutableIntStateOf(1) }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
-    LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
-        if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
+    LaunchedEffect(experiencePolicy.studentScopeId, canShowAssessments) {
+        if (selectedDestination == 3 && !canShowAssessments) selectedDestination = 0
     }
     CompositionLocalProvider(LocalStudentAgeUiProfile provides ageUiProfile) {
     Scaffold(
@@ -363,7 +360,7 @@ private fun StudyMasterApp(
                     0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                    3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
+                    3 -> if (canShowAssessments) QuizScreen(experiencePolicy, quizAttemptRepository)
                         else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     else -> StudentProfileSummaryScreen(profile)
                 }
@@ -771,15 +768,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId) {
         questionBank.observeForStudent(policy, "math-basics")
     }.collectAsState(initial = emptyList())
-    val demoQuestions = remember {
-        listOf(
-            QuizQuestion("practice-1", "general-practice", "math-basics", "ما ناتج 5 + 3؟", listOf("6", "8", "9", "10"), 1, "نجمع 5 و3 فيكون الناتج 8."),
-            QuizQuestion("practice-2", "general-practice", "math-basics", "ما ناتج 4 × 2؟", listOf("6", "8", "10", "12"), 1, "4 مضروبة في 2 تساوي 8."),
-            QuizQuestion("practice-3", "general-practice", "math-basics", "ما ناتج 10 ÷ 2؟", listOf("2", "4", "5", "8"), 2, "10 مقسومة على 2 تساوي 5.")
-        )
-    }
-    val questions = remember(studentQuestions, demoQuestions) {
-        if (studentQuestions.isNotEmpty()) studentQuestions.map(questionBank::toQuizQuestion) else demoQuestions
+    // Do not substitute generic arithmetic samples for a missing curriculum-linked question bank.
+    val questions = remember(studentQuestions) {
+        studentQuestions.map(questionBank::toQuizQuestion)
     }
     val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
     val answers = remember(questions) { mutableStateMapOf<String, Int>() }
@@ -788,12 +779,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     var remainingSeconds by remember { mutableIntStateOf(300) }
     var submitted by remember { mutableStateOf(false) }
     val savedAttempts by attemptRepository.observeSubject(policy, "math-basics").collectAsState(initial = emptyList())
-    LaunchedEffect(submitted) {
-        while (!submitted && remainingSeconds > 0) {
+    LaunchedEffect(submitted, questions.size) {
+        while (questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
             delay(1000)
             remainingSeconds -= 1
         }
-        if (remainingSeconds == 0 && !submitted) {
+        if (questions.isNotEmpty() && remainingSeconds == 0 && !submitted) {
             val result = QuizScoring.evaluate(
                 quizInstitutionId, questions,
                 answers.map { QuizAnswer(it.key, it.value) }
@@ -821,11 +812,17 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
         InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
-        InfoCard(
-            if (studentQuestions.isEmpty()) "تدريب عام تجريبي" else "بنكك الشخصي",
-            if (studentQuestions.isEmpty()) "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي."
-            else "تعرض هذه المحاولة الأسئلة التي أنشأتها أنت ضمن ملفك الدراسي. ليست أسئلة رسمية أو معتمدة من جهة تعليمية."
-        )
+        if (questions.isEmpty()) {
+            InfoCard(
+                "لا توجد نماذج موثقة متاحة حالياً",
+                "لم يُعثر على أسئلة مرتبطة بمؤسستك ومسارك الدراسي لهذه المادة. لن نعرض أسئلة عامة على أنها اختبار لمنهجك، ولن ننسب نموذجاً إلى جهة تعليمية دون مصدر موثوق."
+            )
+        } else {
+            InfoCard(
+                "بنك الأسئلة المرتبط بمسارك",
+                "تعرض هذه المحاولة الأسئلة المحفوظة ضمن نطاق مؤسستك. لا تُعد اختباراً رسمياً ما لم يُرفق مصدر رسمي موثق."
+            )
+        }
         questions.forEachIndexed { index, question ->
             Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -844,7 +841,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
             }
         }
-        Button(shape = MaterialTheme.shapes.medium, enabled = !submitted, onClick = {
+        Button(shape = MaterialTheme.shapes.medium, enabled = questions.isNotEmpty() && !submitted, onClick = {
             val result = QuizScoring.evaluate(
                 quizInstitutionId, questions,
                 answers.map { QuizAnswer(it.key, it.value) }
@@ -880,7 +877,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 InfoCard("محاولة • " + attempt.percentage + "%", "الصحيح: ${attempt.correctAnswers} من ${attempt.totalQuestions} • التاريخ: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(attempt.submittedAtEpochMillis))}")
             }
         }
-        InfoCard("اختبارات منهجك", "سيتم تفعيل الأسئلة المرتبطة بجامعتك أو نظامك المدرسي بعد إدخال مصادر موثقة ومراجعتها.")
+        InfoCard("الاختبارات الرسمية والسابقة", "لن تظهر هنا إلا بعد إضافة مصدر موثوق والتحقق من مطابقته للمؤسسة والمنهج والصف أو المستوى والفصل الدراسي.")
     }
 }
 
