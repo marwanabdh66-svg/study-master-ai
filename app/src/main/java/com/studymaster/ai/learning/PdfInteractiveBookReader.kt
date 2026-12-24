@@ -43,6 +43,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -57,14 +59,19 @@ object BookPageSwipe {
         currentPage: Int,
         pageCount: Int,
         horizontalTravelPx: Float,
-        thresholdPx: Float = 72f
+        thresholdPx: Float = 72f,
+        isRightToLeft: Boolean = false
     ): Int? {
         if (pageCount <= 0 || currentPage !in 0 until pageCount ||
             !horizontalTravelPx.isFinite() || !thresholdPx.isFinite() || thresholdPx <= 0f
         ) return null
+        val advances = if (isRightToLeft) horizontalTravelPx >= thresholdPx
+            else horizontalTravelPx <= -thresholdPx
+        val goesBack = if (isRightToLeft) horizontalTravelPx <= -thresholdPx
+            else horizontalTravelPx >= thresholdPx
         return when {
-            horizontalTravelPx <= -thresholdPx && currentPage < pageCount - 1 -> currentPage + 1
-            horizontalTravelPx >= thresholdPx && currentPage > 0 -> currentPage - 1
+            advances && currentPage < pageCount - 1 -> currentPage + 1
+            goesBack && currentPage > 0 -> currentPage - 1
             else -> null
         }
     }
@@ -102,6 +109,7 @@ fun PdfInteractiveBookReader(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     if (pageTranslations.size > 20_000 || pageTranslations.values.any { it.size > 1_000 }) {
         Text("تعذر فتح الترجمة: عدد مناطق النص يتجاوز الحد المسموح.", modifier = modifier)
         return
