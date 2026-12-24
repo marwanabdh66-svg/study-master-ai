@@ -51,6 +51,25 @@ import kotlinx.coroutines.launch
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 
+/** Pure swipe-to-page mapping, separated so edge cases can be unit tested. */
+object BookPageSwipe {
+    fun targetPage(
+        currentPage: Int,
+        pageCount: Int,
+        horizontalTravelPx: Float,
+        thresholdPx: Float = 72f
+    ): Int? {
+        if (pageCount <= 0 || currentPage !in 0 until pageCount ||
+            !horizontalTravelPx.isFinite() || !thresholdPx.isFinite() || thresholdPx <= 0f
+        ) return null
+        return when {
+            horizontalTravelPx <= -thresholdPx && currentPage < pageCount - 1 -> currentPage + 1
+            horizontalTravelPx >= thresholdPx && currentPage > 0 -> currentPage - 1
+            else -> null
+        }
+    }
+}
+
 data class PdfPageTextTranslation(
     val sourceText: String,
     val translatedText: String,
@@ -219,10 +238,12 @@ fun PdfInteractiveBookReader(
                                 detectHorizontalDragGestures(
                                     onHorizontalDrag = { _, delta -> horizontalTravel += delta },
                                     onDragEnd = {
-                                        when {
-                                            horizontalTravel <= -72f -> turnPage(true)
-                                            horizontalTravel >= 72f -> turnPage(false)
-                                        }
+                                        val targetPage = BookPageSwipe.targetPage(
+                                            currentPage = pageIndex,
+                                            pageCount = pageCount,
+                                            horizontalTravelPx = horizontalTravel
+                                        )
+                                        targetPage?.let { target -> turnPage(target > pageIndex) }
                                         horizontalTravel = 0f
                                     }
                                 )
