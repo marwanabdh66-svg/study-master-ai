@@ -108,9 +108,9 @@ class MainActivity : ComponentActivity() {
         }
         speechController = ArabicSpeechController(this)
         val preferences = StudentPreferences(applicationContext)
-        val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
-        val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val database = StudyMasterDatabase.getInstance(applicationContext)
+        val libraryRepository = StudyLibraryRepository(database.studyRecordDao())
+        val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val taskRepository = StudyTaskRepository(database.studyTaskDao(), database)
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
         lifecycleScope.launch {
@@ -193,20 +193,23 @@ private fun StudyMasterApp(
             showCompanionIntroduction = preferences.claimCompanionIntroduction(profile.studentId)
         }
     }
-    val allTabs = listOf(
-        0 to MainTab("الرئيسية", Icons.Filled.Home),
-        1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
-        2 to MainTab("المواد", Icons.Filled.Book),
-        3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
-        4 to MainTab("حسابي", Icons.Filled.Person)
-    )
-    val canShowPracticeQuiz = experiencePolicy.showSchoolFields &&
-        profile.grade in YemenEducationCatalog.primaryGrades
-    val visibleTabs = when {
+    val allTabs = remember {
+        listOf(
+            0 to MainTab("الرئيسية", Icons.Filled.Home),
+            1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
+            2 to MainTab("المواد", Icons.Filled.Book),
+            3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
+            4 to MainTab("حسابي", Icons.Filled.Person)
+        )
+    }
+    val canShowPracticeQuiz = remember(experiencePolicy.showSchoolFields, profile.grade) {
+        experiencePolicy.showSchoolFields && profile.grade in YemenEducationCatalog.primaryGrades
+    }
+    val visibleTabs = remember(experiencePolicy.isConfigured, canShowPracticeQuiz, allTabs) { when {
         !experiencePolicy.isConfigured -> listOf(allTabs[4])
         canShowPracticeQuiz -> allTabs
         else -> allTabs.filter { it.first != 3 }
-    }
+    } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var longPressedDestination by remember { mutableIntStateOf(-1) }
     LaunchedEffect(longPressedDestination) {
@@ -336,7 +339,8 @@ private fun HomeScreen(
     onOpenProfile: () -> Unit
 ) {
     val studentScopeId = policy.studentScopeId
-    val tasks by taskRepository.observeAll(policy).collectAsState(initial = emptyList())
+    val tasksFlow = remember(taskRepository, studentScopeId) { taskRepository.observeAll(policy) }
+    val tasks by tasksFlow.collectAsState(initial = emptyList())
     val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
     val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
     var taskTitle by remember { mutableStateOf("") }
