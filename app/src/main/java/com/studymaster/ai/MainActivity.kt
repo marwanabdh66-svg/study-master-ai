@@ -1778,51 +1778,40 @@ private fun StudyTextField(
 @Composable
 private fun ProfileChoiceField(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(
-            label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge
+    ProfileQuestionPanel(label = label, hint = "اختر من الخيارات أو اكتب إجابتك بنفسك.") {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("اكتب $label") },
+            singleLine = true,
+            shape = MaterialTheme.shapes.small
         )
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
                 shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                )
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
-                    value.ifBlank { "اختر $label" },
+                    if (value.isBlank()) "عرض الخيارات المقترحة" else "اختر من القائمة بدلاً من الكتابة",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = "فتح الخيارات")
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = "عرض الخيارات")
             }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                shape = MaterialTheme.shapes.medium
-            ) {
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = MaterialTheme.shapes.medium) {
                 options.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(option, style = MaterialTheme.typography.bodyMedium) },
-                        onClick = {
-                            onChange(option)
-                            expanded = false
-                        }
+                        onClick = { onChange(option); expanded = false }
                     )
                 }
             }
         }
     }
 }
-
 @Composable
 private fun ProfileField(
     label: String,
@@ -1830,7 +1819,61 @@ private fun ProfileField(
     keyboardType: KeyboardType = KeyboardType.Text,
     onChange: (String) -> Unit
 ) {
-    StudyTextField(label, value, keyboardType, onChange)
+    ProfileQuestionPanel(label = label, hint = "اكتب إجابتك في المساحة أدناه.") {
+        StudyTextField(label, value, keyboardType, onChange)
+    }
+}
+
+@Composable
+private fun ProfileQuestionPanel(
+    label: String,
+    hint: String = "اختر الإجابة المناسبة، ويمكنك الكتابة عندما تحتاج.",
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val illustration = when {
+        label.contains("اسم") -> "👤"
+        label.contains("عمر") -> "🎂"
+        label.contains("محافظ") || label.contains("منطقة") -> "📍"
+        label.contains("نظام") -> "🏫"
+        label.contains("مدرسة") -> "🏫"
+        label.contains("جامعة") || label.contains("كلية") -> "🎓"
+        label.contains("قسم") || label.contains("تخصص") || label.contains("برنامج") -> "📚"
+        label.contains("صف") || label.contains("مستوى") || label.contains("فصل") -> "📖"
+        label.contains("سنة") -> "🗓️"
+        else -> "✨"
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(58.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(illustration, fontSize = 30.sp)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            content()
+        }
+    }
 }
 
 @Composable
