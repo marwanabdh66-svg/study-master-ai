@@ -48,6 +48,7 @@ class ResourceDownloadWorker(
         }
         val profile = StudentPreferences(applicationContext).profileForScope(scopeId) ?: run {
             withContext(Dispatchers.IO) { downloader.discardWorkDownload(workKey) }
+            dao.clearDownload(recordId, scopeId)
             return Result.failure()
         }
         val policy = StudentExperiencePolicy.resolve(profile)
@@ -55,6 +56,7 @@ class ResourceDownloadWorker(
             !ResourceDownloadUrlPolicy.canDownload(record)
         ) {
             withContext(Dispatchers.IO) { downloader.discardWorkDownload(workKey) }
+            dao.clearDownload(recordId, scopeId)
             return Result.failure()
         }
 
