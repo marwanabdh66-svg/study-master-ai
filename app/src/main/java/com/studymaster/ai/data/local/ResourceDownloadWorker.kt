@@ -114,13 +114,21 @@ class ResourceDownloadWorker(
             )
             Result.success(Data.Builder().putLong(KEY_DOWNLOAD_ID, id).build())
         } catch (error: IOException) {
+            val stoppedId = activeDownloadId ?: existingId
             if (isStopped) {
-                cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
-                Result.failure()
+                val resumable = stoppedId != null &&
+                    downloader.query(stoppedId, policy) != null &&
+                    !DownloadCancellationRegistry.isCancelled(stoppedId)
+                if (resumable) {
+                    Result.retry()
+                } else {
+                    cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                    Result.failure()
+                }
             } else if (runAttemptCount < MAX_WORK_RETRIES) {
                 Result.retry()
             } else {
-                cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+                cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
                 Result.failure()
             }
         } catch (_: Exception) {
@@ -138,7 +146,7 @@ class ResourceDownloadWorker(
         val workKey = inputData.getString(KEY_WORK_KEY).orEmpty()
         val id = activeDownloadId ?: downloader.downloadIdForWorkKey(workKey)
         if (id != null && policy != null) {
-            downloader.cancel(id, policy)
+            downloader.interruptWorkDownload(id, policy)
         }
         super.onStopped()
     }
