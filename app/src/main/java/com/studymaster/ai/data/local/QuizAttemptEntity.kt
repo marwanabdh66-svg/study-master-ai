@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "quiz_attempts",
+    primaryKeys = ["attemptId", "studentScopeId"],
     indices = [
         Index(value = ["studentScopeId", "subjectId", "submittedAtEpochMillis"]),
         Index(value = ["institutionId", "subjectId", "submittedAtEpochMillis"])
