@@ -1218,6 +1218,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             ResourceDownloadWork.enqueue(context, record, experiencePolicy)
                                             var finished = false
                                             var succeeded = false
+                                            var cancelled = false
                                             while (!finished) {
                                                 if (currentStudentScopeId != experiencePolicy.studentScopeId) {
                                                     ResourceDownloadWork.cancel(context, workKey)
@@ -1246,15 +1247,16 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 if (info != null && info.state.isFinished) {
                                                     finished = true
                                                     succeeded = info.state.name == "SUCCEEDED"
+                                                    cancelled = info.state.name == "CANCELLED"
                                                 } else {
                                                     delay(500)
                                                 }
                                             }
                                             if (finished) {
-                                                downloadMessage = if (succeeded) {
-                                                    "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
-                                                } else {
-                                                    "تعذر إكمال التنزيل. تحقق من اتصال الإنترنت ومصدر الملف ثم أعد المحاولة."
+                                                downloadMessage = when {
+                                                    succeeded -> "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                    cancelled -> "تم إلغاء مهمة التنزيل وحذف الملف الجزئي."
+                                                    else -> "تعذر إكمال التنزيل. تحقق من اتصال الإنترنت ومصدر الملف ثم أعد المحاولة."
                                                 }
                                             }
                                         } catch (error: Exception) {
