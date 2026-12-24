@@ -41,6 +41,7 @@ class DownloadCancellationRegistryTest {
         val id = 918273648L
         DownloadCancellationRegistry.begin(id)
         assertTrue(DownloadCancellationRegistry.complete(id))
+        assertFalse(DownloadCancellationRegistry.complete(id))
         assertFalse(DownloadCancellationRegistry.cancel(id))
         assertFalse(DownloadCancellationRegistry.isCancelled(id))
         DownloadCancellationRegistry.finish(id)
