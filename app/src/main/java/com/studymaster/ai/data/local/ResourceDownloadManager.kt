@@ -33,6 +33,26 @@ data class DownloadSnapshot(
 }
 
 /**
+ * Reject empty downloads and PDF URLs that actually return an HTML/error page.
+ * This checks file bytes, not the untrusted filename or response headers.
+ */
+object DownloadedResourceValidation {
+    private val pdfSignature = byteArrayOf(0x25, 0x50, 0x44, 0x46, 0x2D)
+
+    fun requireValid(file: File, extension: String) {
+        require(file.isFile && file.length() > 0L) { "المصدر أعاد ملفاً فارغاً." }
+        if (extension.equals("pdf", ignoreCase = true)) {
+            val matchesPdfSignature = file.inputStream().use { input ->
+                val prefix = ByteArray(pdfSignature.size)
+                val count = input.read(prefix)
+                count == pdfSignature.size && prefix.contentEquals(pdfSignature)
+            }
+            require(matchesPdfSignature) { "الملف لا يحتوي على ترويسة PDF صحيحة؛ قد يكون صفحة خطأ من الموقع." }
+        }
+    }
+}
+
+/**
  * Controlled downloader: redirects are validated hop-by-hop and DNS results
  * are checked by the resolver used by the actual HTTP connection.
  * Files remain in app-private storage and IDs are scoped to their student.
@@ -93,6 +113,7 @@ class ResourceDownloadManager(context: Context) {
                 .putInt(id.toString() + ".reason", 0)
                 .commit()) { "تعذر حفظ حالة التنزيل." }
             downloadFollowingValidatedRedirects(record.sourceUrl.trim(), temporary, id)
+            DownloadedResourceValidation.requireValid(temporary, extension)
             check(temporary.renameTo(target)) { "تعذر حفظ الملف بعد اكتمال التنزيل." }
             check(records.edit()
                 .putString(id.toString() + ".path", target.absolutePath)
