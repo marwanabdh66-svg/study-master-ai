@@ -77,6 +77,20 @@ class ObjMeshImporterTest {
     }
 
     @Test
+    fun rejectsSelfIntersectingPolygonFaces() {
+        val star = """
+            v 0 3 0
+            v 2 -3 0
+            v -3 1 0
+            v 3 1 0
+            v -2 -3 0
+            f 1 2 3 4 5
+        """.trimIndent()
+
+        assertNull(ObjMeshImporter.parse(star))
+    }
+
+    @Test
     fun rejectsMalformedFacesNonFiniteVerticesAndOversizedInput() {
         assertNull(ObjMeshImporter.parse("v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 9"))
         assertNull(ObjMeshImporter.parse("v NaN 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3 4"))
