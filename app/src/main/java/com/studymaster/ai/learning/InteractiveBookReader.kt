@@ -133,12 +133,15 @@ fun InteractiveBookReader(
     fun turnPage(forward: Boolean) {
         scope.launch {
             if (flipAngle.isRunning) return@launch
-            flipAngle.animateTo(if (forward) 90f else -90f, tween(160))
+            flipAngle.animateTo(
+                if (forward) BookPageFlipGeometry.TURN_ANGLE_DEGREES
+                else -BookPageFlipGeometry.TURN_ANGLE_DEGREES,
+                tween(320)
+            )
             session = if (forward) session.nextPage() else session.previousPage()
             onPageChanged(session.currentPageIndex)
             onProgressChanged(session.currentPageIndex, session.zoom)
-            flipAngle.snapTo(if (forward) -90f else 90f)
-            flipAngle.animateTo(0f, tween(180))
+            flipAngle.snapTo(0f)
         }
     }
     val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
@@ -150,6 +153,7 @@ fun InteractiveBookReader(
         Card(
             modifier = Modifier.fillMaxWidth().graphicsLayer {
                 rotationY = flipAngle.value
+                scaleX = BookPageFlipGeometry.horizontalScale(flipAngle.value)
                 cameraDistance = 24f * density
             }
         ) {
