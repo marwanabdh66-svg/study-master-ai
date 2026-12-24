@@ -72,15 +72,17 @@ class StudyScheduleRepositoryTest {
         assertEquals(setOf("task-b", "task-c"), dao.rows.map { it.taskId }.toSet())
     }
 
-    @Test fun rejectsOverlappingOrUnconfiguredSchedules() = runBlocking {
-        val repository = StudyScheduleRepository(FakeDao())
-        assertThrows(IllegalArgumentException::class.java) {
-            runBlocking {
-                repository.replace(policy(), listOf(block("a", 480, 530), block("b", 520, 560)), 1L)
+    @Test fun rejectsOverlappingOrUnconfiguredSchedules() {
+        runBlocking {
+            val repository = StudyScheduleRepository(FakeDao())
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking {
+                    repository.replace(policy(), listOf(block("a", 480, 530), block("b", 520, 560)), 1L)
+                }
             }
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            runBlocking { repository.replace(policy(""), emptyList(), 1L) }
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.replace(policy(""), emptyList(), 1L) }
+            }
         }
     }
 }
