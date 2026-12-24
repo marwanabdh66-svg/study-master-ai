@@ -5,7 +5,7 @@ import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.Locale
 
-/** Validates downloadable source URLs before handing them to Android DownloadManager. */
+/** Validates HTTPS source URLs and public DNS destinations for controlled downloads. */
 object ResourceDownloadUrlPolicy {
     fun isAllowed(value: String?): Boolean {
         val uri = runCatching { URI(value?.trim().orEmpty()) }.getOrNull() ?: return false
@@ -45,7 +45,7 @@ object ResourceDownloadUrlPolicy {
             if (a == 100 && b in 64..127) return false
             if (a == 169 && b == 254) return false
             if (a == 172 && b in 16..31) return false
-            if (a == 192 && (b == 0 || (b == 0 && c == 2) || (b == 88 && c == 99) || b == 168)) return false
+            if (a == 192 && (b == 0 || (b == 88 && c == 99) || b == 168)) return false
             if (a == 198 && (b == 18 || b == 19 || (b == 51 && c == 100))) return false
             if (a == 203 && b == 0 && c == 113) return false
             return true
@@ -57,8 +57,8 @@ object ResourceDownloadUrlPolicy {
         val second = bytes[1].toInt() and 0xff
         val third = bytes[2].toInt() and 0xff
         val fourth = bytes[3].toInt() and 0xff
-        if (second == 0x01 && ((third == 0x0d && fourth == 0xb8) || third == 0x00 || (third == 0x00 && fourth == 0x20))) return false
-        if (second == 0x02) return false
+        if (second == 0x01 && ((third == 0x0d && fourth == 0xb8) || third == 0x00 || third == 0x10)) return false
+        if (second == 0x02 || (bytes[0].toInt() and 0xff == 0x3f && second == 0xff)) return false
         return true
     }
 
