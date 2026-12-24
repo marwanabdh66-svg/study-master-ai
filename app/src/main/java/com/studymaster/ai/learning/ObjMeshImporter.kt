@@ -2,7 +2,7 @@ package com.studymaster.ai.learning
 
 /**
  * Small, dependency-free Wavefront OBJ mesh importer for licensed educational assets.
- * Supports vertex records and polygon faces (represented by unique polygon-boundary wireframe edges).
+ * Supports vertex records and polygon faces, triangulating each polygon as a fan while deduplicating boundary edges.
  * Materials, textures, animation, and binary GLB/glTF buffers are intentionally unsupported.
  */
 object ObjMeshImporter {
@@ -10,6 +10,7 @@ object ObjMeshImporter {
         if (source.isBlank() || source.length > MAX_SOURCE_CHARS) return null
         val vertices = mutableListOf<MeshVertex>()
         val edges = linkedSetOf<Pair<Int, Int>>()
+        val triangles = mutableListOf<MeshTriangle>()
 
         for (rawLine in source.lineSequence()) {
             val line = rawLine.substringBefore('#').trim()
@@ -40,15 +41,20 @@ object ObjMeshImporter {
                         edges += edge
                         if (edges.size > MAX_EDGES) return null
                     }
+                    for (index in 1 until indices.lastIndex) {
+                        triangles += MeshTriangle(indices[0], indices[index], indices[index + 1])
+                        if (triangles.size > MAX_TRIANGLES) return null
+                    }
                 }
             }
         }
         if (vertices.size < 4 || edges.isEmpty()) return null
-        return ThreeDMesh(vertices, edges.map { MeshEdge(it.first, it.second) })
+        return ThreeDMesh(vertices, edges.map { MeshEdge(it.first, it.second) }, triangles)
             .takeIf { it.isValid() }
     }
 
     private const val MAX_SOURCE_CHARS = 8_000_000
     private const val MAX_VERTICES = 20_000
     private const val MAX_EDGES = 60_000
+    private const val MAX_TRIANGLES = 60_000
 }
