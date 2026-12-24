@@ -37,13 +37,12 @@ object StudyReminderScheduler {
     fun minute(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("minute", 0).coerceIn(0, 59)
 
-    fun configure(context: Context, enabled: Boolean, hour: Int, minute: Int, studentName: String) {
+    fun configure(context: Context, enabled: Boolean, hour: Int, minute: Int) {
         require(hour in 0..23 && minute in 0..59)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("enabled", enabled)
             .putInt("hour", hour)
             .putInt("minute", minute)
-            .putString("student_name", studentName.take(80))
             .apply()
         if (enabled) scheduleNext(context) else WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
     }
@@ -79,18 +78,18 @@ object StudyReminderScheduler {
                 }
             )
         }
-        val name = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString("student_name", "").orEmpty().ifBlank { "بطل التعلم" }
         val openApp = PendingIntent.getActivity(
             context, 7314, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("حان وقت خطوتك الجميلة يا $name")
+            .setContentTitle("حان وقت خطوتك الجميلة")
             .setContentText("ابدأ بعشر دقائق فقط؛ المثابرة تصنع فرقاً كبيراً مع الأيام. رفيقك ينتظرك!")
             .setStyle(NotificationCompat.BigTextStyle().bigText("لا تحتاج إلى إنجاز كل شيء دفعة واحدة. ابدأ بعشر دقائق من التركيز، وخذ استراحة قصيرة، ثم واصل. كل يوم تتقدم فيه هو خطوة نحو حلمك."))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openApp)
             .build()
@@ -108,7 +107,7 @@ class StudyReminderWorker(context: Context, parameters: WorkerParameters) : Work
 }
 
 @androidx.compose.runtime.Composable
-fun StudyReminderCard(studentName: String) {
+fun StudyReminderCard() {
     val context = androidx.compose.ui.platform.LocalContext.current
     var enabled by androidx.compose.runtime.remember(context) {
         androidx.compose.runtime.mutableStateOf(StudyReminderScheduler.isEnabled(context))
@@ -122,7 +121,7 @@ fun StudyReminderCard(studentName: String) {
     var status by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
     androidx.compose.runtime.LaunchedEffect(studentName) {
         if (StudyReminderScheduler.isEnabled(context)) {
-            StudyReminderScheduler.configure(context, true, hour, minute, studentName)
+            StudyReminderScheduler.configure(context, true, hour, minute)
         }
     }
     val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -162,7 +161,7 @@ fun StudyReminderCard(studentName: String) {
                     onCheckedChange = { checked ->
                         if (!checked) {
                             enabled = false
-                            StudyReminderScheduler.configure(context, false, hour, minute, studentName)
+                            StudyReminderScheduler.configure(context, false, hour, minute)
                             status = "تم إيقاف التذكيرات."
                         } else if (Build.VERSION.SDK_INT >= 33 &&
                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
