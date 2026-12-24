@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * Bounded STL importer for educational wireframe assets.
+ * Bounded STL importer for educational triangle meshes.
  * Supports binary STL and ASCII STL; materials and per-face colors are ignored.
  */
 object StlMeshImporter {
@@ -28,6 +28,7 @@ object StlMeshImporter {
 
         val vertices = ArrayList<MeshVertex>((count * 3).toInt())
         val edges = ArrayList<MeshEdge>((count * 3).toInt())
+        val triangles = ArrayList<MeshTriangle>(count.toInt())
         var offset = HEADER_BYTES
         repeat(count.toInt()) {
             offset += 12
@@ -43,9 +44,10 @@ object StlMeshImporter {
             edges += MeshEdge(start, start + 1)
             edges += MeshEdge(start + 1, start + 2)
             edges += MeshEdge(start + 2, start)
+            triangles += MeshTriangle(start, start + 1, start + 2)
             offset += 2
         }
-        return ThreeDMesh(vertices, edges).takeIf { it.isValid() }
+        return ThreeDMesh(vertices, edges, triangles).takeIf { it.isValid() }
     }
 
     private fun parseAscii(bytes: ByteArray): ThreeDMesh? {
@@ -69,11 +71,13 @@ object StlMeshImporter {
         }
         if (vertices.size < 12 || vertices.size % 3 != 0) return null
         val edges = ArrayList<MeshEdge>(vertices.size)
+        val triangles = ArrayList<MeshTriangle>(vertices.size / 3)
         for (start in vertices.indices step 3) {
             edges += MeshEdge(start, start + 1)
             edges += MeshEdge(start + 1, start + 2)
             edges += MeshEdge(start + 2, start)
+            triangles += MeshTriangle(start, start + 1, start + 2)
         }
-        return ThreeDMesh(vertices, edges).takeIf { it.isValid() }
+        return ThreeDMesh(vertices, edges, triangles).takeIf { it.isValid() }
     }
 }
