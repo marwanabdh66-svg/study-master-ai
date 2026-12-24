@@ -152,6 +152,14 @@ class ResourceDownloadManager(context: Context) {
         val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
         val temporary = File(downloadDirectory, id.toString() + ".part")
 
+        if (records.getInt(id.toString() + ".status", DownloadManager.STATUS_FAILED) == DownloadManager.STATUS_SUCCESSFUL &&
+            target.isFile
+        ) {
+            DownloadedResourceValidation.requireValid(target, extension)
+            onStarted?.invoke(id)
+            return id
+        }
+
         DownloadCancellationRegistry.begin(id)
         inFlightDownloadIds.add(id)
         try {
@@ -192,6 +200,8 @@ class ResourceDownloadManager(context: Context) {
                     .remove(id.toString() + ".total")
                     .remove(id.toString() + ".reason")
                     .remove(id.toString() + ".path")
+                    .remove(id.toString() + ".workManaged")
+                    .remove(id.toString() + ".workKey")
                     .commit()
                 ownership.edit().remove(id.toString()).commit()
                 if (workKey != null) records.edit().remove(workMappingKey(workKey)).commit()
@@ -405,11 +415,13 @@ class ResourceDownloadManager(context: Context) {
         }
         if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
+        val workKey = records.getString(id.toString() + ".workKey", null)
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
         if (!fileDeleted) return false
         val editor = records.edit()
         listOf("path", "status", "bytes", "total", "reason", "workManaged", "workKey").forEach { editor.remove(id.toString() + "." + it) }
         if (!editor.commit()) return false
+        if (workKey != null) records.edit().remove(workMappingKey(workKey)).commit()
         return ownership.edit().remove(id.toString()).commit()
     }
 
