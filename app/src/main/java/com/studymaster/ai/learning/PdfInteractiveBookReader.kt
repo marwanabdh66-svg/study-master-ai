@@ -78,6 +78,10 @@ fun PdfInteractiveBookReader(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    if (pageTranslations.size > 20_000 || pageTranslations.values.any { it.size > 1_000 }) {
+        Text("تعذر فتح الترجمة: عدد مناطق النص يتجاوز الحد المسموح.", modifier = modifier)
+        return
+    }
     val speechController = remember(bookId, documentUri) { BilingualSpeechController(context) }
     DisposableEffect(speechController) {
         onDispose { speechController.shutdown() }
@@ -114,6 +118,10 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    if (pageCount > 0 && pageTranslations.keys.any { it !in 0 until pageCount }) {
+        Text("تعذر فتح الترجمة: توجد صفحة خارج نطاق ملف PDF.", modifier = modifier)
+        return
+    }
     var pageIndex by remember(bookId, documentUri) { mutableIntStateOf(0) }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
