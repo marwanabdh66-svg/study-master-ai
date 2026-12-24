@@ -1190,7 +1190,14 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         try {
                                             // DownloadManager enqueue and synchronous ownership persistence run off the UI thread.
                                             val id = withContext(Dispatchers.IO) {
-                                                downloader.enqueue(record, experiencePolicy)
+                                                downloader.enqueue(record, experiencePolicy) { startedId ->
+                                                scope.launch {
+                                                    if (currentStudentScopeId == experiencePolicy.studentScopeId) {
+                                                        activeDownloadId = startedId
+                                                        activeDownloadBookId = stableBookId
+                                                    }
+                                                }
+                                            }
                                             }
                                             if (currentStudentScopeId != experiencePolicy.studentScopeId) {
                                                 withContext(Dispatchers.IO) {
@@ -1234,6 +1241,22 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
+                            if (downloadStarting && activeDownloadId != null && activeDownloadBookId == stableBookId) {
+                                OutlinedButton(
+                                    shape = MaterialTheme.shapes.medium,
+                                    onClick = {
+                                        val cancellingId = activeDownloadId
+                                        if (cancellingId != null) {
+                                            scope.launch {
+                                                val cancelled = withContext(Dispatchers.IO) {
+                                                    downloader.cancel(cancellingId, experiencePolicy)
+                                                }
+                                                downloadMessage = if (cancelled) "جارٍ إيقاف التنزيل وحذف الملف الجزئي..." else "تعذر إيقاف التنزيل."
+                                            }
+                                        }
+                                    }
+                                ) { Text("إلغاء التنزيل") }
+                            }
                             if (currentDownloadId != null && isPdfResource) {
                                 Button(
                                     shape = MaterialTheme.shapes.medium,
