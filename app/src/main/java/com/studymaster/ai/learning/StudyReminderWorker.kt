@@ -18,7 +18,6 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.studymaster.ai.MainActivity
-import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import androidx.compose.ui.unit.dp
 
@@ -49,15 +48,13 @@ object StudyReminderScheduler {
 
     internal fun scheduleNext(context: Context, appendAfterCurrent: Boolean = false) {
         if (!isEnabled(context)) return
-        val now = Calendar.getInstance()
-        val next = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour(context))
-            set(Calendar.MINUTE, minute(context))
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (!after(now)) add(Calendar.DAY_OF_YEAR, 1)
-        }
-        val delay = (next.timeInMillis - System.currentTimeMillis()).coerceAtLeast(1_000L)
+        val nowMillis = System.currentTimeMillis()
+        val nextAtMillis = StudyReminderTimePolicy.nextTriggerAtMillis(
+            nowMillis = nowMillis,
+            hour = hour(context),
+            minute = minute(context)
+        )
+        val delay = (nextAtMillis - nowMillis).coerceAtLeast(1_000L)
         val request = OneTimeWorkRequestBuilder<StudyReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .build()
