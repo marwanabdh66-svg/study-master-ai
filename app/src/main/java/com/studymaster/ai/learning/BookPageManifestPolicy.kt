@@ -39,9 +39,10 @@ object BookPageManifestPolicy {
         ) return false
 
         val assets = pageAssets.values.flatten()
-        if (assets.size > MAX_PAGE_ASSETS ||
-            assets.any { !it.isWellFormed() } ||
-            assets.map { it.assetId }.distinct().size != assets.size
+        if (assets.size > MAX_PAGE_ASSETS || assets.any { !it.isWellFormed() }) return false
+        if (pageAssets.values.any { page ->
+                page.map { it.assetId }.distinct().size != page.size
+            }
         ) return false
 
         return true
