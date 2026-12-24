@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -40,7 +39,7 @@ fun rememberBookStudyInteraction(
     val context = LocalContext.current
     val activity = context as? Activity
     val application = context.applicationContext as? Application
-    val lastInteraction = remember(policy.studentScopeId, bookId) { mutableLongStateOf(0L) }
+    val lastInteraction = remember(policy?.studentScopeId, bookId) { mutableLongStateOf(0L) }
     var resumed by remember(activity) { mutableStateOf(
         (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
     ) }
