@@ -5,7 +5,7 @@ import org.junit.Test
 
 class InteractiveStudyEnginesTest {
     @Test fun bookSessionClampsNavigationAndZoom() {
-        val session = InteractiveBookSession("book-1", 8)
+        val session = InteractiveStudyBookSession("book-1", 8)
         assertEquals(0, session.previousPage().pageIndex)
         assertEquals(7, session.goToPage(8).pageIndex)
         assertEquals(7, session.nextPage().pageIndex)
@@ -15,7 +15,7 @@ class InteractiveStudyEnginesTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun bookRejectsInvalidPage() { InteractiveBookSession("b", 4).goToPage(0) }
+    fun bookRejectsInvalidPage() { InteractiveStudyBookSession("b", 4).goToPage(0) }
 
     @Test fun openCircuitDoesNotLightBulb() {
         val wires = listOf(
