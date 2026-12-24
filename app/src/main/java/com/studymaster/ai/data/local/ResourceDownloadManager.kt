@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Environment
 import okhttp3.Dns
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
@@ -44,6 +45,7 @@ class ResourceDownloadManager(context: Context) {
 
     private val client = OkHttpClient.Builder()
         .proxy(Proxy.NO_PROXY)
+        .protocols(listOf(Protocol.HTTP_1_1))
         .followRedirects(false)
         .followSslRedirects(false)
         .connectTimeout(15, TimeUnit.SECONDS)
