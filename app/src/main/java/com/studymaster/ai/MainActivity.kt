@@ -1,6 +1,8 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.os.Build
+import android.os.StrictMode
 import android.net.Uri
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -11,6 +13,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,6 +86,7 @@ import com.studymaster.ai.learning.LessonProgress
 import com.studymaster.ai.learning.HomeworkImageDescriptor
 import com.studymaster.ai.learning.HomeworkImageIntakePolicy
 import com.studymaster.ai.learning.ArabicSpeechController
+import com.studymaster.ai.learning.StudyReminderCard
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
 import com.studymaster.ai.learning.QuizScoring
@@ -91,6 +101,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
+            )
+        }
         speechController = ArabicSpeechController(this)
         val preferences = StudentPreferences(applicationContext)
         val libraryRepository = StudyLibraryRepository(StudyMasterDatabase.getInstance(applicationContext).studyRecordDao())
@@ -172,6 +187,12 @@ private fun StudyMasterApp(
     }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    var showCompanionIntroduction by remember { mutableStateOf(false) }
+    LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
+        if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
+            showCompanionIntroduction = preferences.claimCompanionIntroduction(profile.studentId)
+        }
+    }
     val allTabs = listOf(
         0 to MainTab("الرئيسية", Icons.Filled.Home),
         1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
@@ -275,16 +296,28 @@ private fun StudyMasterApp(
         }
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
-            if (!experiencePolicy.isConfigured) {
-                ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
-            } else when (selectedDestination) {
-                0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
-                1 -> TeacherScreen(profile, speechController)
-                2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                    else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
-                else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+            AnimatedContent(
+                targetState = selectedDestination,
+                transitionSpec = {
+                    (fadeIn(tween(180)) + slideInHorizontally(tween(180)) { it / 18 }) togetherWith
+                        (fadeOut(tween(120)) + slideOutHorizontally(tween(120)) { -it / 18 })
+                },
+                label = "main-page-transition"
+            ) { destination ->
+                if (!experiencePolicy.isConfigured) {
+                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                } else when (destination) {
+                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    1 -> TeacherScreen(profile, speechController)
+                    2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
+                    3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
+                        else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                }
             }
+        }
+        if (showCompanionIntroduction) {
+            CompanionIntroductionDialog(profile) { showCompanionIntroduction = false }
         }
     }
     }
@@ -325,6 +358,7 @@ private fun HomeScreen(
         Spacer(Modifier.height(4.dp))
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        StudyReminderCard(profile.studentName)
         StudyProgressCard(tasks)
         WeeklyStudyScheduleCard(tasks, policy)
         Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
@@ -1794,6 +1828,52 @@ private fun InfoCard(title: String, subtitle: String) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+    }
+}
+
+@Composable
+private fun CompanionIntroductionDialog(
+    profile: StudentStudyProfile,
+    onDismiss: () -> Unit
+) {
+    val companionName = if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر"
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Card(
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.AutoAwesome,
+                    contentDescription = "الرفيق التعليمي",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(58.dp)
+                )
+                Text(
+                    "مرحباً " + profile.studentName.ifBlank { "يا صديقي" } + "!",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    "أنا " + companionName + "، رفيقك الخيالي في STUDY MASTER AI. سأرافقك في رحلتك، وأساعدك على تنظيم مذاكرتك، وأشجعك عندما تتعب، وأحتفل معك بكل تقدم تحققه.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "لا نحتاج إلى الكمال؛ نحتاج إلى خطوة صغيرة كل يوم. هيا نصنع مستقبلاً رائعاً بالمثابرة!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    Text("لنبدأ رحلتنا!")
+                }
+            }
         }
     }
 }
