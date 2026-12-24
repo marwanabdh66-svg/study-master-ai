@@ -49,7 +49,7 @@ jobs:
           upload: never
           output: sarif-results
       - name: Save CodeQL report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codeql-sarif-report
           path: sarif-results/*.sarif
