@@ -10,9 +10,16 @@ This document separates source changes already present from assessment requireme
 - The screen explicitly distinguishes student-scoped question-bank content from official or previous examinations. Official/previous papers must have a verified source before being presented as such.
 - Existing quiz attempts are stored in the local Room database with the student's scope and institution scope. This is local persistence, not yet a centrally synchronized assessment service.
 
+## Additional source change: scoped subject selection
+
+- `StudentQuestionDao` exposes distinct subject identifiers only from rows matching the student's exact academic scope and the `STUDENT_AUTHORED` state.
+- `StudentQuestionBankRepository` normalizes and filters the discovered identifiers before exposing them to the screen.
+- `QuizScreen` offers a selector for those identifiers, reloads questions and attempt history for the selected subject, and resets the local attempt timer/result state when the selection changes.
+- The selector displays the stored subject identifier as-is; a trusted Arabic subject-name catalog and curriculum validation are still needed.
+
 ## Current limitations — not implemented
 
-- The visible question bank is still queried using the fixed subject identifier `math-basics`; there is not yet a complete subject selector backed by the student's verified curriculum.
+- The assessment screen now discovers subject identifiers from the student's existing question rows, scoped to the exact student, institution, grade/level, semester, academic year, school system, college, department, and program. The student can select among those discovered identifiers, and attempts are saved/read under the selected identifier. This is a selector over existing student-authored question-bank rows, not yet a verified curriculum catalog or centrally curated subject-name directory.
 - The existing attempt record stores aggregate scoring fields, not the full question/answer review payload needed for durable detailed review across sessions.
 - There is no reliable weekly study-activity ledger or due-date scheduler yet.
 - There is no mandatory weekly assessment lock across all application destinations yet.
