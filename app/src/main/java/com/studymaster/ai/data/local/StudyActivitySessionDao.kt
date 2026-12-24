@@ -1,0 +1,39 @@
+package com.studymaster.ai.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface StudyActivitySessionDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(session: StudyActivitySessionEntity)
+
+    @Query("SELECT * FROM study_activity_sessions WHERE studentScopeId = :studentScopeId ORDER BY startedAtEpochMillis DESC")
+    fun observeSessions(studentScopeId: String): Flow<List<StudyActivitySessionEntity>>
+
+    @Query("SELECT * FROM study_activity_sessions WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId LIMIT 1")
+    suspend fun find(sessionId: String, studentScopeId: String): StudyActivitySessionEntity?
+
+    @Query("UPDATE study_activity_sessions SET durationMillis = durationMillis + :durationDeltaMillis, updatedAtEpochMillis = :updatedAtEpochMillis, lastCheckpointId = :checkpointId WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId AND status = 'ACTIVE' AND (lastCheckpointId IS NULL OR lastCheckpointId != :checkpointId) AND durationMillis <= :maximumDurationMillis - :durationDeltaMillis")
+    suspend fun addCheckpoint(
+        sessionId: String,
+        studentScopeId: String,
+        checkpointId: String,
+        durationDeltaMillis: Long,
+        updatedAtEpochMillis: Long,
+        maximumDurationMillis: Long
+    ): Int
+
+    @Query("UPDATE study_activity_sessions SET status = :status, updatedAtEpochMillis = :updatedAtEpochMillis, endedAtEpochMillis = :endedAtEpochMillis WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId AND status = :expectedStatus")
+    suspend fun transition(
+        sessionId: String,
+        studentScopeId: String,
+        expectedStatus: String,
+        status: String,
+        updatedAtEpochMillis: Long,
+        endedAtEpochMillis: Long?
+    ): Int
+}
