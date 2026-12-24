@@ -107,9 +107,11 @@ object StudentProfileBackupCodec {
             // Encode the mutable char array directly; avoid creating an immutable String
             // containing the passphrase that cannot be explicitly cleared.
             val encoded = Charsets.UTF_8.encode(java.nio.CharBuffer.wrap(password))
-            passwordBytes = ByteArray(encoded.remaining()).also(encoded::get)
+            val encodedPassword = ByteArray(encoded.remaining())
+            encoded.get(encodedPassword)
+            passwordBytes = encodedPassword
             if (encoded.hasArray()) encoded.array().fill(0)
-            mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+            mac.init(SecretKeySpec(encodedPassword, "HmacSHA256"))
 
             currentBlock = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
             accumulator = currentBlock.copyOf()
