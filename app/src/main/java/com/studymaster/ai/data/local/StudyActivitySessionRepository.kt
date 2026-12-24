@@ -50,7 +50,7 @@ class StudyActivitySessionRepository(
     /**
      * Adds one explicitly measured active segment. Callers must checkpoint only
      * while the learner is actively engaged; each segment is capped at two minutes.
-     * checkpointId makes a retried identical checkpoint idempotent.
+     * checkpointId rejects an immediate retry of the most recently stored checkpoint; callers should use a fresh unique identifier for every new segment.
      */
     suspend fun checkpoint(
         sessionId: String,
@@ -88,7 +88,8 @@ class StudyActivitySessionRepository(
             StudyActivitySessionEntity.STATUS_COMPLETED, nowEpochMillis, nowEpochMillis)
 
     suspend fun abandon(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean {
-        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(sessionId.isNotBlank() && policy.isConfigured &&
+            policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0L)
         val current = dao.find(sessionId, policy.studentScopeId) ?: return false
         if (current.status !in setOf(
                 StudyActivitySessionEntity.STATUS_ACTIVE,
