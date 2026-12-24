@@ -765,8 +765,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             StudyMasterDatabase.getInstance(context).studentQuestionDao()
         )
     }
-    val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId) {
-        questionBank.observeForStudent(policy, "math-basics")
+    val availableSubjectIds by remember(policy.studentScopeId, policy.contentScope.institutionId) {
+        questionBank.observeAvailableSubjectIds(policy)
+    }.collectAsState(initial = emptyList())
+    var selectedSubjectId by remember(policy.studentScopeId) { mutableStateOf("") }
+    val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) {
+        questionBank.observeForStudent(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" })
     }.collectAsState(initial = emptyList())
     // Do not substitute generic arithmetic samples for a missing curriculum-linked question bank.
     val questions = remember(studentQuestions) {
@@ -778,7 +782,16 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
     var submitted by remember { mutableStateOf(false) }
-    val savedAttempts by attemptRepository.observeSubject(policy, "math-basics").collectAsState(initial = emptyList())
+    LaunchedEffect(availableSubjectIds) {
+        if (selectedSubjectId !in availableSubjectIds) selectedSubjectId = availableSubjectIds.firstOrNull().orEmpty()
+    }
+    LaunchedEffect(selectedSubjectId) {
+        submitted = false
+        remainingSeconds = 300
+        resultText = ""
+        resultFeedback = emptyList()
+    }
+    val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
     LaunchedEffect(submitted, questions.size) {
         while (questions.isNotEmpty() && !submitted && remainingSeconds > 0) {
             delay(1000)
@@ -801,7 +814,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             scope.launch {
                 attemptRepository.save(
                     attemptId = UUID.randomUUID().toString(),
-                    subjectId = "math-basics",
+                    subjectId = selectedSubjectId,
                     policy = policy,
                     result = result,
                     submittedAtEpochMillis = System.currentTimeMillis()
@@ -811,11 +824,27 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("الاختبارات والتقييم")
+        var subjectMenuExpanded by remember { mutableStateOf(false) }
+        if (availableSubjectIds.isNotEmpty()) {
+            Box {
+                OutlinedButton(onClick = { subjectMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("المادة: $selectedSubjectId", modifier = Modifier.weight(1f))
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "اختيار المادة")
+                }
+                DropdownMenu(expanded = subjectMenuExpanded, onDismissRequest = { subjectMenuExpanded = false }) {
+                    availableSubjectIds.forEach { subjectId ->
+                        DropdownMenuItem(text = { Text(subjectId) }, onClick = { selectedSubjectId = subjectId; subjectMenuExpanded = false })
+                    }
+                }
+            }
+        } else {
+            InfoCard("لا توجد مواد اختبار مفهرسة", "لا توجد حالياً أسئلة محفوظة ضمن بيانات مؤسستك ومستواك الدراسي. ستظهر المادة هنا بعد إضافة أسئلة مرتبطة بملفك.")
+        }
         InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
         if (questions.isEmpty()) {
             InfoCard(
                 "لا توجد نماذج موثقة متاحة حالياً",
-                "لم يُعثر على أسئلة مرتبطة بمؤسستك ومسارك الدراسي لهذه المادة. لن نعرض أسئلة عامة على أنها اختبار لمنهجك، ولن ننسب نموذجاً إلى جهة تعليمية دون مصدر موثوق."
+                "لا توجد أسئلة محفوظة للمادة المحددة ضمن نطاق مؤسستك ومستواك الدراسي. لن نعرض أسئلة عامة على أنها اختبار لمنهجك، ولن ننسب نموذجاً إلى جهة تعليمية دون مصدر موثوق."
             )
         } else {
             InfoCard(
@@ -858,7 +887,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             scope.launch {
                 attemptRepository.save(
                     attemptId = UUID.randomUUID().toString(),
-                    subjectId = "math-basics",
+                    subjectId = selectedSubjectId,
                     policy = policy,
                     result = result,
                     submittedAtEpochMillis = System.currentTimeMillis()
