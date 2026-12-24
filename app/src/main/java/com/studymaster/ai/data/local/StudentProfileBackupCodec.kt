@@ -128,7 +128,7 @@ object StudentProfileBackupCodec {
             passwordBytes?.fill(0)
             currentBlock?.fill(0)
             accumulator?.fill(0)
-            password.fill('\\u0000')
+            password.fill('\u0000')
         }
     }
 
