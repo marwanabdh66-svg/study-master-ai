@@ -53,7 +53,9 @@ object GlbMeshImporter {
         }
         require(input.remaining() == 0)
         val root = requireNotNull(json)
-        require(root.getJSONObject("asset").getString("version") == "2.0")
+        val asset = root.getJSONObject("asset")
+        require(asset.getString("version") == "2.0")
+        require(asset.optString("minVersion", "2.0") == "2.0")
         val bin = requireNotNull(binary)
         val buffers = root.getJSONArray("buffers")
         require(buffers.length() == 1)
@@ -91,6 +93,7 @@ object GlbMeshImporter {
                 val positionAccessor = accessors.getJSONObject(positionAccessorIndex)
                 require(positionAccessor.getString("type") == "VEC3")
                 require(positionAccessor.getInt("componentType") == 5126)
+                require(!positionAccessor.optBoolean("normalized", false))
                 require(!positionAccessor.has("sparse"))
                 val vertexCount = positionAccessor.getInt("count")
                 require(vertexCount in 3..MAX_VERTICES && vertices.size + vertexCount <= MAX_VERTICES)
@@ -114,7 +117,8 @@ object GlbMeshImporter {
                 if (primitive.has("indices")) {
                     val accessorIndex = primitive.getInt("indices")
                     val accessor = accessors.getJSONObject(accessorIndex)
-                    require(accessor.getString("type") == "SCALAR" && !accessor.has("sparse"))
+                    require(accessor.getString("type") == "SCALAR" &&
+                        !accessor.optBoolean("normalized", false) && !accessor.has("sparse"))
                     val componentType = accessor.getInt("componentType")
                     val count = accessor.getInt("count")
                     val bytesPerIndex = when (componentType) { 5121 -> 1; 5123 -> 2; 5125 -> 4; else -> error("unsupported index type") }
