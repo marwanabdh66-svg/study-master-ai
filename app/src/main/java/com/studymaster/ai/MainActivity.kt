@@ -150,8 +150,12 @@ class MainActivity : ComponentActivity() {
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
                             val policy = StudentExperiencePolicy.resolve(profile)
-                            if (policy.isConfigured) {
-                                resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                            withContext(Dispatchers.IO) {
+                                if (policy.isConfigured) {
+                                    resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                                } else {
+                                    resourceDownloadManager.cancelAllOwnedDownloads()
+                                }
                             }
                         } },
                         onGainExperience = { studentId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentId) } }
@@ -191,8 +195,12 @@ private fun StudyMasterApp(
             if (preferences.switchProfile(id)) {
                 val activeProfile = preferences.profile.first()
                 val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
-                if (activePolicy.isConfigured) {
-                    resourceDownloadManager.cancelDownloadsOutsideScope(activePolicy)
+                withContext(Dispatchers.IO) {
+                    if (activePolicy.isConfigured) {
+                        resourceDownloadManager.cancelDownloadsOutsideScope(activePolicy)
+                    } else {
+                        resourceDownloadManager.cancelAllOwnedDownloads()
+                    }
                 }
             }
         }
