@@ -7,11 +7,15 @@ import java.util.Locale
 object ResourceDownloadUrlPolicy {
     fun isAllowed(value: String?): Boolean {
         val uri = runCatching { URI(value?.trim().orEmpty()) }.getOrNull() ?: return false
-        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        val host = uri.host?.lowercase(Locale.ROOT)?.trimEnd('.') ?: return false
+        val isDnsHostname = host.matches(
+            Regex("(?i)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}")
+        )
         val isLocalOrLiteralAddress = host == "localhost" || host.endsWith(".localhost") ||
-            host.endsWith(".local") || !host.contains('.') ||
+            host.endsWith(".local") || host.endsWith(".internal") ||
             host.matches(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) || host.contains(':')
         return uri.scheme.equals("https", ignoreCase = true) &&
+            isDnsHostname &&
             !isLocalOrLiteralAddress &&
             uri.userInfo == null &&
             uri.fragment == null &&
