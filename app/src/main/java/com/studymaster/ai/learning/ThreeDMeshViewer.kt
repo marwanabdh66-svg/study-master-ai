@@ -100,7 +100,7 @@ object ThreeDMeshProjection {
     }
 }
 
-/** Interactive shaded triangle-mesh renderer with a wireframe overlay and drag rotation. */
+/** Interactive shaded triangle-mesh renderer with drag rotation, pinch zoom, and double-tap reset. */
 @Composable
 fun ThreeDMeshViewer(
     mesh: ThreeDMesh,
