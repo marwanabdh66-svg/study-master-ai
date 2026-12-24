@@ -58,7 +58,7 @@ data class InteractiveBookPage(
     val lineTranslations: List<BookLineTranslation> = emptyList()
 ) {
     fun isValid(): Boolean = pageId.isNotBlank() && title.isNotBlank() &&
-        title.length <= 200 && body.length <= 30_000 &&
+        title.length <= 200 && body.length <= 30_000 && lineTranslations.size <= 500 &&
         learningObjects.all { it.isValid() && it.pageId == pageId } &&
         learningObjects.map { it.objectId }.distinct().size == learningObjects.size &&
         labBindings.all { (objectId, binding) -> objectId == binding.objectId && learningObjects.any { it.objectId == objectId } } &&
