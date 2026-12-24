@@ -40,6 +40,13 @@ data class DownloadSnapshot(
 object DownloadedResourceValidation {
     private val pdfSignature = byteArrayOf(0x25, 0x50, 0x44, 0x46, 0x2D)
 
+    fun requireExpectedLength(declaredLength: Long, actualLength: Long) {
+        require(actualLength > 0L) { "المصدر أعاد ملفاً فارغاً." }
+        require(declaredLength < 0L || actualLength == declaredLength) {
+            "انقطع نقل الملف قبل اكتمال الحجم الذي أعلنه المصدر."
+        }
+    }
+
     fun requireValid(file: File, extension: String) {
         require(file.isFile && file.length() > 0L) { "المصدر أعاد ملفاً فارغاً." }
         if (extension.equals("pdf", ignoreCase = true)) {
@@ -126,6 +133,7 @@ class ResourceDownloadManager(context: Context) {
                 .putLong(id.toString() + ".bytes", target.length())
                 .putLong(id.toString() + ".total", target.length())
                 .commit()) { "تعذر حفظ حالة التنزيل." }
+            check(DownloadCancellationRegistry.complete(id)) { "تم إلغاء التنزيل قبل اعتماده النهائي." }
             return id
         } catch (error: Exception) {
             temporary.delete()
@@ -163,32 +171,36 @@ class ResourceDownloadManager(context: Context) {
                     val location = response.header("Location") ?: throw IllegalStateException("أعاد المصدر تحويلاً دون وجهة.")
                     current = current.resolve(location) ?: throw IllegalStateException("وجهة التحويل غير صالحة.")
                 } else {
+                    if (response.code == 206) {
+                        throw IllegalStateException("أعاد المصدر جزءاً من الملف دون طلب استئناف؛ رُفض الملف الجزئي.")
+                    }
                     if (!response.isSuccessful) throw IllegalStateException("فشل تنزيل المصدر (HTTP " + response.code + ").")
                     val body = response.body ?: throw IllegalStateException("المصدر أعاد ملفاً فارغاً.")
                     val declaredLength = body.contentLength()
                     require(declaredLength <= MAX_DOWNLOAD_BYTES) { "حجم الملف يتجاوز الحد المسموح للتنزيل." }
                     records.edit().putLong(id.toString() + ".total", declaredLength).apply()
                     downloadDirectory.mkdirs()
+                    var downloadedBytes = 0L
                     body.byteStream().use { input ->
                         FileOutputStream(destination).use { output ->
                             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            var total = 0L
                             var lastProgressWrite = 0L
                             while (true) {
                                 DownloadCancellationRegistry.throwIfCancelled(id)
                                 val count = input.read(buffer)
                                 if (count < 0) break
-                                total += count
-                                require(total <= MAX_DOWNLOAD_BYTES) { "حجم الملف تجاوز الحد المسموح أثناء التنزيل." }
+                                downloadedBytes += count
+                                require(downloadedBytes <= MAX_DOWNLOAD_BYTES) { "حجم الملف تجاوز الحد المسموح أثناء التنزيل." }
                                 output.write(buffer, 0, count)
-                                if (total - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
-                                    records.edit().putLong(id.toString() + ".bytes", total).apply()
-                                    lastProgressWrite = total
+                                if (downloadedBytes - lastProgressWrite >= PROGRESS_WRITE_INTERVAL_BYTES) {
+                                    records.edit().putLong(id.toString() + ".bytes", downloadedBytes).apply()
+                                    lastProgressWrite = downloadedBytes
                                 }
                             }
                             output.fd.sync()
                         }
                     }
+                    DownloadedResourceValidation.requireExpectedLength(declaredLength, downloadedBytes)
                     return
                 }
             }
@@ -278,9 +290,13 @@ class ResourceDownloadManager(context: Context) {
     private fun deleteOwnedDownload(id: Long): Boolean {
         if (ownership.getString(id.toString(), null) == null) return false
         if (inFlightDownloadIds.contains(id) || DownloadCancellationRegistry.isActive(id)) {
-            DownloadCancellationRegistry.cancel(id)
-            activeCalls[id]?.cancel()
-            return true
+            if (DownloadCancellationRegistry.cancel(id)) {
+                activeCalls[id]?.cancel()
+                return true
+            }
+            // Successful finalization already won. Do not turn a late cancel
+            // tap into deletion while enqueue() is returning its completed ID.
+            return false
         }
         if (isLegacyDownloadId(id)) return cancelLegacyOwnedDownload(id)
         val path = records.getString(id.toString() + ".path", null)
