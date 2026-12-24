@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class, BookReadingProgressEntity::class, StudentQuestionEntity::class, StudyScheduleBlockEntity::class, QuizAttemptQuestionEntity::class, QuizDraftQuestionEntity::class],
-    version = 15,
+    entities = [StudyRecord::class, StudyTaskEntity::class, ReviewCardEntity::class, QuizAttemptEntity::class, StudentSyncStateEntity::class, StudentSyncChangeEntity::class, BookReadingProgressEntity::class, StudentQuestionEntity::class, StudyScheduleBlockEntity::class, QuizAttemptQuestionEntity::class, QuizDraftQuestionEntity::class, StudyActivitySessionEntity::class],
+    version = 16,
     exportSchema = false
 )
 abstract class StudyMasterDatabase : RoomDatabase() {
@@ -21,6 +21,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
     abstract fun bookReadingProgressDao(): BookReadingProgressDao
     abstract fun studentQuestionDao(): StudentQuestionDao
     abstract fun studyScheduleBlockDao(): StudyScheduleBlockDao
+    abstract fun studyActivitySessionDao(): StudyActivitySessionDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -322,6 +323,32 @@ abstract class StudyMasterDatabase : RoomDatabase() {
             }
         }
 
+
+        private val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS study_activity_sessions (" +
+                        "sessionId TEXT NOT NULL, studentScopeId TEXT NOT NULL, institutionId TEXT NOT NULL, " +
+                        "subjectId TEXT NOT NULL, sourceType TEXT NOT NULL, sourceId TEXT NOT NULL, " +
+                        "startedAtEpochMillis INTEGER NOT NULL, updatedAtEpochMillis INTEGER NOT NULL, " +
+                        "durationMillis INTEGER NOT NULL, status TEXT NOT NULL, endedAtEpochMillis INTEGER, " +
+                        "lastCheckpointId TEXT, PRIMARY KEY(sessionId))"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_study_activity_sessions_studentScopeId_startedAtEpochMillis " +
+                        "ON study_activity_sessions(studentScopeId, startedAtEpochMillis)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_study_activity_sessions_studentScopeId_status " +
+                        "ON study_activity_sessions(studentScopeId, status)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_study_activity_sessions_studentScopeId_subjectId_startedAtEpochMillis " +
+                        "ON study_activity_sessions(studentScopeId, subjectId, startedAtEpochMillis)"
+                )
+            }
+        }
+
         @Volatile private var instance: StudyMasterDatabase? = null
 
         fun getInstance(context: Context): StudyMasterDatabase =
@@ -330,7 +357,7 @@ abstract class StudyMasterDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyMasterDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16).build().also { instance = it }
             }
     }
 }
