@@ -152,12 +152,21 @@ class ResourceDownloadManager(context: Context) {
         val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
         val temporary = File(downloadDirectory, id.toString() + ".part")
 
-        if (records.getInt(id.toString() + ".status", DownloadManager.STATUS_FAILED) == DownloadManager.STATUS_SUCCESSFUL &&
-            target.isFile
-        ) {
-            DownloadedResourceValidation.requireValid(target, extension)
-            onStarted?.invoke(id)
-            return id
+        if (target.isFile) {
+            val alreadyComplete = runCatching {
+                DownloadedResourceValidation.requireValid(target, extension)
+            }.isSuccess
+            if (alreadyComplete) {
+                check(records.edit()
+                    .putString(id.toString() + ".path", target.absolutePath)
+                    .putInt(id.toString() + ".status", DownloadManager.STATUS_SUCCESSFUL)
+                    .putLong(id.toString() + ".bytes", target.length())
+                    .putLong(id.toString() + ".total", target.length())
+                    .commit()) { "تعذر استعادة حالة الملف المكتمل." }
+                onStarted?.invoke(id)
+                return id
+            }
+            target.delete()
         }
 
         DownloadCancellationRegistry.begin(id)
