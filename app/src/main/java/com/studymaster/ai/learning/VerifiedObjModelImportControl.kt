@@ -28,7 +28,7 @@ fun VerifiedObjModelImportControl(
     val scope = rememberCoroutineScope()
     var status by remember(asset.assetId) { mutableStateOf("") }
     val previewable = ThreeDAssetPolicy.canPreviewLocally(asset)
-    val formatLabel = if (asset.format == ThreeDAssetFormat.STL) "STL" else "OBJ"
+    val formatLabel = when (asset.format) { ThreeDAssetFormat.STL -> "STL"; ThreeDAssetFormat.GLB -> "GLB"; else -> "OBJ" }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) {
             status = "لم يتم اختيار ملف."
@@ -49,7 +49,9 @@ fun VerifiedObjModelImportControl(
                                 ?: error("صيغة OBJ غير صالحة أو تتجاوز الحدود.")
                             ThreeDAssetFormat.STL -> StlMeshImporter.parse(bytes)
                                 ?: error("صيغة STL غير صالحة أو تتجاوز الحدود.")
-                            else -> error("هذه الصيغة غير مدعومة في العارض الحالي.")
+                            ThreeDAssetFormat.GLB -> GlbMeshImporter.parse(bytes)
+                                ?: error("صيغة GLB غير صالحة أو تحتوي على هندسة غير مدعومة.")
+                            else -> error("صيغة الملف غير مدعومة في العارض الحالي.")
                         }
                     }
                 }
@@ -73,7 +75,7 @@ fun VerifiedObjModelImportControl(
         Text("استيراد مجسم $formatLabel موثق")
     }
     if (!previewable) {
-        Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وصيغة OBJ أو STL.")
+        Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وصيغة OBJ أو STL أو GLB.")
     }
     if (status.isNotBlank()) Text(status)
 }
