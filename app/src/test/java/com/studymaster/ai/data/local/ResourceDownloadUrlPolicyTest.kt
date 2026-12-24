@@ -47,7 +47,7 @@ class ResourceDownloadUrlPolicyTest {
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu/book#fragment"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://localhost/book"))
         assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://127.0.0.1/book"))
-        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://router.local/book"))
+        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://router.local/book"))\n        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu./book"))\n        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://[::1]/book"))\n        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://2130706433/book"))\n        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu:444/book"))\n        assertFalse(ResourceDownloadUrlPolicy.isAllowed("https://example.edu/book?next=http://localhost"))
     }
 
     @Test
