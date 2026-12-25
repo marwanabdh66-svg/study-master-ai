@@ -1535,7 +1535,18 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "تظهر هنا المقررات والمراجع المتاحة لمسارك، مع توضيح مصدر كل كتاب وحالة تنزيله.",
+                        listOf(
+                            profile.educationTrack,
+                            profile.grade.ifBlank { profile.level },
+                            profile.semester
+                        ).filter(String::isNotBlank).joinToString(" • ")
+                            .ifBlank { "لم يُحدد المسار الدراسي بعد" },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "تظهر هنا المقررات والمراجع المتاحة لهذا المسار، مع توضيح مصدر كل كتاب وحالة تنزيله.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
