@@ -36,6 +36,22 @@ interface QuizAttemptDao {
         attemptId: String
     ): Flow<List<QuizAttemptQuestionEntity>>
 
+    @Query("""
+        SELECT q.* FROM quiz_attempt_questions q
+        INNER JOIN quiz_attempts a
+          ON a.attemptId = q.attemptId
+          AND a.studentScopeId = q.studentScopeId
+          AND a.institutionId = :institutionId
+        WHERE q.studentScopeId = :studentScopeId
+          AND q.attemptId = :attemptId
+        ORDER BY q.questionId ASC
+    """)
+    suspend fun findAttemptQuestions(
+        studentScopeId: String,
+        institutionId: String,
+        attemptId: String
+    ): List<QuizAttemptQuestionEntity>
+
     @Query("SELECT COUNT(*) FROM quiz_attempts WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId")
     fun observeAttemptCount(studentScopeId: String, institutionId: String): Flow<Int>
 
