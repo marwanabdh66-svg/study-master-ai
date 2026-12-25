@@ -540,6 +540,11 @@ private fun HomeScreen(
                     }
                     Text("أيام متتالية", color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        "أفضل إنجاز: $bestDailyStreak",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                        style = MaterialTheme.typography.labelSmall
+                    )
                 }
             }
         }
