@@ -234,14 +234,13 @@ private fun StudyMasterApp(
             1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
             2 to MainTab("المواد", Icons.Filled.Book),
             3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
-            4 to MainTab("حسابي", Icons.Filled.Person)
         )
     }
     val canShowPracticeQuiz = remember(experiencePolicy.showSchoolFields, profile.grade) {
         experiencePolicy.showSchoolFields && profile.grade in YemenEducationCatalog.primaryGrades
     }
     val visibleTabs = remember(experiencePolicy.isConfigured, canShowPracticeQuiz, allTabs) { when {
-        !experiencePolicy.isConfigured -> listOf(allTabs[4])
+        !experiencePolicy.isConfigured -> emptyList()
         canShowPracticeQuiz -> allTabs
         else -> allTabs.filter { it.first != 3 }
     } }
@@ -259,29 +258,71 @@ private fun StudyMasterApp(
         topBar = {
             Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
+                    Surface(
+                        onClick = {
+                            navigationDirection = if (selectedDestination < 4) 1 else -1
+                            selectedDestination = 4
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selectedDestination == 4) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (selectedDestination == 4) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.AccountCircle,
+                                contentDescription = "فتح حسابي",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(23.dp)
+                            )
+                            Text(
+                                text = profile.studentName.ifBlank { "حسابي" }.take(13),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            )
+                            Icon(
+                                Icons.Filled.ExpandMore,
+                                contentDescription = "الملف الشخصي",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        Text(
+                            "STUDY MASTER AI",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "رحلتك التعليمية الذكية",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(9.dp))
                     Image(
                         painter = painterResource(id = R.drawable.study_master_logo),
                         contentDescription = "شعار STUDY MASTER AI",
-                        modifier = Modifier.size(46.dp)
+                        modifier = Modifier.size(42.dp)
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("STUDY MASTER AI", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                        Text("رحلتك التعليمية الذكية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(50)) {
-                        Text(
-                            text = profile.studentName.ifBlank { "طالبنا" }.take(14),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
-                        )
-                    }
                 }
             }
         },
