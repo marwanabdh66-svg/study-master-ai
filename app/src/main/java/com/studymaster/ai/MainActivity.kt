@@ -1859,30 +1859,82 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
             }
         }
-        StudySectionTitle("اختر رفيقك التعليمي")
-        Text("اختر رفيقك الخيالي: ساحر النجوم أو ساحرة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
-                val selected = companionGender == value
-                (if (selected) Button(onClick = { companionGender = value }) { Text(label) } else OutlinedButton(onClick = { companionGender = value }) { Text(label) })
+        StudySectionTitle("رفيقك التعليمي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "اختر الشخصية التي ترافق رحلتك التعليمية وتتطور مع إنجازاتك.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
+                        val selected = companionGender == value
+                        (if (selected) Button(onClick = { companionGender = value }, modifier = Modifier.weight(1f)) { Text(label) }
+                        else OutlinedButton(onClick = { companionGender = value }, modifier = Modifier.weight(1f)) { Text(label) })
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    CompanionAvatar(
+                        stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                        gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                        size = 112.dp
+                    )
+                }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CompanionAvatar(stage = com.studymaster.ai.learning.CompanionStage.HATCHLING, gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 112.dp)
         }
         if (savedProfiles.isNotEmpty()) {
             StudySectionTitle("ملفات الطلاب على هذا الجهاز")
             Text("كل ملف يحتفظ بمساره ونقاطه بشكل مستقل. أضف ملفاً جديداً أو بدّل بين الملفات المحفوظة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             savedProfiles.forEach { saved ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                        Text(listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName }).filter(String::isNotBlank).joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                    }
-                    if (saved.studentId == profile.studentId) {
-                        Text("الحالي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    } else {
-                        OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                            Text(
+                                listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName })
+                                    .filter(String::isNotBlank).joinToString(" • "),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (saved.studentId == profile.studentId) {
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text("الحالي", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                        }
                     }
                 }
             }
