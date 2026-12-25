@@ -50,13 +50,14 @@ class QuizAttemptRepository(
                 feedback.selectedOptionIndex == answerById[question.id] &&
                 feedback.isCorrect == (answerById[question.id] == question.correctOptionIndex)
         })
-        val snapshots = questions.map { question ->
+        val snapshots = questions.mapIndexed { questionOrder, question ->
             require(question.options.size == 4) { "saved quiz snapshots require four answer options" }
             val feedback = feedbackById.getValue(question.id)
             QuizAttemptQuestionEntity(
                 attemptId = attemptId,
                 studentScopeId = studentScopeId,
                 questionId = question.id,
+                questionOrder = questionOrder,
                 subjectId = subjectId,
                 prompt = question.prompt,
                 optionA = question.options[0],
