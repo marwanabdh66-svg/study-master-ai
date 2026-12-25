@@ -273,7 +273,7 @@ private fun StudyMasterApp(
                     Text("نماذج الاختبارات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                     Text("نماذج السنوات الماضية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("لن نعرض اختباراً على أنه نموذج حقيقي لسنة سابقة إلا إذا توفر ملف موثق يثبت مصدره وسنته.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    HorizontalDivider()
+                    Divider()
                     NavigationDrawerItem(
                         label = { Text("بنك الأسئلة المتاح") },
                         selected = selectedDestination == 3,
@@ -288,6 +288,7 @@ private fun StudyMasterApp(
             }
         }
     ) {
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -480,6 +481,7 @@ private fun StudyMasterApp(
                     )
                 }
             }
+        }
         }
         }
         if (showCompanionIntroduction) {
