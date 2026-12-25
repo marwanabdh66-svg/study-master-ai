@@ -64,6 +64,14 @@ This document separates source changes already present from assessment requireme
 
 
 
+## Quiz submission idempotency (source change)
+
+- Added a student-scope and attempt-ID lookup for an already submitted quiz attempt.
+- The repository now checks for an existing submission inside the same Room transaction before inserting the attempt summary and question snapshots. A repeated submission with the same summary fields is treated as an idempotent retry; reuse of the same attempt ID with a different result is rejected.
+- The application constructs `QuizAttemptRepository` with the Room database, so the normal application path performs this check under the database transaction. The optional repository mode without a database does not provide this transaction guarantee.
+- Draft answer writes that arrive after successful submission find no matching draft row and cannot recreate the deleted draft. This behavior and the idempotency guard have only been reviewed in source; no concurrency, process-death, or runtime database test was run.
+- This is local-device duplicate protection, not a server-authoritative submission ledger. It does not implement the seven-day mandatory assessment gate.
+
 ## Verification boundary
 
 The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior, Room migration execution, process-death restoration, and concurrent submission behavior remain unverified. The source review is not runtime verification.
