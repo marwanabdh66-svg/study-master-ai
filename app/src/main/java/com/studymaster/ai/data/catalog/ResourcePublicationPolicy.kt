@@ -1,5 +1,7 @@
 package com.studymaster.ai.data.catalog
 
+import java.net.URI
+
 enum class ResourceAudience { STUDENT, TEACHER, OWNER }
 enum class ResourceVisibility { HIDDEN, DISCOVERY_ONLY, PRESENTABLE, DOWNLOADABLE }
 
@@ -21,7 +23,18 @@ object ResourcePublicationPolicy {
         if (resource.resourceId.isBlank() || resource.title.isBlank()) reasons += "resource_identity_missing"
 
         val sourceUrl = resource.sourceUrl?.trim().orEmpty()
-        val secureSource = sourceUrl.startsWith("https://", ignoreCase = true)
+        val sourceUri = runCatching { URI(sourceUrl) }.getOrNull()
+        val sourceHost = sourceUri?.host?.lowercase()
+        val secureSource = sourceUri != null &&
+            sourceUri.scheme.equals("https", ignoreCase = true) &&
+            !sourceHost.isNullOrBlank() &&
+            sourceUri.userInfo == null &&
+            sourceUri.fragment == null &&
+            sourceUri.port in listOf(-1, 443) &&
+            sourceHost != "localhost" &&
+            !sourceHost.endsWith(".localhost") &&
+            !sourceHost.endsWith(".local") &&
+            !sourceHost.endsWith(".internal")
         if (!secureSource) reasons += "secure_source_missing"
 
         if (resource.verification == ContentVerification.REJECTED)
