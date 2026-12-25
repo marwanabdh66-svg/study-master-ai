@@ -147,16 +147,55 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
         Text("أدوات تعلم تعمل دون إنترنت", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Text("هذه أدوات محلية محددة النطاق؛ لا تدّعي فهم الصور أو توليد إجابات بالذكاء الاصطناعي.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("حل الواجب بعد اختيار الصورة", fontWeight = FontWeight.Bold)
-                Text("اكتب نص السؤال الظاهر في الصورة هنا. استخراج النص تلقائياً OCR غير متاح في هذا الإصدار، لذلك لن نخمن محتوى الصورة.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = homeworkText, onValueChange = { homeworkText = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نص السؤال المكتوب من الصورة") }, minLines = 2)
-                Button(onClick = {
-                    homeworkAnswer = runCatching { HomeworkExpressionParser.solve(homeworkText) }
-                        .getOrElse { it.message ?: "تعذر حل العملية." }
-                }, modifier = Modifier.fillMaxWidth()) { Text("حل العملية الحسابية الموجودة في النص") }
-                if (homeworkAnswer.isNotBlank()) Text(homeworkAnswer, color = MaterialTheme.colorScheme.primary)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Calculate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text("حل عملية من الواجب", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                }
+                Text(
+                    "بعد معاينة الصورة، اكتب العملية الحسابية الظاهرة فيها. هذه الأداة تحل العمليات الحسابية المدعومة فقط؛ لا تستخرج النص من الصورة ولا تحل الأسئلة المقالية.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = homeworkText,
+                    onValueChange = { homeworkText = it; homeworkAnswer = "" },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("اكتب العملية الحسابية") },
+                    placeholder = { Text("مثال: 12 × 3 + 4") },
+                    minLines = 2,
+                    maxLines = 4
+                )
+                Button(
+                    onClick = {
+                        homeworkAnswer = runCatching { HomeworkExpressionParser.solve(homeworkText.trim()) }
+                            .getOrElse { it.message ?: "تعذر حل العملية. راجع صياغة السؤال." }
+                    },
+                    enabled = homeworkText.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Functions, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("احسب الناتج")
+                }
+                if (homeworkAnswer.isNotBlank()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("نتيجة العملية", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(homeworkAnswer, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
             }
         }
 
