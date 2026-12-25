@@ -361,11 +361,11 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                        else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                        else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 }
             }
@@ -424,6 +424,8 @@ private fun HomeScreen(
     onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
     onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onGainExperience: (String) -> Unit,
+    onOpenTeacher: () -> Unit,
+    onOpenCourses: () -> Unit,
     onOpenProfile: () -> Unit
 ) {
     val studentScopeId = policy.studentScopeId
@@ -440,16 +442,73 @@ private fun HomeScreen(
     var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
     var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
     var dialogueSpeechMessage by remember(profile.studentId) { mutableStateOf("") }
+    var companionMood by remember(profile.studentId) { mutableStateOf(CompanionMood.FRIENDLY) }
     val companionGreetings = listOf(
         "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
         "كل خطوة صغيرة تقربك من هدفك.",
         "أنا فخور باستمرارك، واصل التقدم!",
         "اختر مهمة دراسية وسننجزها معاً."
     )
+    LaunchedEffect(profile.studentId) {
+        delay(700)
+        speechController.speakArabic("مرحباً ${profile.studentName.ifBlank { "بك" }}، أنا رفيقك الدراسي. اضغط ابدأ التعلم لنبدأ معاً.")
+    }
+    LaunchedEffect(profile.studentId) {
+        val moods = listOf(CompanionMood.FRIENDLY, CompanionMood.THINKING, CompanionMood.POINTING, CompanionMood.HAPPY, CompanionMood.CELEBRATING)
+        var index = 0
+        while (true) {
+            delay(4200)
+            index = (index + 1) % moods.size
+            companionMood = moods[index]
+        }
+    }
+    LaunchedEffect(dialogueTopic, profile.studentId) {
+        val topic = dialogueTopic ?: return@LaunchedEffect
+        val reply = CompanionDialogue.reply(
+            topic = topic,
+            studentName = profile.studentName,
+            completedTasks = tasks.count { it.isCompleted },
+            dailyStreak = dailyStreak
+        )
+        dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
+            "الرفيق يقرأ رده تلقائياً."
+        } else {
+            "ظهر الرد كتابةً؛ الصوت العربي غير جاهز على هذا الجهاز."
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         Spacer(Modifier.height(4.dp))
         Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CompanionAvatar(
+                        stage = companion.stage,
+                        gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                        size = 104.dp,
+                        mood = companionMood
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("رفيقك الدراسي", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleLarge)
+                        Text(companionGreetings[companionGreetingIndex], color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
+                        Text("يتحرك ويتفاعل معك أثناء رحلتك.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Text("من أين أبدأ؟", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onOpenTeacher, modifier = Modifier.weight(1f)) { Text("ابدأ التعلم") }
+                    OutlinedButton(onClick = onOpenCourses, modifier = Modifier.weight(1f)) { Text("المواد والكتب") }
+                }
+                OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
+                    Text("ملفي الدراسي وإعداداتي")
+                }
+            }
+        }
         StudyReminderCard()
         StudyProgressCard(tasks)
         WeeklyStudyScheduleCard(tasks, policy)
@@ -491,13 +550,17 @@ private fun HomeScreen(
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     IconButton(
-                        onClick = { companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size },
+                        onClick = {
+                            companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                            companionMood = CompanionMood.CELEBRATING
+                        },
                         modifier = Modifier.size(88.dp)
                     ) {
                         CompanionAvatar(
                             stage = companion.stage,
                             gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 80.dp
+                            size = 80.dp,
+                            mood = companionMood
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -582,7 +645,7 @@ private fun HomeScreen(
                                     } else {
                                         "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
                                     }
-                                }) { Text("استمع إلى الرد") }
+                                }) { Text("إعادة الاستماع") }
                                 Text(
                                     dialogueSpeechMessage,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -904,6 +967,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي والمختبر")
+        InfoCard(
+            "ابدأ من هنا — خطوات بسيطة",
+            "1) اختر المختبر أو المادة التي تدرسها. 2) غيّر الأرقام أو مكونات التجربة. 3) اضغط زر الحساب أو الاختبار. 4) اقرأ النتيجة ثم جرّب تغيير القيم مرة أخرى. يمكنك الرجوع للرئيسية من شريط التنقل أسفل الشاشة."
+        )
         InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
         InfoCard(
             "اتصال المعلم الذكي",
@@ -1010,6 +1077,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
         OfflineStudyTools(profile, speech)
+        InfoCard("انتهيت من التجربة؟", "ارجع إلى الرئيسية، أكمل مهمة من خطة مذاكرتك، ثم علّمها كمكتملة لمتابعة تقدمك.")
     }
 }
 
