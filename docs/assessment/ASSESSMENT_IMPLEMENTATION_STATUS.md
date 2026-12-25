@@ -79,6 +79,13 @@ This document separates source changes already present from assessment requireme
 - The draft restore path still validates the complete saved question ID/order list against the current bank before resuming; mismatched drafts are discarded for that same student/institution attempt.
 - This is local Room query scoping, not server-side authorization. Switching profiles, concurrent UI effects, and Room behavior have not been runtime-tested. The schema is unchanged; no migration was added.
 
+## Quiz history institution scoping (source change)
+
+- Attempt history by subject, attempt-question review, and attempt counts now include the active institution ID in their Room queries, in addition to student scope and the relevant subject/attempt identifier.
+- The repository passes the institution from the validated `StudentExperiencePolicy` for those reads.
+- Quiz screen state and its draft-preparation effect now include institution ID in their Compose keys. Changing institution therefore resets the selected subject, answer map, active draft state, and restoration flow rather than retaining state keyed only by student scope.
+- This remains local database/UI scoping, not server authorization. No runtime profile-switch, Room query, or recomposition test was run; the schema is unchanged.
+
 ## Verification boundary
 
 The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior, Room migration execution, process-death restoration, and concurrent submission behavior remain unverified. The source review is not runtime verification.
