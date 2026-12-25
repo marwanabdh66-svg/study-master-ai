@@ -313,10 +313,32 @@ fun PdfInteractiveBookReader(
                 } else {
                     Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
                 }
-                Text(
-                    "صفحة ${pageIndex + 1} من $pageCount • اسحب الصفحة يميناً أو يساراً للتقليب",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "صفحة ${pageIndex + 1} من $pageCount",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            "اسحب للتقليب",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { ((pageIndex + 1).toFloat() / pageCount.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 6.dp),
+                        color = MaterialTheme.colorScheme.secondary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -368,11 +390,55 @@ fun PdfInteractiveBookReader(
                 BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }) { Text("السابق") }
-            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }) { Text("التالي") }
-            Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
-            Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    enabled = pageIndex > 0 && !flipAngle.isRunning,
+                    onClick = { turnPage(false) }
+                ) { Text("الصفحة السابقة") }
+                Button(
+                    modifier = Modifier.weight(1f),
+                    enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning,
+                    onClick = { turnPage(true) }
+                ) { Text("الصفحة التالية") }
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("تكبير الصفحة", style = MaterialTheme.typography.labelLarge)
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            enabled = zoom > 1f,
+                            onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }
+                        ) { Text("−") }
+                        Text(
+                            "${(zoom * 100).toInt()}%",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Button(
+                            enabled = zoom < 3f,
+                            onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                        ) { Text("+") }
+                    }
+                }
+            }
         }
     }
 }
