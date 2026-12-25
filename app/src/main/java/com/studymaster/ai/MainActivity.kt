@@ -1013,10 +1013,27 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
                 LinearProgressIndicator(
                     progress = answeredProgress,
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                    modifier = Modifier.fillMaxWidth().height(9.dp),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "المتبقي: " + (questions.size - answeredCount).coerceAtLeast(0) + " سؤال",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Text(
+                        (answeredProgress * 100).toInt().toString() + "٪ مكتمل",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Text(
                     if (submitted) "اكتملت المحاولة، يمكنك مراجعة النتيجة والتفسير أدناه."
                     else "يُحدّث المؤشر تلقائياً كلما اخترت إجابة.",
