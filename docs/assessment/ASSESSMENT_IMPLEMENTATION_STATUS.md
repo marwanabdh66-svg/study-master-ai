@@ -247,3 +247,10 @@ The current change was reviewed by fetching the committed source and checking th
 - This remains local Room scoping, not server authorization. No runtime test or build was run.
 
 - The persisted Compose reader wrapper was also switched to the policy-aware progress operations and now fails closed when its active policy does not own the supplied student/institution scope. The application PDF reader and persisted in-memory reader therefore use the guarded API; raw-string overloads remain deprecated only for compatibility.
+
+## Library download ownership checks (source change)
+
+- `StudyLibraryRepository.queryScope` now requires the active policy to own both its student scope and configured institution before catalog reads are exposed.
+- `attachDownload` and `markDownloaded` now explicitly require the active student/institution ownership pair to match the resource institution, in addition to the existing academic-scope, source-verification, and usage-rights checks.
+- The DAO still stores a single `downloadStudentScopeId` on each shared catalog row. This is not a multi-student download ledger: another student's download of the same catalog record can replace that ownership marker. A separate per-student download table is still needed before claiming simultaneous multi-profile download ownership.
+- This is local source-level enforcement only; no server authorization or runtime verification is established by this change.
