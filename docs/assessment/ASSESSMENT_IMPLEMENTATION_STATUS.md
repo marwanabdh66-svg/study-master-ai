@@ -51,7 +51,20 @@ This document separates source changes already present from assessment requireme
 - Updated the quiz screen to pass question/answer data on both manual and timer-based submission and to reopen a saved attempt's questions, selected answers, correct answers, and explanations.
 - Reset answer state and the timer when the student changes the selected subject.
 
-## Additional source change: draft persistence foundation\n\n- Added `QuizDraftQuestionEntity` to store an immutable ordered question snapshot per attempt and student scope, including options, correct key, explanation, selected option, total/remaining seconds, and timestamps.\n- Added Room migration 14→15 and student-scope indexes for draft retrieval.\n- Added DAO/repository operations to create a draft snapshot, save an answer, save remaining time, find the latest draft for a subject, observe draft questions, and discard a draft.\n- Successful submission now removes the matching draft inside the same repository transaction as the submitted summary and question snapshots when a Room database is supplied.\n- `QuizScreen` now initializes a fixed local draft when a valid four-option question set is loaded, restores a matching saved draft for the same student and subject, restores selected answers and the saved remaining time, and uses the restored question snapshot for the resumed attempt.\n- Each answer selection triggers a local persistence write. Remaining time is checkpointed every five seconds. Manual submission and timer expiry share one submission routine and reuse the active draft attempt ID; successful repository submission removes the draft in the same Room transaction as the submitted attempt when Room is supplied.\n- The UI disables answering until draft initialization succeeds and reports persistence/submission errors.\n- Remaining limitation: timer checkpoints are periodic, so the last few seconds since the previous checkpoint may be lost on abrupt process termination. This is local-device persistence only, not server-authoritative or tamper-proof. The current restoration requires the available bank question IDs and order to match the saved snapshot; if they differ, the stale draft is discarded and a new attempt is initialized.\n\n## Verification boundary
+## Additional source change: draft persistence foundation
+
+- Added `QuizDraftQuestionEntity` to store an immutable ordered question snapshot per attempt and student scope, including options, correct key, explanation, selected option, total/remaining seconds, and timestamps.
+- Added Room migration 14→15 and student-scope indexes for draft retrieval.
+- Added DAO/repository operations to create a draft snapshot, save an answer, save remaining time, find the latest draft for a subject, observe draft questions, and discard a draft.
+- Successful submission now removes the matching draft inside the same repository transaction as the submitted summary and question snapshots when a Room database is supplied.
+- `QuizScreen` now initializes a fixed local draft when a valid four-option question set is loaded, restores a matching saved draft for the same student and subject, restores selected answers and the saved remaining time, and uses the restored question snapshot for the resumed attempt.
+- Each answer selection triggers a local persistence write. Remaining time is checkpointed every five seconds. Manual submission and timer expiry share one submission routine and reuse the active draft attempt ID; successful repository submission removes the draft in the same Room transaction as the submitted attempt when Room is supplied.
+- The UI disables answering until draft initialization succeeds and reports persistence/submission errors.
+- Remaining limitation: timer checkpoints are periodic, so the last few seconds since the previous checkpoint may be lost on abrupt process termination. This is local-device persistence only, not server-authoritative or tamper-proof. The current restoration requires the available bank question IDs and order to match the saved snapshot; if they differ, the stale draft is discarded and a new attempt is initialized.
+
+
+
+## Verification boundary
 
 The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior, Room migration execution, process-death restoration, and concurrent submission behavior remain unverified. The source review is not runtime verification.
 
@@ -85,3 +98,9 @@ The current change was reviewed by fetching the committed source and checking th
 
 - The PDF study tracker now clears its last-interaction monotonic marker when the hosting Activity pauses and when the lifecycle callback observer is disposed. A touch recorded before the app entered the background therefore cannot, by itself, restart a study session on foreground return; a new pointer interaction is required.
 - This is a source-level lifecycle safeguard only. It has not been exercised on Android runtime, process recreation, multi-window, or device-specific lifecycle behavior. The tracker still uses a local heuristic and is not an authoritative attendance or weekly-study ledger.
+
+## PDF reader progress restoration gate (source change)
+
+- The PDF reader now keeps the page surface hidden while a valid document is open and the saved page/zoom lookup has not completed.
+- It shows a restoration message until the student-scoped progress record is loaded, then exposes the reader with the restored position (or the first page when no valid saved position exists).
+- This prevents the student from interacting with the temporary initial page before the saved position is applied. It is a source-level change only; restoration timing and lifecycle behavior have not been exercised on an Android device.
