@@ -26,7 +26,8 @@ data class ThreeDAssetDescriptor(
             sourceUrl.length <= 2_048 && ThreeDAssetPolicy.isValidHttpsUrl(sourceUrl) &&
             fileSizeBytes in 1..ThreeDAssetPolicy.MAX_ASSET_BYTES &&
             sha256?.matches(Regex("[A-Fa-f0-9]{64}")) == true &&
-            (attribution == null || attribution.length <= 2_000)
+            (attribution == null || (attribution.isNotBlank() && attribution.length <= 2_000)) &&
+            (rights != ThreeDAssetRights.CC_BY || !attribution.isNullOrBlank())
 }
 
 object ThreeDAssetPolicy {
