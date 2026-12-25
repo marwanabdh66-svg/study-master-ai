@@ -6,6 +6,24 @@ import org.junit.Test
 
 class DownloadRangeResponseTest {
     @Test
+    fun retryOffsetAlwaysReflectsCurrentPartialFileLength() {
+        val partial = java.io.File.createTempFile("study-download", ".part")
+        try {
+            partial.writeBytes(ByteArray(400))
+            assertEquals(400L, DownloadRangeResponse.currentOffset(partial))
+
+            // A 416 response or a failed retry can delete/reset the partial file.
+            assertEquals(true, partial.delete())
+            assertEquals(0L, DownloadRangeResponse.currentOffset(partial))
+
+            partial.writeBytes(ByteArray(125))
+            assertEquals(125L, DownloadRangeResponse.currentOffset(partial))
+        } finally {
+            partial.delete()
+        }
+    }
+
+    @Test
     fun acceptsRangeStartingAtExactPartialFileLength() {
         assertEquals(1000L, DownloadRangeResponse.totalLength("bytes 400-999/1000", 400L))
     }
