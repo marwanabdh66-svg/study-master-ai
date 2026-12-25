@@ -1022,8 +1022,29 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             fontWeight = if (answers.containsKey(question.id)) FontWeight.Bold else FontWeight.Normal
                         )
                     }
-                    Text(question.prompt, color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                        )
+                    ) {
+                        Text(
+                            question.prompt,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 15.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text(
+                        "اختر الإجابة الأنسب من الخيارات التالية",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
                     question.options.forEachIndexed { optionIndex, option ->
                         val selected = answers[question.id] == optionIndex
                         Surface(
