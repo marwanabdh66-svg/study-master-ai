@@ -28,7 +28,7 @@ interface QuizAttemptDao {
           AND a.institutionId = :institutionId
         WHERE q.studentScopeId = :studentScopeId
           AND q.attemptId = :attemptId
-        ORDER BY q.questionId ASC
+        ORDER BY q.questionOrder ASC, q.questionId ASC
     """)
     fun observeAttemptQuestions(
         studentScopeId: String,
@@ -44,7 +44,7 @@ interface QuizAttemptDao {
           AND a.institutionId = :institutionId
         WHERE q.studentScopeId = :studentScopeId
           AND q.attemptId = :attemptId
-        ORDER BY q.questionId ASC
+        ORDER BY q.questionOrder ASC, q.questionId ASC
     """)
     suspend fun findAttemptQuestions(
         studentScopeId: String,
