@@ -24,6 +24,27 @@ class OfflineBundleManifestTest {
         assertTrue("ineligible_resource" in errors)
     }
 
+    @Test fun rejectsMalformedBundleIdentityAndVersion() {
+        val valid = OfflineBundleManifest("bundle-1", "student-a", "v1.0", listOf(item()))
+        assertTrue(valid.validateFor("student-a").isEmpty())
+        assertTrue("bundle_id_invalid" in valid.copy(bundleId = "../bundle").validateFor("student-a"))
+        assertTrue("bundle_id_invalid" in valid.copy(bundleId = "x").validateFor("student-a"))
+        assertTrue("version_invalid" in valid.copy(version = "../latest").validateFor("student-a"))
+        assertTrue("version_invalid" in valid.copy(version = " ").validateFor("student-a"))
+        assertTrue("student_scope_mismatch" in valid.copy(studentScopeId = "x".repeat(161)).validateFor("student-a"))
+    }
+
+    @Test fun totalSizeOverflowIsNotSilentlyWrapped() {
+        val largeItems = listOf(
+            item("book-a").copy(expectedBytes = Long.MAX_VALUE),
+            item("book-b").copy(expectedBytes = 1L)
+        )
+        val manifest = OfflineBundleManifest("bundle-1", "student-a", "v1", largeItems)
+        org.junit.Assert.assertThrows(ArithmeticException::class.java) {
+            manifest.totalExpectedBytes()
+        }
+    }
+
     @Test fun restrictedContentCannotEnterOfflineBundle() {
         val restricted = item().copy(usageRights = ContentUsageRights.RESTRICTED)
         assertFalse(restricted.isEligible("student-a"))
