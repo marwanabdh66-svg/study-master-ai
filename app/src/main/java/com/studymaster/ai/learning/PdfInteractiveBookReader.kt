@@ -425,10 +425,30 @@ fun PdfInteractiveBookReader(
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
         if (pageObjects[pageIndex].isNullOrEmpty()) {
-            Text(
-                "لا توجد أنشطة تطبيقية مرتبطة بهذه الصفحة بعد. ستظهر التجارب والمحاكاة داخل صفحات الدروس عند توفر محتوى تعليمي موثّق.",
-                color = MaterialTheme.colorScheme.error
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "أنشطة هذا الدرس",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        "لا توجد أنشطة موثّقة لهذه الصفحة حالياً. عند توفرها ستظهر هنا داخل الدرس نفسه، ولن تحتاج إلى فتح مختبر مستقل.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
             VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
