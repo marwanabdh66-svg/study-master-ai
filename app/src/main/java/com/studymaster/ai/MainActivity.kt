@@ -2010,6 +2010,25 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             },
                             valueRange = 0.75f..1.35f
                         )
+                        OutlinedButton(
+                            onClick = {
+                                voiceSpeechRate = 1.0f
+                                voiceSpeechPitch = 1.0f
+                                speechController.setSpeechRate(1.0f)
+                                speechController.setSpeechPitch(1.0f)
+                                val currentVoice = selectedArabicVoice.ifBlank { availableArabicVoices.firstOrNull()?.name.orEmpty() }
+                                if (currentVoice.isNotBlank()) {
+                                    speechController.selectArabicVoice(currentVoice)
+                                    selectedArabicVoice = currentVoice
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Icon(Icons.Filled.RestartAlt, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إعادة ضبط إعدادات الصوت")
+                        }
                         Text("حدة الصوت", fontWeight = FontWeight.SemiBold)
                         Text(
                             when {
