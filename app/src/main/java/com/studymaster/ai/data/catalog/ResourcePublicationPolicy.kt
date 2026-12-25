@@ -35,6 +35,8 @@ object ResourcePublicationPolicy {
             !sourceHost.endsWith(".localhost") &&
             !sourceHost.endsWith(".local") &&
             !sourceHost.endsWith(".internal")
+            && !sourceHost.matches(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))
+            && !sourceHost.contains(':')
         if (!secureSource) reasons += "secure_source_missing"
 
         if (resource.verification == ContentVerification.REJECTED)
