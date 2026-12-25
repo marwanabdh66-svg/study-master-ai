@@ -72,6 +72,13 @@ This document separates source changes already present from assessment requireme
 - Draft answer writes that arrive after successful submission find no matching draft row and cannot recreate the deleted draft. This behavior and the idempotency guard have only been reviewed in source; no concurrency, process-death, or runtime database test was run.
 - This is local-device duplicate protection, not a server-authoritative submission ledger. It does not implement the seven-day mandatory assessment gate.
 
+## Quiz draft institution scoping (source change)
+
+- Draft lookup, observation, answer updates, remaining-time updates, and deletion now include the institution ID in addition to the student scope and attempt/subject identifiers.
+- Repository calls pass the institution from the active `StudentExperiencePolicy` after validating ownership of that scope. This narrows accidental cross-institution access if a student scope is reused or inconsistent data exists.
+- The draft restore path still validates the complete saved question ID/order list against the current bank before resuming; mismatched drafts are discarded for that same student/institution attempt.
+- This is local Room query scoping, not server-side authorization. Switching profiles, concurrent UI effects, and Room behavior have not been runtime-tested. The schema is unchanged; no migration was added.
+
 ## Verification boundary
 
 The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior, Room migration execution, process-death restoration, and concurrent submission behavior remain unverified. The source review is not runtime verification.
