@@ -160,3 +160,10 @@ The current change was reviewed by fetching the committed source and checking th
 - Submitted question snapshots now store their original question position as `questionOrder`, and both review reads and duplicate-submission snapshot reads sort by that position.
 - Room database version advances from 16 to 17. Migration 16→17 rebuilds the submitted-question snapshot table, copies existing rows with order 0, and recreates its indexes. Older submissions therefore remain readable, but their original order cannot be reconstructed and ties fall back to question ID.
 - New submissions retain the exact order in which questions were presented. This is a source-level change only; the migration and review rendering have not been executed or runtime-tested.
+
+## Study-session institution scoping (source change)
+
+- Study-session observation, lookup, checkpoint, and lifecycle transitions now require both the active student scope and institution ID in their Room predicates.
+- The repository validates ownership of the active institution scope before exposing session history or mutating an existing session. Abandon and transition operations resolve the session using the same student/institution pair.
+- This narrows accidental cross-institution access in local storage; it is not server-side authorization and does not make the device-local study ledger trustworthy for weekly gating.
+- No table shape changed, so no Room migration was added. Call sites, query signatures, and repository argument forwarding were reviewed in source only; no build, Room query execution, or runtime profile-switch test was run.
