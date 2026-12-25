@@ -898,18 +898,68 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             else "تعرض هذه المحاولة الأسئلة التي أنشأتها أنت ضمن ملفك الدراسي. ليست أسئلة رسمية أو معتمدة من جهة تعليمية."
         )
         questions.forEachIndexed { index, question ->
-            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text((index + 1).toString() + ". " + question.prompt, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Surface(modifier = Modifier.size(34.dp), shape = RoundedCornerShape(11.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text((index + 1).toString(), color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        Text("السؤال ${index + 1}", color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text(if (answers.containsKey(question.id)) "تمت الإجابة" else "اختر إجابة",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    }
+                    Text(question.prompt, color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     question.options.forEachIndexed { optionIndex, option ->
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            RadioButton(selected = answers[question.id] == optionIndex, onClick = {
+                        val selected = answers[question.id] == optionIndex
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
                                 if (!submitted && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
                                     resultText = ""
                                 }
-                            })
-                            Text(option, color = MaterialTheme.colorScheme.onSurface)
+                            },
+                            enabled = !submitted && remainingSeconds > 0,
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selected) 1.5.dp else 1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant
+                            )
+                        ) {
+                            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                RadioButton(selected = selected, onClick = {
+                                    if (!submitted && remainingSeconds > 0) {
+                                        answers[question.id] = optionIndex
+                                        resultText = ""
+                                    }
+                                }, enabled = !submitted && remainingSeconds > 0)
+                                Text(option, modifier = Modifier.weight(1f),
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                        else MaterialTheme.colorScheme.onSurface)
+                                if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = "الإجابة المختارة",
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+                            }
                         }
                     }
                 }
