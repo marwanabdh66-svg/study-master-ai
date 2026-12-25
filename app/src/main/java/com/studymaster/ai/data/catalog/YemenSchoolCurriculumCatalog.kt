@@ -103,6 +103,8 @@ object YemenSchoolCurriculumCatalog {
     const val adenSchoolTimetable2025 = "https://moe-ye.net/32641"
     const val adenBookPrintingAnnouncement2026 = "https://moe-ye.net/34787"
     const val adenReadiness2026_2027 = "https://moe-ye.net/37121"
+    /** Official confirmation that Aden's 2026–2027 school year began; not a subject/book index. */
+    const val adenSchoolYearLaunch2026_2027 = "https://moe-ye.net/37532"
     const val adenSchoolCalendar2026_2027 = "https://moe-ye.net/36921"
     const val adenCurrentExamReadiness2026_2027 = "https://media.aden-gov.net/news/2639"
     /** Independent third-party index; not a Ministry source or proof of approval. */
@@ -178,7 +180,8 @@ object YemenSchoolCurriculumCatalog {
         SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "القرآن الكريم وعلومه", "القرآن الكريم وعلومه — تاسع أساسي (طبعة 1448/2027)", "https://t.me/yeducation2/8790", "1448/2026-2027"),
         SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "اللغة العربية", "لغتي العربية — سابع أساسي (طبعة 1448/2027)", "https://t.me/yeducation2/8791", "1448/2026-2027"),
         SchoolBookReference(SchoolSystem.SANAA, "الثامن الأساسي", "التربية الإسلامية", "كتاب الإسلامية — ثامن أساسي (1448هـ)", "https://t.me/yemeneducation2/44140", "1448/2026-2027"),
-        SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "التربية الإسلامية", "التربية الإسلامية — تاسع أساسي، الجزء الأول (1448هـ)", "https://t.me/yemeneducation2/44141", "1448/2026-2027")
+        SchoolBookReference(SchoolSystem.SANAA, "التاسع الأساسي", "التربية الإسلامية", "التربية الإسلامية — تاسع أساسي، الجزء الأول (1448هـ)", "https://t.me/yemeneducation2/44141", "1448/2026-2027"),
+        SchoolBookReference(SchoolSystem.SANAA, "السابع الأساسي", "التاريخ", "التاريخ — سابع أساسي (1448هـ)", "https://t.me/yemeneducation2/44142", "1448/2026-2027")
     )
 
     fun currentBookReferencesFor(system: SchoolSystem, grade: String): List<SchoolBookReference> {
@@ -398,6 +401,7 @@ object YemenSchoolCurriculumCatalog {
             currentSanaaCurriculumNotices.map { it.grade }.distinct().size != 2
         ) add("sanaa-history-semester-notice-mismatch")
         if (!adenReadiness2026_2027.startsWith("https://moe-ye.net/") ||
+            adenSchoolYearLaunch2026_2027 != "https://moe-ye.net/37532" ||
             !adenSchoolCalendar2026_2027.startsWith("https://moe-ye.net/") ||
             !adenCurrentExamReadiness2026_2027.startsWith("https://media.aden-gov.net/") ||
             adenIndependentBookIndex != "https://yembooks.com/") {
@@ -467,7 +471,7 @@ object YemenSchoolCurriculumCatalog {
                     !it.sourceUrl.startsWith("https://t.me/yemeneducation2/") ||
                     it.usageRights != ContentUsageRights.UNKNOWN
             }) add("book-reference-provenance-mismatch")
-        if (currentSanaaBookReferences.size != 10 || currentSanaaBookReferences.any {
+        if (currentSanaaBookReferences.size != 11 || currentSanaaBookReferences.any {
                 it.system != SchoolSystem.SANAA ||
                     it.academicYear != "1448/2026-2027" ||
                     !(it.sourceUrl.startsWith("https://t.me/yeducation2/") ||

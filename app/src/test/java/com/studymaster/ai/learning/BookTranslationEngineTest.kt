@@ -26,6 +26,36 @@ class BookTranslationEngineTest {
         assertTrue(BookLineTranslation("Hello", "مرحباً").isValid())
     }
 
+    @Test fun coverageReportsMissingLinesWithoutPretendingTranslationIsComplete() {
+        val coverage = BookTranslationCoveragePolicy.evaluate(
+            title = "Unit One",
+            body = "Good morning\nOpen your book.\nUnmapped sentence",
+            translations = listOf(
+                BookLineTranslation("Unit One", "الوحدة الأولى"),
+                BookLineTranslation("Good morning", "صباح الخير")
+            )
+        )
+        assertEquals(2, coverage.translatedLineCount)
+        assertEquals(4, coverage.totalLineCount)
+        assertEquals(listOf("Open your book.", "Unmapped sentence"), coverage.missingSourceLines)
+        assertFalse(coverage.isComplete)
+        assertEquals(0.5f, coverage.fraction, 0.0001f)
+    }
+
+    @Test fun completeCoverageRequiresEveryDistinctNonblankLine() {
+        val coverage = BookTranslationCoveragePolicy.evaluate(
+            title = "Lesson",
+            body = "Hello\n\nHello",
+            translations = listOf(
+                BookLineTranslation("Lesson", "الدرس"),
+                BookLineTranslation("Hello", "مرحباً")
+            )
+        )
+        assertTrue(coverage.isComplete)
+        assertEquals(1f, coverage.fraction, 0f)
+        assertTrue(coverage.missingSourceLines.isEmpty())
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun duplicateSourceLinesAreRejected() {
         BookTranslationEngine.translateLines(

@@ -1,5 +1,7 @@
 package com.studymaster.ai.data.catalog
 
+import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
+
 enum class ThreeDFormat(val extension: String, val label: String) {
     GLB("glb", "GL Transmission Format Binary"),
     GLTF("gltf", "GL Transmission Format"),
@@ -23,19 +25,21 @@ data class ThreeDLearningAsset(
             (fileSizeBytes == null || fileSizeBytes > 0) &&
             (checksumSha256 == null || checksumSha256.matches(Regex("[a-fA-F0-9]{64}")))
 
-    fun canBeDownloaded(): Boolean {
-        val uri = runCatching { java.net.URI(sourceUrl?.trim().orEmpty()) }.getOrNull()
-        return isValid() &&
-            uri != null && uri.scheme.equals("https", ignoreCase = true) &&
-            !uri.host.isNullOrBlank() && uri.userInfo == null &&
-            uri.fragment == null && uri.port in listOf(-1, 443) &&
+    /** Shared download gate: public HTTPS host, explicit redistribution rights and verified source. */
+    fun canBeDownloaded(): Boolean =
+        isValid() &&
+            !sourceUrl.isNullOrBlank() &&
+            sourceUrl.length <= 2_048 &&
+            ResourceDownloadUrlPolicy.isAllowed(sourceUrl) &&
             usageRights in setOf(
                 ContentUsageRights.PUBLIC_DOMAIN,
                 ContentUsageRights.OPEN_LICENSE,
                 ContentUsageRights.PERMISSION_GRANTED
             ) &&
-            verification != ContentVerification.REJECTED
-    }
+            verification in setOf(
+                ContentVerification.SOURCE_CHECKED,
+                ContentVerification.OFFICIALLY_VERIFIED
+            )
 }
 
 data class OfflineLearningBundle(

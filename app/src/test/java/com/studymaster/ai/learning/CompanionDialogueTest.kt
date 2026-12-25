@@ -31,4 +31,18 @@ class CompanionDialogueTest {
         val noProgress = CompanionDialogue.reply(CompanionDialogueTopic.CELEBRATION, "طالب", -2, -1)
         assertTrue(noProgress.contains("أول إنجاز"))
     }
+
+    @Test
+    fun reviewGuidanceTurnsMistakesIntoRepeatableSteps() {
+        val reply = CompanionDialogue.reply(CompanionDialogueTopic.REVIEW_MISTAKES, "طالب", 0, 0)
+        assertTrue(reply.contains("الخطأ فرصة"))
+        assertTrue(reply.contains("أعد حله"))
+    }
+
+    @Test
+    fun restGuidanceEncouragesHealthyBreakWithoutGuilt() {
+        val reply = CompanionDialogue.reply(CompanionDialogueTopic.REST_BREAK, "طالب", 0, 0)
+        assertTrue(reply.contains("استراحة قصيرة"))
+        assertTrue(reply.contains("ليست تقصيراً"))
+    }
 }

@@ -25,6 +25,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +66,7 @@ import com.studymaster.ai.data.local.StudyRecord
 import com.studymaster.ai.data.local.StudyTaskEntity
 import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
+import com.studymaster.ai.data.local.ResourceDownloadWork
 import com.studymaster.ai.data.local.DownloadSnapshot
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
@@ -131,8 +134,10 @@ class MainActivity : ComponentActivity() {
             withContext(Dispatchers.IO) {
                 resourceDownloadManager.recoverInterruptedDownloads()
                 if (policy.isConfigured) {
+                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
                 } else {
+                    ResourceDownloadWork.cancelAll(applicationContext)
                     resourceDownloadManager.cancelAllOwnedDownloads()
                 }
             }
@@ -158,8 +163,10 @@ class MainActivity : ComponentActivity() {
                             val policy = StudentExperiencePolicy.resolve(profile)
                             withContext(Dispatchers.IO) {
                                 if (policy.isConfigured) {
+                                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
                                 } else {
+                                    ResourceDownloadWork.cancelAll(applicationContext)
                                     resourceDownloadManager.cancelAllOwnedDownloads()
                                 }
                             }
@@ -203,8 +210,10 @@ private fun StudyMasterApp(
                 val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
                 withContext(Dispatchers.IO) {
                     if (activePolicy.isConfigured) {
+                        ResourceDownloadWork.cancelOutsideScope(contextForReview, activePolicy.studentScopeId)
                         resourceDownloadManager.cancelDownloadsOutsideScope(activePolicy)
                     } else {
+                        ResourceDownloadWork.cancelAll(contextForReview)
                         resourceDownloadManager.cancelAllOwnedDownloads()
                     }
                 }
@@ -213,8 +222,15 @@ private fun StudyMasterApp(
     }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    var showStartupSplash by remember { mutableStateOf(true) }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        preferences.profile.first()
+        delay(1450)
+        showStartupSplash = false
+    }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
             showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
@@ -227,14 +243,13 @@ private fun StudyMasterApp(
             1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
             2 to MainTab("المواد", Icons.Filled.Book),
             3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
-            4 to MainTab("حسابي", Icons.Filled.Person)
         )
     }
     val canShowPracticeQuiz = remember(experiencePolicy.showSchoolFields, profile.grade) {
         experiencePolicy.showSchoolFields && profile.grade in YemenEducationCatalog.primaryGrades
     }
     val visibleTabs = remember(experiencePolicy.isConfigured, canShowPracticeQuiz, allTabs) { when {
-        !experiencePolicy.isConfigured -> listOf(allTabs[4])
+        !experiencePolicy.isConfigured -> emptyList()
         canShowPracticeQuiz -> allTabs
         else -> allTabs.filter { it.first != 3 }
     } }
@@ -247,40 +262,116 @@ private fun StudyMasterApp(
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
     CompositionLocalProvider(LocalStudentAgeUiProfile provides ageUiProfile) {
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.width(304.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("نماذج الاختبارات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                    Text("نماذج السنوات الماضية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("لن نعرض اختباراً على أنه نموذج حقيقي لسنة سابقة إلا إذا توفر ملف موثق يثبت مصدره وسنته.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Divider()
+                    NavigationDrawerItem(
+                        label = { Text("التدريب المتاح حالياً") },
+                        selected = selectedDestination == 3,
+                        icon = { Icon(Icons.Filled.Quiz, contentDescription = null) },
+                        onClick = {
+                            profileScope.launch { drawerState.close() }
+                            if (canShowPracticeQuiz) selectedDestination = 3
+                        }
+                    )
+                    Text("حالة المحتوى: لا توجد حالياً نماذج سنوات سابقة موثقة مرتبطة بملفك الدراسي.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    ) {
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.study_master_logo),
-                        contentDescription = "شعار STUDY MASTER AI",
-                        modifier = Modifier.size(46.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("STUDY MASTER AI", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                        Text("رحلتك التعليمية الذكية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Surface(
+                        onClick = {
+                            navigationDirection = if (selectedDestination < 4) 1 else -1
+                            selectedDestination = 4
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selectedDestination == 4) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (selectedDestination == 4) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.AccountCircle,
+                                contentDescription = "فتح حسابي",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(23.dp)
+                            )
+                            Text(
+                                text = profile.studentName.ifBlank { "حسابي" }.take(13),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            )
+                            Icon(
+                                Icons.Filled.ExpandMore,
+                                contentDescription = "الملف الشخصي",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(50)) {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
                         Text(
-                            text = profile.studentName.ifBlank { "طالبنا" }.take(14),
+                            "STUDY MASTER AI",
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "رحلتك التعليمية الذكية",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(9.dp))
+                    Surface(
+                        onClick = { profileScope.launch { drawerState.open() } },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.study_master_logo),
+                            contentDescription = "شعار STUDY MASTER AI - فتح نماذج الاختبارات",
+                            modifier = Modifier.size(42.dp).padding(2.dp)
                         )
                     }
                 }
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
-                visibleTabs.forEach { (destination, tab) ->
+            if (experiencePolicy.isConfigured) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
+                    visibleTabs.forEach { (destination, tab) ->
                     NavigationBarItem(
                         selected = selectedDestination == destination,
                         onClick = {
@@ -335,11 +426,13 @@ private fun StudyMasterApp(
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
+                    }
                 }
             }
         }
     ) { padding ->
-        Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             AnimatedContent(
                 targetState = selectedDestination,
                 transitionSpec = {
@@ -353,7 +446,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, libraryRepository) { selectedDestination = 2 }
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
@@ -361,6 +454,35 @@ private fun StudyMasterApp(
                     else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 }
             }
+            }
+            if (experiencePolicy.isConfigured) {
+                CompanionRoamingOverlay(
+                    profile = profile,
+                    selectedDestination = selectedDestination,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+        if (showStartupSplash) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Surface(Modifier.fillMaxSize(), color = Color.White) {}
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.study_master_logo),
+                        contentDescription = "شعار STUDY MASTER AI",
+                        modifier = Modifier.size(116.dp)
+                    )
+                    Text("STUDY MASTER AI", color = Color(0xFF203A69), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("جارٍ تجهيز بياناتك وكتبك الدراسية…", color = Color(0xFF526887), style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator(
+                        modifier = Modifier.width(176.dp).height(5.dp),
+                        color = Color(0xFF2676C9),
+                        trackColor = Color(0xFFE7EEF8)
+                    )
+                }
+            }
+        }
+        }
         }
         if (showCompanionIntroduction) {
             CompanionIntroductionDialog(profile) {
@@ -404,274 +526,128 @@ private fun HomeScreen(
     profile: StudentStudyProfile,
     policy: StudentExperiencePolicy,
     taskRepository: StudyTaskRepository,
-    speechController: ArabicSpeechController,
-    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
-    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
-    onGainExperience: (String) -> Unit,
-    onOpenProfile: () -> Unit
+    libraryRepository: StudyLibraryRepository,
+    onOpenLibrary: () -> Unit
 ) {
-    val studentScopeId = policy.studentScopeId
-    val tasksFlow = remember(taskRepository, studentScopeId) { taskRepository.observeAll(policy) }
-    val tasks by tasksFlow.collectAsState(initial = emptyList())
     val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
-    val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
-    var taskTitle by remember { mutableStateOf("") }
-    var taskSubject by remember { mutableStateOf("") }
-    var taskMinutes by remember { mutableStateOf("30") }
-    var dailyPlan by remember { mutableStateOf("") }
-    val companion = CompanionProgression.fromExperience(profile.companionExperience)
-    val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
-    var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
-    var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
-    var dialogueSpeechMessage by remember(profile.studentId) { mutableStateOf("") }
-    val companionGreetings = listOf(
-        "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
-        "كل خطوة صغيرة تقربك من هدفك.",
-        "أنا فخور باستمرارك، واصل التقدم!",
-        "اختر مهمة دراسية وسننجزها معاً."
-    )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        Spacer(Modifier.height(4.dp))
-        Text(agePresentation.greeting + " " + profile.studentName, color = MaterialTheme.colorScheme.onSurface, fontSize = (17f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Text(agePresentation.learningHint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        StudyReminderCard()
-        StudyProgressCard(tasks)
-        WeeklyStudyScheduleCard(tasks, policy)
-        Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
-        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = (14f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+    val downloadedBooks by remember(profile) {
+        libraryRepository.observeDownloaded(StudentExperiencePolicy.resolve(profile))
+    }.collectAsState(initial = emptyList())
+
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1769AA).copy(alpha = 0.94f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.48f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                AgeIllustration(
-                    style = agePresentation.illustrationStyle,
-                    emoji = agePresentation.heroEmoji,
-                    modifier = Modifier.size(76.dp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    Text("رسالة اليوم", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "كل يوم تتعلم فيه شيئاً جديداً، تقترب خطوة من حلمك.",
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold
                 )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                    Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = (20f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.Bold)
-                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                    Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
-                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
-                    }
+                Text(
+                    "ابدأ بخطوة بسيطة اليوم، واستمر… فنجاحك يُبنى يوماً بعد يوم.",
+                    color = Color.White.copy(alpha = 0.88f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFFD56A), modifier = Modifier.size(18.dp))
+                    Text("$dailyStreak أيام من الاستمرار", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
-        StudySectionTitle("مسارك الدراسي")
-        val pathSummary = when (profile.educationTrack) {
-            "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "جامعي" -> listOf(profile.institutionName, profile.college, profile.department, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "معهد" -> listOf(profile.institutionName, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            else -> "أكمل بياناتك لعرض مسارك"
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("كتبك المحمّلة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                Text("تظهر هنا الكتب المحفوظة على جهازك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(downloadedBooks.size.toString(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+            }
         }
-        InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
-        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconButton(
-                        onClick = { companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size },
-                        modifier = Modifier.size(88.dp)
-                    ) {
-                        CompanionAvatar(
-                            stage = companion.stage,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 80.dp
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        StudySectionTitle((if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") + " • " + companion.stage.titleAr)
-                        Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                    }
-                }
-                Text(
-                    companionGreetings[companionGreetingIndex],
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                Text("اضغط على الرفيق لتظهر لك رسالة تشجيع جديدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text("تحدث مع رفيقك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+        if (downloadedBooks.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(
-                        CompanionDialogueTopic.MOTIVATION to "شجّعني",
-                        CompanionDialogueTopic.FOCUS to "ساعدني أركز"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
+                    Icon(Icons.Filled.AutoStories, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
+                    Text("لم تُنزّل كتب بعد", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("ستظهر أيقونات كتبك هنا بعد اكتمال تنزيلها من مكتبتك الدراسية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onOpenLibrary) { Text("فتح المكتبة") }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.STUDY_PLAN to "خطة مذاكرة",
-                        CompanionDialogueTopic.CELEBRATION to "احتفل بإنجازي"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                dialogueTopic?.let { topic ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                        shape = MaterialTheme.shapes.medium
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                downloadedBooks.forEach { book ->
+                    Surface(
+                        onClick = onOpenLibrary,
+                        modifier = Modifier.width(112.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                        shadowElevation = 5.dp
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            val reply = CompanionDialogue.reply(
-                                topic = topic,
-                                studentName = profile.studentName,
-                                completedTasks = tasks.count { it.isCompleted },
-                                dailyStreak = dailyStreak
-                            )
-                            Text(
-                                reply,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = {
-                                    dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                                        "بدأ تشغيل الرد الصوتي."
-                                    } else {
-                                        "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
+                            Box(modifier = Modifier.size(70.dp), contentAlignment = Alignment.Center) {
+                                Surface(
+                                    modifier = Modifier.size(55.dp).offset(x = 5.dp, y = 3.dp),
+                                    shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp, topStart = 14.dp, bottomStart = 14.dp),
+                                    color = Color(0xFF9DBCE0),
+                                    shadowElevation = 3.dp
+                                ) {}
+                                Surface(
+                                    modifier = Modifier.size(55.dp),
+                                    shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp, topStart = 14.dp, bottomStart = 14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
+                                    shadowElevation = 7.dp
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.MenuBook, contentDescription = "غلاف كتاب محفوظ", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                                     }
-                                }) { Text("استمع إلى الرد") }
-                                Text(
-                                    dialogueSpeechMessage,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
-                            }
-                            TextButton(onClick = { dialogueTopic = null }) { Text("إغلاق") }
-                        }
-                    }
-                }
-                Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                LinearProgressIndicator(
-                    progress = { companion.progressToNext },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
-                }
-                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text(
-                    "🔥 سلسلة الالتزام: $dailyStreak يوم • أفضل سلسلة: $bestDailyStreak يوم",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                StudySectionTitle("إنجازاتي التعليمية")
-                val achievements = StudyAchievementCatalog.evaluate(
-                    completedTasks = tasks.count { it.isCompleted },
-                    experience = profile.companionExperience,
-                    completedSubjects = tasks.filter { it.isCompleted }
-                        .map { it.subjectName.trim() }
-                        .filter(String::isNotBlank)
-                        .distinctBy { it.lowercase(Locale.ROOT) }
-                        .size,
-                    dailyStreak = dailyStreak
-                )
-                achievements.forEach { achievement ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    if (achievement.unlocked) "🏆" else "🎯",
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        achievement.titleAr,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
-                                    Text(
-                                        achievement.descriptionAr,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
                                 }
-                                Text(
-                                    if (achievement.unlocked) "مكتمل" else "${achievement.progress}/${achievement.requirement}",
-                                    color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
                             }
-                            LinearProgressIndicator(
-                                progress = { achievement.progress.toFloat() / achievement.requirement.toFloat() },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                            )
+                            Text(book.courseName, maxLines = 2, minLines = 2, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(book.academicYear, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
         }
-        StudySectionTitle("خطة مذاكرتي")
-        StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
-        StudyTextField("المادة", taskSubject) { taskSubject = it }
-        StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
-            if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
-                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId), policy)
-                taskTitle = ""
-            }
-        }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text("إضافة إلى خطة المذاكرة")
-        }
-        if (tasks.isEmpty()) {
-            Text("لم تضف مهاماً بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        } else {
-            tasks.forEach { task ->
-                InfoCard(task.title + " • " + task.subjectName,
-                    task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.small, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
-            }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                val plan = StudyPlanner.plan(
-                    tasks.map { StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
-                    60
-                )
-                dailyPlan = if (plan.isEmpty()) "لا توجد مهام متبقية." else
-                    plan.joinToString(" • ") { it.subjectName + ": " + it.allocatedMinutes + " دقيقة" }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("أنشئ خطة 60 دقيقة")
-            }
-            if (dailyPlan.isNotBlank()) InfoCard("خطة اليوم المقترحة", dailyPlan)
-        }
-        StudySectionTitle("مكتبتك التعليمية")
-        InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
-        InfoCard("أدوات التعلم", "المعلم والمختبر وأدوات المذاكرة المتاحة لمسارك. ستظهر الاختبارات والمراجعة عند توفر محتوى موثق مناسب لمرحلتك.")
-        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
     }
 }
 
@@ -735,26 +711,253 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("الاختبارات والتقييم")
-        InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
+        InfoCard(
+            "ملخص سجل الاختبارات",
+            if (savedAttempts.isEmpty()) {
+                "لم تحفظ أي محاولة بعد. بعد إنهاء التدريب ستظهر نتائجك هنا لتتابع تقدمك."
+            } else {
+                "لديك ${savedAttempts.size} محاولة محفوظة • آخر نتيجة: ${savedAttempts.first().percentage}%"
+            }
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(modifier = Modifier.size(48.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Quiz, contentDescription = "الاختبارات", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(27.dp))
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("الاختبارات والتقييم", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("اختبر فهمك وتابع تقدمك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)) {
+                        Text("${questions.size} أسئلة", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
+                    }
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)) {
+                        Text(if (submitted) "تم التسليم" else "محاولة جارية", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+        }
+        StudySectionTitle("وقت الاختبار")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(
+                containerColor = if (remainingSeconds <= 60 && !submitted)
+                    MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.secondaryContainer
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                (if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        if (submitted) "انتهت المحاولة" else "الوقت المتبقي",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (submitted) "تم حفظ نتيجة هذه المحاولة" else "أجب بهدوء قبل انتهاء الوقت",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (remainingSeconds <= 60 && !submitted)
+                        MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.primary
+                ) {
+                    Text(
+                        String.format(java.util.Locale.US, "%02d:%02d", remainingSeconds / 60, remainingSeconds % 60),
+                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = (remainingSeconds / 300f).coerceIn(0f, 1f),
+                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).height(7.dp),
+                color = if (remainingSeconds <= 60 && !submitted)
+                    MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f)
+            )
+        }
         InfoCard(
             if (studentQuestions.isEmpty()) "تدريب عام تجريبي" else "بنكك الشخصي",
             if (studentQuestions.isEmpty()) "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي."
             else "تعرض هذه المحاولة الأسئلة التي أنشأتها أنت ضمن ملفك الدراسي. ليست أسئلة رسمية أو معتمدة من جهة تعليمية."
         )
+        val answeredCount = answers.size.coerceAtMost(questions.size)
+        val answeredProgress = if (questions.isEmpty()) 0f else answeredCount.toFloat() / questions.size.toFloat()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("تقدم الإجابة", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text("$answeredCount من ${questions.size}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelLarge)
+                }
+                LinearProgressIndicator(
+                    progress = answeredProgress,
+                    modifier = Modifier.fillMaxWidth().height(9.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "المتبقي: " + (questions.size - answeredCount).coerceAtLeast(0) + " سؤال",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Text(
+                        (answeredProgress * 100).toInt().toString() + "٪ مكتمل",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(
+                    if (submitted) "اكتملت المحاولة، يمكنك مراجعة النتيجة والتفسير أدناه."
+                    else "يُحدّث المؤشر تلقائياً كلما اخترت إجابة.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
         questions.forEachIndexed { index, question ->
-            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text((index + 1).toString() + ". " + question.prompt, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Surface(modifier = Modifier.size(34.dp), shape = RoundedCornerShape(11.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text((index + 1).toString(), color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        Text("السؤال ${index + 1}", color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (answers.containsKey(question.id))
+                                MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                if (answers.containsKey(question.id)) "تمت الإجابة" else "بانتظار إجابتك",
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                color = if (answers.containsKey(question.id))
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                        )
+                    ) {
+                        Text(
+                            question.prompt,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 15.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text(
+                        "اختر الإجابة الأنسب من الخيارات التالية",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
                     question.options.forEachIndexed { optionIndex, option ->
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            RadioButton(selected = answers[question.id] == optionIndex, onClick = {
+                        val selected = answers[question.id] == optionIndex
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
                                 if (!submitted && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
                                     resultText = ""
                                 }
-                            })
-                            Text(option, color = MaterialTheme.colorScheme.onSurface)
+                            },
+                            enabled = !submitted && remainingSeconds > 0,
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selected) 1.5.dp else 1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant
+                            )
+                        ) {
+                            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                RadioButton(selected = selected, onClick = {
+                                    if (!submitted && remainingSeconds > 0) {
+                                        answers[question.id] = optionIndex
+                                        resultText = ""
+                                    }
+                                }, enabled = !submitted && remainingSeconds > 0)
+                                Text(option, modifier = Modifier.weight(1f),
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                        else MaterialTheme.colorScheme.onSurface)
+                                if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = "الإجابة المختارة",
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+                            }
                         }
                     }
                 }
@@ -802,33 +1005,6 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 
 @Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
-    var expression by remember { mutableStateOf("2 + 3 * 4") }
-    var mathResult by remember { mutableStateOf("") }
-    var mass by remember { mutableStateOf("100") }
-    var volume by remember { mutableStateOf("20") }
-    var scienceResult by remember { mutableStateOf("") }
-    var circuitSwitchClosed by remember { mutableStateOf(false) }
-    var circuitResistance by remember { mutableStateOf("6") }
-    var circuitMessage by remember { mutableStateOf("") }
-    var geometryWidth by remember { mutableStateOf("3") }
-    var geometryHeight by remember { mutableStateOf("4") }
-    var geometryMessage by remember { mutableStateOf("") }
-    val practiceLesson = remember {
-        InteractiveLesson(
-            id = "embedded-circuit-intro",
-            institutionId = profile.institutionId.ifBlank { "local-practice" },
-            subjectId = "science-lab-practice",
-            title = "اكتشاف الدائرة الكهربائية",
-            sourceReference = null,
-            steps = listOf(
-                LessonStep("identify", "تعرّف على المكونات", "تتكون التجربة الافتراضية من بطارية ومفتاح ومصباح وأسلاك."),
-                LessonStep("connect", "افهم مسار التوصيل", "يجب أن يصل المسار من قطب البطارية إلى المصباح ثم يعود إلى القطب الآخر."),
-                LessonStep("test", "اختبر المفتاح", "افتح المفتاح ولاحظ انقطاع التيار، ثم أغلقه ولاحظ نتيجة المحاكاة.")
-            )
-        )
-    }
-    var lessonProgress by remember { mutableStateOf(LessonProgress("embedded-circuit-intro", emptySet())) }
-    var speechMessage by remember { mutableStateOf("") }
     var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
     var homeworkImageStatus by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -872,114 +1048,142 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             else "تم التحقق من الملف وصيغته الفعلية. أدخل نص السؤال يدوياً في أداة حل الواجب أدناه؛ OCR العربي غير متاح بعد."
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("المعلم الذكي والمختبر")
-        InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
-        InfoCard(
-            "اتصال المعلم الذكي",
-            "خدمة الذكاء الاصطناعي السحابية غير متصلة حالياً. المختبرات المحلية تعمل دون ادعاء وجود نموذج سحابي، وسيظهر توفر الخدمة بعد ربط خادم آمن والتحقق منه."
-        )
-        StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
-        InfoCard(
-            "من الفكرة إلى التجربة",
-            "اختر تجربة من الرياضيات أو الفيزياء أو الكيمياء أو الأحياء أو الطب أو الهندسة أو الأمن السيبراني، ثم غيّر المتغيرات وشاهد أثرها. هذه نماذج أولية قابلة للتوسع وربطها بأجهزة وموضوعات كل درس."
-        )
-        UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الرياضيات")
-        StudyTextField("عملية حسابية", expression) { expression = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
-                .getOrElse { it.message ?: "تعذر حساب التعبير" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب") }
-        if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
-        StudySectionTitle("مختبر العلوم — الكثافة")
-        StudyTextField("الكتلة بالجرام", mass) { mass = it }
-        StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            scienceResult = runCatching {
-                val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
-                result.value.toString() + " " + result.unit + "\n" + result.formula
-            }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
-        if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
-        StudySectionTitle("محاكاة الدائرة الكهربائية")
-        CircuitLessonLab(Modifier.fillMaxWidth())
-        InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
-        StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            circuitSwitchClosed = !circuitSwitchClosed
-            circuitMessage = runCatching {
-                val wires = listOf(
-                    CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
-                )
-                val result = ElectricCircuitSimulator.evaluate(
-                    CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
-                )
-                result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
-            }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
-        }
-        if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
-        StudySectionTitle("عارض المجسمات التعليمية ثلاثية الأبعاد")
-        ThreeDMeshViewer(
-            mesh = remember { educationalCubeMesh() },
-            modifier = Modifier.fillMaxWidth().height(250.dp)
-        )
-        StudySectionTitle("المستوى الإحداثي التفاعلي")
-        CoordinatePlaneLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر رسم الدوال")
-        FunctionGraphLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الهندسة التفاعلية")
-        StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
-        StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            geometryMessage = runCatching {
-                val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
-                "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
-            }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
-        if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
-        ChemistryBiologyLab(Modifier.fillMaxWidth())
-        StudySectionTitle("درس تفاعلي داخل المختبر")
-        val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
-        val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
-        InfoCard("تقدم الدرس", "${lessonProgressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
-        if (nextLessonStep != null) {
-            InfoCard(nextLessonStep.title, nextLessonStep.body)
-            if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
-                CircuitLessonLab(Modifier.fillMaxWidth())
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.AutoAwesome, contentDescription = "المعلم الذكي", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("المعلم الذكي", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("مساعدة دراسية مرتبطة بموادك وكتبك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f))
+                    Text(profile.institutionName.ifBlank { "مساحتك للمراجعة وحل الواجبات" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
             }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id)
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("إكمال الخطوة")
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Icon(Icons.Filled.CloudOff, contentDescription = "الخدمة السحابية غير متصلة", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(25.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("خدمة المعلم الذكي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("الاتصال السحابي غير مفعّل حالياً. لن تظهر المساعدة الذكية كمتاحة حتى ربط الخدمة والتحقق منها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.errorContainer) {
+                    Text("غير متاح", modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
             }
-        } else {
-            InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = LessonProgress(practiceLesson.id, emptySet())
-            }) { Text("إعادة النشاط") }
         }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
-            speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
-                else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اقرأ النتيجة بالعربية") }
-        if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        StudySectionTitle("حل الواجبات بالصور")
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
-        if (homeworkImageUri != null) {
-            InfoCard("حالة الصورة", homeworkImageStatus)
-            HomeworkImagePreview(homeworkImageUri!!)
-            Text("الصورة معروضة للمعاينة، لكن استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال في الأداة المحلية أدناه.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("التجارب والأنشطة داخل الكتاب", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("ستجد المحاكاة والتجارب التفاعلية داخل صفحة الدرس المرتبط بها في الكتاب، دون مختبرات مستقلة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
-        InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
-        OfflineStudyTools(profile, speech)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(42.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Assignment, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("مركز حل الواجبات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("أرفق السؤال وراجع الملف ثم اكتب نصه للحصول على مساعدة مناسبة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Surface(modifier = Modifier.size(44.dp), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("أرفق صورة السؤال", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                        Text("اختر صورة واضحة من جهازك لمراجعتها قبل كتابة السؤال.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Button(
+                    shape = MaterialTheme.shapes.medium,
+                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (homeworkImageUri == null) "اختيار صورة من الجهاز" else "تغيير الصورة")
+                }
+                if (homeworkImageUri != null) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.Verified, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text("تم إرفاق صورة للمراجعة", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                    }
+                    HomeworkImagePreview(homeworkImageUri!!)
+                    InfoCard("حالة الصورة", homeworkImageStatus)
+                    Text("استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال يدوياً بعد مراجعة الصورة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Text("تأكد من وضوح النص والإضاءة قبل اختيار الصورة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        InfoCard("المعلم بالذكاء الاصطناعي", "المساعدة السحابية لم تُفعّل بعد. تبقى صفحة المعلم مخصصة للمراجعة والواجبات، وتظهر التجارب ضمن الكتب فقط.")
     }
 }
 
@@ -991,6 +1195,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     var activeDownloadSnapshot by remember { mutableStateOf<DownloadSnapshot?>(null) }
     var activeDownloadId by remember { mutableStateOf<Long?>(null) }
     var activeDownloadBookId by remember { mutableStateOf("") }
+    var activeDownloadWorkKey by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -1001,9 +1206,19 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val currentStudentScopeId by rememberUpdatedState(experiencePolicy.studentScopeId)
     LaunchedEffect(experiencePolicy.studentScopeId) {
+        withContext(Dispatchers.IO) {
+            if (experiencePolicy.isConfigured) {
+                ResourceDownloadWork.cancelOutsideScope(context, experiencePolicy.studentScopeId)
+                downloader.cancelDownloadsOutsideScope(experiencePolicy)
+            } else {
+                ResourceDownloadWork.cancelAll(context)
+                downloader.cancelAllOwnedDownloads()
+            }
+        }
         downloadStarting = false
         activeDownloadId = null
         activeDownloadBookId = ""
+        activeDownloadWorkKey = ""
         openedPdfUri = null
         openedBookId = ""
     }
@@ -1028,7 +1243,144 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     }
     val downloadedRecords by downloadedRecordsFlow.collectAsState(initial = emptyList())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("المواد والمكتبة")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.MenuBook, contentDescription = "المواد والمكتبة", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("المواد والمكتبة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("مقرراتك وكتبك ومراجعك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f))
+                    Text(profile.institutionName.ifBlank { "مكتبتك التعليمية" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Card(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(38.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(recordsCount.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("مصادر المكتبة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Card(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(38.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.DownloadDone, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(downloadedRecords.size.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("كتب تم تنزيلها", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(13.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Icon(
+                        Icons.Filled.AutoStories,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(10.dp).size(23.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        "مكتبتك حسب مسارك الدراسي",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        listOf(
+                            profile.educationTrack,
+                            profile.grade.ifBlank { profile.level },
+                            profile.semester
+                        ).filter(String::isNotBlank).joinToString(" • ")
+                            .ifBlank { "لم يُحدد المسار الدراسي بعد" },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "تظهر هنا المقررات والمراجع المتاحة لهذا المسار، مع توضيح مصدر كل كتاب وحالة تنزيله.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        StudySectionTitle("المحتوى المرتبط بملفك")
         InfoCard("المؤسسة الحالية", profile.institutionName.ifBlank { "أكمل ملفك الدراسي أولاً" })
         val activeSchoolSystem = when (profile.schoolSystem) {
             "صنعاء" -> SchoolSystem.SANAA
@@ -1158,13 +1510,116 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             }
         }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
-            StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
-            Text("عدد المقررات المسجلة: " + recordsCount.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            StudySectionTitle("استكشف مكتبتك")
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            "ابحث في المقررات والكتب",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    StudyTextField("اسم المادة أو رمز المقرر", query) { query = it }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                "نتائج البحث: ${visibleRecords.size}",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        if (query.isNotBlank()) {
+                            TextButton(onClick = { query = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("مسح البحث")
+                            }
+                        } else {
+                            Text(
+                                "إجمالي المصادر: $recordsCount",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
+            }
             if (visibleRecords.isEmpty()) {
-                InfoCard(
-                    if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
-                    if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
-                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(22.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(62.dp),
+                            shape = RoundedCornerShape(21.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    if (query.isNotBlank()) Icons.Filled.SearchOff else Icons.Filled.MenuBook,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            if (query.isNotBlank()) "لم نعثر على نتائج مطابقة"
+                            else if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد"
+                            else "لا توجد مقررات مسجلة بعد",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            if (query.isNotBlank()) "جرّب كتابة اسم المادة أو رمز المقرر بطريقة مختلفة."
+                            else if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة."
+                            else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                        if (query.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = { query = "" },
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Icon(Icons.Filled.Close, contentDescription = null)
+                                Spacer(Modifier.width(7.dp))
+                                Text("مسح البحث")
+                            }
+                        }
+                    }
+                }
             } else {
                 visibleRecords.forEach { record ->
                     val stableBookId = UUID.nameUUIDFromBytes(
@@ -1174,16 +1629,91 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     val isPdfResource = record.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
                     val currentDownloadId = record.downloadId.takeIf { record.downloadStudentScopeId == experiencePolicy.studentScopeId }
                         ?: activeDownloadId.takeIf { activeDownloadBookId == stableBookId }
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(record.courseName + " • " + record.courseCode, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                            Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                                .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                            Text(listOf(record.sourcePublisher, record.edition, record.usageRights)
-                                .filter { !it.isNullOrBlank() }.joinToString(" • "),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(11.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(46.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            if (isPdfResource) Icons.Filled.PictureAsPdf else Icons.Filled.MenuBook,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.size(25.dp)
+                                        )
+                                    }
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(record.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    Text(record.courseCode, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    Text(
+                                        if (isPdfResource) "PDF" else "مورد",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(15.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Info,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            "بيانات المقرر والمصدر",
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Text(
+                                        listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                                            .filter { it.isNotBlank() }.joinToString(" • "),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                    if (listOf(record.sourcePublisher, record.edition, record.usageRights).any { !it.isNullOrBlank() }) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                                        Text(
+                                            listOf(record.sourcePublisher, record.edition, record.usageRights)
+                                                .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        )
+                                    }
+                                }
+                            }
                             record.sourceUrl?.let { sourceUrl ->
                                 if (ResourceDownloadUrlPolicy.isAllowed(sourceUrl)) {
                                     TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
@@ -1197,70 +1727,74 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 enabled = canDownload && !downloadStarting,
                                 onClick = {
                                     downloadStarting = true
-                                    downloadMessage = "جارٍ تجهيز التنزيل..."
+                                    activeDownloadBookId = stableBookId
+                                    downloadMessage = "جارٍ تجهيز مهمة التنزيل في الخلفية..."
+                                    val workKey = ResourceDownloadWork.workKey(record.id, experiencePolicy.studentScopeId)
+                                    activeDownloadWorkKey = workKey
                                     scope.launch {
                                         try {
-                                            // The validated HTTP transfer and ownership persistence run off the UI thread.
-                                            val id = withContext(Dispatchers.IO) {
-                                                downloader.enqueue(record, experiencePolicy) { startedId ->
-                                                    // enqueue runs on IO; Compose state must only be changed on Main.
-                                                    scope.launch {
-                                                        if (currentStudentScopeId == experiencePolicy.studentScopeId) {
-                                                            activeDownloadId = startedId
-                                                            activeDownloadBookId = stableBookId
-                                                        }
+                                            withContext(Dispatchers.IO) {
+                                                ResourceDownloadWork.enqueue(context, record, experiencePolicy)
+                                            }
+                                            var finished = false
+                                            var succeeded = false
+                                            var cancelled = false
+                                            while (!finished) {
+                                                if (currentStudentScopeId != experiencePolicy.studentScopeId) {
+                                                    ResourceDownloadWork.cancel(context, workKey)
+                                                    val runningId = withContext(Dispatchers.IO) {
+                                                        downloader.downloadIdForWorkKey(workKey)
+                                                    }
+                                                    if (runningId != null) {
+                                                        withContext(Dispatchers.IO) { downloader.cancel(runningId, experiencePolicy) }
+                                                    }
+                                                    downloadMessage = "تغير ملف الطالب؛ أُلغيت مهمة التنزيل."
+                                                    break
+                                                }
+                                                val runningId = withContext(Dispatchers.IO) {
+                                                    downloader.downloadIdForWorkKey(workKey)
+                                                }
+                                                if (runningId != null) {
+                                                    activeDownloadId = runningId
+                                                    activeDownloadBookId = stableBookId
+                                                    activeDownloadSnapshot = withContext(Dispatchers.IO) {
+                                                        downloader.query(runningId, experiencePolicy)
                                                     }
                                                 }
-                                            }
-                                            if (currentStudentScopeId != experiencePolicy.studentScopeId) {
-                                                withContext(Dispatchers.IO) {
-                                                    downloader.cancel(id, experiencePolicy)
+                                                val info = withContext(Dispatchers.IO) {
+                                                    ResourceDownloadWork.workInfo(context, workKey)
                                                 }
-                                                downloadMessage = "تغير ملف الطالب أثناء بدء التنزيل؛ أُلغيت العملية."
-                                                return@launch
-                                            }
-                                            activeDownloadId = null
-                                            activeDownloadBookId = ""
-                                            activeDownloadSnapshot = null
-                                            val attachment = runCatching {
-                                                repository.attachDownload(record, experiencePolicy, id)
-                                            }
-                                            if (attachment.isFailure) {
-                                                withContext(Dispatchers.IO) {
-                                                    downloader.cancel(id, experiencePolicy)
-                                                }
-                                                if (activeDownloadId == id) {
-                                                    activeDownloadId = null
-                                                    activeDownloadBookId = ""
-                                                }
-                                                downloadMessage = attachment.exceptionOrNull()?.message
-                                                    ?: "تعذر تسجيل التنزيل؛ أُلغيت العملية."
-                                            } else {
-                                                val savedState = runCatching {
-                                                    repository.markDownloaded(record, experiencePolicy, true)
-                                                }
-                                                if (savedState.isFailure) {
-                                                    downloadMessage = "اكتمل التنزيل، لكن تعذر تحديث قائمة الكتب المحمّلة: " +
-                                                        (savedState.exceptionOrNull()?.message ?: "خطأ غير معروف")
+                                                if (info != null && info.state.isFinished) {
+                                                    finished = true
+                                                    succeeded = info.state.name == "SUCCEEDED"
+                                                    cancelled = info.state.name == "CANCELLED"
                                                 } else {
-                                                    downloadMessage = "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                    delay(500)
+                                                }
+                                            }
+                                            if (finished) {
+                                                downloadMessage = when {
+                                                    succeeded -> "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                    cancelled -> "تم إلغاء مهمة التنزيل وحذف الملف الجزئي."
+                                                    else -> "تعذر إكمال التنزيل. تحقق من اتصال الإنترنت ومصدر الملف ثم أعد المحاولة."
                                                 }
                                             }
                                         } catch (error: Exception) {
-                                            downloadMessage = error.message ?: "تعذر بدء التنزيل بسبب خطأ غير متوقع."
+                                            downloadMessage = error.message ?: "تعذر جدولة التنزيل في الخلفية."
                                         } finally {
                                             downloadStarting = false
                                             if (activeDownloadBookId == stableBookId) {
                                                 activeDownloadId = null
                                                 activeDownloadBookId = ""
                                             }
+                                            activeDownloadWorkKey = ""
                                             activeDownloadSnapshot = null
                                         }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) { Text("تنزيل للاستخدام دون إنترنت") }
-                            if (downloadStarting && activeDownloadId != null && activeDownloadBookId == stableBookId) {
+                            if (downloadStarting && activeDownloadBookId == stableBookId) {
                                 val snapshot = activeDownloadSnapshot
                                 if (snapshot != null) {
                                     val fraction = snapshot.progress
@@ -1283,13 +1817,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         val cancellingId = activeDownloadId
-                                        if (cancellingId != null) {
-                                            scope.launch {
-                                                val cancelled = withContext(Dispatchers.IO) {
-                                                    downloader.cancel(cancellingId, experiencePolicy)
-                                                }
-                                                downloadMessage = if (cancelled) "جارٍ إيقاف التنزيل وحذف الملف الجزئي..." else "تعذر إيقاف التنزيل."
+                                        val cancellingWorkKey = activeDownloadWorkKey
+                                        scope.launch {
+                                            ResourceDownloadWork.cancel(context, cancellingWorkKey)
+                                            val cancelled = withContext(Dispatchers.IO) {
+                                                cancellingId?.let { downloader.cancel(it, experiencePolicy) } ?: true
                                             }
+                                            downloadMessage = if (cancelled) "جارٍ إيقاف مهمة التنزيل وحذف الملف الجزئي..." else "تعذر إيقاف التنزيل."
                                         }
                                     }
                                 ) { Text("إلغاء التنزيل") }
@@ -1353,26 +1887,58 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         ?.substringAfterLast('.', "")?.equals("pdf", true) == true
                     Card(
                         Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(
                             Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                savedRecord.courseName + " • " + savedRecord.courseCode,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(42.dp),
+                                    shape = RoundedCornerShape(13.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.LibraryBooks, contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    }
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(savedRecord.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    Text(savedRecord.courseCode, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.secondaryContainer
+                                ) {
+                                    Text(
+                                        if (savedIsPdf) "PDF • محفوظ" else "محفوظ",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                             Text(
                                 listOf(savedRecord.levelName, savedRecord.academicYear, savedRecord.edition)
                                     .filter { !it.isNullOrBlank() }.joinToString(" • "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                             )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f))
                             if (savedDownloadId != null && savedIsPdf) {
                                 Button(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         val localUri = downloader.completedUri(savedDownloadId, experiencePolicy)
                                         if (localUri == null) {
@@ -1399,6 +1965,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             }
                             if (savedDownloadId != null) {
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         scope.launch {
                                             val removed = withContext(Dispatchers.IO) {
@@ -1539,35 +2107,239 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         } else ""
     }
 
+    val profileSetupIssue = pathError(buildCandidate())
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
-        StudyScreenTitle("إعداد مدرستك الذكية")
-        StudySectionTitle("اختر رفيقك التعليمي")
-        Text("اختر رفيقك الخيالي: ساحر النجوم أو ساحرة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
-                val selected = companionGender == value
-                (if (selected) Button(onClick = { companionGender = value }) { Text(label) } else OutlinedButton(onClick = { companionGender = value }) { Text(label) })
+        StudyScreenTitle("حسابي وملفي الدراسي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(72.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        CompanionAvatar(
+                            stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 66.dp,
+                            motionEnabled = true
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(
+                        "الملف الدراسي النشط",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        profile.studentName.ifBlank { "اسم الطالب غير محدد" },
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        listOf(
+                            profile.educationTrack,
+                            profile.institutionName.ifBlank { profile.schoolName },
+                            profile.grade.ifBlank { profile.level }
+                        ).filter(String::isNotBlank).joinToString(" • ")
+                            .ifBlank { "أكمل بياناتك الدراسية أدناه" },
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CompanionAvatar(stage = com.studymaster.ai.learning.CompanionStage.HATCHLING, gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 112.dp)
+        StudySectionTitle("حالة ملفك الدراسي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = if (profileSetupIssue.isBlank()) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.secondaryContainer
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                (if (profileSetupIssue.isBlank()) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline).copy(alpha = 0.28f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(38.dp),
+                    shape = RoundedCornerShape(13.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            if (profileSetupIssue.isBlank()) "✓" else "!",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        if (profileSetupIssue.isBlank()) "ملفك الدراسي جاهز"
+                        else "أكمل إعداد ملفك الدراسي",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (profileSetupIssue.isBlank()) "تم استيفاء البيانات الأساسية للمسار المختار."
+                        else profileSetupIssue,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.82f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+        StudySectionTitle("رفيقك التعليمي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "اختر الشخصية التي ترافق رحلتك التعليمية وتتطور مع إنجازاتك.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
+                        val selected = companionGender == value
+                        if (selected) {
+                            Button(
+                                onClick = { companionGender = value },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(label)
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { companionGender = value },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Text(label)
+                            }
+                        }
+                    }
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CompanionAvatar(
+                        stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                        gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                        size = 112.dp,
+                        motionEnabled = true
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                if (companionGender == "male") "تم اختيار ساحر النجوم" else "تم اختيار ساحرة القمر",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
         }
         if (savedProfiles.isNotEmpty()) {
             StudySectionTitle("ملفات الطلاب على هذا الجهاز")
             Text("كل ملف يحتفظ بمساره ونقاطه بشكل مستقل. أضف ملفاً جديداً أو بدّل بين الملفات المحفوظة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             savedProfiles.forEach { saved ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                        Text(listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName }).filter(String::isNotBlank).joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                    }
-                    if (saved.studentId == profile.studentId) {
-                        Text("الحالي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    } else {
-                        OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                            Text(
+                                listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName })
+                                    .filter(String::isNotBlank).joinToString(" • "),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (saved.studentId == profile.studentId) {
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text("الحالي", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                        }
                     }
                 }
             }
@@ -1587,7 +2359,28 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         if (profile.studentId.isNotBlank() && stableStudentId == profile.studentId) {
-        StudySectionTitle("النسخ الاحتياطي للملف")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Security, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("النسخ الاحتياطي للملف", color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("حماية بياناتك ونقلها عند الحاجة", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Text(
             "تُشفّر النسخة بكلمة مرور تختارها. استخدم كلمة مرور قوية واحفظها في مكان منفصل؛ لا يمكن استعادة النسخة دونها.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1649,6 +2442,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 color = if (backupMessage.startsWith("تم")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
             )
+        }
+            }
         }
         }
         val questionKeys = StudentRegistrationFlowPolicy.questionKeys(track)
@@ -1756,7 +2551,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 label = "registration-question-transition"
             ) { key ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     when (key) {
                         "name" -> ProfileField("اسم الطالب", name) { name = it }
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
@@ -1829,6 +2633,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                     }
                 }
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1862,7 +2667,51 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.ExtraBold) }
             }
             if (validationMessage.isNotBlank()) {
-                Text(validationMessage, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                "!",
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                "يرجى مراجعة البيانات",
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                validationMessage,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -2038,19 +2887,20 @@ private fun ProfileQuestionPanel(
 private fun InfoCard(title: String, subtitle: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
                 title,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 subtitle,

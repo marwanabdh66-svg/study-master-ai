@@ -1,0 +1,102 @@
+package com.studymaster.ai.learning
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BookPageManifestPolicyTest {
+    private fun item(id: String = "object-01", bookId: String = "book-01") =
+        BookLearningObject(
+            objectId = id,
+            bookId = bookId,
+            pageId = "page-1",
+            domain = LabDomain.PHYSICS,
+            displayName = "الدائرة الكهربائية",
+            sourceReference = "https://publisher.example/book/page-1"
+        )
+
+    private fun mesh() = educationalCubeMesh()
+
+    private fun asset(id: String = "model-001") = ThreeDAssetDescriptor(
+        assetId = id,
+        title = "نموذج تعليمي",
+        sourceUrl = "https://models.example.edu/$id.glb",
+        publisher = "ناشر تعليمي",
+        format = ThreeDAssetFormat.GLB,
+        fileSizeBytes = 128,
+        sha256 = "a".repeat(64),
+        rights = ThreeDAssetRights.CC_BY,
+        verification = ThreeDAssetVerification.SOURCE_CHECKED
+    )
+
+    @Test
+    fun acceptsBoundedManifestForOneBook() {
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10,
+                mapOf(0 to listOf(item())),
+                mapOf(0 to mapOf("cube" to mesh())),
+                mapOf(0 to listOf(asset()))
+            )
+        )
+    }
+
+    @Test
+    fun rejectsCrossBookObjectsAndOutOfRangePages() {
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(item(bookId = "book-02"))),
+                emptyMap(), emptyMap()
+            )
+        )
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, emptyMap(), mapOf(10 to mapOf("cube" to mesh())), emptyMap()
+            )
+        )
+    }
+
+    @Test
+    fun rejectsDuplicateObjectAndAssetIds() {
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(item(), item())),
+                emptyMap(), emptyMap()
+            )
+        )
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, emptyMap(), emptyMap(),
+                mapOf(0 to listOf(asset(), asset()))
+            )
+        )
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, emptyMap(), emptyMap(),
+                mapOf(0 to listOf(asset()), 1 to listOf(asset()))
+            )
+        )
+    }
+
+    @Test
+    fun rejectsMalformedAssetsAndUnboundedManifest() {
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, emptyMap(), emptyMap(),
+                mapOf(0 to listOf(asset().copy(sha256 = "bad")))
+            )
+        )
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to List(BookPageManifestPolicy.MAX_PAGE_OBJECTS + 1) { item("object-$it") }),
+                emptyMap(), emptyMap()
+            )
+        )
+    }
+
+    @Test
+    fun rejectsInvalidIdentityAndPageCount() {
+        assertFalse(BookPageManifestPolicy.isValid("", 10, emptyMap(), emptyMap(), emptyMap()))
+        assertFalse(BookPageManifestPolicy.isValid("book-01", 0, emptyMap(), emptyMap(), emptyMap()))
+    }
+}

@@ -32,6 +32,17 @@ class OfflineResourceVerifierTest {
         )
     }
 
+    @Test fun rejectsMalformedResourceAndOversizedStudentScopeIdentifiers() {
+        assertEquals(
+            "resource_id_invalid",
+            OfflineResourceVerifier.verify(item().copy(resourceId = "../book"), "student-a").failureReason
+        )
+        assertEquals(
+            "student_scope_mismatch",
+            OfflineResourceVerifier.verify(item().copy(studentScopeId = "x".repeat(161)), "x".repeat(161)).failureReason
+        )
+    }
+
     @Test fun rejectsCrossStudentAndUnknownRights() {
         assertEquals(
             "student_scope_mismatch",

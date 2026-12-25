@@ -1,6 +1,7 @@
 package com.studymaster.ai.learning
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -45,6 +50,37 @@ object BookTranslationEngine {
         require(translations.map { it.sourceText }.distinct().size == translations.size)
         val bySource = translations.associate { it.sourceText to it.translatedText }
         return text.split('\n').joinToString("\n") { line -> bySource[line] ?: line }
+    }
+}
+
+/** Reports line-by-line translation coverage without inventing missing translations. */
+data class BookTranslationCoverage(
+    val translatedLineCount: Int,
+    val totalLineCount: Int,
+    val missingSourceLines: List<String>
+) {
+    val isComplete: Boolean
+        get() = totalLineCount > 0 && missingSourceLines.isEmpty()
+
+    val fraction: Float
+        get() = if (totalLineCount == 0) 0f
+            else translatedLineCount.toFloat() / totalLineCount.toFloat()
+}
+
+object BookTranslationCoveragePolicy {
+    fun evaluate(title: String, body: String, translations: List<BookLineTranslation>): BookTranslationCoverage {
+        require(translations.all { it.isValid() })
+        require(translations.map { it.sourceText }.distinct().size == translations.size)
+        val sourceLines = (listOf(title) + body.split('\n'))
+            .filter { it.isNotBlank() }
+            .distinct()
+        val translated = translations.map { it.sourceText }.toSet()
+        val missing = sourceLines.filterNot(translated::contains)
+        return BookTranslationCoverage(
+            translatedLineCount = sourceLines.size - missing.size,
+            totalLineCount = sourceLines.size,
+            missingSourceLines = missing
+        )
     }
 }
 
@@ -102,6 +138,7 @@ fun InteractiveBookReader(
     onProgressChanged: (pageIndex: Int, zoom: Float) -> Unit = { _, _ -> }
 ) {
     val valid = InteractiveBookPackagePolicy.isValid(bookId, pages, models)
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     if (!valid) {
         Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
         return
@@ -151,11 +188,32 @@ fun InteractiveBookReader(
             style = MaterialTheme.typography.titleLarge
         )
         Card(
-            modifier = Modifier.fillMaxWidth().graphicsLayer {
-                rotationY = flipAngle.value
-                scaleX = BookPageFlipGeometry.horizontalScale(flipAngle.value)
-                cameraDistance = 24f * density
-            }
+            modifier = Modifier.fillMaxWidth()
+                .pointerInput(session.currentPageIndex, pages.size, isRightToLeft) {
+                    var horizontalTravel = 0f
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, delta -> horizontalTravel += delta },
+                        onDragEnd = {
+                            val targetPage = BookPageSwipe.targetPage(
+                                currentPage = session.currentPageIndex,
+                                pageCount = pages.size,
+                                horizontalTravelPx = horizontalTravel,
+                                isRightToLeft = isRightToLeft
+                            )
+                            targetPage?.let { target -> turnPage(target > session.currentPageIndex) }
+                            horizontalTravel = 0f
+                        }
+                    )
+                }
+                .graphicsLayer {
+                    rotationY = flipAngle.value
+                    transformOrigin = TransformOrigin(
+                        pivotFractionX = if (isRightToLeft) 1f else 0f,
+                        pivotFractionY = 0.5f
+                    )
+                    scaleX = BookPageFlipGeometry.horizontalScale(flipAngle.value)
+                    cameraDistance = 24f * density
+                }
         ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -165,6 +223,7 @@ fun InteractiveBookReader(
                     lineHeight = (25f * session.zoom).sp
                 )
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
+                Text("اسحب الصفحة للتقليب", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -178,9 +237,18 @@ fun InteractiveBookReader(
         if (showArabic && page.lineTranslations.isEmpty()) {
             Text("لا تتوفر ترجمة موثقة لهذه الصفحة؛ لم يتم إنشاء ترجمة تخمينية.")
         } else if (showArabic) {
-            val originalLineCount = (listOf(page.title) + page.body.split('\n')).filter { it.isNotBlank() }.distinct().size
-            if (page.lineTranslations.size < originalLineCount) {
-                Text("تنبيه: الترجمة جزئية (" + page.lineTranslations.size + " من " + originalLineCount + " سطراً). بقيت الأسطر غير المترجمة بلغتها الأصلية.")
+            val coverage = BookTranslationCoveragePolicy.evaluate(
+                page.title, page.body, page.lineTranslations
+            )
+            if (!coverage.isComplete) {
+                Text(
+                    "تنبيه: الترجمة جزئية (" + coverage.translatedLineCount +
+                        " من " + coverage.totalLineCount +
+                        " سطراً). بقيت " + coverage.missingSourceLines.size +
+                        " أسطر بلغتها الأصلية."
+                )
+            } else {
+                Text("اكتملت ترجمة جميع أسطر هذه الصفحة.")
             }
         }
         Row(

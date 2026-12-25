@@ -27,28 +27,37 @@ object GlbMeshImporter {
         require(input.int == bytes.size)
         var json: JSONObject? = null
         var binary: ByteBuffer? = null
+        var chunkIndex = 0
         while (input.remaining() >= CHUNK_HEADER_BYTES) {
+            // Bound chunk count to avoid pathological zero-length chunk streams.
+            require(chunkIndex < 16)
             val length = input.int
             val type = input.int
-            require(length >= 0 && length <= input.remaining())
+            require(length >= 0 && length <= input.remaining() && length % 4 == 0)
+            if (chunkIndex == 0) require(type == JSON_CHUNK)
+            chunkIndex++
             val chunk = input.slice().order(ByteOrder.LITTLE_ENDIAN)
             chunk.limit(length)
             when (type) {
                 JSON_CHUNK -> {
-                    require(json == null)
+                    require(json == null && chunkIndex == 1 && length > 0)
                     val data = ByteArray(length)
                     chunk.get(data)
                     json = JSONObject(data.toString(Charsets.UTF_8).trimEnd('\u0000', ' ', '\t', '\r', '\n'))
                 }
                 BIN_CHUNK -> {
-                    require(binary == null)
+                    require(binary == null && json != null && length > 0)
                     binary = chunk
                 }
+                else -> require(json != null) // Ignore extension chunks after the JSON chunk.
             }
             input.position(input.position() + length)
         }
-        require(input.remaining() == 0)
+        require(input.remaining() == 0 && json != null)
         val root = requireNotNull(json)
+        val asset = root.getJSONObject("asset")
+        require(asset.getString("version") == "2.0")
+        require(asset.optString("minVersion", "2.0") == "2.0")
         val bin = requireNotNull(binary)
         val buffers = root.getJSONArray("buffers")
         require(buffers.length() == 1)
@@ -86,13 +95,16 @@ object GlbMeshImporter {
                 val positionAccessor = accessors.getJSONObject(positionAccessorIndex)
                 require(positionAccessor.getString("type") == "VEC3")
                 require(positionAccessor.getInt("componentType") == 5126)
+                require(!positionAccessor.optBoolean("normalized", false))
                 require(!positionAccessor.has("sparse"))
                 val vertexCount = positionAccessor.getInt("count")
                 require(vertexCount in 3..MAX_VERTICES && vertices.size + vertexCount <= MAX_VERTICES)
                 val positionViewIndex = positionAccessor.getInt("bufferView")
                 val (positionStart, positionEnd) = viewRange(positionViewIndex, positionAccessorIndex)
-                val stride = views.getJSONObject(positionViewIndex).optInt("byteStride", 12)
-                require(stride >= 12 && stride <= 252 && positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd.toLong())
+                val positionView = views.getJSONObject(positionViewIndex)
+                val stride = positionView.optInt("byteStride", 12)
+                require(positionStart % 4 == 0 && stride in 12..252 && stride % 4 == 0 &&
+                    positionStart.toLong() + (vertexCount - 1L) * stride + 12 <= positionEnd.toLong())
                 val baseVertex = vertices.size
                 repeat(vertexCount) { index ->
                     val offset = positionStart + index * stride
@@ -107,7 +119,8 @@ object GlbMeshImporter {
                 if (primitive.has("indices")) {
                     val accessorIndex = primitive.getInt("indices")
                     val accessor = accessors.getJSONObject(accessorIndex)
-                    require(accessor.getString("type") == "SCALAR" && !accessor.has("sparse"))
+                    require(accessor.getString("type") == "SCALAR" &&
+                        !accessor.optBoolean("normalized", false) && !accessor.has("sparse"))
                     val componentType = accessor.getInt("componentType")
                     val count = accessor.getInt("count")
                     val bytesPerIndex = when (componentType) { 5121 -> 1; 5123 -> 2; 5125 -> 4; else -> error("unsupported index type") }
@@ -116,7 +129,14 @@ object GlbMeshImporter {
                     val (start, end) = viewRange(viewIndex, accessorIndex)
                     val view = views.getJSONObject(viewIndex)
                     val strideBytes = view.optInt("byteStride", bytesPerIndex)
-                    require(strideBytes >= bytesPerIndex && start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
+                    val validIndexStride = if (view.has("byteStride")) {
+                        strideBytes in 4..252 && strideBytes % 4 == 0 &&
+                            strideBytes % bytesPerIndex == 0
+                    } else {
+                        strideBytes == bytesPerIndex
+                    }
+                    require(start % bytesPerIndex == 0 && validIndexStride &&
+                        start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
                     repeat(count) { i ->
                         val offset = start + i * strideBytes
                         val value = when (componentType) {

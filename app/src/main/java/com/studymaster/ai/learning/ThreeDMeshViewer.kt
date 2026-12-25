@@ -1,7 +1,8 @@
 package com.studymaster.ai.learning
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -70,9 +71,10 @@ object ThreeDMeshProjection {
         rotationX: Float,
         rotationY: Float,
         viewportWidth: Float,
-        viewportHeight: Float
+        viewportHeight: Float,
+        zoom: Float = 1f
     ): ProjectedMeshPoint? {
-        if (!rotationX.isFinite() || !rotationY.isFinite() ||
+        if (!rotationX.isFinite() || !rotationY.isFinite() || !zoom.isFinite() || zoom !in 0.25f..6f ||
             !viewportWidth.isFinite() || !viewportHeight.isFinite() ||
             viewportWidth <= 0f || viewportHeight <= 0f ||
             !vertex.x.isFinite() || !vertex.y.isFinite() || !vertex.z.isFinite()
@@ -89,7 +91,7 @@ object ThreeDMeshProjection {
         val cameraDistance = 4.5f
         val denominator = cameraDistance + z2
         if (denominator <= 0.1f) return null
-        val scale = minOf(viewportWidth, viewportHeight) * 0.34f * cameraDistance / denominator
+        val scale = minOf(viewportWidth, viewportHeight) * 0.34f * cameraDistance * zoom / denominator
         return ProjectedMeshPoint(
             x = viewportWidth / 2f + x2 * scale,
             y = viewportHeight / 2f - y1 * scale,
@@ -98,7 +100,7 @@ object ThreeDMeshProjection {
     }
 }
 
-/** Interactive shaded triangle-mesh renderer with a wireframe overlay and drag rotation. */
+/** Interactive shaded triangle-mesh renderer with drag rotation, pinch zoom, and double-tap reset. */
 @Composable
 fun ThreeDMeshViewer(
     mesh: ThreeDMesh,
@@ -109,21 +111,30 @@ fun ThreeDMeshViewer(
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
     var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
     var rotationY by remember(mesh) { mutableFloatStateOf(0.55f) }
+    var zoom by remember(mesh) { mutableFloatStateOf(1f) }
 
     Canvas(
-        modifier = modifier.pointerInput(mesh) {
-            detectDragGestures { change, drag ->
-                change.consume()
-                rotationY += drag.x * 0.012f
-                rotationX = (rotationX + drag.y * 0.012f).coerceIn(-1.5f, 1.5f)
+        modifier = modifier
+            .pointerInput(mesh) {
+                detectTransformGestures { _, pan, zoomChange, rotationChange ->
+                    rotationY += pan.x * 0.012f + rotationChange * 0.01f
+                    rotationX = (rotationX + pan.y * 0.012f).coerceIn(-1.5f, 1.5f)
+                    zoom = (zoom * zoomChange).coerceIn(0.5f, 5f)
+                }
             }
-        }
+            .pointerInput(mesh) {
+                detectTapGestures(onDoubleTap = {
+                    rotationX = -0.35f
+                    rotationY = 0.55f
+                    zoom = 1f
+                })
+            }
     ) {
         drawRect(backgroundColor)
         val renderMesh = displayMesh ?: return@Canvas
         if (!renderMesh.isValid()) return@Canvas
         val points = renderMesh.vertices.map {
-            ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height)
+            ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height, zoom)
         }
 
         // Painter's order: distant faces first, then nearer faces.

@@ -34,6 +34,22 @@ class BookPageLabCoverageTest {
     }
 
     @Test
+    fun unknownGeneralScienceConceptDoesNotAppearAsAReadyLab() {
+        val page = InteractiveBookPage(
+            pageId = "page-1",
+            title = "درس",
+            body = "محتوى",
+            learningObjects = listOf(
+                item("object-1", "موضوع علمي غير محدد", LabDomain.GENERAL_SCIENCE)
+            )
+        )
+        val summary = BookPageLabCoverage.summarize(page)
+        assertEquals(0, summary.readyCount)
+        assertEquals(1, summary.pendingCount)
+        assertFalse(summary.isComplete)
+    }
+
+    @Test
     fun reportsCompleteWhenEveryObjectHasMatchingSpecialistLab() {
         val page = InteractiveBookPage(
             pageId = "page-1",

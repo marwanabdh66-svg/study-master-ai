@@ -51,6 +51,32 @@ class ObjMeshImporterTest {
     }
 
     @Test
+    fun triangulatesConcavePolygonWithoutFillingItsIndentation() {
+        val source = """
+            v 0 0 0
+            v 2 0 0
+            v 2 2 0
+            v 1 1 0
+            v 0 2 0
+            f 1 2 3 4 5
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(3, mesh!!.triangles.size)
+        assertEquals(5, mesh.edges.size)
+        val area = mesh.triangles.sumOf { triangle ->
+            val a = mesh.vertices[triangle.a]
+            val b = mesh.vertices[triangle.b]
+            val c = mesh.vertices[triangle.c]
+            kotlin.math.abs(
+                (b.x.toDouble() - a.x.toDouble()) * (c.y.toDouble() - a.y.toDouble()) -
+                    (b.y.toDouble() - a.y.toDouble()) * (c.x.toDouble() - a.x.toDouble())
+            ) / 2.0
+        }
+        assertEquals(3.0, area, 1e-5)
+    }
+
+    @Test
     fun rejectsMalformedFacesNonFiniteVerticesAndOversizedInput() {
         assertNull(ObjMeshImporter.parse("v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 9"))
         assertNull(ObjMeshImporter.parse("v NaN 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3 4"))

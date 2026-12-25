@@ -9,14 +9,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GlbMeshImporterTest {
-    private fun fixture(): ByteArray {
+    private fun fixture(
+        minVersion: String? = null,
+        normalizedPosition: Boolean = false,
+        normalizedIndices: Boolean = false
+    ): ByteArray {
         val binary = ByteBuffer.allocate(60).order(ByteOrder.LITTLE_ENDIAN)
         listOf(
             0f, 0f, 0f, 1f, 0f, 0f,
             1f, 1f, 0f, 0f, 1f, 0f
         ).forEach(binary::putFloat)
         binary.putShort(0).putShort(1).putShort(2)
-        val json = """{"asset":{"version":"2.0"},"buffers":[{"byteLength":60}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":6}],"accessors":[{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3"},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
+        val assetJson = if (minVersion == null) """{"version":"2.0"}"""
+            else """{"version":"2.0","minVersion":"$minVersion"}"""
+        val positionAccessor = if (normalizedPosition) {
+            """{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3","normalized":true}"""
+        } else {
+            """{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3"}"""
+        }
+        val indexAccessor = if (normalizedIndices) {
+            """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR","normalized":true}"""
+        } else {
+            """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}"""
+        }
+        val json = """{"asset":$assetJson,"buffers":[{"byteLength":60}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":6}],"accessors":[$positionAccessor,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
         val jsonBytesRaw = json.toByteArray(Charsets.UTF_8)
         val jsonLength = (jsonBytesRaw.size + 3) and -4
         val binLength = 60
@@ -39,6 +55,52 @@ class GlbMeshImporterTest {
         assertEquals(3, mesh.edges.size)
     }
 
+    private fun replaceAscii(source: ByteArray, before: String, after: String): ByteArray {
+        require(before.length == after.length)
+        val copy = source.copyOf()
+        val text = copy.toString(Charsets.ISO_8859_1)
+        val index = text.indexOf(before)
+        require(index >= 0)
+        after.toByteArray(Charsets.ISO_8859_1).copyInto(copy, index)
+        return copy
+    }
+
+    @Test
+    fun ignoresUnknownExtensionChunkAfterBinaryChunk() {
+        val original = fixture()
+        val extended = ByteBuffer.allocate(original.size + 12).order(ByteOrder.LITTLE_ENDIAN)
+        extended.put(original)
+        extended.putInt(8, original.size + 12)
+        extended.putInt(4) // Unknown chunk payload length.
+        extended.putInt(0x12345678)
+        extended.putInt(0)
+        assertNotNull(GlbMeshImporter.parse(extended.array()))
+    }
+
+    @Test
+    fun rejectsUnsupportedAssetVersionAndMisalignedPositionView() {
+        val unsupportedVersion = replaceAscii(fixture(), "\"version\":\"2.0\"", "\"version\":\"1.0\"")
+        assertNull(GlbMeshImporter.parse(unsupportedVersion))
+        assertNull(GlbMeshImporter.parse(fixture(minVersion = "2.1")))
+        assertNull(GlbMeshImporter.parse(fixture(normalizedPosition = true)))
+        assertNull(GlbMeshImporter.parse(fixture(normalizedIndices = true)))
+
+        val misalignedView = replaceAscii(
+            fixture(),
+            "\"byteOffset\":0,\"byteLength\":48",
+            "\"byteOffset\":1,\"byteLength\":47"
+        )
+        assertNull(GlbMeshImporter.parse(misalignedView))
+
+        val misalignedIndices = replaceAscii(
+            fixture(),
+            "\"byteOffset\":48,\"byteLength\":6",
+            "\"byteOffset\":49,\"byteLength\":5"
+        )
+        assertNull(GlbMeshImporter.parse(misalignedIndices))
+
+    }
+
     @Test
     fun rejectsInvalidHeaderAndTruncatedChunks() {
         val bytes = fixture()
@@ -46,5 +108,14 @@ class GlbMeshImporterTest {
         val invalid = bytes.copyOf()
         invalid[0] = 0
         assertNull(GlbMeshImporter.parse(invalid))
+
+        val misalignedChunk = bytes.copyOf()
+        val jsonChunkLength = ByteBuffer.wrap(misalignedChunk).order(ByteOrder.LITTLE_ENDIAN).getInt(12)
+        ByteBuffer.wrap(misalignedChunk).order(ByteOrder.LITTLE_ENDIAN).putInt(12, jsonChunkLength - 1)
+        assertNull(GlbMeshImporter.parse(misalignedChunk))
+
+        val wrongChunkOrder = bytes.copyOf()
+        ByteBuffer.wrap(wrongChunkOrder).order(ByteOrder.LITTLE_ENDIAN).putInt(16, 0x004E4942)
+        assertNull(GlbMeshImporter.parse(wrongChunkOrder))
     }
 }

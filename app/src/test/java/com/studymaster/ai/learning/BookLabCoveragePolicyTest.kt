@@ -2,6 +2,7 @@ package com.studymaster.ai.learning
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,6 +16,26 @@ class BookLabCoveragePolicyTest {
             displayName = "عنصر تعليمي",
             sourceReference = "https://example.edu/book/page-12"
         )
+
+    @Test
+    fun specializedBookLabRegistryCoversEveryUniversalExperimentWithMatchingSafety() {
+        val experiments = UniversalLabCatalog.experiments
+        val specialized = BookSpecializedLabCatalog.specs.associateBy { it.id }
+        assertTrue(experiments.isNotEmpty())
+        assertEquals(experiments.map { it.id }.toSet(), specialized.keys)
+        experiments.forEach { experiment ->
+            val registered = specialized[experiment.id]
+            assertNotNull("missing specialized registration for ${experiment.id}", registered)
+            assertEquals(experiment.domain, registered!!.domain)
+            val expectedSafety = when (experiment.domain) {
+                LabDomain.MEDICINE -> BookLabSafetyClass.CLINICAL_EDUCATION_ONLY
+                LabDomain.CYBERSECURITY -> BookLabSafetyClass.DEFENSIVE_SANDBOX
+                LabDomain.CHEMISTRY -> BookLabSafetyClass.EDUCATIONAL_ONLY
+                else -> BookLabSafetyClass.LOW_RISK_SIMULATION
+            }
+            assertEquals(expectedSafety, registered.safetyClass)
+        }
+    }
 
     @Test
     fun everyBookObjectMustHaveAnExplicitInteractiveLabBinding() {
