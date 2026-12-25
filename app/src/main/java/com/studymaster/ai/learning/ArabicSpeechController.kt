@@ -2,19 +2,27 @@ package com.studymaster.ai.learning
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
 import java.util.Locale
 
+data class ArabicVoiceOption(
+    val name: String,
+    val label: String,
+    val quality: Int
+)
+
 /**
- * Lazily initializes on-device Arabic speech only when the student first requests it,
- * keeping TTS service startup out of the app's first-render path.
+ * Lazily initializes Android's installed TTS engine and exposes its available Arabic voices.
  */
 class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
     private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences("study_master_speech", Context.MODE_PRIVATE)
     private var engine: TextToSpeech? = null
     @Volatile private var initializationStarted = false
     @Volatile private var ready = false
     @Volatile private var arabicAvailable = false
     @Volatile private var pendingSpeech: String? = null
+    @Volatile private var voicesCallback: ((List<ArabicVoiceOption>) -> Unit)? = null
 
     override fun onInit(status: Int) {
         val activeEngine = engine
@@ -22,22 +30,49 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
             arabicAvailable = false
             ready = false
             pendingSpeech = null
+            voicesCallback?.invoke(emptyList())
+            voicesCallback = null
             return
         }
         val languageResult = activeEngine.setLanguage(Locale("ar"))
         arabicAvailable = languageResult != TextToSpeech.LANG_MISSING_DATA &&
             languageResult != TextToSpeech.LANG_NOT_SUPPORTED
         ready = arabicAvailable
+        applySavedVoice(activeEngine)
+        publishArabicVoices(activeEngine)
         val queued = pendingSpeech
         pendingSpeech = null
-        if (ready && !queued.isNullOrBlank()) {
-            activeEngine.speak(
-                queued,
-                TextToSpeech.QUEUE_FLUSH,
-                null,
-                "study-master-arabic-${System.currentTimeMillis()}"
-            )
+        if (ready && !queued.isNullOrBlank()) speakWithEngine(activeEngine, queued)
+    }
+
+    @Synchronized
+    fun loadArabicVoices(callback: (List<ArabicVoiceOption>) -> Unit) {
+        val activeEngine = engine
+        if (activeEngine != null && ready) {
+            callback(getArabicVoiceOptions(activeEngine))
+            return
         }
+        voicesCallback = callback
+        if (!initializationStarted) {
+            initializationStarted = true
+            engine = TextToSpeech(appContext, this)
+        }
+    }
+
+    @Synchronized
+    fun selectArabicVoice(name: String): Boolean {
+        val activeEngine = engine ?: return false
+        val voice = activeEngine.voices?.firstOrNull { it.name == name && it.locale.language == "ar" } ?: return false
+        val result = activeEngine.setVoice(voice)
+        if (result == TextToSpeech.SUCCESS) preferences.edit().putString("selected_arabic_voice", name).apply()
+        return result == TextToSpeech.SUCCESS
+    }
+
+    @Synchronized
+    fun previewArabicVoice(name: String): Boolean {
+        val activeEngine = engine ?: return false
+        if (!selectArabicVoice(name)) return false
+        return speakWithEngine(activeEngine, "مرحباً، أنا رفيقك الذكي في رحلة التعلم. يسعدني أن أساعدك اليوم.")
     }
 
     @Synchronized
@@ -56,21 +91,51 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
             pendingSpeech = text
             return false
         }
-        return activeEngine.speak(
+        return speakWithEngine(activeEngine, text)
+    }
+
+    fun isArabicVoiceReady(): Boolean = ready && arabicAvailable
+
+    private fun speakWithEngine(activeEngine: TextToSpeech, text: String): Boolean =
+        activeEngine.speak(
             text,
             TextToSpeech.QUEUE_FLUSH,
             null,
             "study-master-arabic-${System.currentTimeMillis()}"
         ) == TextToSpeech.SUCCESS
+
+    private fun applySavedVoice(activeEngine: TextToSpeech) {
+        val savedName = preferences.getString("selected_arabic_voice", null) ?: return
+        activeEngine.voices?.firstOrNull { it.name == savedName && it.locale.language == "ar" }?.let {
+            activeEngine.setVoice(it)
+        }
     }
 
-    fun isArabicVoiceReady(): Boolean = ready && arabicAvailable
+    private fun publishArabicVoices(activeEngine: TextToSpeech) {
+        voicesCallback?.invoke(getArabicVoiceOptions(activeEngine))
+        voicesCallback = null
+    }
+
+    private fun getArabicVoiceOptions(activeEngine: TextToSpeech): List<ArabicVoiceOption> =
+        activeEngine.voices.orEmpty()
+            .filter { it.locale.language == "ar" && !it.isNetworkConnectionRequired }
+            .sortedWith(compareByDescending<Voice> { it.quality }.thenBy { it.name })
+            .mapIndexed { index, voice ->
+                val localeName = voice.locale.getDisplayName(Locale("ar"))
+                val qualityLabel = if (voice.quality >= Voice.QUALITY_HIGH) "جودة عالية" else "جودة قياسية"
+                ArabicVoiceOption(
+                    name = voice.name,
+                    label = "الصوت العربي ${index + 1} • ${localeName} • ${qualityLabel}",
+                    quality = voice.quality
+                )
+            }
 
     @Synchronized
     fun shutdown() {
         ready = false
         arabicAvailable = false
         pendingSpeech = null
+        voicesCallback = null
         val activeEngine = engine
         engine = null
         activeEngine?.stop()
