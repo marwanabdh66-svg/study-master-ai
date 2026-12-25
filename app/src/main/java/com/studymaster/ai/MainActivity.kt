@@ -2361,6 +2361,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
             }
         }
+        StudySectionTitle("حالة ملفك الدراسي")
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
