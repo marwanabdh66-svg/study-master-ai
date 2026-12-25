@@ -104,3 +104,9 @@ The current change was reviewed by fetching the committed source and checking th
 - The PDF reader now keeps the page surface hidden while a valid document is open and the saved page/zoom lookup has not completed.
 - It shows a restoration message until the student-scoped progress record is loaded, then exposes the reader with the restored position (or the first page when no valid saved position exists).
 - This prevents the student from interacting with the temporary initial page before the saved position is applied. It is a source-level change only; restoration timing and lifecycle behavior have not been exercised on an Android device.
+
+## Reading progress write ordering (source change)
+
+- Added a student/book-scoped DAO lookup and a Room `@Transaction` conditional upsert for reading progress.
+- The repository now refuses to replace a stored progress row with an incoming row whose `updatedAtEpochMillis` is older. This narrows the stale-write race when multiple page/zoom save effects overlap.
+- Equal timestamps are accepted, so this is not a strict sequence-number guarantee. No concurrent runtime or process-death test was run; the timestamp remains device wall-clock metadata, not a trusted ordering authority.
