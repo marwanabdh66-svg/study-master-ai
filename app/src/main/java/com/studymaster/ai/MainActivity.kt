@@ -1620,8 +1620,56 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             }
         }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
-            StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
-            Text("عدد المقررات المسجلة: " + recordsCount.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(13.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Search, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("ابحث داخل مقرراتك", color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    }
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        placeholder = { Text("اسم المادة أو رمز المقرر") },
+                        leadingIcon = { Icon(Icons.Filled.MenuBook, contentDescription = null) },
+                        trailingIcon = {
+                            if (query.isNotBlank()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Filled.Close, contentDescription = "مسح البحث")
+                                }
+                            }
+                        }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("المقررات المسجلة: " + recordsCount,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                        Text(
+                            if (query.isBlank()) "كل المقررات" else "نتائج البحث: " + visibleRecords.size,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold, fontSize = 11.sp
+                        )
+                    }
+                }
+            }
             if (visibleRecords.isEmpty()) {
                 InfoCard(
                     if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
