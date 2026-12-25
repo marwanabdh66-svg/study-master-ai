@@ -2269,12 +2269,40 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         else OutlinedButton(onClick = { companionGender = value }, modifier = Modifier.weight(1f)) { Text(label) })
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     CompanionAvatar(
                         stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
                         gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                        size = 112.dp
+                        size = 112.dp,
+                        motionEnabled = true
                     )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                if (companionGender == "male") "تم اختيار ساحر النجوم" else "تم اختيار ساحرة القمر",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
             }
         }
