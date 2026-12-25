@@ -21,7 +21,7 @@ interface BookReadingProgressDao {
     @Transaction
     suspend fun upsertIfNotOlder(progress: BookReadingProgressEntity) {
         val current = find(progress.studentScopeId, progress.bookId)
-        if (current == null || progress.updatedAtEpochMillis >= current.updatedAtEpochMillis) {
+        if (current == null || progress.updatedAtEpochMillis > current.updatedAtEpochMillis) {
             upsert(progress)
         }
     }
