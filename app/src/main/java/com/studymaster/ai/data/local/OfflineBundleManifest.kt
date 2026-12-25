@@ -13,10 +13,12 @@ data class OfflineBundleItem(
     val usageRights: ContentUsageRights
 ) {
     fun isEligible(scopeId: String): Boolean =
-        resourceId.isNotBlank() && studentScopeId == scopeId && scopeId.isNotBlank() &&
-            sourceUrl.startsWith("https://", true) &&
-            (expectedBytes == null || expectedBytes > 0) &&
-            (sha256 == null || sha256.matches(Regex("[a-fA-F0-9]{64}"))) &&
+        resourceId.matches(Regex("[A-Za-z0-9._-]{2,160}")) &&
+            studentScopeId.isNotBlank() && studentScopeId.length <= 160 &&
+            studentScopeId == scopeId && scopeId.isNotBlank() && scopeId.length <= 160 &&
+            ResourceDownloadUrlPolicy.isAllowed(sourceUrl) &&
+            expectedBytes != null && expectedBytes > 0 &&
+            sha256?.matches(Regex("[a-fA-F0-9]{64}")) == true &&
             usageRights in setOf(
                 ContentUsageRights.PUBLIC_DOMAIN,
                 ContentUsageRights.OPEN_LICENSE,
