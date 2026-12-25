@@ -22,6 +22,15 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
+/** Pure retry boundary for transient download failures; WorkManager applies the configured backoff. */
+internal object ResourceDownloadRetryPolicy {
+    fun shouldRetry(runAttemptCount: Int, maxRetries: Int): Boolean {
+        require(runAttemptCount >= 0) { "runAttemptCount must not be negative" }
+        require(maxRetries >= 0) { "maxRetries must not be negative" }
+        return runAttemptCount < maxRetries
+    }
+}
+
 /**
  * Durable download execution.
  *
@@ -166,7 +175,7 @@ class ResourceDownloadWorker(
                     }
                     Result.failure()
                 }
-            } else if (runAttemptCount < MAX_WORK_RETRIES) {
+            } else if (ResourceDownloadRetryPolicy.shouldRetry(runAttemptCount, MAX_WORK_RETRIES)) {
                 Result.retry()
             } else {
                 cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
