@@ -91,6 +91,8 @@ This document separates source changes already present from assessment requireme
 - The quiz screen now owns a `Mutex` keyed by student scope and institution.
 - Individual answer persistence enters that mutex and skips a queued draft write once submission has started or completed.
 - Submission enters the same mutex before snapshotting the current in-memory answer map, scoring it, and saving the attempt. A draft answer write already in progress completes first; a queued write after submission is skipped. The final attempt save and draft deletion remain in the repository transaction when the database-backed repository is used.
+- Five-second remaining-time checkpoints now use the same screen mutex as answer saves and submission. A queued checkpoint skips its write if submission has started/completed; a checkpoint already holding the mutex finishes before submission snapshots and saves the attempt.
+- The attempt-review flow is now keyed by student scope, institution ID, and selected attempt ID so it is recreated when the institution changes.
 - This reduces the UI coroutine race between answer persistence and submission. It does not establish server authority, protect against process termination during submission, or replace runtime concurrency testing. No build, test, lint, or runtime check was run.
 
 ## Verification boundary
