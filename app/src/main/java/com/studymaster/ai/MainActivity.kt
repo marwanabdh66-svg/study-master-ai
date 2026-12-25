@@ -105,6 +105,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
@@ -760,6 +762,7 @@ private fun HomeScreen(
 @Composable
 private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
     val scope = rememberCoroutineScope()
+    val quizPersistenceMutex = remember(policy.studentScopeId, policy.contentScope.institutionId) { Mutex() }
     val context = LocalContext.current
     val questionBank = remember(context) {
         com.studymaster.ai.data.local.StudentQuestionBankRepository(
@@ -857,27 +860,28 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         if (submitted || isSubmitting || !draftReady || questions.isEmpty()) return
         isSubmitting = true
         try {
-            val submittedAnswers = answers.map { QuizAnswer(it.key, it.value) }
-            val result = QuizScoring.evaluate(quizInstitutionId, questions, submittedAnswers)
-            attemptRepository.save(
-                attemptId = attemptId,
-                subjectId = selectedSubjectId,
-                policy = policy,
-                result = result,
-                questions = questions,
-                answers = submittedAnswers,
-                submittedAtEpochMillis = System.currentTimeMillis()
-            )
-            resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
-                " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
-            resultFeedback = result.feedback.map { feedback ->
-                val question = questions.first { it.id == feedback.questionId }
-                (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
-                    "\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
-                    (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
+            quizPersistenceMutex.withLock {
+                val result = QuizScoring.evaluate(quizInstitutionId, questions, submittedAnswers)
+                attemptRepository.save(
+                    attemptId = attemptId,
+                    subjectId = selectedSubjectId,
+                    policy = policy,
+                    result = result,
+                    questions = questions,
+                    answers = submittedAnswers,
+                    submittedAtEpochMillis = System.currentTimeMillis()
+                )
+                resultText = "النتيجة: " + result.correctAnswers + " من " + result.totalQuestions +
+                    " — " + result.percentage + "%، غير المجاب: " + result.unansweredQuestions
+                resultFeedback = result.feedback.map { feedback ->
+                    val question = questions.first { it.id == feedback.questionId }
+                    (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
+                        "\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
+                        (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
+                }
+                submitted = true
+    
             }
-            submitted = true
-            draftMessage = "تم تسليم المحاولة وحفظ نتيجتها."
         } catch (_: Exception) {
             draftMessage = "لم نتمكن من حفظ التسليم. بقيت المحاولة محفوظة كمسودة؛ أعد المحاولة."
         } finally {
@@ -953,12 +957,16 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     resultText = ""
                                     val attemptId = activeAttemptId
                                     if (attemptId != null) scope.launch {
-                                        val saved = runCatching {
-                                            attemptRepository.saveDraftAnswer(
-                                                policy, attemptId, question.id, optionIndex, System.currentTimeMillis()
-                                            )
-                                        }.getOrDefault(false)
-                                        if (!saved) draftMessage = "تعذر تأكيد حفظ إحدى الإجابات؛ لا تغلق التطبيق قبل إعادة المحاولة."
+                                        quizPersistenceMutex.withLock {
+                                            if (!submitted && !isSubmitting) {
+                                                val saved = runCatching {
+                                                    attemptRepository.saveDraftAnswer(
+                                                        policy, attemptId, question.id, optionIndex, System.currentTimeMillis()
+                                                    )
+                                                }.getOrDefault(false)
+                                                if (!saved) draftMessage = "تعذر تأكيد حفظ إحدى الإجابات؛ لا تغلق التطبيق قبل إعادة المحاولة."
+                                            }
+                                        }
                                     }
                                 }
                             })
