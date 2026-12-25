@@ -25,8 +25,10 @@ object OfflineResourceVerifier {
     fun verify(item: VerifiedOfflineResource, activeStudentScopeId: String): OfflineResourceVerification {
         val actualHash = sha256(item.bytes)
         val failure = when {
-            item.resourceId.isBlank() -> "resource_id_missing"
-            activeStudentScopeId.isBlank() || item.studentScopeId != activeStudentScopeId -> "student_scope_mismatch"
+            !item.resourceId.matches(Regex("[A-Za-z0-9._-]{2,160}")) -> "resource_id_invalid"
+            activeStudentScopeId.isBlank() || activeStudentScopeId.length > 160 ||
+                item.studentScopeId.isBlank() || item.studentScopeId.length > 160 ||
+                item.studentScopeId != activeStudentScopeId -> "student_scope_mismatch"
             item.expectedBytes <= 0 -> "expected_size_invalid"
             item.bytes.isEmpty() || item.bytes.size.toLong() != item.expectedBytes -> "size_mismatch"
             !item.expectedSha256.matches(Regex("[a-fA-F0-9]{64}")) -> "expected_checksum_invalid"
