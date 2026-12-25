@@ -70,7 +70,7 @@ class QuizAttemptRepository(
             )
         }
         inDatabaseTransaction {
-            val existing = dao.findAttempt(attemptId, studentScopeId)
+            val existing = dao.findAttempt(attemptId, studentScopeId, institutionId)
             if (existing != null) {
                 require(
                     existing.institutionId == institutionId &&
@@ -223,7 +223,7 @@ class QuizAttemptRepository(
     }
 
     fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
-        if (!policy.ownsStudentScope(policy.studentScopeId)) kotlinx.coroutines.flow.flowOf(0)
+        if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)) kotlinx.coroutines.flow.flowOf(0)
         else dao.observeAttemptCount(policy.studentScopeId, policy.contentScope.institutionId)
 
     private suspend fun <T> inDatabaseTransaction(block: suspend () -> T): T {
