@@ -238,3 +238,10 @@ The current change was reviewed by fetching the committed source and checking th
 - `StudyScheduleRepository` now applies the same student-plus-institution ownership check before observing or replacing schedule blocks. Its table schema and primary key remain unchanged.
 - These repository guards reject unconfigured or institution-mismatched policies earlier, but they do not make the underlying tables independently institution-keyed. Their partitioning still relies on the profile-derived scope ID, whose delimiter-collision risk is documented above.
 - Existing rows are left untouched. This source change does not establish server-side authorization, and it has not been runtime-tested.
+
+## Book-reading progress policy scoping (source change)
+
+- `BookReadingProgressRepository` now exposes policy-aware observe/save/delete operations that require a configured active student scope and matching institution ownership. Save additionally verifies that the record's student scope equals the active policy scope.
+- `PdfInteractiveBookReader`, the application PDF-reader path, now refuses to open its reading-progress workflow unless the supplied `StudentExperiencePolicy` validates the supplied student scope and institution. Restore and checkpoint writes use the policy-aware repository overloads.
+- The older raw-string repository overloads remain deprecated for source compatibility and existing tests; they do not themselves establish active-profile ownership and must not be used by new application paths. `PersistedInteractiveBookReader` has no current production call site found in this review and remains a follow-up for conversion to the policy-aware API.
+- This remains local Room scoping, not server authorization. No runtime test or build was run.
