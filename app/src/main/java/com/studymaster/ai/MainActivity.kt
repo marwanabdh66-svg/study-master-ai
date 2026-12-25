@@ -575,6 +575,7 @@ private fun HomeScreen(
                 }
             }
         }
+        StudySectionTitle("متابعة يومك الدراسي")
         StudyReminderCard()
         StudyProgressCard(tasks)
         WeeklyStudyScheduleCard(tasks, policy)
