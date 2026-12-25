@@ -186,3 +186,9 @@ The current change was reviewed by fetching the committed source and checking th
 - The sync outbox delivery-state update now includes the previously observed state in its SQL predicate. A concurrent or stale update can no longer overwrite a row after another operation has already moved it to a different state.
 - The repository-facing DAO method still validates the allowed transition before attempting the conditional update; callers receive the affected-row count and must treat zero as a lost race/no-op.
 - This is local Room concurrency hardening only. It does not implement a cloud sync service, authenticate a remote server, or prove remote delivery.
+
+## Sync outbox retry monotonicity and scope-key review (source review)
+
+- Delivery-state updates now reject a retry counter lower than the currently stored counter, preventing stale callers from rolling retry metadata backwards. The SQL compare-and-set still guards the observed delivery state.
+- The current sync ledger keys rows by `studentScopeId`. Source review confirms that `StudentContentScope.stableId` includes the institution identifier as well as the student and academic scope, so the existing key is institution-bound for profiles resolved through `StudentExperiencePolicy`.
+- This does not provide server authentication or protect against a modified local database. No sync payload is added for study-activity sessions; the existing outbox remains metadata-only and limited to its declared entity types.
