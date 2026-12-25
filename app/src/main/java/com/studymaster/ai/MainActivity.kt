@@ -610,7 +610,6 @@ private fun HomeScreen(
                 }
             }
         }
-        StudySectionTitle("مسارك الدراسي")
         val pathSummary = when (profile.educationTrack) {
             "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
                 .filter { it.isNotBlank() }.joinToString(" • ")
@@ -620,7 +619,61 @@ private fun HomeScreen(
                 .filter { it.isNotBlank() }.joinToString(" • ")
             else -> "أكمل بياناتك لعرض مسارك"
         }
-        InfoCard(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, pathSummary)
+        StudySectionTitle("مسارك الدراسي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(15.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Icon(
+                        Icons.Filled.School,
+                        contentDescription = "المسار الدراسي",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(11.dp).size(24.dp)
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" },
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        pathSummary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(
+                        onClick = onOpenProfile,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+                    ) {
+                        Text("تحديث بيانات المسار")
+                        Icon(
+                            Icons.Filled.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.padding(start = 5.dp).size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
