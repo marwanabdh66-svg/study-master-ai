@@ -15,6 +15,7 @@ data class QuizAttemptQuestionEntity(
     val attemptId: String,
     val studentScopeId: String,
     val questionId: String,
+    val questionOrder: Int,
     val subjectId: String,
     val prompt: String,
     val optionA: String,
