@@ -84,6 +84,9 @@ interface StudentSyncDao {
         require(StudentSyncDeliveryTransitions.allows(current.deliveryState, state)) {
             "Illegal sync delivery transition"
         }
+        require(retryCount >= current.retryCount) {
+            "Sync retry count cannot move backwards"
+        }
         return updateChangeDeliveryInternal(studentScopeId, changeId, current.deliveryState, state, retryCount, errorCode)
     }
 
