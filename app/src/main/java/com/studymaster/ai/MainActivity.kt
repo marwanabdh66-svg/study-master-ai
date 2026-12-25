@@ -1142,106 +1142,128 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("المعلم الذكي والمختبر")
-        InfoCard(
-            "ابدأ من هنا — خطوات بسيطة",
-            "1) اختر المختبر أو المادة التي تدرسها. 2) غيّر الأرقام أو مكونات التجربة. 3) اضغط زر الحساب أو الاختبار. 4) اقرأ النتيجة ثم جرّب تغيير القيم مرة أخرى. يمكنك الرجوع للرئيسية من شريط التنقل أسفل الشاشة."
-        )
-        InfoCard("المسار الدراسي", profile.institutionName.ifBlank { "أكمل ملفك الدراسي لتخصيص الشروحات." })
-        InfoCard(
-            "اتصال المعلم الذكي",
-            "خدمة الذكاء الاصطناعي السحابية غير متصلة حالياً. المختبرات المحلية تعمل دون ادعاء وجود نموذج سحابي، وسيظهر توفر الخدمة بعد ربط خادم آمن والتحقق منه."
-        )
-        StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
-        InfoCard(
-            "من الفكرة إلى التجربة",
-            "اختر تجربة من الرياضيات أو الفيزياء أو الكيمياء أو الأحياء أو الطب أو الهندسة أو الأمن السيبراني، ثم غيّر المتغيرات وشاهد أثرها. هذه نماذج أولية قابلة للتوسع وربطها بأجهزة وموضوعات كل درس."
-        )
-        UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الرياضيات")
-        StudyTextField("عملية حسابية", expression) { expression = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
-                .getOrElse { it.message ?: "تعذر حساب التعبير" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب") }
-        if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
-        StudySectionTitle("مختبر العلوم — الكثافة")
-        StudyTextField("الكتلة بالجرام", mass) { mass = it }
-        StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            scienceResult = runCatching {
-                val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
-                result.value.toString() + " " + result.unit + "\n" + result.formula
-            }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
-        if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
-        StudySectionTitle("محاكاة الدائرة الكهربائية")
-        CircuitLessonLab(Modifier.fillMaxWidth())
-        InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
-        StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            circuitSwitchClosed = !circuitSwitchClosed
-            circuitMessage = runCatching {
-                val wires = listOf(
-                    CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
-                )
-                val result = ElectricCircuitSimulator.evaluate(
-                    CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
-                )
-                result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
-            }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
+        StudyScreenTitle("المعلم الذكي")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                ) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        contentDescription = "المعلم الذكي",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(12.dp).size(28.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "رفيقك في فهم الدروس",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp
+                    )
+                    Text(
+                        profile.institutionName.ifBlank { "مساعد دراسي مرتبط بمسارك التعليمي" },
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "التجارب والمحاكاة تظهر داخل الدرس أو الكتاب الذي يشرح موضوعها.",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        fontSize = 10.sp
+                    )
+                }
+            }
         }
-        if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
-        StudySectionTitle("عارض المجسمات التعليمية ثلاثية الأبعاد")
-        ThreeDMeshViewer(
-            mesh = remember { educationalCubeMesh() },
-            modifier = Modifier.fillMaxWidth().height(250.dp)
+        InfoCard(
+            "حالة المساعد",
+            "الأدوات التعليمية المحلية متاحة، أما الاتصال بنموذج ذكاء اصطناعي سحابي فلم يُفعّل بعد. لن نعرض إجابات على أنها مولّدة سحابياً قبل ربط الخدمة والتحقق منها."
         )
-        StudySectionTitle("المستوى الإحداثي التفاعلي")
-        CoordinatePlaneLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر رسم الدوال")
-        FunctionGraphLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الهندسة التفاعلية")
-        StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
-        StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            geometryMessage = runCatching {
-                val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
-                "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
-            }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
-        if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
-        ChemistryBiologyLab(Modifier.fillMaxWidth())
-        StudySectionTitle("درس تفاعلي داخل المختبر")
+        StudySectionTitle("نشاط تعليمي مدمج في الدرس")
+        InfoCard(
+            practiceLesson.title,
+            "هذا نموذج يوضح كيف تظهر المحاكاة في سياق شرح الدرس، مع خطوات متتابعة وتقدم محفوظ أثناء النشاط."
+        )
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
         val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
-        InfoCard("تقدم الدرس", "${lessonProgressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("تقدم النشاط", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                    Text("${lessonProgressPercent}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                }
+                LinearProgressIndicator(
+                    progress = { lessonProgressPercent / 100f },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+                Text(
+                    "${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات مكتملة",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+        }
         if (nextLessonStep != null) {
-            InfoCard(nextLessonStep.title, nextLessonStep.body)
+            Text(nextLessonStep.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(nextLessonStep.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
                 CircuitLessonLab(Modifier.fillMaxWidth())
+                InfoCard(
+                    "محاكاة مرتبطة بالشرح",
+                    "جرّب فهم مسار التيار داخل الدائرة أثناء دراسة هذا الجزء من الدرس. المحاكاة تعليمية ولا تتحكم بكهرباء حقيقية."
+                )
             }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id)
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("إكمال الخطوة")
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                onClick = { lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id) },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text("إكمال هذه الخطوة")
             }
         } else {
-            InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = LessonProgress(practiceLesson.id, emptySet())
-            }) { Text("إعادة النشاط") }
+            InfoCard("أحسنت!", "أكملت جميع خطوات هذا النشاط التعليمي.")
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { lessonProgress = LessonProgress(practiceLesson.id, emptySet()) }
+            ) { Text("إعادة النشاط") }
         }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
-            speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
-                else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اقرأ النتيجة بالعربية") }
-        if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            onClick = {
+                speechMessage = if (speech.speakArabic(nextLessonStep?.body ?: "أحسنت! أكملت هذا النشاط التعليمي.")) {
+                    "يتم تشغيل القراءة الصوتية."
+                } else {
+                    "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) {
+            Icon(Icons.Filled.VolumeUp, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("استمع إلى شرح الخطوة")
+        }
+        if (speechMessage.isNotBlank()) {
+            Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        }
         StudySectionTitle("حل الواجبات بالصور")
         Button(shape = MaterialTheme.shapes.medium, onClick = {
             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
