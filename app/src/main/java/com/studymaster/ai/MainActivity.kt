@@ -2361,7 +2361,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 label = "registration-question-transition"
             ) { key ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     when (key) {
                         "name" -> ProfileField("اسم الطالب", name) { name = it }
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
@@ -2433,6 +2442,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             Text("يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                }
                 }
             }
             Row(
