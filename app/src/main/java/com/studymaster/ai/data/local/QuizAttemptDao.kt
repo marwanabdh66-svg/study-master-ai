@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface QuizAttemptDao {
+    @Query("SELECT * FROM quiz_attempts WHERE attemptId = :attemptId AND studentScopeId = :studentScopeId LIMIT 1")
+    suspend fun findAttempt(attemptId: String, studentScopeId: String): QuizAttemptEntity?
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(attempt: QuizAttemptEntity)
 
