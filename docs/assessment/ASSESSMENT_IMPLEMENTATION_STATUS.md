@@ -109,4 +109,4 @@ The current change was reviewed by fetching the committed source and checking th
 
 - Added a student/book-scoped DAO lookup and a Room `@Transaction` conditional upsert for reading progress.
 - The repository now refuses to replace a stored progress row with an incoming row whose `updatedAtEpochMillis` is older. This narrows the stale-write race when multiple page/zoom save effects overlap.
-- Equal timestamps are accepted, so this is not a strict sequence-number guarantee. No concurrent runtime or process-death test was run; the timestamp remains device wall-clock metadata, not a trusted ordering authority.
+- The DAO now accepts only strictly newer timestamps. The PDF reader seeds an `AtomicLong` from the restored record and advances each save timestamp monotonically within that reader instance, including when multiple saves occur in the same wall-clock millisecond. This reduces same-instance write collisions; separate reader instances still rely on wall-clock ordering and are not protected by a globally allocated revision. No concurrent runtime or process-death test was run, and device time is not a trusted ordering authority.
