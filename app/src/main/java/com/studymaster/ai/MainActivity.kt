@@ -1290,10 +1290,89 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }
         }
         StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
-        InfoCard(
-            "من الفكرة إلى التجربة",
-            "اختر تجربة من الرياضيات أو الفيزياء أو الكيمياء أو الأحياء أو الطب أو الهندسة أو الأمن السيبراني، ثم غيّر المتغيرات وشاهد أثرها. هذه نماذج أولية قابلة للتوسع وربطها بأجهزة وموضوعات كل درس."
-        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+            )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(11.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(46.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Filled.Science,
+                                contentDescription = "مختبرات متعددة التخصصات",
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(25.dp)
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            "من الفكرة إلى التجربة",
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "مساحة تطبيقية لمواد وتخصصات مختلفة",
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                Text(
+                    "استكشف تجارب في الرياضيات والفيزياء والكيمياء والأحياء والطب والهندسة والأمن السيبراني. غيّر المتغيرات المتاحة ولاحظ أثرها في النماذج التعليمية.",
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("رياضيات", "علوم", "هندسة", "تقنية").forEach { subject ->
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                        ) {
+                            Text(
+                                subject,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "بعض التجارب نماذج أولية وليست بديلاً عن المختبرات الواقعية أو الإرشاد المتخصص.",
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
         UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الرياضيات")
         Card(
