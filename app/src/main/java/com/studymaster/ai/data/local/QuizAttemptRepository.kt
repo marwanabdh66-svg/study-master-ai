@@ -80,8 +80,7 @@ class QuizAttemptRepository(
                         existing.correctAnswers == result.correctAnswers &&
                         existing.incorrectAnswers == result.incorrectAnswers &&
                         existing.unansweredQuestions == result.unansweredQuestions &&
-                        existing.percentage == result.percentage &&
-                        existing.submittedAtEpochMillis == submittedAtEpochMillis
+                        existing.percentage == result.percentage
                 ) { "attempt ID already submitted with a different result" }
                 return@inDatabaseTransaction
             }
