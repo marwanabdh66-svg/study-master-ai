@@ -882,6 +882,43 @@ private fun HomeScreen(
             }
         }
         StudySectionTitle("خطة مذاكرتي")
+        val pendingTasks = tasks.filterNot { it.isCompleted }
+        val completedTasks = tasks.filter { it.isCompleted }
+        val pendingMinutes = pendingTasks.sumOf { it.estimatedMinutes }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("ملخص مهامك", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple(pendingTasks.size.toString(), "متبقية", MaterialTheme.colorScheme.primaryContainer),
+                        Triple(completedTasks.size.toString(), "مكتملة", MaterialTheme.colorScheme.secondaryContainer),
+                        Triple("$pendingMinutes", "دقيقة متبقية", MaterialTheme.colorScheme.tertiaryContainer)
+                    ).forEach { item ->
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            color = item.third.copy(alpha = 0.72f)
+                        ) {
+                            Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(item.first, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp)
+                                Text(item.second, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    if (pendingTasks.isEmpty()) "لا توجد مهام متبقية. يمكنك إضافة مهمة جديدة متى أردت."
+                    else "ابدأ بمهمة واحدة، ثم حدّث حالتها عند إكمالها.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+        }
         StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
         StudyTextField("المادة", taskSubject) { taskSubject = it }
         StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
