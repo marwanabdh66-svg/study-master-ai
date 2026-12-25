@@ -35,9 +35,11 @@ data class OfflineBundleManifest(
 ) {
     fun validateFor(scopeId: String): List<String> {
         val errors = mutableListOf<String>()
-        if (bundleId.isBlank()) errors += "bundle_id_missing"
-        if (version.isBlank()) errors += "version_missing"
-        if (studentScopeId.isBlank() || studentScopeId != scopeId) errors += "student_scope_mismatch"
+        if (!bundleId.matches(Regex("[A-Za-z0-9._-]{2,160}"))) errors += "bundle_id_invalid"
+        if (!version.matches(Regex("[A-Za-z0-9._-]{1,64}"))) errors += "version_invalid"
+        if (studentScopeId.isBlank() || studentScopeId.length > 160 ||
+            scopeId.isBlank() || scopeId.length > 160 || studentScopeId != scopeId
+        ) errors += "student_scope_mismatch"
         if (items.isEmpty()) errors += "bundle_empty"
         if (items.map { it.resourceId }.distinct().size != items.size) errors += "duplicate_resource"
         if (items.any { !it.isEligible(scopeId) }) errors += "ineligible_resource"
