@@ -167,3 +167,10 @@ The current change was reviewed by fetching the committed source and checking th
 - The repository validates ownership of the active institution scope before exposing session history or mutating an existing session. Abandon and transition operations resolve the session using the same student/institution pair.
 - This narrows accidental cross-institution access in local storage; it is not server-side authorization and does not make the device-local study ledger trustworthy for weekly gating.
 - No table shape changed, so no Room migration was added. Call sites, query signatures, and repository argument forwarding were reviewed in source only; no build, Room query execution, or runtime profile-switch test was run.
+
+## Study-session repository scope validation hardening (source change)
+
+- The repository now requires the supplied institution ID for session creation to match the institution owned by the active student policy; it no longer accepts an arbitrary non-empty institution ID.
+- Checkpoint writes now validate ownership of the active student/institution pair before reaching the institution-scoped DAO update.
+- Pause/resume/complete transitions now fail closed unless the policy owns both the student and institution scope. Abandon continues to look up and transition only the same pair.
+- This closes a repository-level validation gap found during source review. It remains local client-side scope enforcement, not backend authorization. No runtime tests or database operations were run.
