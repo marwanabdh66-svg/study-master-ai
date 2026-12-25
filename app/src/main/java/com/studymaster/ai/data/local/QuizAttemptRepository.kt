@@ -82,6 +82,12 @@ class QuizAttemptRepository(
                         existing.unansweredQuestions == result.unansweredQuestions &&
                         existing.percentage == result.percentage
                 ) { "attempt ID already submitted with a different result" }
+                val existingSnapshots = dao.findAttemptQuestions(attemptId, studentScopeId, institutionId)
+                require(
+                    existingSnapshots.size == snapshots.size &&
+                        existingSnapshots.associateBy { it.questionId } ==
+                        snapshots.associateBy { it.questionId }
+                ) { "attempt ID already submitted with different question or answer details" }
                 return@inDatabaseTransaction
             }
             dao.insert(
