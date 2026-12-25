@@ -129,8 +129,13 @@ object GlbMeshImporter {
                     val (start, end) = viewRange(viewIndex, accessorIndex)
                     val view = views.getJSONObject(viewIndex)
                     val strideBytes = view.optInt("byteStride", bytesPerIndex)
-                    require(start % bytesPerIndex == 0 && strideBytes in bytesPerIndex..252 &&
-                        strideBytes % bytesPerIndex == 0 && strideBytes % 4 == 0 &&
+                    val validIndexStride = if (view.has("byteStride")) {
+                        strideBytes in 4..252 && strideBytes % 4 == 0 &&
+                            strideBytes % bytesPerIndex == 0
+                    } else {
+                        strideBytes == bytesPerIndex
+                    }
+                    require(start % bytesPerIndex == 0 && validIndexStride &&
                         start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
                     repeat(count) { i ->
                         val offset = start + i * strideBytes
