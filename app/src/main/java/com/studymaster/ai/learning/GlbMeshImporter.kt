@@ -29,29 +29,31 @@ object GlbMeshImporter {
         var binary: ByteBuffer? = null
         var chunkIndex = 0
         while (input.remaining() >= CHUNK_HEADER_BYTES) {
+            // Bound chunk count to avoid pathological zero-length chunk streams.
+            require(chunkIndex < 16)
             val length = input.int
             val type = input.int
             require(length >= 0 && length <= input.remaining() && length % 4 == 0)
             if (chunkIndex == 0) require(type == JSON_CHUNK)
-            if (chunkIndex == 1) require(type == BIN_CHUNK)
             chunkIndex++
             val chunk = input.slice().order(ByteOrder.LITTLE_ENDIAN)
             chunk.limit(length)
             when (type) {
                 JSON_CHUNK -> {
-                    require(json == null)
+                    require(json == null && chunkIndex == 1 && length > 0)
                     val data = ByteArray(length)
                     chunk.get(data)
                     json = JSONObject(data.toString(Charsets.UTF_8).trimEnd('\u0000', ' ', '\t', '\r', '\n'))
                 }
                 BIN_CHUNK -> {
-                    require(binary == null)
+                    require(binary == null && json != null && length > 0)
                     binary = chunk
                 }
+                else -> require(json != null) // Ignore extension chunks after the JSON chunk.
             }
             input.position(input.position() + length)
         }
-        require(input.remaining() == 0)
+        require(input.remaining() == 0 && json != null)
         val root = requireNotNull(json)
         val asset = root.getJSONObject("asset")
         require(asset.getString("version") == "2.0")
@@ -127,8 +129,8 @@ object GlbMeshImporter {
                     val (start, end) = viewRange(viewIndex, accessorIndex)
                     val view = views.getJSONObject(viewIndex)
                     val strideBytes = view.optInt("byteStride", bytesPerIndex)
-                    require(start % bytesPerIndex == 0 && strideBytes >= bytesPerIndex &&
-                        strideBytes % bytesPerIndex == 0 &&
+                    require(start % bytesPerIndex == 0 && strideBytes in bytesPerIndex..252 &&
+                        strideBytes % bytesPerIndex == 0 && strideBytes % 4 == 0 &&
                         start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
                     repeat(count) { i ->
                         val offset = start + i * strideBytes
