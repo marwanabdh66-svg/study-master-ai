@@ -15,6 +15,12 @@ import androidx.core.content.ContextCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.work.ExistingWorkPolicy
@@ -157,12 +163,12 @@ fun StudyReminderCard() {
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
             ) {
-                androidx.compose.material3.Surface(
+                Surface(
                     shape = androidx.compose.material3.MaterialTheme.shapes.medium,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
                 ) {
-                    androidx.compose.material3.Icon(
-                        androidx.compose.material.icons.Icons.Filled.NotificationsActive,
+                    Icon(
+                        Icons.Filled.NotificationsActive,
                         contentDescription = null,
                         tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                         modifier = androidx.compose.ui.Modifier.padding(9.dp).size(23.dp)
