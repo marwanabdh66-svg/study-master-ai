@@ -96,6 +96,8 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
 
     fun isArabicVoiceReady(): Boolean = ready && arabicAvailable
 
+    fun selectedArabicVoiceName(): String? = preferences.getString("selected_arabic_voice", null)
+
     private fun speakWithEngine(activeEngine: TextToSpeech, text: String): Boolean =
         activeEngine.speak(
             text,
@@ -118,7 +120,7 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
 
     private fun getArabicVoiceOptions(activeEngine: TextToSpeech): List<ArabicVoiceOption> =
         activeEngine.voices.orEmpty()
-            .filter { it.locale.language == "ar" && !it.isNetworkConnectionRequired }
+            .filter { it.locale.language == "ar" }
             .sortedWith(compareByDescending<Voice> { it.quality }.thenBy { it.name })
             .mapIndexed { index, voice ->
                 val localeName = voice.locale.getDisplayName(Locale("ar"))
