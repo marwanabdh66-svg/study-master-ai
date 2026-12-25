@@ -292,20 +292,16 @@ fun PersistedInteractiveBookReader(
         mutableStateOf<BookReadingProgressEntity?>(null)
     }
     var progressLoaded by remember(studentScopeId, bookId) { mutableStateOf(false) }
-    LaunchedEffect(studentScopeId, bookId) {
-        if (studentScopeId.isBlank() || bookId.isBlank() || studyPolicy == null ||
+    if (studentScopeId.isBlank() || bookId.isBlank() || studyPolicy == null ||
         !studyPolicy.isConfigured ||
         !studyPolicy.ownsInstitutionScope(studentScopeId, studyPolicy.contentScope.institutionId)
     ) {
-            progressLoaded = true
-        } else {
-            restoredProgress = repository.observe(studyPolicy, bookId).first()
-            progressLoaded = true
-        }
-    }
-    if (studentScopeId.isBlank() || bookId.isBlank()) {
-        Text("تعذر استعادة موضع القراءة: نطاق الطالب أو معرف الكتاب غير صالح.")
+        Text("تعذر استعادة موضع القراءة: تعذر التحقق من نطاق الطالب والمؤسسة.")
         return
+    }
+    LaunchedEffect(studentScopeId, bookId, studyPolicy) {
+        restoredProgress = repository.observe(studyPolicy, bookId).first()
+        progressLoaded = true
     }
     if (!progressLoaded) {
         Text("جارٍ استعادة موضع القراءة المحفوظ...")
