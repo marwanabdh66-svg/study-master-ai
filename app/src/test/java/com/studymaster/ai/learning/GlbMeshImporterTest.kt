@@ -70,7 +70,7 @@ class GlbMeshImporterTest {
         val original = fixture()
         val extended = ByteBuffer.allocate(original.size + 12).order(ByteOrder.LITTLE_ENDIAN)
         extended.put(original)
-        extended.putInt(original.size - 12, original.size + 12)
+        extended.putInt(8, original.size + 12)
         extended.putInt(4) // Unknown chunk payload length.
         extended.putInt(0x12345678)
         extended.putInt(0)
