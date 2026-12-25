@@ -1065,13 +1065,22 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         Text("السؤال ${index + 1}", color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text(
-                            if (answers.containsKey(question.id)) "تمت الإجابة" else "اختر إجابة",
-                            color = if (answers.containsKey(question.id)) MaterialTheme.colorScheme.primary
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (answers.containsKey(question.id))
+                                MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                if (answers.containsKey(question.id)) "تمت الإجابة" else "بانتظار إجابتك",
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                color = if (answers.containsKey(question.id))
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (answers.containsKey(question.id)) FontWeight.Bold else FontWeight.Normal
-                        )
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
                     Surface(
