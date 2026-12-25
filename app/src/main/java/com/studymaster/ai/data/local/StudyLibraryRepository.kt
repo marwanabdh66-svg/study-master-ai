@@ -64,7 +64,9 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
     }
 
     private fun queryScope(policy: StudentExperiencePolicy): LibraryQueryScope? {
-        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return null
+        if (!policy.isConfigured ||
+            !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)
+        ) return null
         val academic = policy.contentScope
         val level: String
         val semester: String
@@ -165,7 +167,8 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
     }
 
     suspend fun attachDownload(record: StudyRecord, policy: StudentExperiencePolicy, downloadId: Long) {
-        require(downloadId > 0L && policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId) && policy.allows(record)) {
+        require(downloadId > 0L && policy.isConfigured &&
+            policy.ownsInstitutionScope(policy.studentScopeId, record.institutionId) && policy.allows(record)) {
             "download does not belong to the active student scope"
         }
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
@@ -176,7 +179,8 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
     }
 
     suspend fun markDownloaded(record: StudyRecord, policy: StudentExperiencePolicy, downloaded: Boolean) {
-        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId) && policy.allows(record)) {
+        require(policy.isConfigured &&
+            policy.ownsInstitutionScope(policy.studentScopeId, record.institutionId) && policy.allows(record)) {
             "resource is outside the active student scope"
         }
         val changed = dao.setDownloaded(record.id, record.institutionId, policy.studentScopeId, downloaded)
