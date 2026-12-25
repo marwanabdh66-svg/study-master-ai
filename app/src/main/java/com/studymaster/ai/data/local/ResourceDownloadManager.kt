@@ -128,6 +128,10 @@ class ResourceDownloadManager(context: Context) {
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
             "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
+        // Validate optional WorkManager identity before persisting ownership or reserving an ID.
+        require(workKey == null || (workKey.isNotBlank() && workKey.length <= 240)) {
+            "معرف مهمة التنزيل غير صالح."
+        }
 
         val id = downloadIdOverride ?: records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
         require(id >= FIRST_HTTP_DOWNLOAD_ID) { "معرف التنزيل الدائم غير صالح." }
@@ -140,7 +144,6 @@ class ResourceDownloadManager(context: Context) {
         }
         check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
         if (workKey != null) {
-            require(workKey.isNotBlank() && workKey.length <= 240)
             check(records.edit()
                 .putLong(workMappingKey(workKey), id)
                 .putBoolean(id.toString() + ".workManaged", true)
