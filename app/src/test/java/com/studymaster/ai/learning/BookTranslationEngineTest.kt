@@ -29,7 +29,7 @@ class BookTranslationEngineTest {
     @Test fun coverageReportsMissingLinesWithoutPretendingTranslationIsComplete() {
         val coverage = BookTranslationCoveragePolicy.evaluate(
             title = "Unit One",
-            body = "Good morning\\nOpen your book.\\nUnmapped sentence",
+            body = "Good morning\nOpen your book.\nUnmapped sentence",
             translations = listOf(
                 BookLineTranslation("Unit One", "الوحدة الأولى"),
                 BookLineTranslation("Good morning", "صباح الخير")
@@ -45,7 +45,7 @@ class BookTranslationEngineTest {
     @Test fun completeCoverageRequiresEveryDistinctNonblankLine() {
         val coverage = BookTranslationCoveragePolicy.evaluate(
             title = "Lesson",
-            body = "Hello\\n\\nHello",
+            body = "Hello\n\nHello",
             translations = listOf(
                 BookLineTranslation("Lesson", "الدرس"),
                 BookLineTranslation("Hello", "مرحباً")
