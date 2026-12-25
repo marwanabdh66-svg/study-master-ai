@@ -70,6 +70,21 @@ class QuizAttemptRepository(
             )
         }
         inDatabaseTransaction {
+            val existing = dao.findAttempt(attemptId, studentScopeId)
+            if (existing != null) {
+                require(
+                    existing.institutionId == institutionId &&
+                        existing.subjectId == subjectId &&
+                        existing.totalQuestions == result.totalQuestions &&
+                        existing.answeredQuestions == result.answeredQuestions &&
+                        existing.correctAnswers == result.correctAnswers &&
+                        existing.incorrectAnswers == result.incorrectAnswers &&
+                        existing.unansweredQuestions == result.unansweredQuestions &&
+                        existing.percentage == result.percentage &&
+                        existing.submittedAtEpochMillis == submittedAtEpochMillis
+                ) { "attempt ID already submitted with a different result" }
+                return@inDatabaseTransaction
+            }
             dao.insert(
                 QuizAttemptEntity(
                     attemptId, institutionId, subjectId, result.totalQuestions,
