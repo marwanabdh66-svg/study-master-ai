@@ -8,7 +8,8 @@ import java.util.Locale
 data class ArabicVoiceOption(
     val name: String,
     val label: String,
-    val quality: Int
+    val quality: Int,
+    val localeTag: String
 )
 
 /**
@@ -94,6 +95,12 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
         return speakWithEngine(activeEngine, text)
     }
 
+    @Synchronized
+    fun stopSpeaking() {
+        engine?.stop()
+        pendingSpeech = null
+    }
+
     fun isArabicVoiceReady(): Boolean = ready && arabicAvailable
 
     fun selectedArabicVoiceName(): String? = preferences.getString("selected_arabic_voice", null)
@@ -121,14 +128,32 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
     private fun getArabicVoiceOptions(activeEngine: TextToSpeech): List<ArabicVoiceOption> =
         activeEngine.voices.orEmpty()
             .filter { it.locale.language == "ar" }
-            .sortedWith(compareByDescending<Voice> { it.quality }.thenBy { it.name })
+            .distinctBy { it.name }
+            .sortedWith(compareByDescending<Voice> { it.quality }.thenBy { it.locale.country }.thenBy { it.name })
             .mapIndexed { index, voice ->
-                val localeName = voice.locale.getDisplayName(Locale("ar"))
+                val regionName = when (voice.locale.country.uppercase(Locale.ROOT)) {
+                    "YE" -> "اليمن"
+                    "SA" -> "السعودية"
+                    "EG" -> "مصر"
+                    "AE" -> "الإمارات"
+                    "JO" -> "الأردن"
+                    "LB" -> "لبنان"
+                    "MA" -> "المغرب"
+                    "KW" -> "الكويت"
+                    "QA" -> "قطر"
+                    "BH" -> "البحرين"
+                    "OM" -> "عُمان"
+                    "IQ" -> "العراق"
+                    "DZ" -> "الجزائر"
+                    "TN" -> "تونس"
+                    else -> voice.locale.getDisplayName(Locale("ar"))
+                }
                 val qualityLabel = if (voice.quality >= Voice.QUALITY_HIGH) "جودة عالية" else "جودة قياسية"
                 ArabicVoiceOption(
                     name = voice.name,
-                    label = "الصوت العربي ${index + 1} • ${localeName} • ${qualityLabel}",
-                    quality = voice.quality
+                    label = "العربية • ${regionName} • ${qualityLabel}",
+                    quality = voice.quality,
+                    localeTag = voice.locale.toLanguageTag()
                 )
             }
 
