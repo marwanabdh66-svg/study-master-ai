@@ -1005,7 +1005,59 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
         }
-        InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = if (remainingSeconds <= 60 && !submitted)
+                    MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.58f)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+            )
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (remainingSeconds <= 60 && !submitted)
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                ) {
+                    Icon(
+                        Icons.Filled.Timer,
+                        contentDescription = null,
+                        tint = if (remainingSeconds <= 60 && !submitted)
+                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(10.dp).size(22.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("الوقت المتبقي", fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    Text(
+                        "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية",
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (remainingSeconds <= 60 && !submitted)
+                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        fontSize = 17.sp
+                    )
+                }
+                Text(
+                    if (submitted) "مكتمل" else if (remainingSeconds <= 60) "أوشك الوقت" else "جارٍ",
+                    color = if (remainingSeconds <= 60 && !submitted)
+                        MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp
+                )
+            }
+        }
         InfoCard(
             if (studentQuestions.isEmpty()) "تدريب عام تجريبي" else "بنكك الشخصي",
             if (studentQuestions.isEmpty()) "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي."
@@ -1014,7 +1066,30 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         questions.forEachIndexed { index, question ->
             Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text((index + 1).toString() + ". " + question.prompt, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                (index + 1).toString(),
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                        Text(
+                            question.prompt,
+                            modifier = Modifier.weight(1f).padding(top = 5.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
                     question.options.forEachIndexed { optionIndex, option ->
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             RadioButton(selected = answers[question.id] == optionIndex, onClick = {
