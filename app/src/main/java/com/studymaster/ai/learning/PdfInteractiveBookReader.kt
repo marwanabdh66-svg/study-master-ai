@@ -51,6 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 import com.studymaster.ai.data.local.BookReadingProgressEntity
 import com.studymaster.ai.data.local.BookReadingProgressRepository
 import com.studymaster.ai.data.local.StudentExperiencePolicy
@@ -183,6 +184,7 @@ fun PdfInteractiveBookReader(
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
+    val lastProgressTimestamp = remember(studentScopeId, bookId, documentUri) { AtomicLong(0L) }
     var loading by remember(documentUri) { mutableStateOf(false) }
     var importedModels by remember(documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
     val flipAngle = remember(documentUri) { Animatable(0f) }
@@ -208,6 +210,7 @@ fun PdfInteractiveBookReader(
             val saved = repository.observe(studentScopeId, bookId).first()
             pageIndex = saved?.currentPageIndex?.takeIf { it in 0 until pageCount } ?: 0
             zoom = saved?.zoom?.takeIf { it.isFinite() }?.coerceIn(1f, 3f) ?: 1f
+            lastProgressTimestamp.set(saved?.updatedAtEpochMillis?.coerceAtLeast(0L) ?: 0L)
             isRestored = true
         }
     }
@@ -247,7 +250,9 @@ fun PdfInteractiveBookReader(
                     bookId = bookId.trim(),
                     currentPageIndex = pageIndex,
                     zoom = zoom,
-                    updatedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                    updatedAtEpochMillis = lastProgressTimestamp.updateAndGet { previous ->
+                        maxOf(System.currentTimeMillis().coerceAtLeast(0L), previous + 1L)
+                    }
                 )
             )
         }
