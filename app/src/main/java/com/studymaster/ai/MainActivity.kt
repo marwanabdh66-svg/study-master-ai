@@ -394,7 +394,7 @@ private fun StudyMasterApp(
                 label = "main-page-transition"
             ) { destination ->
                 if (!experiencePolicy.isConfigured) {
-                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
+                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController)
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
@@ -1768,7 +1768,7 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController) {
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
@@ -1913,7 +1913,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         var accountDialog by remember { mutableStateOf("") }
         var soundEnabled by remember { mutableStateOf(true) }
+        var availableArabicVoices by remember { mutableStateOf<List<com.studymaster.ai.learning.ArabicVoiceOption>>(emptyList()) }
+        var selectedArabicVoice by remember { mutableStateOf(speechController.selectedArabicVoiceName().orEmpty()) }
+        var voiceLoadAttempted by remember { mutableStateOf(false) }
         val accountContext = LocalContext.current
+        LaunchedEffect(accountDialog) {
+            if (accountDialog == "sound") {
+                voiceLoadAttempted = true
+                speechController.loadArabicVoices { voices ->
+                    availableArabicVoices = voices
+                    selectedArabicVoice = speechController.selectedArabicVoiceName().orEmpty()
+                }
+            }
+        }
         StudySectionTitle("إدارة الحساب")
         Text("إعدادات حسابك وخطتك وخصوصيتك في مكان واحد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         val accountActions = listOf(
@@ -1967,11 +1979,74 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
             "sound" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                title = { Text("إعدادات الصوت") },
+                title = { Text("أصوات المساعد الذكي") },
                 text = {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (soundEnabled) "الصوت والمؤثرات مفعّلة" else "الصوت والمؤثرات متوقفة", modifier = Modifier.weight(1f))
-                        Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                    Column(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            "اختر الصوت العربي الذي تفضّله للمساعد الذكي، ثم اضغط تجربة للاستماع إليه قبل اعتماده.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        when {
+                            availableArabicVoices.isNotEmpty() -> availableArabicVoices.forEachIndexed { index, voice ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.medium,
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (selectedArabicVoice == voice.name)
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                                        else MaterialTheme.colorScheme.surface
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selectedArabicVoice == voice.name) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.outlineVariant
+                                    )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        RadioButton(
+                                            selected = selectedArabicVoice == voice.name,
+                                            onClick = {
+                                                if (speechController.selectArabicVoice(voice.name)) selectedArabicVoice = voice.name
+                                            }
+                                        )
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("صوت عربي ${index + 1}", fontWeight = FontWeight.Bold)
+                                            Text(
+                                                voice.label.substringAfter("•").trim(),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                        TextButton(
+                                            onClick = {
+                                                if (speechController.previewArabicVoice(voice.name)) selectedArabicVoice = voice.name
+                                            }
+                                        ) { Text("تجربة") }
+                                    }
+                                }
+                            }
+                            voiceLoadAttempted -> Text(
+                                "لم يعثر الجهاز على أصوات عربية مثبتة حالياً. يمكنك تثبيت بيانات تحويل النص إلى كلام باللغة العربية من إعدادات تحويل النص إلى كلام في جهازك، ثم العودة إلى هنا.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                        }
+                        if (availableArabicVoices.isNotEmpty()) {
+                            Text(
+                                "الأصوات المتاحة تعتمد على محرك تحويل النص إلى كلام المثبّت في جهازك. قد تظهر أصوات إضافية بعد تثبيت حزم صوت عربية.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     }
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
