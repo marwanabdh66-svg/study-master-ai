@@ -1801,6 +1801,50 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
         StudyScreenTitle("ملفي الدراسي المعتمد")
         Card(
             modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.82f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(17.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)
+                ) {
+                    Icon(
+                        Icons.Filled.School,
+                        contentDescription = "الملف الدراسي",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(13.dp).size(30.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        profile.studentName.ifBlank { "ملفي الدراسي" },
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp
+                    )
+                    Text(
+                        listOf(profile.educationTrack, profile.grade.ifBlank { profile.level })
+                            .filter { it.isNotBlank() }.joinToString(" • ")
+                            .ifBlank { "بيانات المسار الدراسي" },
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "ملخص بياناتك التعليمية المعتمدة",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+                        fontSize = 10.sp
+                    )
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         ) {
