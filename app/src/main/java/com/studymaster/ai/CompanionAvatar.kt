@@ -89,104 +89,114 @@ fun CompanionAvatar(
         val h = this.size.height
         val cx = w * .5f
         fun p(x: Float, y: Float) = Offset(w * x, h * y)
-        val stroke = w * .025f
+        val outline = v.shadow.copy(alpha = .72f)
+        val softGlow = androidx.compose.ui.graphics.Brush.radialGradient(
+            colors = listOf(v.aura, v.aura.copy(alpha = .02f), Color.Transparent),
+            center = p(.5f, .53f), radius = w * .55f
+        )
+        val bodyBrush = androidx.compose.ui.graphics.Brush.linearGradient(
+            colors = listOf(v.light, v.body, v.shadow), start = p(.25f, .22f), end = p(.78f, .86f)
+        )
+        val trimBrush = androidx.compose.ui.graphics.Brush.linearGradient(
+            colors = listOf(v.accent.copy(alpha = .72f), v.accent, v.light), start = p(.2f, .2f), end = p(.8f, .8f)
+        )
+        val stroke = w * .018f
 
-        // Ground glow and a small magical halo.
-        drawOval(v.aura, p(.18f, .91f), Size(w * .64f, h * .07f))
-        drawCircle(v.aura, w * .39f, p(.5f, .43f))
-        drawCircle(v.accent, w * .025f, p(.16f, .20f))
-        drawCircle(v.light, w * .022f, p(.84f, .27f))
+        // Soft floating stage and subtle magical particles.
+        drawCircle(softGlow, w * .48f, p(.5f, .53f))
+        drawOval(v.shadow.copy(alpha = .18f), p(.20f, .90f), Size(w * .60f, h * .055f))
+        drawCircle(v.accent.copy(alpha = .9f), w * .022f, p(.17f, .30f))
+        drawCircle(v.light, w * .018f, p(.82f, .24f))
+        drawCircle(v.accent.copy(alpha = .65f), w * .013f, p(.83f, .69f))
 
-        // A flowing cape behind the upright mage.
-        val cape = Path().apply {
-            moveTo(w * .34f, h * .36f)
-            cubicTo(w * .12f, h * .47f, w * .18f, h * .78f, w * .25f, h * .88f)
-            quadraticTo(w * .50f, h * .82f, w * .75f, h * .88f)
-            cubicTo(w * .82f, h * .70f, w * .88f, h * .47f, w * .66f, h * .36f)
+        // Explorer backpack.
+        drawRoundRect(v.shadow, p(.20f, .43f), Size(w * .60f, h * .34f), androidx.compose.ui.geometry.CornerRadius(w * .12f))
+        drawRoundRect(v.accent.copy(alpha = .85f), p(.25f, .47f), Size(w * .50f, h * .26f), androidx.compose.ui.geometry.CornerRadius(w * .10f))
+
+        // Rounded boots and legs.
+        drawRoundRect(outline, p(.34f, .73f), Size(w * .15f, h * .17f), androidx.compose.ui.geometry.CornerRadius(w * .07f))
+        drawRoundRect(outline, p(.51f, .73f), Size(w * .15f, h * .17f), androidx.compose.ui.geometry.CornerRadius(w * .07f))
+        drawRoundRect(bodyBrush, p(.36f, .74f), Size(w * .11f, h * .15f), androidx.compose.ui.geometry.CornerRadius(w * .055f))
+        drawRoundRect(bodyBrush, p(.53f, .74f), Size(w * .11f, h * .15f), androidx.compose.ui.geometry.CornerRadius(w * .055f))
+        drawRoundRect(trimBrush, p(.31f, .86f), Size(w * .20f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(trimBrush, p(.49f, .86f), Size(w * .20f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
+        drawRoundRect(outline, p(.34f, .89f), Size(w * .14f, h * .025f), androidx.compose.ui.geometry.CornerRadius(w * .015f))
+        drawRoundRect(outline, p(.52f, .89f), Size(w * .14f, h * .025f), androidx.compose.ui.geometry.CornerRadius(w * .015f))
+
+        // Rounded tunic and illuminated center panel.
+        val tunic = Path().apply {
+            moveTo(w * .35f, h * .39f)
+            quadraticTo(w * .50f, h * .31f, w * .65f, h * .39f)
+            cubicTo(w * .72f, h * .51f, w * .72f, h * .69f, w * .76f, h * .80f)
+            quadraticTo(w * .50f, h * .86f, w * .24f, h * .80f)
+            cubicTo(w * .28f, h * .66f, w * .28f, h * .51f, w * .35f, h * .39f)
             close()
         }
-        drawPath(cape, v.shadow)
-        drawPath(cape, v.accent.copy(alpha = .8f), style = Stroke(stroke))
+        drawPath(tunic, bodyBrush)
+        drawPath(tunic, outline, style = Stroke(stroke))
+        drawRoundRect(trimBrush, p(.405f, .51f), Size(w * .19f, h * .20f), androidx.compose.ui.geometry.CornerRadius(w * .055f))
+        drawRoundRect(v.light.copy(alpha = .72f), p(.435f, .54f), Size(w * .13f, h * .14f), androidx.compose.ui.geometry.CornerRadius(w * .04f))
 
-        // Two visible legs and boots: both companions stand upright on two feet.
-        drawRoundRect(v.shadow, p(.365f, .68f), Size(w * .105f, h * .20f), androidx.compose.ui.geometry.CornerRadius(w * .04f))
-        drawRoundRect(v.shadow, p(.53f, .68f), Size(w * .105f, h * .20f), androidx.compose.ui.geometry.CornerRadius(w * .04f))
-        drawRoundRect(v.body, p(.38f, .69f), Size(w * .075f, h * .18f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
-        drawRoundRect(v.body, p(.545f, .69f), Size(w * .075f, h * .18f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
-        drawRoundRect(v.accent, p(.345f, .84f), Size(w * .14f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
-        drawRoundRect(v.accent, p(.515f, .84f), Size(w * .14f, h * .075f), androidx.compose.ui.geometry.CornerRadius(w * .035f))
-        drawRoundRect(v.shadow, p(.36f, .855f), Size(w * .11f, h * .035f), androidx.compose.ui.geometry.CornerRadius(w * .02f))
-        drawRoundRect(v.shadow, p(.53f, .855f), Size(w * .11f, h * .035f), androidx.compose.ui.geometry.CornerRadius(w * .02f))
+        // Welcoming arms and rounded hands.
+        drawLine(outline, p(.34f, .45f), p(.17f, .61f), w * .13f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(bodyBrush, p(.34f, .45f), p(.17f, .61f), w * .095f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(outline, p(.66f, .45f), p(.83f, .61f), w * .13f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(bodyBrush, p(.66f, .45f), p(.83f, .61f), w * .095f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawCircle(v.light, w * .055f, p(.16f, .62f))
+        drawCircle(v.light, w * .055f, p(.84f, .62f))
+        drawCircle(v.accent, w * .025f, p(.16f, .62f))
+        drawCircle(v.accent, w * .025f, p(.84f, .62f))
 
-        // Long fantasy coat with a clear waist and two separate arms.
-        val robe = Path().apply {
-            moveTo(w * .39f, h * .34f)
-            lineTo(w * .61f, h * .34f)
-            cubicTo(w * .68f, h * .48f, w * .70f, h * .67f, w * .76f, h * .79f)
-            lineTo(w * .24f, h * .79f)
-            cubicTo(w * .30f, h * .65f, w * .32f, h * .48f, w * .39f, h * .34f)
+        // Expressive face, soft cheeks, bright eyes and a friendly smile.
+        drawCircle(outline, w * .235f, p(.50f, .265f))
+        drawCircle(bodyBrush, w * .215f, p(.50f, .265f))
+        val fringe = Path().apply {
+            moveTo(w * .30f, h * .245f)
+            cubicTo(w * .27f, h * .07f, w * .69f, h * .07f, w * .70f, h * .245f)
+            cubicTo(w * .62f, h * .19f, w * .57f, h * .225f, w * .50f, h * .17f)
+            cubicTo(w * .43f, h * .23f, w * .37f, h * .19f, w * .30f, h * .245f)
             close()
         }
-        drawPath(robe, v.body)
-        drawPath(robe, v.accent, style = Stroke(stroke))
-        drawRoundRect(v.shadow, p(.30f, .57f), Size(w * .40f, h * .055f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
-        drawRoundRect(v.accent, p(.455f, .55f), Size(w * .09f, h * .09f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
-
-        // Sleeves and hands are posed outward like welcoming game companions.
-        drawLine(v.shadow, p(.38f, .39f), p(.19f, .54f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.body, p(.38f, .39f), p(.19f, .54f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.shadow, p(.62f, .39f), p(.81f, .52f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.body, p(.62f, .39f), p(.81f, .52f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawCircle(v.light, w * .045f, p(.18f, .55f))
-        drawCircle(v.light, w * .045f, p(.82f, .53f))
-        drawCircle(v.accent, w * .022f, p(.18f, .55f))
-        drawCircle(v.accent, w * .022f, p(.82f, .53f))
-
-        // Head, hair/hood silhouette, expressive eyes and a friendly smile.
-        drawCircle(v.shadow, w * .185f, p(.50f, .235f))
-        drawCircle(v.light, w * .158f, p(.50f, .235f))
-        val hair = Path().apply {
-            moveTo(w * .345f, h * .24f)
-            cubicTo(w * .31f, h * .04f, w * .66f, h * .045f, w * .655f, h * .24f)
-            lineTo(w * .60f, h * .18f)
-            lineTo(w * .55f, h * .22f)
-            lineTo(w * .50f, h * .16f)
-            lineTo(w * .44f, h * .22f)
-            close()
-        }
-        drawPath(hair, v.body)
-        drawPath(hair, v.accent.copy(alpha = .9f), style = Stroke(stroke * .7f))
-        drawCircle(v.eye, w * .018f, p(.445f, .245f))
-        drawCircle(v.eye, w * .018f, p(.555f, .245f))
-        drawCircle(Color.White, w * .007f, p(.451f, .238f))
-        drawCircle(Color.White, w * .007f, p(.561f, .238f))
+        drawPath(fringe, trimBrush)
+        drawPath(fringe, outline, style = Stroke(stroke * .65f))
+        drawCircle(v.shadow.copy(alpha = .18f), w * .035f, p(.365f, .315f))
+        drawCircle(v.shadow.copy(alpha = .18f), w * .035f, p(.635f, .315f))
+        drawCircle(v.eye, w * .027f, p(.425f, .275f))
+        drawCircle(v.eye, w * .027f, p(.575f, .275f))
+        drawCircle(Color.White, w * .010f, p(.433f, .265f))
+        drawCircle(Color.White, w * .010f, p(.583f, .265f))
         val smile = Path().apply {
-            moveTo(w * .455f, h * .29f)
-            quadraticTo(w * .50f, h * .325f, w * .545f, h * .29f)
+            moveTo(w * .455f, h * .335f)
+            quadraticTo(w * .50f, h * .375f, w * .545f, h * .335f)
         }
-        drawPath(smile, v.shadow, style = Stroke(stroke * .7f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawPath(smile, outline, style = Stroke(stroke * .8f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
 
-        // Gender-specific magical crest: star for the boy, crescent-like gem for the girl.
+        // Star pin or moon jewel keeps the two companion identities distinct.
         if (gender == CompanionGender.MALE) {
-            val crest = Path().apply {
-                moveTo(cx, h * .055f); lineTo(w * .535f, h * .105f)
-                lineTo(cx, h * .145f); lineTo(w * .465f, h * .105f); close()
+            val star = Path().apply {
+                moveTo(cx, h * .035f); lineTo(w * .535f, h * .105f)
+                lineTo(w * .61f, h * .115f); lineTo(w * .55f, h * .165f)
+                lineTo(cx, h * .145f); lineTo(w * .45f, h * .165f)
+                lineTo(w * .39f, h * .115f); lineTo(w * .465f, h * .105f); close()
             }
-            drawPath(crest, v.accent)
+            drawPath(star, v.accent)
         } else {
-            drawCircle(v.accent, w * .055f, p(.50f, .105f))
-            drawCircle(v.shadow, w * .045f, p(.52f, .095f))
+            drawCircle(v.accent, w * .065f, p(.50f, .105f))
+            drawCircle(v.light, w * .052f, p(.525f, .085f))
+            drawCircle(v.shadow.copy(alpha = .25f), w * .012f, p(.47f, .10f))
         }
 
-        // A luminous study crystal on the chest signals the learning companion.
-        val crystal = Path().apply {
-            moveTo(cx, h * .39f); lineTo(w * .555f, h * .435f)
-            lineTo(cx, h * .48f); lineTo(w * .445f, h * .435f); close()
+        // Luminous learning emblem.
+        drawCircle(v.accent.copy(alpha = .35f), w * .09f, p(.50f, .60f))
+        val emblem = Path().apply {
+            moveTo(cx, h * .535f); lineTo(w * .56f, h * .60f)
+            lineTo(cx, h * .665f); lineTo(w * .44f, h * .60f); close()
         }
-        drawPath(crystal, v.accent)
-        drawPath(crystal, v.light, style = Stroke(stroke * .6f))
+        drawPath(emblem, trimBrush)
+        drawPath(emblem, Color.White.copy(alpha = .75f), style = Stroke(stroke * .7f))
         if (stage == CompanionStage.SCHOLAR || stage == CompanionStage.MASTER) {
-            drawCircle(v.accent, w * .035f, p(.50f, .035f))
+            drawCircle(v.accent, w * .028f, p(.50f, .025f))
+            drawCircle(Color.White.copy(alpha = .8f), w * .010f, p(.50f, .025f))
         }
     }
 }
