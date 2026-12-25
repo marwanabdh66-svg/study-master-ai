@@ -36,6 +36,13 @@ class DownloadRangeResponseTest {
     }
 
     @Test
+    fun rejectsRangeThatStopsBeforeDeclaredResourceEnd() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DownloadRangeResponse.totalLength("bytes 400-499/1000", 400L)
+        }
+    }
+
+    @Test
     fun rejectsMissingOrWildcardTotalLength() {
         assertThrows(IllegalArgumentException::class.java) {
             DownloadRangeResponse.totalLength(null, 400L)
