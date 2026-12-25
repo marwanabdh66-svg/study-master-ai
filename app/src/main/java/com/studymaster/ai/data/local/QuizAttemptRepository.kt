@@ -212,19 +212,19 @@ class QuizAttemptRepository(
         if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
             attemptId.isBlank()
         ) return emptyFlow()
-        return dao.observeAttemptQuestions(policy.studentScopeId, attemptId.trim())
+        return dao.observeAttemptQuestions(policy.studentScopeId, policy.contentScope.institutionId, attemptId.trim())
     }
 
     fun observeSubject(policy: StudentExperiencePolicy, subjectId: String): Flow<List<QuizAttemptEntity>> {
         if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
             subjectId.isBlank()
         ) return emptyFlow()
-        return dao.observeSubjectAttempts(policy.studentScopeId, subjectId.trim())
+        return dao.observeSubjectAttempts(policy.studentScopeId, policy.contentScope.institutionId, subjectId.trim())
     }
 
     fun observeCount(policy: StudentExperiencePolicy): Flow<Int> =
         if (!policy.ownsStudentScope(policy.studentScopeId)) kotlinx.coroutines.flow.flowOf(0)
-        else dao.observeAttemptCount(policy.studentScopeId)
+        else dao.observeAttemptCount(policy.studentScopeId, policy.contentScope.institutionId)
 
     private suspend fun <T> inDatabaseTransaction(block: suspend () -> T): T {
         val db = database ?: return block()
