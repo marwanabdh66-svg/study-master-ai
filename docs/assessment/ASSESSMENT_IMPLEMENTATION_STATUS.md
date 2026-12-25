@@ -199,3 +199,12 @@ The current change was reviewed by fetching the committed source and checking th
 - If the same book is re-entered under a different subject, Compose disposes the prior effect; its cancellation path pauses the previous active session, and the new subject starts without reusing that session ID.
 - This prevents continuing to append time to a session recorded under a previous subject when the book identity is reused with changed subject metadata.
 - Source-level review only; no lifecycle, rotation, process-death, or runtime tests were run. This remains local provisional activity tracking.
+
+## Process-start recovery for interrupted study sessions (source change)
+
+- Added a DAO operation that changes every ACTIVE study session to PAUSED for one exact student scope and institution. The SQL predicate includes both scope keys and does not modify accumulated duration.
+- Added a repository operation that validates the active `StudentExperiencePolicy` before invoking that scoped update.
+- MainActivity now performs this recovery once during process startup, before rendering the student application and before any book tracker can start. The startup surface remains gated while recovery and the existing interrupted-download recovery complete.
+- If startup recovery fails, the student UI remains gated and an Arabic retry action recreates the Activity so startup recovery can be attempted again. No uncheckpointed time is added during recovery.
+- This is local recovery only. It does not restore the uncheckpointed tail, verify actual attention, establish a trusted weekly clock, or enable the mandatory weekly assessment gate. No Room migration was needed.
+- Source-level verification only. No build, Android lifecycle, process-death, database runtime, or device test was run.
