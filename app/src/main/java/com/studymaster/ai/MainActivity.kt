@@ -110,6 +110,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
+    private var startupReady by mutableStateOf(false)
+    private var startupRecoveryError by mutableStateOf<String?>(null)
+
     private val speechControllerDelegate = lazy(LazyThreadSafetyMode.NONE) {
         ArabicSpeechController(applicationContext)
     }
@@ -129,25 +132,38 @@ class MainActivity : ComponentActivity() {
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val taskRepository = StudyTaskRepository(database.studyTaskDao(), database)
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
+        val studyActivityRepository = StudyActivitySessionRepository(database.studyActivitySessionDao(), database)
         lifecycleScope.launch {
-            val savedProfile = preferences.profile.first()
-            val policy = StudentExperiencePolicy.resolve(savedProfile)
-            withContext(Dispatchers.IO) {
-                resourceDownloadManager.recoverInterruptedDownloads()
-                if (policy.isConfigured) {
-                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
-                    resourceDownloadManager.cancelDownloadsOutsideScope(policy)
-                } else {
-                    ResourceDownloadWork.cancelAll(applicationContext)
-                    resourceDownloadManager.cancelAllOwnedDownloads()
+            try {
+                val savedProfile = preferences.profile.first()
+                val policy = StudentExperiencePolicy.resolve(savedProfile)
+                withContext(Dispatchers.IO) {
+                    if (policy.isConfigured) {
+                        studyActivityRepository.pauseInterruptedForStudent(
+                            policy = policy,
+                            nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                        )
+                    }
+                    resourceDownloadManager.recoverInterruptedDownloads()
+                    if (policy.isConfigured) {
+                        ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
+                        resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                    } else {
+                        ResourceDownloadWork.cancelAll(applicationContext)
+                        resourceDownloadManager.cancelAllOwnedDownloads()
+                    }
                 }
+                startupReady = true
+            } catch (error: Exception) {
+                startupRecoveryError = error.message?.take(180) ?: "تعذر استعادة بيانات التشغيل المحفوظة."
             }
         }
         setContent {
             val themeProfile by preferences.profile.collectAsState(initial = StudentStudyProfile())
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 StudyMasterTheme(studentAge = themeProfile.studentAge) {
-                    StudyMasterApp(
+                    if (startupReady) {
+                        StudyMasterApp(
                         preferences = preferences,
                         libraryRepository = libraryRepository,
                         resourceDownloadManager = resourceDownloadManager,
@@ -173,7 +189,22 @@ class MainActivity : ComponentActivity() {
                             }
                         } },
                         onGainExperience = { studentId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentId) } }
-                    )
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CircularProgressIndicator()
+                                Spacer(Modifier.height(14.dp))
+                                Text(
+                                    startupRecoveryError ?: "جارٍ استعادة جلسات المذاكرة والملفات المحفوظة...",
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
