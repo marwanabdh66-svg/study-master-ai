@@ -1,6 +1,7 @@
 package com.studymaster.ai.learning
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -102,6 +107,7 @@ fun InteractiveBookReader(
     onProgressChanged: (pageIndex: Int, zoom: Float) -> Unit = { _, _ -> }
 ) {
     val valid = InteractiveBookPackagePolicy.isValid(bookId, pages, models)
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     if (!valid) {
         Text("تعذر فتح الكتاب: بيانات الصفحات أو المجسمات غير مكتملة.", modifier = modifier)
         return
@@ -151,11 +157,32 @@ fun InteractiveBookReader(
             style = MaterialTheme.typography.titleLarge
         )
         Card(
-            modifier = Modifier.fillMaxWidth().graphicsLayer {
-                rotationY = flipAngle.value
-                scaleX = BookPageFlipGeometry.horizontalScale(flipAngle.value)
-                cameraDistance = 24f * density
-            }
+            modifier = Modifier.fillMaxWidth()
+                .pointerInput(session.currentPageIndex, pages.size, isRightToLeft) {
+                    var horizontalTravel = 0f
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, delta -> horizontalTravel += delta },
+                        onDragEnd = {
+                            val targetPage = BookPageSwipe.targetPage(
+                                currentPage = session.currentPageIndex,
+                                pageCount = pages.size,
+                                horizontalTravelPx = horizontalTravel,
+                                isRightToLeft = isRightToLeft
+                            )
+                            targetPage?.let { target -> turnPage(target > session.currentPageIndex) }
+                            horizontalTravel = 0f
+                        }
+                    )
+                }
+                .graphicsLayer {
+                    rotationY = flipAngle.value
+                    transformOrigin = TransformOrigin(
+                        pivotFractionX = if (isRightToLeft) 1f else 0f,
+                        pivotFractionY = 0.5f
+                    )
+                    scaleX = BookPageFlipGeometry.horizontalScale(flipAngle.value)
+                    cameraDistance = 24f * density
+                }
         ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -165,6 +192,7 @@ fun InteractiveBookReader(
                     lineHeight = (25f * session.zoom).sp
                 )
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
+                Text("اسحب الصفحة للتقليب", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
