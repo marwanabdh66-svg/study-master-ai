@@ -192,3 +192,10 @@ The current change was reviewed by fetching the committed source and checking th
 - Delivery-state updates now reject a retry counter lower than the currently stored counter, preventing stale callers from rolling retry metadata backwards. The SQL compare-and-set still guards the observed delivery state.
 - The current sync ledger keys rows by `studentScopeId`. Source review confirms that `StudentContentScope.stableId` includes the institution identifier as well as the student and academic scope, so the existing key is institution-bound for profiles resolved through `StudentExperiencePolicy`.
 - This does not provide server authentication or protect against a modified local database. No sync payload is added for study-activity sessions; the existing outbox remains metadata-only and limited to its declared entity types.
+
+## Book study tracker subject-scope reset (source change)
+
+- The Compose tracker now keys its remembered interaction timestamp, active session ID, paused flag, and returned interaction callback by student scope, subject ID, and book ID.
+- If the same book is re-entered under a different subject, Compose disposes the prior effect; its cancellation path pauses the previous active session, and the new subject starts without reusing that session ID.
+- This prevents continuing to append time to a session recorded under a previous subject when the book identity is reused with changed subject metadata.
+- Source-level review only; no lifecycle, rotation, process-death, or runtime tests were run. This remains local provisional activity tracking.
