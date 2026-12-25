@@ -147,3 +147,10 @@ The current change was reviewed by fetching the committed source and checking th
 - The idempotent submitted-attempt lookup now filters by attempt ID, student scope, and institution ID before the repository compares the stored result. This prevents a lookup from returning an attempt row belonging to another institution when the same student scope is encountered across institution contexts.
 - The attempt-count flow now validates ownership of both the student scope and the active institution scope before observing institution-filtered counts.
 - These are local Room/repository scope checks, not server-side authorization. The existing attempt table primary key remains attempt ID plus student scope; this change does not redesign that key or provide a central multi-institution ledger. No runtime or database test was run.
+
+## Duplicate quiz submission payload verification (source change)
+
+- The repository now loads the existing submitted question snapshots under the same student and institution scope when an attempt ID is retried.
+- An idempotent retry is accepted only when the stored question-level snapshot set exactly matches the newly supplied snapshots, including prompts, options, selected/correct answers, explanations, and correctness flags. Matching score totals alone are no longer sufficient.
+- A retry that reuses the attempt ID with altered question or answer details is rejected. The lookup uses the existing attempt-to-question join and adds no schema migration.
+- This remains a local Room transaction safeguard. It has not been exercised with runtime database/concurrency tests and does not create server-authoritative protection.
