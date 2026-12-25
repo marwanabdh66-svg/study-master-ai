@@ -92,7 +92,7 @@ class QuizAttemptRepository(
                 )
             )
             dao.insertQuestionSnapshots(snapshots)
-            dao.deleteDraft(studentScopeId, attemptId)
+            dao.deleteDraft(studentScopeId, institutionId, attemptId)
             database?.studentSyncDao()?.appendLocalChange(
                 StudentSyncChangeEntity(
                     changeId = UUID.randomUUID().toString(),
@@ -163,7 +163,7 @@ class QuizAttemptRepository(
             updatedAtEpochMillis <= 0
         ) return false
         return dao.updateDraftAnswer(
-            policy.studentScopeId, attemptId, questionId, selectedOptionIndex, updatedAtEpochMillis
+            policy.studentScopeId, policy.contentScope.institutionId, attemptId, questionId, selectedOptionIndex, updatedAtEpochMillis
         ) == 1
     }
 
@@ -177,7 +177,7 @@ class QuizAttemptRepository(
             attemptId.isBlank() || remainingSeconds !in 0..86400 || updatedAtEpochMillis <= 0
         ) return false
         return dao.updateDraftRemainingTime(
-            policy.studentScopeId, attemptId, remainingSeconds, updatedAtEpochMillis
+            policy.studentScopeId, policy.contentScope.institutionId, attemptId, remainingSeconds, updatedAtEpochMillis
         ) > 0
     }
 
@@ -185,7 +185,7 @@ class QuizAttemptRepository(
         if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
             subjectId.isBlank()
         ) return null
-        return dao.findLatestDraftId(policy.studentScopeId, subjectId.trim())
+        return dao.findLatestDraftId(policy.studentScopeId, policy.contentScope.institutionId, subjectId.trim())
     }
 
     fun observeDraftQuestions(
@@ -195,14 +195,14 @@ class QuizAttemptRepository(
         if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
             attemptId.isBlank()
         ) return emptyFlow()
-        return dao.observeDraftQuestions(policy.studentScopeId, attemptId.trim())
+        return dao.observeDraftQuestions(policy.studentScopeId, policy.contentScope.institutionId, attemptId.trim())
     }
 
     suspend fun discardDraft(policy: StudentExperiencePolicy, attemptId: String): Boolean {
         if (!policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) ||
             attemptId.isBlank()
         ) return false
-        return dao.deleteDraft(policy.studentScopeId, attemptId.trim()) > 0
+        return dao.deleteDraft(policy.studentScopeId, policy.contentScope.institutionId, attemptId.trim()) > 0
     }
 
     fun observeAttemptQuestions(
