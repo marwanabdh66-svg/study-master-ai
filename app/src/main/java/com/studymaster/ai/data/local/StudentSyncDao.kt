@@ -60,10 +60,11 @@ interface StudentSyncDao {
         return nextRevision
     }
 
-    @Query("UPDATE student_sync_changes SET deliveryState = :state, retryCount = :retryCount, lastErrorCode = :errorCode WHERE studentScopeId = :studentScopeId AND changeId = :changeId")
+    @Query("UPDATE student_sync_changes SET deliveryState = :state, retryCount = :retryCount, lastErrorCode = :errorCode WHERE studentScopeId = :studentScopeId AND changeId = :changeId AND deliveryState = :expectedState")
     suspend fun updateChangeDeliveryInternal(
         studentScopeId: String,
         changeId: String,
+        expectedState: String,
         state: String,
         retryCount: Int,
         errorCode: String?
@@ -83,7 +84,7 @@ interface StudentSyncDao {
         require(StudentSyncDeliveryTransitions.allows(current.deliveryState, state)) {
             "Illegal sync delivery transition"
         }
-        return updateChangeDeliveryInternal(studentScopeId, changeId, state, retryCount, errorCode)
+        return updateChangeDeliveryInternal(studentScopeId, changeId, current.deliveryState, state, retryCount, errorCode)
     }
 
     @Query("UPDATE student_sync_changes SET deliveryState = 'UPLOADING' WHERE studentScopeId = :studentScopeId AND revision <= :throughRevision AND deliveryState = 'PENDING'")
