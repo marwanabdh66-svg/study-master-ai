@@ -1106,33 +1106,6 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 
 @Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
-    var expression by remember { mutableStateOf("2 + 3 * 4") }
-    var mathResult by remember { mutableStateOf("") }
-    var mass by remember { mutableStateOf("100") }
-    var volume by remember { mutableStateOf("20") }
-    var scienceResult by remember { mutableStateOf("") }
-    var circuitSwitchClosed by remember { mutableStateOf(false) }
-    var circuitResistance by remember { mutableStateOf("6") }
-    var circuitMessage by remember { mutableStateOf("") }
-    var geometryWidth by remember { mutableStateOf("3") }
-    var geometryHeight by remember { mutableStateOf("4") }
-    var geometryMessage by remember { mutableStateOf("") }
-    val practiceLesson = remember {
-        InteractiveLesson(
-            id = "embedded-circuit-intro",
-            institutionId = profile.institutionId.ifBlank { "local-practice" },
-            subjectId = "science-lab-practice",
-            title = "اكتشاف الدائرة الكهربائية",
-            sourceReference = null,
-            steps = listOf(
-                LessonStep("identify", "تعرّف على المكونات", "تتكون التجربة الافتراضية من بطارية ومفتاح ومصباح وأسلاك."),
-                LessonStep("connect", "افهم مسار التوصيل", "يجب أن يصل المسار من قطب البطارية إلى المصباح ثم يعود إلى القطب الآخر."),
-                LessonStep("test", "اختبر المفتاح", "افتح المفتاح ولاحظ انقطاع التيار، ثم أغلقه ولاحظ نتيجة المحاكاة.")
-            )
-        )
-    }
-    var lessonProgress by remember { mutableStateOf(LessonProgress("embedded-circuit-intro", emptySet())) }
-    var speechMessage by remember { mutableStateOf("") }
     var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
     var homeworkImageStatus by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -1176,7 +1149,11 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             else "تم التحقق من الملف وصيغته الفعلية. أدخل نص السؤال يدوياً في أداة حل الواجب أدناه؛ OCR العربي غير متاح بعد."
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
+    ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
@@ -1198,475 +1175,47 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("المعلم الذكي والمختبر", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("تعلّم بالتجربة والتطبيق", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f))
-                    Text(profile.institutionName.ifBlank { "مساحة تعلمك العملية" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("المعلم الذكي", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("مساعدة دراسية مرتبطة بموادك وكتبك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f))
+                    Text(profile.institutionName.ifBlank { "مساحتك للمراجعة وحل الواجبات" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
         }
-        StudySectionTitle("حالة خدمات التعلم")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.errorContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Filled.CloudOff,
-                                contentDescription = "الخدمة السحابية غير متصلة",
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(23.dp)
-                            )
-                        }
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            "اتصال المعلم الذكي",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "الخدمة السحابية غير متصلة",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.errorContainer
-                    ) {
-                        Text(
-                            "غير متاح",
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Icon(
-                        Icons.Filled.OfflineBolt,
-                        contentDescription = "الأدوات المحلية",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 2.dp).size(19.dp)
-                    )
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            "المختبرات المحلية متاحة",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "تعمل الأدوات الحسابية والمحاكاة الموجودة على الجهاز دون اتصال. لن تظهر خدمة الذكاء الاصطناعي السحابية كمتاحة إلا بعد ربط خادم آمن والتحقق منه.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-        }
-        StudySectionTitle("مختبرات الكتاب متعددة التخصصات")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-            )
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(46.dp),
-                        shape = RoundedCornerShape(15.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Filled.Science,
-                                contentDescription = "مختبرات متعددة التخصصات",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(25.dp)
-                            )
-                        }
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            "من الفكرة إلى التجربة",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "مساحة تطبيقية لمواد وتخصصات مختلفة",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-                Text(
-                    "استكشف تجارب في الرياضيات والفيزياء والكيمياء والأحياء والطب والهندسة والأمن السيبراني. غيّر المتغيرات المتاحة ولاحظ أثرها في النماذج التعليمية.",
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    listOf("رياضيات", "علوم", "هندسة", "تقنية").forEach { subject ->
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-                        ) {
-                            Text(
-                                subject,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 7.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-                Text(
-                    "بعض التجارب نماذج أولية وليست بديلاً عن المختبرات الواقعية أو الإرشاد المتخصص.",
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f),
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
-        }
-        UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الرياضيات")
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.52f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(38.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.Calculate,
-                            contentDescription = "أداة الحساب",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "مساحة الحساب الفوري",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "اكتب العملية ثم اعرض الناتج في بطاقة مستقلة.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        "محلي",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("أدخل العملية الحسابية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                StudyTextField("مثال: 2 + 3 × 4", expression) { expression = it }
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
-                        .getOrElse { it.message ?: "تعذر حساب التعبير" }
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Icon(Icons.Filled.Calculate, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("احسب الناتج")
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Icon(Icons.Filled.CloudOff, contentDescription = "الخدمة السحابية غير متصلة", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(25.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("خدمة المعلم الذكي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("الاتصال السحابي غير مفعّل حالياً. لن تظهر المساعدة الذكية كمتاحة حتى ربط الخدمة والتحقق منها.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.errorContainer) {
+                    Text("غير متاح", modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
             }
         }
-        StudySectionTitle("مختبر العلوم — الكثافة")
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.52f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(38.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.Science,
-                            contentDescription = "مختبر الكثافة",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "تجربة قياس الكثافة",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "أدخل الكتلة والحجم لمشاهدة النتيجة والمعادلة.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        "محلي",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("التجارب والأنشطة داخل الكتاب", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("ستجد المحاكاة والتجارب التفاعلية داخل صفحة الدرس المرتبط بها في الكتاب، دون مختبرات مستقلة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("أدخل قياسات التجربة لحساب الكثافة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                StudyTextField("الكتلة بالجرام", mass) { mass = it }
-                StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    scienceResult = runCatching {
-                        val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
-                        result.value.toString() + " " + result.unit + "\n" + result.formula
-                    }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Icon(Icons.Filled.Science, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("احسب الكثافة")
-                }
-                if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
-            }
-        }
-        StudySectionTitle("محاكاة الدائرة الكهربائية")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CircuitLessonLab(Modifier.fillMaxWidth())
-                Text(
-                    "وصّل البطارية بالمفتاح والمصباح، ثم اختبر مرور التيار. هذه محاكاة تعليمية آمنة.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    circuitSwitchClosed = !circuitSwitchClosed
-                    circuitMessage = runCatching {
-                        val wires = listOf(
-                            CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
-                            CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
-                            CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
-                        )
-                        val result = ElectricCircuitSimulator.evaluate(
-                            CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
-                        )
-                        result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
-                    }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
-                }
-                if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
-            }
-        }
-        StudySectionTitle("عارض المجسمات التعليمية ثلاثية الأبعاد")
-        ThreeDMeshViewer(
-            mesh = remember { educationalCubeMesh() },
-            modifier = Modifier.fillMaxWidth().height(250.dp)
-        )
-        StudySectionTitle("المستوى الإحداثي التفاعلي")
-        CoordinatePlaneLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر رسم الدوال")
-        FunctionGraphLab(Modifier.fillMaxWidth())
-        StudySectionTitle("مختبر الهندسة التفاعلية")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("اكتشف العلاقة بين الأبعاد والمحيط والمساحة والقطر.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
-                StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
-                Button(shape = MaterialTheme.shapes.medium, onClick = {
-                    geometryMessage = runCatching {
-                        val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
-                        "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
-                    }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Icon(Icons.Filled.SquareFoot, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("احسب أبعاد المستطيل")
-                }
-                if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
-            }
-        }
-        ChemistryBiologyLab(Modifier.fillMaxWidth())
-        StudySectionTitle("درس تفاعلي داخل المختبر")
-        val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
-        val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-            )
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            "تقدم الدرس",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات مكتملة",
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondary
-                    ) {
-                        Text(
-                            "${lessonProgressPercent}%",
-                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.onSecondary,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
-                LinearProgressIndicator(
-                    progress = (lessonProgressPercent / 100f).coerceIn(0f, 1f),
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-                )
-            }
-        }
-        if (nextLessonStep != null) {
-            InfoCard(nextLessonStep.title, nextLessonStep.body)
-            if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
-                CircuitLessonLab(Modifier.fillMaxWidth())
-            }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id)
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("إكمال الخطوة")
-            }
-        } else {
-            InfoCard("أحسنت!", "أكملت خطوات هذا النشاط التعليمي.")
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                lessonProgress = LessonProgress(practiceLesson.id, emptySet())
-            }) { Text("إعادة النشاط") }
-        }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val textToRead = if (scienceResult.isNotBlank()) scienceResult else "مرحباً بك في مختبر العلوم والرياضيات."
-            speechMessage = if (speech.speakArabic(textToRead)) "يتم تشغيل القراءة الصوتية."
-                else "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اقرأ النتيجة بالعربية") }
-        if (speechMessage.isNotBlank()) Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         StudySectionTitle("حل الواجبات بالصور")
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -1674,25 +1223,14 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
-                    ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Surface(modifier = Modifier.size(44.dp), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
                         }
                     }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("أرفق صورة السؤال", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                         Text("اختر صورة واضحة من جهازك لمراجعتها قبل كتابة السؤال.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
@@ -1709,28 +1247,19 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 }
                 if (homeworkImageUri != null) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Verified, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text("تم إرفاق صورة للمراجعة", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                     }
                     HomeworkImagePreview(homeworkImageUri!!)
                     InfoCard("حالة الصورة", homeworkImageStatus)
-                    Text(
-                        "استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال في الأداة المحلية أدناه.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                    )
+                    Text("استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال يدوياً بعد مراجعة الصورة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 } else {
                     Text("تأكد من وضوح النص والإضاءة قبل اختيار الصورة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
-        InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
-        OfflineStudyTools(profile, speech)
+        InfoCard("المعلم بالذكاء الاصطناعي", "المساعدة السحابية لم تُفعّل بعد. تبقى صفحة المعلم مخصصة للمراجعة والواجبات، وتظهر التجارب ضمن الكتب فقط.")
     }
 }
 
