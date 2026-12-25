@@ -33,51 +33,27 @@ internal data class AgePalette(
     val inversePrimary: Color
 )
 
-internal fun paletteForAge(ageText: String): AgePalette {
-    val age = normalizeStudentAgeInput(ageText).toIntOrNull()
-    return when {
-        age != null && age in 4..9 -> AgePalette(
-            primary = Color(0xFF087F79), onPrimary = Color.White,
-            primaryContainer = Color(0xFFD9F4EF), onPrimaryContainer = Color(0xFF075B56),
-            secondary = Color(0xFF805A16), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFFFEFC9), onSecondaryContainer = Color(0xFF62430D),
-            tertiary = Color(0xFF6955B5), background = Color(0xFFFFFAF2),
-            surface = Color.White, ink = Color(0xFF29364A), muted = Color(0xFF59677B),
-            border = Color(0xFFE8E3D9), surfaceVariant = Color(0xFFF1F4FA),
-            outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFF8DE0D9)
-        )
-        age != null && age in 10..12 -> AgePalette(
-            primary = Color(0xFF176B83), onPrimary = Color.White,
-            primaryContainer = Color(0xFFDDF3F7), onPrimaryContainer = Color(0xFF104E61),
-            secondary = Color(0xFF6652A3), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFEEE8FF), onSecondaryContainer = Color(0xFF493879),
-            tertiary = Color(0xFF9A594A), background = Color(0xFFF5F9FC),
-            surface = Color.White, ink = Color(0xFF26364A), muted = Color(0xFF586A80),
-            border = Color(0xFFE0E8EF), surfaceVariant = Color(0xFFEAF1F7),
-            outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFF91D6E2)
-        )
-        age != null && age in 13..17 -> AgePalette(
-            primary = Color(0xFF2456A6), onPrimary = Color.White,
-            primaryContainer = Color(0xFFE1EBFF), onPrimaryContainer = Color(0xFF173D7B),
-            secondary = Color(0xFF087F79), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFDDF5F2), onSecondaryContainer = Color(0xFF075B58),
-            tertiary = Color(0xFF7656B8), background = Color(0xFFF3F6FC),
-            surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
-            border = Color(0xFFE1E7F1), surfaceVariant = Color(0xFFEBF0F8),
-            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFA8C5FF)
-        )
-        else -> AgePalette(
-            primary = Color(0xFF087F79), onPrimary = Color.White,
-            primaryContainer = Color(0xFFDDF5F2), onPrimaryContainer = Color(0xFF075B58),
-            secondary = Color(0xFF805A16), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFFFF2D7), onSecondaryContainer = Color(0xFF6D4D12),
-            tertiary = Color(0xFF7765C8), background = Color(0xFFF4F6FB),
-            surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
-            border = Color(0xFFE4E9F2), surfaceVariant = Color(0xFFEDF1F7),
-            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFF8DE0D9)
-        )
-    }
-}
+@Suppress("UNUSED_PARAMETER")
+internal fun paletteForAge(ageText: String): AgePalette = AgePalette(
+    // ألوان الهوية الرسمية لأيقونة STUDY MASTER AI
+    primary = Color(0xFF26345C),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE9EDF7),
+    onPrimaryContainer = Color(0xFF26345C),
+    secondary = Color(0xFFEBC65F),
+    onSecondary = Color(0xFF26345C),
+    secondaryContainer = Color(0xFFFFF4D1),
+    onSecondaryContainer = Color(0xFF4D3B12),
+    tertiary = Color(0xFF9A741E),
+    background = Color(0xFFF6F7FB),
+    surface = Color(0xFFFFFFFF),
+    ink = Color(0xFF26345C),
+    muted = Color(0xFF626D85),
+    border = Color(0xFFDCE2EF),
+    surfaceVariant = Color(0xFFEEF1F7),
+    outlineVariant = Color(0xFFD8DFEC),
+    inversePrimary = Color(0xFFEBC65F)
+)
 
 private fun colorSchemeFor(ageText: String) = paletteForAge(ageText).let { p ->
     lightColorScheme(
