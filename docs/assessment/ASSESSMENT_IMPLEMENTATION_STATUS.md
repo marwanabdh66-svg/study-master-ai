@@ -141,3 +141,9 @@ The current change was reviewed by fetching the committed source and checking th
 - Added a student/book-scoped DAO lookup and a Room `@Transaction` conditional upsert for reading progress.
 - The repository now refuses to replace a stored progress row with an incoming row whose `updatedAtEpochMillis` is older. This narrows the stale-write race when multiple page/zoom save effects overlap.
 - The DAO now accepts only strictly newer timestamps. The PDF reader seeds an `AtomicLong` from the restored record and advances each save timestamp monotonically within that reader instance, including when multiple saves occur in the same wall-clock millisecond. The increment now guards `Long.MAX_VALUE` overflow rather than wrapping to a negative timestamp. This reduces same-instance write collisions; separate reader instances still rely on wall-clock ordering and are not protected by a globally allocated revision. No concurrent runtime or process-death test was run, and device time is not a trusted ordering authority.
+
+## Quiz attempt lookup institution scope (source change)
+
+- The idempotent submitted-attempt lookup now filters by attempt ID, student scope, and institution ID before the repository compares the stored result. This prevents a lookup from returning an attempt row belonging to another institution when the same student scope is encountered across institution contexts.
+- The attempt-count flow now validates ownership of both the student scope and the active institution scope before observing institution-filtered counts.
+- These are local Room/repository scope checks, not server-side authorization. The existing attempt table primary key remains attempt ID plus student scope; this change does not redesign that key or provide a central multi-institution ledger. No runtime or database test was run.
