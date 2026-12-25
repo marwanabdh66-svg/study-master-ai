@@ -237,9 +237,18 @@ fun InteractiveBookReader(
         if (showArabic && page.lineTranslations.isEmpty()) {
             Text("لا تتوفر ترجمة موثقة لهذه الصفحة؛ لم يتم إنشاء ترجمة تخمينية.")
         } else if (showArabic) {
-            val originalLineCount = (listOf(page.title) + page.body.split('\n')).filter { it.isNotBlank() }.distinct().size
-            if (page.lineTranslations.size < originalLineCount) {
-                Text("تنبيه: الترجمة جزئية (" + page.lineTranslations.size + " من " + originalLineCount + " سطراً). بقيت الأسطر غير المترجمة بلغتها الأصلية.")
+            val coverage = BookTranslationCoveragePolicy.evaluate(
+                page.title, page.body, page.lineTranslations
+            )
+            if (!coverage.isComplete) {
+                Text(
+                    "تنبيه: الترجمة جزئية (" + coverage.translatedLineCount +
+                        " من " + coverage.totalLineCount +
+                        " سطراً). بقيت " + coverage.missingSourceLines.size +
+                        " أسطر بلغتها الأصلية."
+                )
+            } else {
+                Text("اكتملت ترجمة جميع أسطر هذه الصفحة.")
             }
         }
         Row(
