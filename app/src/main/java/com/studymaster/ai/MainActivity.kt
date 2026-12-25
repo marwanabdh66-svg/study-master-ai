@@ -2015,9 +2015,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("فهمت") } }
             )
-            "switch" -> {
-                accountDialog = ""
-            }
+            "switch" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("تبديل الحساب") },
+                text = { Text("يمكنك اختيار حساب آخر من قائمة «ملفات الطلاب على هذا الجهاز» الموجودة أسفل هذا القسم. اختر الملف المطلوب للانتقال إليه.") },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("عرض الملفات") } }
+            )
         }
 
         StudySectionTitle("اختر رفيقك التعليمي")
