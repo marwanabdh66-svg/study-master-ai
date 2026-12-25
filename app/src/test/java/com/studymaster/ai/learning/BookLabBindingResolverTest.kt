@@ -36,6 +36,40 @@ class BookLabBindingResolverTest {
     }
 
     @Test
+    fun everyAutomaticResolverTargetExistsInTheUniversalLabCatalog() {
+        val samples = listOf(
+            item("الدوال البيانية", LabDomain.MATHEMATICS),
+            item("مساحة المستطيل", LabDomain.MATHEMATICS),
+            item("الدائرة الكهربائية", LabDomain.PHYSICS),
+            item("السرعة", LabDomain.PHYSICS),
+            item("القوة", LabDomain.PHYSICS),
+            item("الطاقة", LabDomain.PHYSICS),
+            item("التركيز المولاري", LabDomain.CHEMISTRY),
+            item("التفاعلات الكيميائية", LabDomain.CHEMISTRY),
+            item("الخلية النباتية", LabDomain.BIOLOGY),
+            item("الوراثة", LabDomain.BIOLOGY),
+            item("القلب البشري", LabDomain.MEDICINE),
+            item("معدل تدفق", LabDomain.MEDICINE),
+            item("الجسر", LabDomain.ENGINEERING),
+            item("المحرك", LabDomain.ENGINEERING),
+            item("التروس", LabDomain.ENGINEERING),
+            item("الرافعة", LabDomain.ENGINEERING),
+            item("خوارزمية الفرز", LabDomain.COMPUTER_SCIENCE),
+            item("مدار الكوكب", LabDomain.ASTRONOMY),
+            item("مقياس رسم الخريطة", LabDomain.GEOGRAPHY),
+            item("الفائدة البسيطة", LabDomain.ECONOMICS),
+            item("مخاطر الشبكة", LabDomain.CYBERSECURITY),
+            item("فرضية علمية", LabDomain.GENERAL_SCIENCE)
+        )
+        val catalogIds = UniversalLabCatalog.experiments.map { it.id }.toSet()
+        samples.forEach { sample ->
+            val resolved = BookLabBindingResolver.resolve(sample)
+            assertTrue("unmapped expected sample: ${sample.displayName}", resolved != null)
+            assertTrue("missing catalog experiment: ${resolved!!.experimentId}", resolved.experimentId in catalogIds)
+        }
+    }
+
+    @Test
     fun circuitBookObjectsExposeConnectAndDisconnectInteractions() {
         val binding = BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))
         assertEquals("physics-ohm", binding?.experimentId)
