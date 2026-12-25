@@ -1694,17 +1694,36 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         )
                     }
                     StudyTextField("اسم المادة أو رمز المقرر", query) { query = it }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            "المقررات المسجلة: $recordsCount",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                "نتائج البحث: ${visibleRecords.size}",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        if (query.isNotBlank()) {
+                            TextButton(onClick = { query = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("مسح البحث")
+                            }
+                        } else {
+                            Text(
+                                "إجمالي المصادر: $recordsCount",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     }
                 }
             }
