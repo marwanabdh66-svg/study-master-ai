@@ -861,6 +861,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         isSubmitting = true
         try {
             quizPersistenceMutex.withLock {
+                val submittedAnswers = answers.map { QuizAnswer(it.key, it.value) }
                 val result = QuizScoring.evaluate(quizInstitutionId, questions, submittedAnswers)
                 attemptRepository.save(
                     attemptId = attemptId,
@@ -880,7 +881,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         (if (feedback.explanation.isBlank()) "" else "\nالتفسير: " + feedback.explanation)
                 }
                 submitted = true
-    
+                draftMessage = "تم تسليم المحاولة وحفظ نتيجتها."
             }
         } catch (_: Exception) {
             draftMessage = "لم نتمكن من حفظ التسليم. بقيت المحاولة محفوظة كمسودة؛ أعد المحاولة."
