@@ -282,7 +282,32 @@ private fun StudyMasterApp(
                             contentDescription = "شعار STUDY MASTER AI",
                             modifier = Modifier.size(48.dp)
                         )
-                        Spacer(Modifier.weight(1f))
+                        Column(
+                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            val activeTabTitle = allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
+                            Text(
+                                activeTabTitle,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1
+                            )
+                            Text(
+                                when (selectedDestination) {
+                                    0 -> "خطوتك اليومية نحو التفوق"
+                                    1 -> "مساعدك الذكي في التعلم"
+                                    2 -> "مكتبتك وموادك الدراسية"
+                                    3 -> "اختبر تقدمك ومستواك"
+                                    else -> "ملفك وإعداداتك الشخصية"
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 9.sp,
+                                maxLines = 1
+                            )
+                        }
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             TextButton(onClick = onOpenProfile) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
