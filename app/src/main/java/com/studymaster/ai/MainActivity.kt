@@ -2232,6 +2232,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     val isSchool = track == "مدرسي"
     val isUniversity = track == "جامعي"
     val isInstitute = track == "معهد"
+    val profileRequiredFields = when (track) {
+        "مدرسي" -> listOf(name, age, track, school, region, system, grade)
+        "جامعي" -> listOf(name, age, track, institution, college, department, program, level, semester)
+        "معهد" -> listOf(name, age, track, institution, program, level)
+        else -> listOf(name, age, track)
+    }
+    val completedProfileFields = profileRequiredFields.count { it.isNotBlank() }
+    val profileCompletion = completedProfileFields.toFloat() / profileRequiredFields.size.coerceAtLeast(1)
     val curriculumUriHandler = LocalUriHandler.current
     val schoolMatches = remember(school, region) {
         if (school.trim().length < 2) emptyList()
@@ -2340,6 +2348,44 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     )
                 }
                 Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(23.dp))
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+            )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("اكتمال ملفك الدراسي", fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            if (profileCompletion >= 1f) "ملفك جاهز لتخصيص المحتوى الدراسي."
+                            else "أكمل البيانات الأساسية لتحصل على محتوى أدق لمسارك.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Text("${(profileCompletion * 100).toInt()}%",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleLarge)
+                }
+                LinearProgressIndicator(
+                    progress = { profileCompletion },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+                Text("${completedProfileFields} من ${profileRequiredFields.size} بيانات مكتملة",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
             }
         }
 
