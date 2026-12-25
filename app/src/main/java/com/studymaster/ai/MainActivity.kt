@@ -1712,19 +1712,51 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     )
                                 }
                             }
-                            Text(
-                                listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                                    .filter { it.isNotBlank() }.joinToString(" • "),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                            )
-                            if (listOf(record.sourcePublisher, record.edition, record.usageRights).any { !it.isNullOrBlank() }) {
-                                Text(
-                                    listOf(record.sourcePublisher, record.edition, record.usageRights)
-                                        .filter { !it.isNullOrBlank() }.joinToString(" • "),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(15.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
                                 )
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Info,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            "بيانات المقرر والمصدر",
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Text(
+                                        listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                                            .filter { it.isNotBlank() }.joinToString(" • "),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                    )
+                                    if (listOf(record.sourcePublisher, record.edition, record.usageRights).any { !it.isNullOrBlank() }) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                                        Text(
+                                            listOf(record.sourcePublisher, record.edition, record.usageRights)
+                                                .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        )
+                                    }
+                                }
                             }
                             record.sourceUrl?.let { sourceUrl ->
                                 if (ResourceDownloadUrlPolicy.isAllowed(sourceUrl)) {
