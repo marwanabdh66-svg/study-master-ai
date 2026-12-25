@@ -10,17 +10,17 @@ class StudyTaskRepository(
     private val database: StudyMasterDatabase? = null
 ) {
     fun observeAll(policy: StudentExperiencePolicy): Flow<List<StudyTaskEntity>> =
-        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
+        if (!policy.isConfigured || !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)) {
             flowOf(emptyList())
         } else dao.observeTasks(policy.studentScopeId)
 
     fun observePending(policy: StudentExperiencePolicy): Flow<List<StudyTaskEntity>> =
-        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
+        if (!policy.isConfigured || !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)) {
             flowOf(emptyList())
         } else dao.observePendingTasks(policy.studentScopeId)
 
     suspend fun save(task: StudyTaskEntity, policy: StudentExperiencePolicy) {
-        require(policy.ownsStudentScope(task.studentScopeId)) {
+        require(policy.ownsInstitutionScope(task.studentScopeId, policy.contentScope.institutionId)) {
             "task is outside the active student's scope"
         }
         require(task.taskId.isNotBlank() && task.title.isNotBlank() && task.subjectName.isNotBlank())
@@ -38,7 +38,7 @@ class StudyTaskRepository(
         completed: Boolean,
         nowEpochMillis: Long
     ): Boolean {
-        require(taskId.isNotBlank() && policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0)
+        require(taskId.isNotBlank() && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) && nowEpochMillis >= 0)
         return inDatabaseTransaction {
             val updated = dao.setCompleted(taskId, policy.studentScopeId, completed, nowEpochMillis) > 0
             if (updated) recordChange(policy.studentScopeId, taskId, "UPSERT", nowEpochMillis)
@@ -47,7 +47,7 @@ class StudyTaskRepository(
     }
 
     suspend fun delete(taskId: String, policy: StudentExperiencePolicy) {
-        require(taskId.isNotBlank() && policy.ownsStudentScope(policy.studentScopeId))
+        require(taskId.isNotBlank() && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
         inDatabaseTransaction {
             val deleted = dao.delete(taskId, policy.studentScopeId)
             if (deleted > 0) {
