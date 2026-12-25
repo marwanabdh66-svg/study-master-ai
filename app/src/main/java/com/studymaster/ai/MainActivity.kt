@@ -1330,8 +1330,41 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             }
         }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
-            StudyTextField("ابحث باسم المادة أو رمزها", query) { query = it }
-            Text("عدد المقررات المسجلة: " + recordsCount.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+            StudySectionTitle("استكشف مكتبتك")
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            "ابحث في المقررات والكتب",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    StudyTextField("اسم المادة أو رمز المقرر", query) { query = it }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            "المقررات المسجلة: $recordsCount",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
             if (visibleRecords.isEmpty()) {
                 InfoCard(
                     if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
