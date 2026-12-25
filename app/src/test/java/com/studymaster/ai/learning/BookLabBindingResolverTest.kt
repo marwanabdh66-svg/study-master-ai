@@ -50,6 +50,15 @@ class BookLabBindingResolverTest {
     }
 
     @Test
+    fun generalScienceOnlyMapsRecognizedScientificMethodConcepts() {
+        assertEquals(
+            "general-scientific-method",
+            BookLabBindingResolver.resolve(item("الفرضية والمتغير المستقل", LabDomain.GENERAL_SCIENCE))?.experimentId
+        )
+        assertNull(BookLabBindingResolver.resolve(item("موضوع علمي غير محدد", LabDomain.GENERAL_SCIENCE)))
+    }
+
+    @Test
     fun appliesDedicatedSafetyClasses() {
         assertEquals(
             BookLabSafetyClass.CLINICAL_EDUCATION_ONLY,
