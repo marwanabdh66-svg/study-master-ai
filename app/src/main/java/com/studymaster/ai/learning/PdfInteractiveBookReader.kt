@@ -372,7 +372,7 @@ fun PdfInteractiveBookReader(
         if (speechMessage.isNotBlank()) Text(speechMessage)
         if (pageObjects[pageIndex].isNullOrEmpty()) {
             Text(
-                "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
+                "لا توجد أنشطة تطبيقية مرتبطة بهذه الصفحة بعد. ستظهر التجارب والمحاكاة داخل صفحات الدروس عند توفر محتوى تعليمي موثّق.",
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -385,8 +385,10 @@ fun PdfInteractiveBookReader(
             Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
             ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
         }
-        pageObjects[pageIndex].orEmpty().forEach { item ->
-            if (item.bookId == bookId) {
+        val currentPageActivities = pageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }
+        if (currentPageActivities.isNotEmpty()) {
+            Text("أنشطة هذا الدرس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            currentPageActivities.forEach { item ->
                 BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
             }
         }
