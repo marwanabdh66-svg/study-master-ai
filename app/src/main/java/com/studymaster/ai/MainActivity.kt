@@ -25,6 +25,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -220,8 +222,15 @@ private fun StudyMasterApp(
     }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    var showStartupSplash by remember { mutableStateOf(true) }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        preferences.profile.first()
+        delay(1450)
+        showStartupSplash = false
+    }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
             showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
@@ -253,6 +262,32 @@ private fun StudyMasterApp(
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
     CompositionLocalProvider(LocalStudentAgeUiProfile provides ageUiProfile) {
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.width(304.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("نماذج الاختبارات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                    Text("نماذج السنوات الماضية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("لن نعرض اختباراً على أنه نموذج حقيقي لسنة سابقة إلا إذا توفر ملف موثق يثبت مصدره وسنته.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HorizontalDivider()
+                    NavigationDrawerItem(
+                        label = { Text("بنك الأسئلة المتاح") },
+                        selected = selectedDestination == 3,
+                        icon = { Icon(Icons.Filled.Quiz, contentDescription = null) },
+                        onClick = {
+                            profileScope.launch { drawerState.close() }
+                            if (canShowPracticeQuiz) selectedDestination = 3
+                        }
+                    )
+                    Text("حالة المحتوى: لا توجد حالياً نماذج سنوات سابقة موثقة مرتبطة بملفك الدراسي.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -318,11 +353,17 @@ private fun StudyMasterApp(
                         )
                     }
                     Spacer(Modifier.width(9.dp))
-                    Image(
-                        painter = painterResource(id = R.drawable.study_master_logo),
-                        contentDescription = "شعار STUDY MASTER AI",
-                        modifier = Modifier.size(42.dp)
-                    )
+                    Surface(
+                        onClick = { profileScope.launch { drawerState.open() } },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.study_master_logo),
+                            contentDescription = "شعار STUDY MASTER AI - فتح نماذج الاختبارات",
+                            modifier = Modifier.size(42.dp).padding(2.dp)
+                        )
+                    }
                 }
             }
         },
@@ -421,6 +462,26 @@ private fun StudyMasterApp(
                 )
             }
         }
+        if (showStartupSplash) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Surface(Modifier.fillMaxSize(), color = Color.White) {}
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.study_master_logo),
+                        contentDescription = "شعار STUDY MASTER AI",
+                        modifier = Modifier.size(116.dp)
+                    )
+                    Text("STUDY MASTER AI", color = Color(0xFF203A69), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("جارٍ تجهيز بياناتك وكتبك الدراسية…", color = Color(0xFF526887), style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator(
+                        modifier = Modifier.width(176.dp).height(5.dp),
+                        color = Color(0xFF2676C9),
+                        trackColor = Color(0xFFE7EEF8)
+                    )
+                }
+            }
+        }
+        }
         if (showCompanionIntroduction) {
             CompanionIntroductionDialog(profile) {
                 profileScope.launch {
@@ -466,6 +527,7 @@ private fun HomeScreen(
     libraryRepository: StudyLibraryRepository,
     onOpenLibrary: () -> Unit
 ) {
+    val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
     val downloadedBooks by remember(profile) {
         libraryRepository.observeDownloaded(StudentExperiencePolicy.resolve(profile))
     }.collectAsState(initial = emptyList())
