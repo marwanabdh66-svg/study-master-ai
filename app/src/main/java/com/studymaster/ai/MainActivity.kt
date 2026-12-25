@@ -275,7 +275,7 @@ private fun StudyMasterApp(
                     Text("لن نعرض اختباراً على أنه نموذج حقيقي لسنة سابقة إلا إذا توفر ملف موثق يثبت مصدره وسنته.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Divider()
                     NavigationDrawerItem(
-                        label = { Text("بنك الأسئلة المتاح") },
+                        label = { Text("التدريب المتاح حالياً") },
                         selected = selectedDestination == 3,
                         icon = { Icon(Icons.Filled.Quiz, contentDescription = null) },
                         onClick = {
