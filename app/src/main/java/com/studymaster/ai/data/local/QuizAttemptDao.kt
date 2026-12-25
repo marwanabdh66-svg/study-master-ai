@@ -48,7 +48,7 @@ interface QuizAttemptDao {
     @Query("UPDATE quiz_draft_questions SET remainingSeconds = :remainingSeconds, updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND attemptId = :attemptId")
     suspend fun updateDraftRemainingTime(studentScopeId: String, institutionId: String, attemptId: String, remainingSeconds: Int, updatedAtEpochMillis: Long): Int
 
-    @Query("DELETE FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND attemptId = :attemptId")
+    @Query("DELETE FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND attemptId = :attemptId")
     suspend fun deleteDraft(studentScopeId: String, institutionId: String, attemptId: String): Int
 
     @Query("SELECT DISTINCT attemptId FROM quiz_draft_questions WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND subjectId = :subjectId ORDER BY updatedAtEpochMillis DESC LIMIT 1")
