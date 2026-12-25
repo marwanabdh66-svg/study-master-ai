@@ -62,6 +62,10 @@ object DownloadedResourceValidation {
 
 /** Strict parser for byte-range responses; never append a server-chosen offset. */
 internal object DownloadRangeResponse {
+    /** Re-read the partial file on every retry; a previous attempt may have reset or extended it. */
+    fun currentOffset(destination: File): Long =
+        destination.takeIf { it.isFile }?.length() ?: 0L
+
     fun totalLength(contentRange: String?, expectedStart: Long): Long {
         require(expectedStart > 0L) { "A range response requires a non-zero local offset." }
         val match = contentRange?.let {
@@ -249,7 +253,7 @@ class ResourceDownloadManager(context: Context) {
         for (attempt in 0..MAX_RESUME_RETRIES) {
             var current = initialUrl.toHttpUrlOrNull()
                 ?: throw IllegalArgumentException("رابط المصدر غير صالح.")
-            val offset = destination.takeIf { it.isFile }?.length() ?: 0L
+            val offset = DownloadRangeResponse.currentOffset(destination)
             try {
                 for (hop in 0..MAX_REDIRECTS) {
                     require(ResourceDownloadUrlPolicy.isAllowed(current.toString())) {
