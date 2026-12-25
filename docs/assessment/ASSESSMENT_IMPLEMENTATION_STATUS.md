@@ -174,3 +174,9 @@ The current change was reviewed by fetching the committed source and checking th
 - Checkpoint writes now validate ownership of the active student/institution pair before reaching the institution-scoped DAO update.
 - Pause/resume/complete transitions now fail closed unless the policy owns both the student and institution scope. Abandon continues to look up and transition only the same pair.
 - This closes a repository-level validation gap found during source review. It remains local client-side scope enforcement, not backend authorization. No runtime tests or database operations were run.
+
+## Study-session institution-scoped indexes (source change)
+
+- Study-session indexes now include `institutionId` alongside `studentScopeId` for chronological history, status lookups, and subject history, matching the institution-scoped DAO predicates.
+- Room database version advances from 17 to 18. Migration 17→18 drops the prior student-only indexes and creates the three composite student/institution indexes. No table rows or session durations are rewritten.
+- This is a local query-performance/schema alignment change. Migration execution and query plans have not been tested; no runtime database validation was performed.
