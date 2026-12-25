@@ -327,8 +327,9 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
-                visibleTabs.forEach { (destination, tab) ->
+            if (experiencePolicy.isConfigured) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
+                    visibleTabs.forEach { (destination, tab) ->
                     NavigationBarItem(
                         selected = selectedDestination == destination,
                         onClick = {
@@ -383,6 +384,7 @@ private fun StudyMasterApp(
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
+                    }
                 }
             }
         }
