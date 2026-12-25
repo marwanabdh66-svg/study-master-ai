@@ -1915,6 +1915,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         var soundEnabled by remember { mutableStateOf(true) }
         var availableArabicVoices by remember { mutableStateOf<List<com.studymaster.ai.learning.ArabicVoiceOption>>(emptyList()) }
         var selectedArabicVoice by remember { mutableStateOf(speechController.selectedArabicVoiceName().orEmpty()) }
+        var voiceSpeechRate by remember { mutableFloatStateOf(speechController.speechRate()) }
+        var voiceSpeechPitch by remember { mutableFloatStateOf(speechController.speechPitch()) }
         var voiceLoadAttempted by remember { mutableStateOf(false) }
         val accountContext = LocalContext.current
         LaunchedEffect(accountDialog) {
@@ -1982,7 +1984,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 title = { Text("أصوات المساعد الذكي") },
                 text = {
                     Column(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
@@ -1990,6 +1992,52 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
+                        Text("سرعة القراءة", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            when {
+                                voiceSpeechRate < 0.9f -> "بطيئة وواضحة"
+                                voiceSpeechRate > 1.15f -> "سريعة"
+                                else -> "متوسطة"
+                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                        Slider(
+                            value = voiceSpeechRate,
+                            onValueChange = {
+                                voiceSpeechRate = it
+                                speechController.setSpeechRate(it)
+                            },
+                            valueRange = 0.75f..1.35f
+                        )
+                        Text("حدة الصوت", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            when {
+                                voiceSpeechPitch < 0.95f -> "أكثر عمقاً"
+                                voiceSpeechPitch > 1.08f -> "أعلى نبرة"
+                                else -> "طبيعية"
+                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                        Slider(
+                            value = voiceSpeechPitch,
+                            onValueChange = {
+                                voiceSpeechPitch = it
+                                speechController.setSpeechPitch(it)
+                            },
+                            valueRange = 0.8f..1.25f
+                        )
+                        OutlinedButton(
+                            onClick = { speechController.previewArabicVoice(selectedArabicVoice.ifBlank { availableArabicVoices.firstOrNull()?.name.orEmpty() }) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = availableArabicVoices.isNotEmpty(),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("استمع إلى الإعدادات الحالية")
+                        }
                         OutlinedButton(
                             onClick = { speechController.stopSpeaking() },
                             modifier = Modifier.fillMaxWidth(),
