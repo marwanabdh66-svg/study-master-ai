@@ -231,3 +231,10 @@ The current change was reviewed by fetching the committed source and checking th
 - `StudyRecord` is a shared academic resource catalog rather than a per-student learning record; student download ownership is represented separately by `downloadStudentScopeId` alongside the resource institution ID. Do not migrate the catalog rows as if they were student-owned records.
 - No database schema or identifier change is made by this inventory. Before a versioned scope-key migration, each table must be classified as student-owned, institution-owned/shared, transient, or derived; each primary/foreign key, DAO predicate, sync entity reference, download ownership record, and import/export path must receive an explicit migration decision. Tables without an institution column must either gain one through a backward-compatible migration or be proven safe under the new canonical scope key.
 - This review is source inspection only. It does not prove database contents, migration execution, cross-profile isolation at runtime, or server-side authorization.
+
+## Study task and schedule institution ownership guards (source change)
+
+- `StudyTaskRepository` now requires the active policy to own both the student scope and its institution for task observation, creation, completion, and deletion. The task table remains keyed by the legacy profile-derived `studentScopeId`; no institution column or schema migration was added in this change.
+- `StudyScheduleRepository` now applies the same student-plus-institution ownership check before observing or replacing schedule blocks. Its table schema and primary key remain unchanged.
+- These repository guards reject unconfigured or institution-mismatched policies earlier, but they do not make the underlying tables independently institution-keyed. Their partitioning still relies on the profile-derived scope ID, whose delimiter-collision risk is documented above.
+- Existing rows are left untouched. This source change does not establish server-side authorization, and it has not been runtime-tested.
