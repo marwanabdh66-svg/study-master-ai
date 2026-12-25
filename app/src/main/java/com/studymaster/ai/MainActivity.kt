@@ -769,29 +769,29 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     val availableSubjectIds by remember(policy.studentScopeId, policy.contentScope.institutionId) {
         questionBank.observeAvailableSubjectIds(policy)
     }.collectAsState(initial = emptyList())
-    var selectedSubjectId by remember(policy.studentScopeId) { mutableStateOf("") }
+    var selectedSubjectId by remember(policy.studentScopeId, policy.contentScope.institutionId) { mutableStateOf("") }
     val studentQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) {
         questionBank.observeForStudent(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" })
     }.collectAsState(initial = emptyList())
     val bankQuestions = remember(studentQuestions) { studentQuestions.map(questionBank::toQuizQuestion) }
-    var restoredQuestions by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<List<QuizQuestion>?>(null) }
+    var restoredQuestions by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateOf<List<QuizQuestion>?>(null) }
     val questions = restoredQuestions ?: bankQuestions
     val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
-    val answers = remember(policy.studentScopeId, selectedSubjectId) { mutableStateMapOf<String, Int>() }
+    val answers = remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateMapOf<String, Int>() }
     var resultText by remember { mutableStateOf("") }
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
     var submitted by remember { mutableStateOf(false) }
     var isSubmitting by remember { mutableStateOf(false) }
-    var activeAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
-    var draftReady by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf(false) }
+    var activeAttemptId by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateOf<String?>(null) }
+    var draftReady by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateOf(false) }
     var draftMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(availableSubjectIds) {
         if (selectedSubjectId !in availableSubjectIds) selectedSubjectId = availableSubjectIds.firstOrNull().orEmpty()
     }
 
-    LaunchedEffect(policy.studentScopeId, selectedSubjectId, bankQuestions.map { it.id }) {
+    LaunchedEffect(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId, bankQuestions.map { it.id }) {
         submitted = false
         isSubmitting = false
         remainingSeconds = 300
@@ -903,7 +903,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     }
 
     val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
-    var expandedAttemptId by remember(policy.studentScopeId, selectedSubjectId) { mutableStateOf<String?>(null) }
+    var expandedAttemptId by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateOf<String?>(null) }
     val reviewAttemptId = expandedAttemptId
     val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId) {
         reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
