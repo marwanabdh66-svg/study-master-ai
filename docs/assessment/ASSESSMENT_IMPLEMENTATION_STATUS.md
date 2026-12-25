@@ -245,3 +245,5 @@ The current change was reviewed by fetching the committed source and checking th
 - `PdfInteractiveBookReader`, the application PDF-reader path, now refuses to open its reading-progress workflow unless the supplied `StudentExperiencePolicy` validates the supplied student scope and institution. Restore and checkpoint writes use the policy-aware repository overloads.
 - The older raw-string repository overloads remain deprecated for source compatibility and existing tests; they do not themselves establish active-profile ownership and must not be used by new application paths. `PersistedInteractiveBookReader` has no current production call site found in this review and remains a follow-up for conversion to the policy-aware API.
 - This remains local Room scoping, not server authorization. No runtime test or build was run.
+
+- The persisted Compose reader wrapper was also switched to the policy-aware progress operations and now fails closed when its active policy does not own the supplied student/institution scope. The application PDF reader and persisted in-memory reader therefore use the guarded API; raw-string overloads remain deprecated only for compatibility.
