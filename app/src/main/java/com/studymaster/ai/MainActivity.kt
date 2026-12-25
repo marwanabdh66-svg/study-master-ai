@@ -943,6 +943,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     )
                 }
             }
+            LinearProgressIndicator(
+                progress = (remainingSeconds / 300f).coerceIn(0f, 1f),
+                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).height(7.dp),
+                color = if (remainingSeconds <= 60 && !submitted)
+                    MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f)
+            )
         }
         InfoCard(
             if (studentQuestions.isEmpty()) "تدريب عام تجريبي" else "بنكك الشخصي",
@@ -1006,8 +1014,13 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         Text("السؤال ${index + 1}", color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text(if (answers.containsKey(question.id)) "تمت الإجابة" else "اختر إجابة",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            if (answers.containsKey(question.id)) "تمت الإجابة" else "اختر إجابة",
+                            color = if (answers.containsKey(question.id)) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (answers.containsKey(question.id)) FontWeight.Bold else FontWeight.Normal
+                        )
                     }
                     Text(question.prompt, color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
