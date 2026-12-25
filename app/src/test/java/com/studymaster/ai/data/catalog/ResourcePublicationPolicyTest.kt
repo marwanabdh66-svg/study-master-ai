@@ -66,6 +66,8 @@ class ResourcePublicationPolicyTest {
             "https://example.org:8443/book.pdf",
             "https://localhost/book.pdf",
             "https://router.local/book.pdf",
+            "https://intranet/book.pdf",
+            "https://2130706433/book.pdf",
             "https://127.0.0.1/book.pdf",
             "https://[::1]/book.pdf",
             "http://example.org/book.pdf"
