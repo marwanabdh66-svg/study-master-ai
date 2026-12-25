@@ -101,17 +101,38 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
         pendingSpeech = null
     }
 
+    fun speechRate(): Float = preferences.getFloat("speech_rate", 1.0f)
+
+    fun speechPitch(): Float = preferences.getFloat("speech_pitch", 1.0f)
+
+    @Synchronized
+    fun setSpeechRate(value: Float): Boolean {
+        val safeValue = value.coerceIn(0.75f, 1.35f)
+        preferences.edit().putFloat("speech_rate", safeValue).apply()
+        return engine?.setSpeechRate(safeValue) == TextToSpeech.SUCCESS
+    }
+
+    @Synchronized
+    fun setSpeechPitch(value: Float): Boolean {
+        val safeValue = value.coerceIn(0.8f, 1.25f)
+        preferences.edit().putFloat("speech_pitch", safeValue).apply()
+        return engine?.setPitch(safeValue) == TextToSpeech.SUCCESS
+    }
+
     fun isArabicVoiceReady(): Boolean = ready && arabicAvailable
 
     fun selectedArabicVoiceName(): String? = preferences.getString("selected_arabic_voice", null)
 
-    private fun speakWithEngine(activeEngine: TextToSpeech, text: String): Boolean =
-        activeEngine.speak(
+    private fun speakWithEngine(activeEngine: TextToSpeech, text: String): Boolean {
+        activeEngine.setSpeechRate(speechRate())
+        activeEngine.setPitch(speechPitch())
+        return activeEngine.speak(
             text,
             TextToSpeech.QUEUE_FLUSH,
             null,
             "study-master-arabic-${System.currentTimeMillis()}"
         ) == TextToSpeech.SUCCESS
+    }
 
     private fun applySavedVoice(activeEngine: TextToSpeech) {
         val savedName = preferences.getString("selected_arabic_voice", null) ?: return
