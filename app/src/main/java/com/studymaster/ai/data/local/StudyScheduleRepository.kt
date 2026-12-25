@@ -7,7 +7,7 @@ import java.util.UUID
 
 class StudyScheduleRepository(private val dao: StudyScheduleBlockDao) {
     fun observe(policy: StudentExperiencePolicy): Flow<List<StudyScheduleBlockEntity>> =
-        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
+        if (!policy.isConfigured || !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)) {
             emptyFlow()
         } else dao.observeForStudent(policy.studentScopeId)
 
@@ -16,7 +16,7 @@ class StudyScheduleRepository(private val dao: StudyScheduleBlockDao) {
         blocks: List<StudyScheduleBlock>,
         updatedAtEpochMillis: Long
     ) {
-        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(policy.isConfigured && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
         require(updatedAtEpochMillis >= 0L)
         require(blocks.all {
             it.taskId.isNotBlank() && it.title.isNotBlank() &&
