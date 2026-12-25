@@ -2037,11 +2037,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     color = MaterialTheme.colorScheme.primary
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.AccountCircle,
-                            contentDescription = "صورة الحساب",
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(48.dp)
+                        CompanionAvatar(
+                            stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 66.dp,
+                            motionEnabled = true
                         )
                     }
                 }
@@ -2169,7 +2169,28 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         Text("سنخصص التطبيق حسب بياناتك، ولن نعرض محتوى خارج مسارك الدراسي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         if (profile.studentId.isNotBlank() && stableStudentId == profile.studentId) {
-        StudySectionTitle("النسخ الاحتياطي للملف")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Security, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("النسخ الاحتياطي للملف", color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("حماية بياناتك ونقلها عند الحاجة", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
         Text(
             "تُشفّر النسخة بكلمة مرور تختارها. استخدم كلمة مرور قوية واحفظها في مكان منفصل؛ لا يمكن استعادة النسخة دونها.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2231,6 +2252,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 color = if (backupMessage.startsWith("تم")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
             )
+        }
+            }
         }
         }
         val questionKeys = StudentRegistrationFlowPolicy.questionKeys(track)
