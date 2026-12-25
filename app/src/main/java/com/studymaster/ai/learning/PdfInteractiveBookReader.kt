@@ -245,9 +245,41 @@ fun PdfInteractiveBookReader(
         return
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleLarge)
-        Card(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                androidx.compose.material3.Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        "📖",
+                        modifier = Modifier.padding(11.dp),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        "قارئ الكتاب التفاعلي",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Text(
+                        "تابع القراءة من حيث توقفت، وتعلّم داخل صفحات الدرس",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (bitmap != null) {
                     BoxWithConstraints(
@@ -341,26 +373,48 @@ fun PdfInteractiveBookReader(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(
-                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
-                onClick = { showArabic = !showArabic }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f)
+            )
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(if (showArabic) "إظهار النص الأصلي" else "ترجمة الصفحة في مواضعها")
+                Text("أدوات القراءة", style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Button(
+                    enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                    onClick = { showArabic = !showArabic },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text(if (showArabic) "إظهار النص الأصلي" else "ترجمة الصفحة في مواضعها")
+                }
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
             Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = {
-                val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.sourceText }
-                val spoken = speechController.speak(text, "en")
-                speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
-            }, enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty()) {
-                Text("استمع بالإنجليزية")
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                shape = RoundedCornerShape(14.dp),
+                onClick = {
+                    val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.sourceText }
+                    val spoken = speechController.speak(text, "en")
+                    speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
+                },
+                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty()
+            ) { Text("استمع بالإنجليزية") }
             Button(
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                shape = RoundedCornerShape(14.dp),
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = {
                     val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.translatedText }
