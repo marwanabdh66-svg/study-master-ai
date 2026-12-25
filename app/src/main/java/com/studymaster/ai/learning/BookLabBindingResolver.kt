@@ -71,7 +71,12 @@ object BookLabBindingResolver {
                 title.containsAny("هطول", "أمطار", "rainfall") -> "earth-rainfall"
                 else -> null
             }
-            LabDomain.GENERAL_SCIENCE -> "general-scientific-method"
+            LabDomain.GENERAL_SCIENCE -> when {
+                title.containsAny("فرضية", "منهج علمي", "خطوات البحث", "متغير مستقل", "متغير تابع",
+                    "scientific method", "hypothesis", "independent variable", "dependent variable") ->
+                    "general-scientific-method"
+                else -> null
+            }
         } ?: return null
         val modes = when {
             experimentId == "physics-ohm" -> setOf(
