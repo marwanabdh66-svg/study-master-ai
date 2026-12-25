@@ -89,6 +89,28 @@ fun rememberBookStudyInteraction(
         ) return@LaunchedEffect
 
         var lastCheckpointElapsed = SystemClock.elapsedRealtime()
+        suspend fun pauseAndFlush(activeId: String) {
+            val nowElapsed = SystemClock.elapsedRealtime()
+            val finalDelta = nowElapsed - lastCheckpointElapsed
+            try {
+                if (finalDelta in 1L..StudyActivitySessionRepository.MAX_CHECKPOINT_MILLIS) {
+                    activeRepository.checkpoint(
+                        sessionId = activeId,
+                        policy = activePolicy,
+                        checkpointId = UUID.randomUUID().toString(),
+                        activeDurationMillis = finalDelta,
+                        nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                    )
+                }
+            } finally {
+                activeRepository.pause(
+                    activeId,
+                    activePolicy,
+                    System.currentTimeMillis().coerceAtLeast(0L)
+                )
+                sessionPaused = true
+            }
+        }
         try {
             while (isActive) {
                 delay(CHECKPOINT_INTERVAL_MILLIS)
@@ -101,8 +123,7 @@ fun rememberBookStudyInteraction(
                 if (!activelyEngaged) {
                     val activeId = sessionId
                     if (activeId != null && !sessionPaused) {
-                        activeRepository.pause(activeId, activePolicy, System.currentTimeMillis().coerceAtLeast(0L))
-                        sessionPaused = true
+                        pauseAndFlush(activeId)
                     }
                     continue
                 }
@@ -146,9 +167,8 @@ fun rememberBookStudyInteraction(
             val activeId = sessionId
             if (activeId != null && !sessionPaused) {
                 withContext(NonCancellable) {
-                    activeRepository.pause(activeId, activePolicy, System.currentTimeMillis().coerceAtLeast(0L))
+                    pauseAndFlush(activeId)
                 }
-                sessionPaused = true
             }
         }
     }
