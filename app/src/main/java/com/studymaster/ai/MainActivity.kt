@@ -2269,6 +2269,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         } else ""
     }
 
+    val profileSetupIssue = pathError(buildCandidate())
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
@@ -2326,6 +2327,55 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ).filter(String::isNotBlank).joinToString(" • ")
                             .ifBlank { "أكمل بياناتك الدراسية أدناه" },
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = if (profileSetupIssue.isBlank()) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.secondaryContainer
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                (if (profileSetupIssue.isBlank()) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline).copy(alpha = 0.28f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(38.dp),
+                    shape = RoundedCornerShape(13.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            if (profileSetupIssue.isBlank()) "✓" else "!",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        if (profileSetupIssue.isBlank()) "ملفك الدراسي جاهز"
+                        else "أكمل إعداد ملفك الدراسي",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (profileSetupIssue.isBlank()) "تم استيفاء البيانات الأساسية للمسار المختار."
+                        else profileSetupIssue,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.82f),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
