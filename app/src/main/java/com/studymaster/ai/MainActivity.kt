@@ -1331,7 +1331,57 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         StudySectionTitle("درس تفاعلي داخل المختبر")
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
         val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
-        InfoCard("تقدم الدرس", "${lessonProgressPercent}% — ${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            "تقدم الدرس",
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات مكتملة",
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondary
+                    ) {
+                        Text(
+                            "${lessonProgressPercent}%",
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.onSecondary,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+                LinearProgressIndicator(
+                    progress = (lessonProgressPercent / 100f).coerceIn(0f, 1f),
+                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                )
+            }
+        }
         if (nextLessonStep != null) {
             InfoCard(nextLessonStep.title, nextLessonStep.body)
             if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
