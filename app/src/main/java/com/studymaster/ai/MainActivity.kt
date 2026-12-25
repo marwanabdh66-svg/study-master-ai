@@ -622,14 +622,23 @@ private fun HomeScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Surface(
-                                modifier = Modifier.size(66.dp),
-                                shape = RoundedCornerShape(18.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.8f))
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.MenuBook, contentDescription = "كتاب محفوظ", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(37.dp))
+                            Box(modifier = Modifier.size(70.dp), contentAlignment = Alignment.Center) {
+                                Surface(
+                                    modifier = Modifier.size(55.dp).offset(x = 5.dp, y = 3.dp),
+                                    shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp, topStart = 14.dp, bottomStart = 14.dp),
+                                    color = Color(0xFF9DBCE0),
+                                    shadowElevation = 3.dp
+                                ) {}
+                                Surface(
+                                    modifier = Modifier.size(55.dp),
+                                    shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp, topStart = 14.dp, bottomStart = 14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
+                                    shadowElevation = 7.dp
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.MenuBook, contentDescription = "غلاف كتاب محفوظ", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                                    }
                                 }
                             }
                             Text(book.courseName, maxLines = 2, minLines = 2, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
