@@ -17,6 +17,13 @@ interface StudyActivitySessionDao {
     @Query("SELECT * FROM study_activity_sessions WHERE sessionId = :sessionId AND studentScopeId = :studentScopeId AND institutionId = :institutionId LIMIT 1")
     suspend fun find(sessionId: String, studentScopeId: String, institutionId: String): StudyActivitySessionEntity?
 
+    @Query("UPDATE study_activity_sessions SET status = 'PAUSED', updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND status = 'ACTIVE'")
+    suspend fun pauseActiveForStudent(
+        studentScopeId: String,
+        institutionId: String,
+        updatedAtEpochMillis: Long
+    ): Int
+
     @Query("UPDATE study_activity_sessions SET status = 'PAUSED', updatedAtEpochMillis = :updatedAtEpochMillis WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND sourceType = :sourceType AND sourceId = :sourceId AND status = 'ACTIVE'")
     suspend fun pauseActiveForSource(
         studentScopeId: String,
