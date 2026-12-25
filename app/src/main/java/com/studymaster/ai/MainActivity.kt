@@ -370,11 +370,13 @@ private fun StudyMasterApp(
                 }
             }
             }
-            CompanionRoamingOverlay(
-                profile = profile,
-                selectedDestination = selectedDestination,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (experiencePolicy.isConfigured) {
+                CompanionRoamingOverlay(
+                    profile = profile,
+                    selectedDestination = selectedDestination,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
         if (showCompanionIntroduction) {
             CompanionIntroductionDialog(profile) {
