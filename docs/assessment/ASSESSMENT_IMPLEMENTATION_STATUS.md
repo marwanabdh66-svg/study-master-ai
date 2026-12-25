@@ -154,3 +154,9 @@ The current change was reviewed by fetching the committed source and checking th
 - An idempotent retry is accepted only when the stored question-level snapshot set exactly matches the newly supplied snapshots, including prompts, options, selected/correct answers, explanations, and correctness flags. Matching score totals alone are no longer sufficient.
 - A retry that reuses the attempt ID with altered question or answer details is rejected. The lookup uses the existing attempt-to-question join and adds no schema migration.
 - This remains a local Room transaction safeguard. It has not been exercised with runtime database/concurrency tests and does not create server-authoritative protection.
+
+## Submitted quiz review order (source change)
+
+- Submitted question snapshots now store their original question position as `questionOrder`, and both review reads and duplicate-submission snapshot reads sort by that position.
+- Room database version advances from 16 to 17. Migration 16→17 rebuilds the submitted-question snapshot table, copies existing rows with order 0, and recreates its indexes. Older submissions therefore remain readable, but their original order cannot be reconstructed and ties fall back to question ID.
+- New submissions retain the exact order in which questions were presented. This is a source-level change only; the migration and review rendering have not been executed or runtime-tested.
