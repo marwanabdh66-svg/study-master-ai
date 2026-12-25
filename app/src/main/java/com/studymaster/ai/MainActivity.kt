@@ -2114,10 +2114,17 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     Text(savedRecord.courseCode, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.labelSmall)
                                 }
-                                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                    Text("محفوظ", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.secondaryContainer
+                                ) {
+                                    Text(
+                                        if (savedIsPdf) "PDF • محفوظ" else "محفوظ",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        style = MaterialTheme.typography.labelSmall)
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
                                 }
                             }
                             Text(
@@ -2126,8 +2133,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                             )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f))
                             if (savedDownloadId != null && savedIsPdf) {
                                 Button(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         val localUri = downloader.completedUri(savedDownloadId, experiencePolicy)
                                         if (localUri == null) {
@@ -2154,6 +2164,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             }
                             if (savedDownloadId != null) {
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     onClick = {
                                         scope.launch {
                                             val removed = withContext(Dispatchers.IO) {
