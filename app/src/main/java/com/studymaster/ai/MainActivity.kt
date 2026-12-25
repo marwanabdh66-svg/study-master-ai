@@ -2229,15 +2229,31 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
                         val selected = companionGender == value
-                        (if (selected) Button(onClick = { companionGender = value }, modifier = Modifier.weight(1f)) { Text(label) }
-                        else OutlinedButton(onClick = { companionGender = value }, modifier = Modifier.weight(1f)) { Text(label) })
+                        if (selected) {
+                            Button(
+                                onClick = { companionGender = value },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(label)
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { companionGender = value },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Text(label)
+                            }
+                        }
                     }
                 }
                 Column(
