@@ -86,6 +86,13 @@ This document separates source changes already present from assessment requireme
 - Quiz screen state and its draft-preparation effect now include institution ID in their Compose keys. Changing institution therefore resets the selected subject, answer map, active draft state, and restoration flow rather than retaining state keyed only by student scope.
 - This remains local database/UI scoping, not server authorization. No runtime profile-switch, Room query, or recomposition test was run; the schema is unchanged.
 
+## Quiz answer-save and submission serialization (source change)
+
+- The quiz screen now owns a `Mutex` keyed by student scope and institution.
+- Individual answer persistence enters that mutex and skips a queued draft write once submission has started or completed.
+- Submission enters the same mutex before snapshotting the current in-memory answer map, scoring it, and saving the attempt. A draft answer write already in progress completes first; a queued write after submission is skipped. The final attempt save and draft deletion remain in the repository transaction when the database-backed repository is used.
+- This reduces the UI coroutine race between answer persistence and submission. It does not establish server authority, protect against process termination during submission, or replace runtime concurrency testing. No build, test, lint, or runtime check was run.
+
 ## Verification boundary
 
 The current change was reviewed by fetching the committed source and checking the relevant text paths. No Gradle, build, CI, unit test, instrumented test, lint, or APK operation was run. The change has only received a textual source review; runtime behavior, Room migration execution, process-death restoration, and concurrent submission behavior remain unverified. The source review is not runtime verification.
