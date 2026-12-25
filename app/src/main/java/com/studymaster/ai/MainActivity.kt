@@ -1925,15 +1925,58 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             StudySectionTitle("ملفات الطلاب على هذا الجهاز")
             Text("كل ملف يحتفظ بمساره ونقاطه بشكل مستقل. أضف ملفاً جديداً أو بدّل بين الملفات المحفوظة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
             savedProfiles.forEach { saved ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(saved.studentName.ifBlank { "طالب بدون اسم" }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                        Text(listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName }).filter(String::isNotBlank).joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                    }
-                    if (saved.studentId == profile.studentId) {
-                        Text("الحالي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    } else {
-                        OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) { Text("تبديل") }
+                val isCurrentProfile = saved.studentId == profile.studentId
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isCurrentProfile) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
+                            else MaterialTheme.colorScheme.surface
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isCurrentProfile) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (isCurrentProfile) 2.dp else 1.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Person, contentDescription = "ملف طالب", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                saved.studentName.ifBlank { "طالب بدون اسم" },
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                listOf(saved.educationTrack, saved.institutionName.ifBlank { saved.schoolName }, saved.grade.ifBlank { saved.level })
+                                    .filter(String::isNotBlank).joinToString(" • ").ifBlank { "لم يكتمل المسار الدراسي" },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (isCurrentProfile) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                Text("الحالي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        } else {
+                            OutlinedButton(onClick = { onSwitchProfile(saved.studentId) }) {
+                                Text("تبديل")
+                            }
+                        }
                     }
                 }
             }
