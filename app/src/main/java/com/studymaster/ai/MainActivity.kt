@@ -1910,6 +1910,116 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(23.dp))
             }
         }
+
+        var accountDialog by remember { mutableStateOf("") }
+        var soundEnabled by remember { mutableStateOf(true) }
+        val accountContext = LocalContext.current
+        StudySectionTitle("إدارة الحساب")
+        Text("إعدادات حسابك وخطتك وخصوصيتك في مكان واحد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        val accountActions = listOf(
+            Triple("الإعدادات", Icons.Filled.Settings, "settings"),
+            Triple("مدة الاستخدام", Icons.Filled.Timer, "usage"),
+            Triple("تبديل الحساب", Icons.Filled.SwitchAccount, "switch"),
+            Triple("ترقية الخطة", Icons.Filled.Star, "upgrade"),
+            Triple("الصوت", Icons.Filled.VolumeUp, "sound"),
+            Triple("التخزين", Icons.Filled.Storage, "storage"),
+            Triple("مركز الخصوصية", Icons.Filled.Security, "privacy")
+        )
+        accountActions.chunked(2).forEach { actionRow ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                actionRow.forEach { (label, icon, key) ->
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        onClick = { accountDialog = key }
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
+                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        }
+                    }
+                }
+                if (actionRow.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        when (accountDialog) {
+            "settings" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("إعدادات التطبيق") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("إدارة تفضيلات تجربتك التعليمية.")
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("المؤثرات الصوتية", modifier = Modifier.weight(1f))
+                            Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                        }
+                        Text("يمكنك إدارة أذونات التطبيق من إعدادات الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حفظ") } }
+            )
+            "sound" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("إعدادات الصوت") },
+                text = {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (soundEnabled) "الصوت والمؤثرات مفعّلة" else "الصوت والمؤثرات متوقفة", modifier = Modifier.weight(1f))
+                        Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                    }
+                },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
+            )
+            "usage" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("مدة الاستخدام") },
+                text = { Text("لا تتوفر حالياً بيانات موثوقة عن تاريخ بدء الاشتراك أو رصيد المدة. ستظهر مدة الاستخدام والوقت المتبقي هنا عند ربط نظام الخطط والاشتراكات.") },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
+            )
+            "upgrade" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("ترقية الخطة") },
+                text = { Text("ستظهر الخطط المتاحة ومزايا كل خطة ووسائل الدفع عند تفعيل نظام الاشتراكات. لن يتم خصم أي مبلغ من هذه الصفحة حالياً.") },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
+            )
+            "storage" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("التخزين") },
+                text = { Text("لإدارة مساحة التطبيق والملفات المؤقتة، افتح إعدادات التخزين الخاصة بالتطبيق في جهازك.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        accountDialog = ""
+                        val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.parse("package:" + accountContext.packageName)
+                        }
+                        accountContext.startActivity(intent)
+                    }) { Text("إدارة التخزين") }
+                },
+                dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
+            )
+            "privacy" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("مركز الخصوصية") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("ملفات الطلاب والنسخ الاحتياطية تُدار من هذا الجهاز.")
+                        Text("لا تشارك رمز النسخة الاحتياطية أو كلمة مرورها مع أي شخص.")
+                        Text("يمكنك مراجعة أذونات التطبيق والتحكم بها من إعدادات الجهاز.")
+                    }
+                },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("فهمت") } }
+            )
+            "switch" -> {
+                accountDialog = ""
+            }
+        }
+
         StudySectionTitle("اختر رفيقك التعليمي")
         Text("اختر رفيقك الخيالي: ساحر النجوم أو ساحرة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
