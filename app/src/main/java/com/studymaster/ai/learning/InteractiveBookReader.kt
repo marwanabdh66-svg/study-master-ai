@@ -293,10 +293,13 @@ fun PersistedInteractiveBookReader(
     }
     var progressLoaded by remember(studentScopeId, bookId) { mutableStateOf(false) }
     LaunchedEffect(studentScopeId, bookId) {
-        if (studentScopeId.isBlank() || bookId.isBlank()) {
+        if (studentScopeId.isBlank() || bookId.isBlank() || studyPolicy == null ||
+        !studyPolicy.isConfigured ||
+        !studyPolicy.ownsInstitutionScope(studentScopeId, studyPolicy.contentScope.institutionId)
+    ) {
             progressLoaded = true
         } else {
-            restoredProgress = repository.observe(studentScopeId, bookId).first()
+            restoredProgress = repository.observe(studyPolicy, bookId).first()
             progressLoaded = true
         }
     }
@@ -339,7 +342,8 @@ fun PersistedInteractiveBookReader(
                         currentPageIndex = pageIndex,
                         zoom = zoom,
                         updatedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
-                    )
+                    ),
+                    studyPolicy
                 )
             }
         }
