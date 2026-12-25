@@ -901,6 +901,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
+        InfoCard(
+            "ملخص سجل الاختبارات",
+            if (savedAttempts.isEmpty()) {
+                "لم تحفظ أي محاولة بعد. بعد إنهاء التدريب ستظهر نتائجك هنا لتتابع تقدمك."
+            } else {
+                "لديك ${savedAttempts.size} محاولة محفوظة • آخر نتيجة: ${savedAttempts.first().percentage}%"
+            }
+        )
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
