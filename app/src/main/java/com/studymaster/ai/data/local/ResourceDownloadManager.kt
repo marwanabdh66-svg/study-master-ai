@@ -74,8 +74,8 @@ internal object DownloadRangeResponse {
         val start = match.groupValues[1].toLong()
         val end = match.groupValues[2].toLong()
         val total = match.groupValues[3].toLong()
-        require(start == expectedStart && end >= start && total > end) {
-            "Content-Range does not continue the existing partial file."
+        require(start == expectedStart && end >= start && total > end && end == total - 1L) {
+            "Content-Range must continue the partial file through the declared end of the resource."
         }
         return total
     }
