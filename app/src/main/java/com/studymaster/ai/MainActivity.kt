@@ -1796,10 +1796,61 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 }
             }
             if (visibleRecords.isEmpty()) {
-                InfoCard(
-                    if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
-                    if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
-                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(22.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(62.dp),
+                            shape = RoundedCornerShape(21.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    if (query.isNotBlank()) Icons.Filled.SearchOff else Icons.Filled.MenuBook,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            if (query.isNotBlank()) "لم نعثر على نتائج مطابقة"
+                            else if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد"
+                            else "لا توجد مقررات مسجلة بعد",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            if (query.isNotBlank()) "جرّب كتابة اسم المادة أو رمز المقرر بطريقة مختلفة."
+                            else if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة."
+                            else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                        if (query.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = { query = "" },
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Icon(Icons.Filled.Close, contentDescription = null)
+                                Spacer(Modifier.width(7.dp))
+                                Text("مسح البحث")
+                            }
+                        }
+                    }
+                }
             } else {
                 visibleRecords.forEach { record ->
                     val stableBookId = UUID.nameUUIDFromBytes(
