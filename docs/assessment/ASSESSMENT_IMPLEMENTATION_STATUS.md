@@ -208,3 +208,11 @@ The current change was reviewed by fetching the committed source and checking th
 - If startup recovery fails, the student UI remains gated and an Arabic retry action recreates the Activity so startup recovery can be attempted again. No uncheckpointed time is added during recovery.
 - This is local recovery only. It does not restore the uncheckpointed tail, verify actual attention, establish a trusted weekly clock, or enable the mandatory weekly assessment gate. No Room migration was needed.
 - Source-level verification only. No build, Android lifecycle, process-death, database runtime, or device test was run.
+
+## Flush final engaged book-study segment before pause (source change)
+
+- The PDF/interactive book tracker now attempts to persist the remaining monotonic segment before pausing a session after the idle timeout or tracker cancellation (including Activity background/disposal).
+- The final segment is written only when its measured duration is positive and within the repository's two-minute checkpoint bound. It receives a fresh checkpoint UUID, then the session is transitioned to PAUSED.
+- The pause transition is placed in a `finally` block so a failed final checkpoint does not intentionally leave the session active during an ordinary tracker shutdown. The final cleanup runs in a non-cancellable context.
+- This narrows the normal-shutdown lost-tail window. Abrupt process death can still lose time since the last committed checkpoint; no duration is inferred during cold-start recovery. This remains a local interaction-proximity estimate, not verified attention or a trusted weekly ledger.
+- Source review only; no Android lifecycle or database runtime tests were run.
