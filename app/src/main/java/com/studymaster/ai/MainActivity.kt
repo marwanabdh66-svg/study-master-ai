@@ -844,7 +844,54 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             }
         }
         StudySectionTitle("وقت الاختبار")
-        InfoCard("الوقت المتبقي", "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية")
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(
+                containerColor = if (remainingSeconds <= 60 && !submitted)
+                    MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.secondaryContainer
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                (if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        if (submitted) "انتهت المحاولة" else "الوقت المتبقي",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (submitted) "تم حفظ نتيجة هذه المحاولة" else "أجب بهدوء قبل انتهاء الوقت",
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (remainingSeconds <= 60 && !submitted)
+                        MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.primary
+                ) {
+                    Text(
+                        String.format(java.util.Locale.US, "%02d:%02d", remainingSeconds / 60, remainingSeconds % 60),
+                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+        }
         InfoCard(
             if (studentQuestions.isEmpty()) "تدريب عام تجريبي" else "بنكك الشخصي",
             if (studentQuestions.isEmpty()) "هذه أسئلة حسابية عامة للتجربة وليست منسوبة إلى منهج أو جامعة أو اختبار رسمي."
