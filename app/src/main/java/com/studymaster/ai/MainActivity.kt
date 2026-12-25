@@ -1067,22 +1067,50 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         )
         UniversalLabWorkbench(modifier = Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الرياضيات")
-        StudyTextField("عملية حسابية", expression) { expression = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
-                .getOrElse { it.message ?: "تعذر حساب التعبير" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب") }
-        if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("أدخل العملية الحسابية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                StudyTextField("مثال: 2 + 3 × 4", expression) { expression = it }
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    mathResult = runCatching { MathLabCalculator.evaluate(expression).toString() }
+                        .getOrElse { it.message ?: "تعذر حساب التعبير" }
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                    Icon(Icons.Filled.Calculate, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("احسب الناتج")
+                }
+                if (mathResult.isNotBlank()) InfoCard("النتيجة", mathResult)
+            }
+        }
         StudySectionTitle("مختبر العلوم — الكثافة")
-        StudyTextField("الكتلة بالجرام", mass) { mass = it }
-        StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            scienceResult = runCatching {
-                val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
-                result.value.toString() + " " + result.unit + "\n" + result.formula
-            }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب الكثافة") }
-        if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("أدخل قياسات التجربة لحساب الكثافة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                StudyTextField("الكتلة بالجرام", mass) { mass = it }
+                StudyTextField("الحجم بالسنتيمتر المكعب", volume) { volume = it }
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    scienceResult = runCatching {
+                        val result = ScienceLabCalculations.density(mass.toDouble(), volume.toDouble())
+                        result.value.toString() + " " + result.unit + "\n" + result.formula
+                    }.getOrElse { it.message ?: "أدخل أرقاماً صحيحة" }
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                    Icon(Icons.Filled.Science, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("احسب الكثافة")
+                }
+                if (scienceResult.isNotBlank()) InfoCard("نتيجة التجربة", scienceResult)
+            }
+        }
         StudySectionTitle("محاكاة الدائرة الكهربائية")
         CircuitLessonLab(Modifier.fillMaxWidth())
         InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
