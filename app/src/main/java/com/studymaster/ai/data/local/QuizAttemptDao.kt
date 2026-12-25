@@ -14,8 +14,8 @@ interface QuizAttemptDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(attempt: QuizAttemptEntity)
 
-    @Query("SELECT * FROM quiz_attempts WHERE studentScopeId = :studentScopeId AND subjectId = :subjectId ORDER BY submittedAtEpochMillis DESC")
-    fun observeSubjectAttempts(studentScopeId: String, subjectId: String): Flow<List<QuizAttemptEntity>>
+    @Query("SELECT * FROM quiz_attempts WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId AND subjectId = :subjectId ORDER BY submittedAtEpochMillis DESC")
+    fun observeSubjectAttempts(studentScopeId: String, institutionId: String, subjectId: String): Flow<List<QuizAttemptEntity>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertQuestionSnapshots(questions: List<QuizAttemptQuestionEntity>)
@@ -23,18 +23,21 @@ interface QuizAttemptDao {
     @Query("""
         SELECT q.* FROM quiz_attempt_questions q
         INNER JOIN quiz_attempts a
-          ON a.attemptId = q.attemptId AND a.studentScopeId = q.studentScopeId
+          ON a.attemptId = q.attemptId
+          AND a.studentScopeId = q.studentScopeId
+          AND a.institutionId = :institutionId
         WHERE q.studentScopeId = :studentScopeId
           AND q.attemptId = :attemptId
         ORDER BY q.questionId ASC
     """)
     fun observeAttemptQuestions(
         studentScopeId: String,
+        institutionId: String,
         attemptId: String
     ): Flow<List<QuizAttemptQuestionEntity>>
 
-    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE studentScopeId = :studentScopeId")
-    fun observeAttemptCount(studentScopeId: String): Flow<Int>
+    @Query("SELECT COUNT(*) FROM quiz_attempts WHERE studentScopeId = :studentScopeId AND institutionId = :institutionId")
+    fun observeAttemptCount(studentScopeId: String, institutionId: String): Flow<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDraftQuestions(questions: List<QuizDraftQuestionEntity>)
