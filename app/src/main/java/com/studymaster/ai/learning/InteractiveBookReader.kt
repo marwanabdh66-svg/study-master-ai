@@ -53,6 +53,37 @@ object BookTranslationEngine {
     }
 }
 
+/** Reports line-by-line translation coverage without inventing missing translations. */
+data class BookTranslationCoverage(
+    val translatedLineCount: Int,
+    val totalLineCount: Int,
+    val missingSourceLines: List<String>
+) {
+    val isComplete: Boolean
+        get() = totalLineCount > 0 && missingSourceLines.isEmpty()
+
+    val fraction: Float
+        get() = if (totalLineCount == 0) 0f
+            else translatedLineCount.toFloat() / totalLineCount.toFloat()
+}
+
+object BookTranslationCoveragePolicy {
+    fun evaluate(title: String, body: String, translations: List<BookLineTranslation>): BookTranslationCoverage {
+        require(translations.all { it.isValid() })
+        require(translations.map { it.sourceText }.distinct().size == translations.size)
+        val sourceLines = (listOf(title) + body.split('\n'))
+            .filter { it.isNotBlank() }
+            .distinct()
+        val translated = translations.map { it.sourceText }.toSet()
+        val missing = sourceLines.filterNot(translated::contains)
+        return BookTranslationCoverage(
+            translatedLineCount = sourceLines.size - missing.size,
+            totalLineCount = sourceLines.size,
+            missingSourceLines = missing
+        )
+    }
+}
+
 data class InteractiveBookPage(
     val pageId: String,
     val title: String,
