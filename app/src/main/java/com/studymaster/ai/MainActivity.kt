@@ -1986,10 +1986,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "اختر الصوت العربي الذي تفضّله للمساعد الذكي، ثم اضغط تجربة للاستماع إليه قبل اعتماده.",
+                            "اختر صوت المساعد الذكي من الأصوات العربية المثبتة على جهازك. يمكنك تجربة كل صوت قبل اعتماده، وسيُحفظ اختيارك تلقائياً.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
+                        OutlinedButton(
+                            onClick = { speechController.stopSpeaking() },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Icon(Icons.Filled.Stop, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إيقاف الصوت التجريبي")
+                        }
                         when {
                             availableArabicVoices.isNotEmpty() -> availableArabicVoices.forEachIndexed { index, voice ->
                                 Card(
@@ -2020,7 +2029,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text("صوت عربي ${index + 1}", fontWeight = FontWeight.Bold)
                                             Text(
-                                                voice.label.substringAfter("•").trim(),
+                                                voice.label,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 style = MaterialTheme.typography.labelSmall
                                             )
