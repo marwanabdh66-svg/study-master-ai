@@ -54,6 +54,28 @@ class StudyActivitySessionRepository(
      * Only ACTIVE rows become PAUSED. No time is inferred or added: the saved
      * duration remains the last committed monotonic checkpoint.
      */
+    /**
+     * Process-start recovery for every interrupted session belonging to the
+     * currently selected student and institution. Invoke once before exposing
+     * study screens or starting any live tracker. Only ACTIVE rows are paused;
+     * no uncheckpointed duration is guessed or added.
+     */
+    suspend fun pauseInterruptedForStudent(
+        policy: StudentExperiencePolicy,
+        nowEpochMillis: Long
+    ): Int {
+        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
+        require(nowEpochMillis >= 0L)
+        return inTransaction {
+            dao.pauseActiveForStudent(
+                studentScopeId = policy.studentScopeId,
+                institutionId = policy.contentScope.institutionId,
+                updatedAtEpochMillis = nowEpochMillis
+            )
+        }
+    }
+
     suspend fun pauseInterruptedForSource(
         policy: StudentExperiencePolicy,
         sourceType: String,
