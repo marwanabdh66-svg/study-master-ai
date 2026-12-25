@@ -346,7 +346,8 @@ private fun StudyMasterApp(
             }
         }
     ) { padding ->
-        Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             AnimatedContent(
                 targetState = selectedDestination,
                 transitionSpec = {
@@ -368,6 +369,12 @@ private fun StudyMasterApp(
                     else -> ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 }
             }
+            }
+            CompanionRoamingOverlay(
+                profile = profile,
+                selectedDestination = selectedDestination,
+                modifier = Modifier.fillMaxSize()
+            )
         }
         if (showCompanionIntroduction) {
             CompanionIntroductionDialog(profile) {
