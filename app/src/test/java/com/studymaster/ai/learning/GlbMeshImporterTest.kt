@@ -66,6 +66,18 @@ class GlbMeshImporterTest {
     }
 
     @Test
+    fun ignoresUnknownExtensionChunkAfterBinaryChunk() {
+        val original = fixture()
+        val extended = ByteBuffer.allocate(original.size + 12).order(ByteOrder.LITTLE_ENDIAN)
+        extended.put(original)
+        extended.putInt(original.size - 12, original.size + 12)
+        extended.putInt(4) // Unknown chunk payload length.
+        extended.putInt(0x12345678)
+        extended.putInt(0)
+        assertNotNull(GlbMeshImporter.parse(extended.array()))
+    }
+
+    @Test
     fun rejectsUnsupportedAssetVersionAndMisalignedPositionView() {
         val unsupportedVersion = replaceAscii(fixture(), "\"version\":\"2.0\"", "\"version\":\"1.0\"")
         assertNull(GlbMeshImporter.parse(unsupportedVersion))
