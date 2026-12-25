@@ -57,6 +57,25 @@ class ResourcePublicationPolicyTest {
         )
     }
 
+    @Test fun malformedOrUnsafeSourceUrlsAreHiddenBeforePublication() {
+        listOf(
+            "https://",
+            "https:///missing-host",
+            "https://user:pass@example.org/book.pdf",
+            "https://example.org/book.pdf#page=2",
+            "https://example.org:8443/book.pdf",
+            "https://localhost/book.pdf",
+            "https://router.local/book.pdf",
+            "http://example.org/book.pdf"
+        ).forEach { url ->
+            val decision = ResourcePublicationPolicy.evaluate(
+                resource().copy(sourceUrl = url), "sanaa"
+            )
+            assertEquals("must hide $url", ResourceVisibility.HIDDEN, decision.visibility)
+            assertTrue("must explain $url", "secure_source_missing" in decision.reasons)
+        }
+    }
+
     @Test fun rejectedResourceIsAlwaysHidden() {
         assertEquals(
             ResourceVisibility.HIDDEN,
