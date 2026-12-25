@@ -2025,7 +2025,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.medium
                         ) {
-                            Icon(Icons.Filled.RestartAlt, contentDescription = null)
+                            Icon(Icons.Filled.Refresh, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("إعادة ضبط إعدادات الصوت")
                         }
