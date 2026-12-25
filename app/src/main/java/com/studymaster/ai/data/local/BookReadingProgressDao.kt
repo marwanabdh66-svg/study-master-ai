@@ -34,15 +34,40 @@ interface BookReadingProgressDao {
 }
 
 class BookReadingProgressRepository(private val dao: BookReadingProgressDao) {
+    fun observe(policy: StudentExperiencePolicy, bookId: String): Flow<BookReadingProgressEntity?> =
+        if (!policy.isConfigured || bookId.isBlank() ||
+            !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)
+        ) kotlinx.coroutines.flow.flowOf(null)
+        else dao.observe(policy.studentScopeId, bookId.trim())
+
+    suspend fun save(progress: BookReadingProgressEntity, policy: StudentExperiencePolicy) {
+        require(policy.isConfigured &&
+            policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) &&
+            progress.studentScopeId == policy.studentScopeId
+        ) { "book progress is outside the active student's institution scope" }
+        require(progress.isValid()) { "invalid book reading progress" }
+        dao.upsertIfNotOlder(progress.copy(studentScopeId = progress.studentScopeId.trim(), bookId = progress.bookId.trim()))
+    }
+
+    suspend fun delete(policy: StudentExperiencePolicy, bookId: String): Int {
+        if (!policy.isConfigured || bookId.isBlank() ||
+            !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)
+        ) return 0
+        return dao.delete(policy.studentScopeId, bookId.trim())
+    }
+
+    @Deprecated("Use the StudentExperiencePolicy overload to enforce active student scope.")
     fun observe(studentScopeId: String, bookId: String): Flow<BookReadingProgressEntity?> =
         if (studentScopeId.isBlank() || bookId.isBlank()) kotlinx.coroutines.flow.flowOf(null)
         else dao.observe(studentScopeId.trim(), bookId.trim())
 
+    @Deprecated("Use the StudentExperiencePolicy overload to enforce active student scope.")
     suspend fun save(progress: BookReadingProgressEntity) {
         require(progress.isValid()) { "invalid book reading progress" }
         dao.upsertIfNotOlder(progress.copy(studentScopeId = progress.studentScopeId.trim(), bookId = progress.bookId.trim()))
     }
 
+    @Deprecated("Use the StudentExperiencePolicy overload to enforce active student scope.")
     suspend fun delete(studentScopeId: String, bookId: String): Int {
         if (studentScopeId.isBlank() || bookId.isBlank()) return 0
         return dao.delete(studentScopeId.trim(), bookId.trim())
