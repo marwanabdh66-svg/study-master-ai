@@ -134,8 +134,11 @@ fun PdfInteractiveBookReader(
         Text("تعذر فتح المجسم: بيانات النموذج غير صالحة.", modifier = modifier)
         return
     }
-    if (studentScopeId.isBlank() || bookId.isBlank()) {
-        Text("تعذر فتح الكتاب: نطاق الطالب أو معرف الكتاب غير صالح.", modifier = modifier)
+    if (studentScopeId.isBlank() || bookId.isBlank() || studyPolicy == null ||
+        !studyPolicy.isConfigured ||
+        !studyPolicy.ownsInstitutionScope(studentScopeId, studyPolicy.contentScope.institutionId)
+    ) {
+        Text("تعذر فتح الكتاب: تعذر التحقق من نطاق الطالب والمؤسسة.", modifier = modifier)
         return
     }
     var descriptor by remember(documentUri) { mutableStateOf<ParcelFileDescriptor?>(null) }
@@ -207,7 +210,7 @@ fun PdfInteractiveBookReader(
 
     LaunchedEffect(studentScopeId, bookId, pageCount) {
         if (pageCount > 0 && !isRestored) {
-            val saved = repository.observe(studentScopeId, bookId).first()
+            val saved = repository.observe(studyPolicy, bookId).first()
             pageIndex = saved?.currentPageIndex?.takeIf { it in 0 until pageCount } ?: 0
             zoom = saved?.zoom?.takeIf { it.isFinite() }?.coerceIn(1f, 3f) ?: 1f
             lastProgressTimestamp.set(saved?.updatedAtEpochMillis?.coerceAtLeast(0L) ?: 0L)
@@ -254,7 +257,9 @@ fun PdfInteractiveBookReader(
                         if (previous == Long.MAX_VALUE) Long.MAX_VALUE
                         else maxOf(System.currentTimeMillis().coerceAtLeast(0L), previous + 1L)
                     }
-                )
+                ),
+                studyPolicy
+            )                )
             )
         }
     }
