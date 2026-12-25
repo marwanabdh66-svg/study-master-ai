@@ -29,6 +29,23 @@ class OfflineBundleManifestTest {
         assertFalse(restricted.isEligible("student-a"))
     }
 
+    @Test fun rejectsMissingSizeChecksumAndUnsafeSourceUrlsBeforeDownload() {
+        val valid = item()
+        assertFalse(valid.copy(expectedBytes = null).isEligible("student-a"))
+        assertFalse(valid.copy(sha256 = null).isEligible("student-a"))
+        assertFalse(valid.copy(sha256 = "invalid").isEligible("student-a"))
+        assertFalse(valid.copy(sourceUrl = "http://example.org/book.pdf").isEligible("student-a"))
+        assertFalse(valid.copy(sourceUrl = "https://192.168.1.1/book.pdf").isEligible("student-a"))
+        assertFalse(valid.copy(sourceUrl = "https://user:pass@example.org/book.pdf").isEligible("student-a"))
+    }
+
+    @Test fun rejectsMalformedResourceAndStudentScopeIdentifiers() {
+        val valid = item()
+        assertFalse(valid.copy(resourceId = "../book").isEligible("student-a"))
+        assertFalse(valid.copy(studentScopeId = " ").isEligible("student-a"))
+        assertFalse(valid.copy(studentScopeId = "student-b").isEligible("student-a"))
+    }
+
     @Test fun partialDownloadCannotBeMarkedOfflineReady() {
         assertEquals(
             OfflineBundleState.VERIFYING,
