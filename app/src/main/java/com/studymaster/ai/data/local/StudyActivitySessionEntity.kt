@@ -12,9 +12,9 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "study_activity_sessions",
     indices = [
-        Index(value = ["studentScopeId", "startedAtEpochMillis"]),
-        Index(value = ["studentScopeId", "status"]),
-        Index(value = ["studentScopeId", "subjectId", "startedAtEpochMillis"])
+        Index(value = ["studentScopeId", "institutionId", "startedAtEpochMillis"]),
+        Index(value = ["studentScopeId", "institutionId", "status"]),
+        Index(value = ["studentScopeId", "institutionId", "subjectId", "startedAtEpochMillis"])
     ]
 )
 data class StudyActivitySessionEntity(
