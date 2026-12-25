@@ -26,8 +26,8 @@ class StudyActivitySessionRepository(
         sourceId: String,
         nowEpochMillis: Long
     ): String {
-        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
-        require(institutionId.isNotBlank() && institutionId.length <= 256)
+        require(policy.isConfigured && policy.ownsInstitutionScope(policy.studentScopeId, institutionId))
+        require(institutionId.length <= 256)
         require(subjectId.isNotBlank() && subjectId.length <= 160)
         require(sourceType in StudyActivitySessionEntity.SOURCE_TYPES)
         require(sourceId.isNotBlank() && sourceId.length <= 512)
@@ -89,7 +89,7 @@ class StudyActivitySessionRepository(
         nowEpochMillis: Long
     ): Boolean {
         require(sessionId.isNotBlank() && checkpointId.isNotBlank())
-        require(policy.isConfigured && policy.ownsStudentScope(policy.studentScopeId))
+        require(policy.isConfigured && policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
         require(activeDurationMillis in 1L..MAX_CHECKPOINT_MILLIS)
         require(nowEpochMillis >= 0L)
         return inTransaction {
@@ -120,7 +120,6 @@ class StudyActivitySessionRepository(
     suspend fun abandon(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean {
         require(sessionId.isNotBlank() && policy.isConfigured &&
             policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) && nowEpochMillis >= 0L)
-        require(policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
         val current = dao.find(sessionId, policy.studentScopeId, policy.contentScope.institutionId) ?: return false
         if (current.status !in setOf(
                 StudyActivitySessionEntity.STATUS_ACTIVE,
@@ -143,7 +142,7 @@ class StudyActivitySessionRepository(
         endedAtEpochMillis: Long?
     ): Boolean {
         require(sessionId.isNotBlank() && policy.isConfigured &&
-            policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0L)
+            policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) && nowEpochMillis >= 0L)
         return inTransaction {
             dao.transition(
                 sessionId, policy.studentScopeId, policy.contentScope.institutionId, expected, next,
