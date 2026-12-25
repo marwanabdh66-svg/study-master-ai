@@ -1722,7 +1722,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         StudyScreenTitle("حسابي وملفي الدراسي")
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
+            shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
@@ -1730,20 +1730,34 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Icon(
-                    Icons.Filled.AccountCircle,
-                    contentDescription = "الملف الشخصي",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(52.dp)
-                )
+                Surface(
+                    modifier = Modifier.size(72.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "صورة الحساب",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
+                    Text(
+                        "الملف الدراسي النشط",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         profile.studentName.ifBlank { "اسم الطالب غير محدد" },
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
