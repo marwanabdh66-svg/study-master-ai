@@ -351,19 +351,28 @@ fun PdfInteractiveBookReader(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         Text(
                             "صفحة ${pageIndex + 1} من $pageCount",
                             color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                         )
                         Text(
-                            "اسحب للتقليب",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall
+                            "${(((pageIndex + 1).toFloat() / pageCount.coerceAtLeast(1)) * 100).toInt()}٪ من الكتاب",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                         )
                     }
+                    Text(
+                        "اسحب الصفحة يميناً أو يساراً للتقليب",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = { ((pageIndex + 1).toFloat() / pageCount.coerceAtLeast(1)).coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 6.dp),
