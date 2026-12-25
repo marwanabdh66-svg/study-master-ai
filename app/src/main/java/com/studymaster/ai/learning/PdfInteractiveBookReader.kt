@@ -253,6 +253,11 @@ fun PdfInteractiveBookReader(
         }
     }
 
+    if (renderer != null && pageCount > 0 && !isRestored) {
+        Text("جارٍ استعادة موضع القراءة المحفوظ...", modifier = modifier)
+        return
+    }
+
     if (renderer == null) {
         Text(openError.ifBlank { "جارٍ فتح الكتاب..." }, modifier = modifier)
         return
