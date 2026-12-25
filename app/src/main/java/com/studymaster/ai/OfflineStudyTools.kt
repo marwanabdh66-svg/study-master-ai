@@ -401,11 +401,54 @@ internal fun StudyProgressCard(tasks: List<StudyTaskEntity>) {
         })
     }.getOrNull()
     if (summary != null) {
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("تحليل تقدمك الدراسي", fontWeight = FontWeight.Bold)
-                Text("المهام: ${summary.completedTasks} من ${summary.totalTasks} مكتملة — ${summary.completionPercentage}%")
-                Text("المتبقي: ${summary.pendingTasks} • الدقائق المنجزة: ${summary.completedMinutes} من ${summary.plannedMinutes}")
+        val progress = (summary.completionPercentage.coerceIn(0, 100) / 100f)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.material3.Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        androidx.compose.material3.Icon(
+                            androidx.compose.material.icons.Icons.Filled.TrendingUp,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(9.dp).size(22.dp)
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("تحليل تقدمك الدراسي", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("تابع إنجاز مهامك خطوة بخطوة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("${summary.completionPercentage.coerceIn(0, 100)}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                }
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                    color = MaterialTheme.colorScheme.tertiary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("المهام المكتملة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        Text("${summary.completedTasks} من ${summary.totalTasks}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("المهام المتبقية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        Text("${summary.pendingTasks}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("دقائق الإنجاز", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        Text("${summary.completedMinutes} / ${summary.plannedMinutes}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
     }
@@ -427,13 +470,35 @@ internal fun WeeklyStudyScheduleCard(
     var start by remember { mutableStateOf("960") }
     var end by remember { mutableStateOf("1080") }
     var message by remember { mutableStateOf("") }
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("خطة مذاكرة أسبوعية محفوظة", fontWeight = FontWeight.Bold)
-            Text("أدخل نافذة الوقت التي تناسبك؛ سيقسم التطبيق المهام غير المكتملة حسب الأولوية والموعد ويحفظ الخطة محلياً لهذا الطالب.", style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(day, { day = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم: 1 السبت إلى 7 الجمعة") })
-            OutlinedTextField(start, { start = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بداية وقت المذاكرة بالدقائق من منتصف الليل") })
-            OutlinedTextField(end, { end = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نهاية وقت المذاكرة بالدقائق من منتصف الليل") })
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.material.icons.Icons.Filled.CalendarMonth,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(9.dp).size(22.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("خطة مذاكرة أسبوعية", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    Text("خطة محفوظة خاصة بملفك الدراسي", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+                Text(savedBlocks.size.toString(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+            }
+            Text("حدد اليوم والفترة المناسبة؛ سيقسم التطبيق المهام غير المكتملة حسب الأولوية والموعد ويحفظ الخطة محلياً لهذا الطالب.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(day, { day = it }, modifier = Modifier.fillMaxWidth(), label = { Text("اليوم: 1 السبت إلى 7 الجمعة") }, singleLine = true)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(start, { start = it }, modifier = Modifier.weight(1f), label = { Text("بداية الوقت بالدقائق") }, singleLine = true)
+                OutlinedTextField(end, { end = it }, modifier = Modifier.weight(1f), label = { Text("نهاية الوقت بالدقائق") }, singleLine = true)
+            }
             Button(
                 enabled = policy.isConfigured,
                 onClick = {
@@ -456,21 +521,40 @@ internal fun WeeklyStudyScheduleCard(
                         }
                     }.onFailure { message = it.message ?: "تعذر إنشاء الخطة." }
                 },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("إنشاء وحفظ الخطة") }
-            if (!policy.isConfigured) Text("أكمل الملف الدراسي لحفظ خطة خاصة بك.")
-            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary)
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium
+            ) { Text("إنشاء وحفظ الخطة", fontWeight = FontWeight.Bold) }
+            if (!policy.isConfigured) Text("أكمل الملف الدراسي لحفظ خطة خاصة بك.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+            Text("الفترات المحفوظة", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             if (savedBlocks.isEmpty()) {
-                Text("لا توجد خطة محفوظة حالياً.")
+                Text("لا توجد خطة محفوظة حالياً.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             } else {
                 savedBlocks.forEach { block ->
-                    Text(
-                        "اليوم " + block.dayOfWeek + ": " + block.title + " — " +
-                            block.startMinute / 60 + ":" + (block.startMinute % 60).toString().padStart(2, '0') +
-                            " إلى " + block.endMinute / 60 + ":" + (block.endMinute % 60).toString().padStart(2, '0') +
-                            if (block.isPartial) " (جزء من المهمة)" else "",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    androidx.compose.material3.Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            androidx.compose.material3.Icon(
+                                androidx.compose.material.icons.Icons.Filled.Schedule,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(block.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    "اليوم ${block.dayOfWeek} • ${block.startMinute / 60}:${(block.startMinute % 60).toString().padStart(2, '0')} – ${block.endMinute / 60}:${(block.endMinute % 60).toString().padStart(2, '0')}" + if (block.isPartial) " • جزء من المهمة" else "",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
