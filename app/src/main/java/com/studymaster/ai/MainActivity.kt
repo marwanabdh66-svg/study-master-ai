@@ -1484,14 +1484,56 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(record.courseName + " • " + record.courseCode, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                            Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                                .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                            Text(listOf(record.sourcePublisher, record.edition, record.usageRights)
-                                .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(11.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(46.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            if (isPdfResource) Icons.Filled.PictureAsPdf else Icons.Filled.MenuBook,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.size(25.dp)
+                                        )
+                                    }
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(record.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    Text(record.courseCode, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    Text(
+                                        if (isPdfResource) "PDF" else "مورد",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                            Text(
+                                listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                                    .filter { it.isNotBlank() }.joinToString(" • "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                                fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                            )
+                            if (listOf(record.sourcePublisher, record.edition, record.usageRights).any { !it.isNullOrBlank() }) {
+                                Text(
+                                    listOf(record.sourcePublisher, record.edition, record.usageRights)
+                                        .filter { !it.isNullOrBlank() }.joinToString(" • "),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                )
+                            }
                             record.sourceUrl?.let { sourceUrl ->
                                 if (ResourceDownloadUrlPolicy.isAllowed(sourceUrl)) {
                                     TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
@@ -1671,13 +1713,34 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     ) {
                         Column(
                             Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                savedRecord.courseName + " • " + savedRecord.courseCode,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(42.dp),
+                                    shape = RoundedCornerShape(13.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.LibraryBooks, contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    }
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(savedRecord.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    Text(savedRecord.courseCode, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                    Text("محفوظ", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                             Text(
                                 listOf(savedRecord.levelName, savedRecord.academicYear, savedRecord.edition)
                                     .filter { !it.isNullOrBlank() }.joinToString(" • "),
