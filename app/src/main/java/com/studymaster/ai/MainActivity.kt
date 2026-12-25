@@ -898,9 +898,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             checkpointTicks += 1
             if (checkpointTicks % 5 == 0) {
                 runCatching {
-                    attemptRepository.saveDraftRemainingTime(
-                        policy, activeAttemptId!!, remainingSeconds, System.currentTimeMillis()
-                    )
+                    quizPersistenceMutex.withLock {
+                        val attemptId = activeAttemptId
+                        if (attemptId != null && !submitted && !isSubmitting) {
+                            attemptRepository.saveDraftRemainingTime(
+                                policy, attemptId, remainingSeconds, System.currentTimeMillis()
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -910,7 +915,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     val savedAttempts by attemptRepository.observeSubject(policy, selectedSubjectId.ifBlank { "__no_subject_selected__" }).collectAsState(initial = emptyList())
     var expandedAttemptId by remember(policy.studentScopeId, policy.contentScope.institutionId, selectedSubjectId) { mutableStateOf<String?>(null) }
     val reviewAttemptId = expandedAttemptId
-    val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId) {
+    val savedReviewQuestions by remember(reviewAttemptId, policy.studentScopeId, policy.contentScope.institutionId) {
         reviewAttemptId?.let { attemptRepository.observeAttemptQuestions(policy, it) }
             ?: kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsState(initial = emptyList())
