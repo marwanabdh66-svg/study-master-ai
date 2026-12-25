@@ -216,3 +216,10 @@ The current change was reviewed by fetching the committed source and checking th
 - The pause transition is placed in a `finally` block so a failed final checkpoint does not intentionally leave the session active during an ordinary tracker shutdown. The final cleanup runs in a non-cancellable context.
 - This narrows the normal-shutdown lost-tail window. Abrupt process death can still lose time since the last committed checkpoint; no duration is inferred during cold-start recovery. This remains a local interaction-proximity estimate, not verified attention or a trusted weekly ledger.
 - Source review only; no Android lifecycle or database runtime tests were run.
+
+## Student scope identifier compatibility risk (review finding)
+
+- `StudentContentScope.stableId` currently joins normalized academic identity fields with the literal `|` delimiter. Because the individual fields are not escaped or length-prefixed, distinct field tuples can theoretically serialize to the same string when a field itself contains `|`.
+- This identifier is persisted across multiple local tables and is also used by student-scoped repositories. Replacing it in place would make existing rows appear orphaned unless a coordinated migration updates every dependent table, indexes, references, backup/import behavior, and any pending sync metadata.
+- No identifier algorithm change is made in this review. A safe future migration must first inventory every `studentScopeId` column and foreign/reference relationship, define a versioned canonical encoding, provide an old-to-new mapping from the saved profile, migrate all related rows atomically (or with a recoverable migration journal), and detect collisions before committing.
+- Until that migration is designed and verified, treat the current identifier as a legacy compatibility key, not a globally collision-proof identity token. Local scoping is not server-side authentication.
