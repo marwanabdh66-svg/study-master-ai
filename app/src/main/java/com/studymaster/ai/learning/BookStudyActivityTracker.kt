@@ -41,12 +41,12 @@ fun rememberBookStudyInteraction(
     val context = LocalContext.current
     val activity = context.findHostingActivity()
     val application = context.applicationContext as? Application
-    val lastInteraction = remember(policy?.studentScopeId, bookId) { mutableLongStateOf(0L) }
+    val lastInteraction = remember(policy?.studentScopeId, subjectId, bookId) { mutableLongStateOf(0L) }
     var resumed by remember(activity) { mutableStateOf(
         (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
     ) }
-    var sessionId by remember(policy?.studentScopeId, bookId) { mutableStateOf<String?>(null) }
-    var sessionPaused by remember(policy?.studentScopeId, bookId) { mutableStateOf(false) }
+    var sessionId by remember(policy?.studentScopeId, subjectId, bookId) { mutableStateOf<String?>(null) }
+    var sessionPaused by remember(policy?.studentScopeId, subjectId, bookId) { mutableStateOf(false) }
 
     DisposableEffect(application, activity) {
         if (application == null || activity == null) {
@@ -153,7 +153,7 @@ fun rememberBookStudyInteraction(
         }
     }
 
-    return remember(policy?.studentScopeId, bookId) {
+    return remember(policy?.studentScopeId, subjectId, bookId) {
         {
             val now = SystemClock.elapsedRealtime().coerceAtLeast(1L)
             if (now - lastInteraction.longValue >= INTERACTION_THROTTLE_MILLIS) {
