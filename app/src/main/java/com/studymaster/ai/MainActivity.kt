@@ -404,7 +404,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience) { selectedDestination = 4 }
+                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, libraryRepository) { selectedDestination = 2 }
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
@@ -463,382 +463,118 @@ private fun HomeScreen(
     profile: StudentStudyProfile,
     policy: StudentExperiencePolicy,
     taskRepository: StudyTaskRepository,
-    speechController: ArabicSpeechController,
-    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
-    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
-    onGainExperience: (String) -> Unit,
-    onOpenProfile: () -> Unit
+    libraryRepository: StudyLibraryRepository,
+    onOpenLibrary: () -> Unit
 ) {
-    val studentScopeId = policy.studentScopeId
-    val tasksFlow = remember(taskRepository, studentScopeId) { taskRepository.observeAll(policy) }
-    val tasks by tasksFlow.collectAsState(initial = emptyList())
-    val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
-    val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
-    var taskTitle by remember { mutableStateOf("") }
-    var taskSubject by remember { mutableStateOf("") }
-    var taskMinutes by remember { mutableStateOf("30") }
-    var dailyPlan by remember { mutableStateOf("") }
-    val companion = CompanionProgression.fromExperience(profile.companionExperience)
-    val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
-    var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
-    var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
-    var dialogueSpeechMessage by remember(profile.studentId) { mutableStateOf("") }
-    val companionGreetings = listOf(
-        "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
-        "كل خطوة صغيرة تقربك من هدفك.",
-        "أنا فخور باستمرارك، واصل التقدم!",
-        "اختر مهمة دراسية وسننجزها معاً."
-    )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        Spacer(Modifier.height(4.dp))
-        Row(
+    val downloadedBooks by remember(profile) {
+        libraryRepository.observeDownloaded(StudentExperiencePolicy.resolve(profile))
+    }.collectAsState(initial = emptyList())
+
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(11.dp)
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1769AA).copy(alpha = 0.94f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.48f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
         ) {
-            Surface(
-                modifier = Modifier.size(48.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    CompanionAvatar(
-                        stage = companion.stage,
-                        gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                        size = 43.dp,
-                        motionEnabled = true
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    Text("رسالة اليوم", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    agePresentation.greeting + " " + profile.studentName,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge,
+                    "كل يوم تتعلم فيه شيئاً جديداً، تقترب خطوة من حلمك.",
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Text(
-                    agePresentation.learningHint,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
+                    "ابدأ بخطوة بسيطة اليوم، واستمر… فنجاحك يُبنى يوماً بعد يوم.",
+                    color = Color.White.copy(alpha = 0.88f),
+                    style = MaterialTheme.typography.bodyMedium
                 )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFFD56A), modifier = Modifier.size(18.dp))
+                    Text("$dailyStreak أيام من الاستمرار", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                }
             }
-            Surface(
-                shape = RoundedCornerShape(13.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("كتبك المحمّلة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                Text("تظهر هنا الكتب المحفوظة على جهازك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(downloadedBooks.size.toString(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (downloadedBooks.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.fillMaxWidth().padding(22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Icon(Icons.Filled.LocalFireDepartment, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(15.dp))
-                        Text(dailyStreak.toString(), color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    }
-                    Text("أيام متتالية", color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.labelSmall)
-                    Text(
-                        "أفضل إنجاز: $bestDailyStreak",
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
-                        style = MaterialTheme.typography.labelSmall
-                    )
+                    Icon(Icons.Filled.AutoStories, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
+                    Text("لم تُنزّل كتب بعد", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("ستظهر أيقونات كتبك هنا بعد اكتمال تنزيلها من مكتبتك الدراسية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onOpenLibrary) { Text("فتح المكتبة") }
                 }
             }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
+        } else {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                AgeIllustration(
-                    style = agePresentation.illustrationStyle,
-                    emoji = agePresentation.heroEmoji,
-                    modifier = Modifier.size(76.dp)
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                    Text(profile.institutionName.ifBlank { profile.schoolName.ifBlank { "جهّز مسارك الدراسي" } }, color = MaterialTheme.colorScheme.onPrimary, fontSize = (20f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.Bold)
-                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                    Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
-                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
-                    }
-                }
-            }
-        }
-        StudySectionTitle("متابعة يومك الدراسي")
-        StudyReminderCard()
-        StudyProgressCard(tasks)
-        WeeklyStudyScheduleCard(tasks, policy)
-        val pathSummary = when (profile.educationTrack) {
-            "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "جامعي" -> listOf(profile.institutionName, profile.college, profile.department, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "معهد" -> listOf(profile.institutionName, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            else -> "أكمل بياناتك لعرض مسارك"
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                downloadedBooks.forEach { book ->
                     Surface(
-                        modifier = Modifier.size(42.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.School, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("مسارك الدراسي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                        Text(profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Icon(Icons.Filled.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Text(pathSummary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(
-                    onClick = onOpenProfile,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Icon(Icons.Filled.Edit, contentDescription = null)
-                    Spacer(Modifier.width(7.dp))
-                    Text("تحديث بيانات المسار الدراسي")
-                }
-            }
-        }
-        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconButton(
-                        onClick = { companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size },
-                        modifier = Modifier.size(88.dp)
-                    ) {
-                        CompanionAvatar(
-                            stage = companion.stage,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 80.dp
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        StudySectionTitle((if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") + " • " + companion.stage.titleAr)
-                        Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                    }
-                }
-                Text(
-                    companionGreetings[companionGreetingIndex],
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                Text("اضغط على الرفيق لتظهر لك رسالة تشجيع جديدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text("تحدث مع رفيقك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.MOTIVATION to "شجّعني",
-                        CompanionDialogueTopic.FOCUS to "ساعدني أركز"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.STUDY_PLAN to "خطة مذاكرة",
-                        CompanionDialogueTopic.CELEBRATION to "احتفل بإنجازي"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.REVIEW_MISTAKES to "راجع أخطائي",
-                        CompanionDialogueTopic.REST_BREAK to "أحتاج استراحة"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                dialogueTopic?.let { topic ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                        shape = MaterialTheme.shapes.medium
+                        onClick = onOpenLibrary,
+                        modifier = Modifier.width(112.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                        shadowElevation = 5.dp
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            val reply = CompanionDialogue.reply(
-                                topic = topic,
-                                studentName = profile.studentName,
-                                completedTasks = tasks.count { it.isCompleted },
-                                dailyStreak = dailyStreak
-                            )
-                            Text(
-                                reply,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = {
-                                    dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                                        "بدأ تشغيل الرد الصوتي."
-                                    } else {
-                                        "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
-                                    }
-                                }) { Text("استمع إلى الرد") }
-                                Text(
-                                    dialogueSpeechMessage,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
-                            }
-                            TextButton(onClick = { dialogueTopic = null }) { Text("إغلاق") }
-                        }
-                    }
-                }
-                Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                LinearProgressIndicator(
-                    progress = { companion.progressToNext },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
-                }
-                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text(
-                    "🔥 سلسلة الالتزام: $dailyStreak يوم • أفضل سلسلة: $bestDailyStreak يوم",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                StudySectionTitle("إنجازاتي التعليمية")
-                val achievements = StudyAchievementCatalog.evaluate(
-                    completedTasks = tasks.count { it.isCompleted },
-                    experience = profile.companionExperience,
-                    completedSubjects = tasks.filter { it.isCompleted }
-                        .map { it.subjectName.trim() }
-                        .filter(String::isNotBlank)
-                        .distinctBy { it.lowercase(Locale.ROOT) }
-                        .size,
-                    dailyStreak = dailyStreak
-                )
-                achievements.forEach { achievement ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    if (achievement.unlocked) "🏆" else "🎯",
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        achievement.titleAr,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
-                                    Text(
-                                        achievement.descriptionAr,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
+                            Surface(
+                                modifier = Modifier.size(66.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.8f))
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Filled.MenuBook, contentDescription = "كتاب محفوظ", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(37.dp))
                                 }
-                                Text(
-                                    if (achievement.unlocked) "مكتمل" else "${achievement.progress}/${achievement.requirement}",
-                                    color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
                             }
-                            LinearProgressIndicator(
-                                progress = { achievement.progress.toFloat() / achievement.requirement.toFloat() },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                            )
+                            Text(book.courseName, maxLines = 2, minLines = 2, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(book.academicYear, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
         }
-        StudySectionTitle("خطة مذاكرتي")
-        StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
-        StudyTextField("المادة", taskSubject) { taskSubject = it }
-        StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
-            if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
-                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId), policy)
-                taskTitle = ""
-            }
-        }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text("إضافة إلى خطة المذاكرة")
-        }
-        if (tasks.isEmpty()) {
-            Text("لم تضف مهاماً بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        } else {
-            tasks.forEach { task ->
-                InfoCard(task.title + " • " + task.subjectName,
-                    task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.small, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
-            }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                val plan = StudyPlanner.plan(
-                    tasks.map { StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
-                    60
-                )
-                dailyPlan = if (plan.isEmpty()) "لا توجد مهام متبقية." else
-                    plan.joinToString(" • ") { it.subjectName + ": " + it.allocatedMinutes + " دقيقة" }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("أنشئ خطة 60 دقيقة")
-            }
-            if (dailyPlan.isNotBlank()) InfoCard("خطة اليوم المقترحة", dailyPlan)
-        }
-        StudySectionTitle("مكتبتك التعليمية")
-        InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
-        InfoCard("أدوات التعلم", "المعلم وأدوات المذاكرة المتاحة لمسارك. تظهر التجارب والمحاكاة والأنشطة العملية داخل الكتاب والدرس المرتبط بها فقط، دون صفحات مختبرات مستقلة. وستظهر الاختبارات والمراجعة عند توفر محتوى موثق مناسب لمرحلتك.")
-        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
     }
 }
 
