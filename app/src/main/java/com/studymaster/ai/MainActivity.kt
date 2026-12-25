@@ -202,6 +202,12 @@ class MainActivity : ComponentActivity() {
                                     startupRecoveryError ?: "جارٍ استعادة جلسات المذاكرة والملفات المحفوظة...",
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
+                                if (startupRecoveryError != null) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Button(onClick = { recreate() }) {
+                                        Text("إعادة المحاولة")
+                                    }
+                                }
                             }
                         }
                     }
