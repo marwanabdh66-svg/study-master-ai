@@ -23,6 +23,12 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
@@ -222,6 +228,11 @@ private fun StudyMasterApp(
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1650)
+        showSplash = false
+    }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
             showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
@@ -257,30 +268,55 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.study_master_logo),
-                        contentDescription = "شعار STUDY MASTER AI",
-                        modifier = Modifier.size(46.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("STUDY MASTER AI", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                        Text("رحلتك التعليمية الذكية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(50)) {
-                        Text(
-                            text = profile.studentName.ifBlank { "طالبنا" }.take(14),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+            Surface(
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                shadowElevation = 2.dp
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.study_master_logo),
+                            contentDescription = "شعار STUDY MASTER AI",
+                            modifier = Modifier.size(48.dp)
                         )
+                        Spacer(Modifier.weight(1f))
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            TextButton(onClick = onOpenProfile) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                        Text(
+                                            profile.studentName.ifBlank { "حسابي" }.take(16),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        )
+                                        Text(
+                                            "حساب الطالب والإعدادات",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                                        )
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Person,
+                                            contentDescription = "حسابي",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(9.dp).size(21.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -368,6 +404,9 @@ private fun StudyMasterApp(
                     else -> StudentProfileSummaryScreen(profile)
                 }
             }
+        }
+        if (showSplash) {
+            StudyMasterSplashOverlay()
         }
         if (showCompanionIntroduction) {
             CompanionIntroductionDialog(profile) {
@@ -2342,4 +2381,60 @@ private fun AppReviewPromptDialog(
         },
         dismissButton = { TextButton(onClick = onLater) { Text("لاحقاً") } }
     )
+}
+
+
+@Composable
+private fun StudyMasterSplashOverlay() {
+    val infinite = rememberInfiniteTransition(label = "study-master-splash")
+    val rotation by infinite.animateFloat(
+        initialValue = -8f,
+        targetValue = 8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(950, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo-rotation"
+    )
+    val pulse by infinite.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(850, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo-pulse"
+    )
+    Box(
+        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Image(
+                painter = painterResource(id = R.drawable.study_master_logo),
+                contentDescription = "أيقونة STUDY MASTER AI",
+                modifier = Modifier.size(116.dp).graphicsLayer {
+                    rotationZ = rotation
+                    scaleX = pulse
+                    scaleY = pulse
+                }
+            )
+            Text(
+                "STUDY MASTER AI",
+                color = androidx.compose.ui.graphics.Color(0xFF26345C),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 19.sp
+            )
+            Text(
+                "نجهّز لك رحلة تعلّم أكثر ذكاءً",
+                color = androidx.compose.ui.graphics.Color(0xFF68738F),
+                fontSize = 13.sp
+            )
+            CircularProgressIndicator(
+                modifier = Modifier.size(25.dp),
+                color = androidx.compose.ui.graphics.Color(0xFFEBC65F),
+                strokeWidth = 2.5.dp
+            )
+        }
+    }
 }
