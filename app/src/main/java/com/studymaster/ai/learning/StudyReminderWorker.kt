@@ -139,20 +139,46 @@ fun StudyReminderCard() {
 
     androidx.compose.material3.Card(
         modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
-        shape = androidx.compose.material3.MaterialTheme.shapes.large
+        shape = androidx.compose.material3.MaterialTheme.shapes.large,
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+        ),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         androidx.compose.foundation.layout.Column(
-            modifier = androidx.compose.ui.Modifier.padding(14.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(11.dp)
         ) {
             androidx.compose.foundation.layout.Row(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
             ) {
-                androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
-                    androidx.compose.material3.Text("رفيقك يذكّرك بالمذاكرة", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                androidx.compose.material3.Surface(
+                    shape = androidx.compose.material3.MaterialTheme.shapes.medium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.material.icons.Icons.Filled.NotificationsActive,
+                        contentDescription = null,
+                        tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                        modifier = androidx.compose.ui.Modifier.padding(9.dp).size(23.dp)
+                    )
+                }
+                androidx.compose.foundation.layout.Column(
+                    modifier = androidx.compose.ui.Modifier.weight(1f),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
+                ) {
                     androidx.compose.material3.Text(
-                        "رسالة تشجيعية يومية في الوقت الذي تختاره. قد يتغير وقت الوصول قليلاً حسب توفير طاقة الهاتف.",
+                        "رفيقك يذكّرك بالمذاكرة",
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        style = androidx.compose.material3.MaterialTheme.typography.titleMedium
+                    )
+                    androidx.compose.material3.Text(
+                        "رسالة تشجيعية يومية في الوقت الذي تختاره.",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )
@@ -176,18 +202,42 @@ fun StudyReminderCard() {
                     }
                 )
             }
-            androidx.compose.material3.OutlinedButton(
-                onClick = {
-                    TimePickerDialog(context, { _, selectedHour, selectedMinute ->
-                        hour = selectedHour
-                        minute = selectedMinute
-                        StudyReminderScheduler.configure(context, enabled, hour, minute)
-                        status = "وقت التذكير: %02d:%02d".format(hour, minute)
-                    }, hour, minute, true).show()
-                },
-                enabled = true
+            androidx.compose.material3.Surface(
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                shape = androidx.compose.material3.MaterialTheme.shapes.medium,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
             ) {
-                androidx.compose.material3.Text("وقت التذكير: %02d:%02d".format(hour, minute))
+                androidx.compose.foundation.layout.Row(
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                ) {
+                    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
+                        androidx.compose.material3.Text(
+                            "موعد التذكير اليومي",
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = androidx.compose.material3.MaterialTheme.typography.labelMedium
+                        )
+                        androidx.compose.material3.Text(
+                            "%02d:%02d".format(hour, minute),
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            style = androidx.compose.material3.MaterialTheme.typography.titleLarge
+                        )
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = {
+                            TimePickerDialog(context, { _, selectedHour, selectedMinute ->
+                                hour = selectedHour
+                                minute = selectedMinute
+                                StudyReminderScheduler.configure(context, enabled, hour, minute)
+                                status = "وقت التذكير: %02d:%02d".format(hour, minute)
+                            }, hour, minute, true).show()
+                        }
+                    ) {
+                        androidx.compose.material3.Text("تغيير الوقت")
+                    }
+                }
             }
             if (status.isNotBlank()) {
                 androidx.compose.material3.Text(
@@ -196,6 +246,11 @@ fun StudyReminderCard() {
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                 )
             }
+            androidx.compose.material3.Text(
+                "قد يتغير وقت وصول الإشعار قليلاً حسب إعدادات توفير الطاقة في الهاتف.",
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall
+            )
         }
     }
 }
