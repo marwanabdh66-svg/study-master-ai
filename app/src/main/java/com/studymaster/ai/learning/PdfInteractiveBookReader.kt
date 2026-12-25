@@ -251,7 +251,8 @@ fun PdfInteractiveBookReader(
                     currentPageIndex = pageIndex,
                     zoom = zoom,
                     updatedAtEpochMillis = lastProgressTimestamp.updateAndGet { previous ->
-                        maxOf(System.currentTimeMillis().coerceAtLeast(0L), previous + 1L)
+                        if (previous == Long.MAX_VALUE) Long.MAX_VALUE
+                        else maxOf(System.currentTimeMillis().coerceAtLeast(0L), previous + 1L)
                     }
                 )
             )
