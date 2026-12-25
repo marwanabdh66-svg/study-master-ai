@@ -1071,17 +1071,6 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 
 @Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
-    var expression by remember { mutableStateOf("2 + 3 * 4") }
-    var mathResult by remember { mutableStateOf("") }
-    var mass by remember { mutableStateOf("100") }
-    var volume by remember { mutableStateOf("20") }
-    var scienceResult by remember { mutableStateOf("") }
-    var circuitSwitchClosed by remember { mutableStateOf(false) }
-    var circuitResistance by remember { mutableStateOf("6") }
-    var circuitMessage by remember { mutableStateOf("") }
-    var geometryWidth by remember { mutableStateOf("3") }
-    var geometryHeight by remember { mutableStateOf("4") }
-    var geometryMessage by remember { mutableStateOf("") }
     val practiceLesson = remember {
         InteractiveLesson(
             id = "embedded-circuit-intro",
