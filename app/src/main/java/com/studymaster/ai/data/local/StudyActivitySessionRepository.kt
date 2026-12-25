@@ -14,9 +14,9 @@ class StudyActivitySessionRepository(
     private val database: StudyMasterDatabase? = null
 ) {
     fun observe(policy: StudentExperiencePolicy): Flow<List<StudyActivitySessionEntity>> =
-        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) {
+        if (!policy.isConfigured || !policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId)) {
             flowOf(emptyList())
-        } else dao.observeSessions(policy.studentScopeId)
+        } else dao.observeSessions(policy.studentScopeId, policy.contentScope.institutionId)
 
     suspend fun begin(
         policy: StudentExperiencePolicy,
@@ -96,6 +96,7 @@ class StudyActivitySessionRepository(
             dao.addCheckpoint(
                 sessionId = sessionId,
                 studentScopeId = policy.studentScopeId,
+                institutionId = policy.contentScope.institutionId,
                 checkpointId = checkpointId,
                 durationDeltaMillis = activeDurationMillis,
                 updatedAtEpochMillis = nowEpochMillis,
@@ -118,15 +119,16 @@ class StudyActivitySessionRepository(
 
     suspend fun abandon(sessionId: String, policy: StudentExperiencePolicy, nowEpochMillis: Long): Boolean {
         require(sessionId.isNotBlank() && policy.isConfigured &&
-            policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0L)
-        val current = dao.find(sessionId, policy.studentScopeId) ?: return false
+            policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId) && nowEpochMillis >= 0L)
+        require(policy.ownsInstitutionScope(policy.studentScopeId, policy.contentScope.institutionId))
+        val current = dao.find(sessionId, policy.studentScopeId, policy.contentScope.institutionId) ?: return false
         if (current.status !in setOf(
                 StudyActivitySessionEntity.STATUS_ACTIVE,
                 StudyActivitySessionEntity.STATUS_PAUSED
             )) return false
         return inTransaction {
             dao.transition(
-                sessionId, policy.studentScopeId, current.status,
+                sessionId, policy.studentScopeId, policy.contentScope.institutionId, current.status,
                 StudyActivitySessionEntity.STATUS_ABANDONED, nowEpochMillis, nowEpochMillis
             ) > 0
         }
@@ -144,7 +146,7 @@ class StudyActivitySessionRepository(
             policy.ownsStudentScope(policy.studentScopeId) && nowEpochMillis >= 0L)
         return inTransaction {
             dao.transition(
-                sessionId, policy.studentScopeId, expected, next,
+                sessionId, policy.studentScopeId, policy.contentScope.institutionId, expected, next,
                 nowEpochMillis, endedAtEpochMillis
             ) > 0
         }
