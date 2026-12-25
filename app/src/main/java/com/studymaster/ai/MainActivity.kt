@@ -1112,26 +1112,39 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }
         }
         StudySectionTitle("محاكاة الدائرة الكهربائية")
-        CircuitLessonLab(Modifier.fillMaxWidth())
-        InfoCard("التجربة الافتراضية", "وصّل البطارية بالمفتاح والمصباح، ثم أغلق المفتاح لمشاهدة مرور التيار. هذه محاكاة تعليمية آمنة وليست تحكماً بكهرباء حقيقية.")
-        StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            circuitSwitchClosed = !circuitSwitchClosed
-            circuitMessage = runCatching {
-                val wires = listOf(
-                    CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
-                    CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircuitLessonLab(Modifier.fillMaxWidth())
+                Text(
+                    "وصّل البطارية بالمفتاح والمصباح، ثم اختبر مرور التيار. هذه محاكاة تعليمية آمنة.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
                 )
-                val result = ElectricCircuitSimulator.evaluate(
-                    CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
-                )
-                result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
-            }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
+                StudyTextField("المقاومة بالأوم", circuitResistance) { circuitResistance = it }
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    circuitSwitchClosed = !circuitSwitchClosed
+                    circuitMessage = runCatching {
+                        val wires = listOf(
+                            CircuitWire(ElectricCircuitSimulator.BATTERY_POSITIVE, ElectricCircuitSimulator.SWITCH_LEFT),
+                            CircuitWire(ElectricCircuitSimulator.SWITCH_RIGHT, ElectricCircuitSimulator.BULB_LEFT),
+                            CircuitWire(ElectricCircuitSimulator.BULB_RIGHT, ElectricCircuitSimulator.BATTERY_NEGATIVE)
+                        )
+                        val result = ElectricCircuitSimulator.evaluate(
+                            CircuitSimulationInput(wires, circuitSwitchClosed, 12.0, circuitResistance.toDouble())
+                        )
+                        result.explanation + if (result.bulbLit) "\nالمصباح مضيء — التيار: ${result.currentAmps} A" else "\nالمصباح منطفئ"
+                    }.getOrElse { "أدخل قيمة مقاومة صحيحة أكبر من صفر." }
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                    Text(if (circuitSwitchClosed) "فتح المفتاح" else "إغلاق المفتاح")
+                }
+                if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
+            }
         }
-        if (circuitMessage.isNotBlank()) InfoCard("نتيجة الدائرة", circuitMessage)
         StudySectionTitle("عارض المجسمات التعليمية ثلاثية الأبعاد")
         ThreeDMeshViewer(
             mesh = remember { educationalCubeMesh() },
@@ -1142,15 +1155,29 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         StudySectionTitle("مختبر رسم الدوال")
         FunctionGraphLab(Modifier.fillMaxWidth())
         StudySectionTitle("مختبر الهندسة التفاعلية")
-        StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
-        StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            geometryMessage = runCatching {
-                val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
-                "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
-            }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("احسب أبعاد المستطيل") }
-        if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("اكتشف العلاقة بين الأبعاد والمحيط والمساحة والقطر.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                StudyTextField("عرض المستطيل", geometryWidth) { geometryWidth = it }
+                StudyTextField("ارتفاع المستطيل", geometryHeight) { geometryHeight = it }
+                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                    geometryMessage = runCatching {
+                        val result = InteractiveGeometryLab.rectangle(geometryWidth.toDouble(), geometryHeight.toDouble())
+                        "المحيط: ${result.perimeter}\nالمساحة: ${result.area}\nالقطر: ${result.diagonal}"
+                    }.getOrElse { "أدخل عرضاً وارتفاعاً أكبر من صفر." }
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                    Icon(Icons.Filled.SquareFoot, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("احسب أبعاد المستطيل")
+                }
+                if (geometryMessage.isNotBlank()) InfoCard("نتيجة الهندسة", geometryMessage)
+            }
+        }
         ChemistryBiologyLab(Modifier.fillMaxWidth())
         StudySectionTitle("درس تفاعلي داخل المختبر")
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
