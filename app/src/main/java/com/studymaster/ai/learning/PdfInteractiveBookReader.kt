@@ -413,11 +413,11 @@ fun PdfInteractiveBookReader(
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = { showArabic = !showArabic }
             ) {
-                Text(if (showArabic) "إظهار النص الأصلي" else "ترجمة الصفحة في مواضعها")
+                Text(if (showArabic) "العودة إلى النص الأصلي" else "عرض الترجمة العربية")
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
-            Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
+            Text("لا تتوفر ترجمة عربية لهذه الصفحة حالياً.")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(
