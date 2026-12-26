@@ -844,13 +844,13 @@ private fun HomeScreen(
                 Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color.White, shadowElevation = 4.dp) {
                     Image(painterResource(R.drawable.study_master_logo), "شعار التطبيق", Modifier.size(if (compact) 40.dp else 48.dp).padding(3.dp))
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 22.dp)) {
                     Box {
-                        Icon(Icons.Filled.Notifications, "الإشعارات", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(31.dp))
+                        Icon(Icons.Filled.Notifications, "الإشعارات", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(if (compact) 27.dp else 31.dp))
                         Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(androidx.compose.ui.graphics.Color(0xFFFF5A68), CircleShape))
                     }
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE9F5FF), border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White), shadowElevation = 4.dp,
-                        modifier = Modifier.size(if (compact) 42.dp else 50.dp).clickable(onClick = onOpenProfile)) {
+                        modifier = Modifier.size(if (compact) 40.dp else 50.dp).clickable(onClick = onOpenProfile)) {
                         Box(contentAlignment = Alignment.Center) {
                             Image(
                                 painter = painterResource(R.drawable.companion_boy),
@@ -870,7 +870,7 @@ private fun HomeScreen(
                     // Glass encouragement bubble on the left.
                     Surface(
                         Modifier.weight(1.12f).padding(start = if (compact) 10.dp else 14.dp, end = 4.dp),
-                        shape = RoundedCornerShape(34.dp),
+                        shape = RoundedCornerShape(if (compact) 27.dp else 34.dp),
                         color = androidx.compose.ui.graphics.Color.Transparent,
                         border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
                         shadowElevation = 8.dp
@@ -886,7 +886,7 @@ private fun HomeScreen(
                                         )
                                     )
                                 )
-                                .padding(horizontal = 12.dp, vertical = if (compact) 9.dp else 15.dp),
+                                .padding(horizontal = if (compact) 9.dp else 12.dp, vertical = if (compact) 8.dp else 15.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -894,7 +894,7 @@ private fun HomeScreen(
                                 Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
                                 Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
                             }
-                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
+                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 10.sp else 15.sp, lineHeight = if (compact) 13.sp else 20.sp)
                         }
                     }
                     Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
