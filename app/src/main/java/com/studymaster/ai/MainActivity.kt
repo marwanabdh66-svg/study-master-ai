@@ -2529,7 +2529,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 actionRow.forEach { (label, icon, key) ->
                     Card(
-                        modifier = Modifier.weight(1f).heightIn(min = 104.dp),
+                        modifier = Modifier.weight(if (actionRow.size == 1) 2f else 1f).heightIn(min = 104.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = androidx.compose.foundation.BorderStroke(
