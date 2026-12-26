@@ -498,25 +498,25 @@ private fun HomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f)
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(15.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Icon(
                         Icons.Filled.AutoAwesome,
                         contentDescription = "رسالة ترحيبية",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(11.dp).size(25.dp)
                     )
                 }
@@ -526,13 +526,13 @@ private fun HomeScreen(
                 ) {
                     Text(
                         agePresentation.greeting + " " + profile.studentName.ifBlank { "بك" },
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = androidx.compose.ui.graphics.Color.White,
                         fontSize = (16f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         agePresentation.learningHint,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f),
                         fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                     )
                 }
