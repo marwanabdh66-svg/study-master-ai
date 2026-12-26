@@ -2737,9 +2737,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F6FF)),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5FA)
             )
         ) {
             Column(
@@ -2765,8 +2765,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 LinearProgressIndicator(
                     progress = { profileCompletion },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    color = androidx.compose.ui.graphics.Color(0xFF3479D8),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFD9E7F8)
                 )
                 Text("${completedProfileFields} من ${profileRequiredFields.size} بيانات مكتملة",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
