@@ -1284,6 +1284,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     }
     val quizInstitutionId = questions.firstOrNull()?.institutionId ?: policy.contentScope.institutionId
     val answers = remember(questions) { mutableStateMapOf<String, Int>() }
+    val reviewLater = remember(questions) { mutableStateMapOf<String, Boolean>() }
     var resultText by remember { mutableStateOf("") }
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
@@ -1428,6 +1429,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     else "تبقى ${questions.size - answers.size} أسئلة دون إجابة. يمكنك مراجعتها قبل الإنهاء.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp
                 )
+                if (reviewLater.values.count { it } > 0) {
+                    Text(
+                        "أسئلة وضعتها للمراجعة لاحقاً: ${reviewLater.values.count { it }}",
+                        color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp
+                    )
+                }
             }
         }
         Card(
@@ -1550,6 +1559,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         )
         questions.forEachIndexed { index, question ->
             val questionAnswered = answers.containsKey(question.id)
+            val flaggedForReview = reviewLater[question.id] == true
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
@@ -1646,6 +1656,24 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        androidx.compose.material3.TextButton(
+                            enabled = !submitted && remainingSeconds > 0,
+                            onClick = {
+                                if (flaggedForReview) reviewLater.remove(question.id)
+                                else reviewLater[question.id] = true
+                            },
+                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                                contentColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        ) {
+                            Text(if (flaggedForReview) "إزالة من قائمة المراجعة" else "راجع هذا السؤال لاحقاً")
                         }
                     }
                     question.options.forEachIndexed { optionIndex, option ->
