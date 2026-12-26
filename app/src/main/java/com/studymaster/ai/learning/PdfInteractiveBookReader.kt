@@ -329,7 +329,13 @@ fun PdfInteractiveBookReader(
             elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (bitmap != null) {
+                if (loading) {
+                    StudyMasterLoadingCard(
+                        message = "جارٍ تجهيز معاينة الصفحة...",
+                        detail = "نجهز الصفحة التالية مع الحفاظ على وضوح الكتاب.",
+                        modifier = Modifier.padding(14.dp)
+                    )
+                } else if (bitmap != null) {
                     BoxWithConstraints(
                         modifier = Modifier.fillMaxWidth()
                             .aspectRatio(bitmap!!.width.toFloat() / bitmap!!.height.toFloat())
@@ -390,11 +396,6 @@ fun PdfInteractiveBookReader(
                             }
                         }
                     }
-                } else if (loading) {
-                    StudyMasterLoadingCard(
-                        message = "جارٍ تجهيز معاينة الصفحة...",
-                        modifier = Modifier.padding(14.dp)
-                    )
                 } else {
                     Text(
                         "تعذر عرض هذه الصفحة. تحقق من سلامة ملف PDF ثم أعد فتح الكتاب.",
