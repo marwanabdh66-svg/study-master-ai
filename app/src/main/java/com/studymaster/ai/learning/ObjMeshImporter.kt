@@ -14,9 +14,15 @@ object ObjMeshImporter {
         val namedParts = linkedMapOf<String, MutableList<Int>>()
         val boundedNames = linkedMapOf<String, String>()
         val usedBoundedNames = mutableSetOf<String>()
+        var tooManyDeclaredNames = false
         fun boundedName(rawName: String): String? {
             val original = rawName.trim()
             if (original.isBlank()) return null
+            boundedNames[original]?.let { return it }
+            if (boundedNames.size >= MAX_NAMED_PARTS) {
+                tooManyDeclaredNames = true
+                return null
+            }
             return boundedNames.getOrPut(original) {
                 val base = original.take(120)
                 var candidate = base
@@ -41,12 +47,13 @@ object ObjMeshImporter {
                 "o" -> {
                     val name = parts.drop(1).joinToString(" ").trim()
                     activeObjectName = boundedName(name)
+                    if (tooManyDeclaredNames) return null
                 }
                 "g" -> {
                     // Object and group membership are independent in OBJ; a face may belong to both.
                     // Bound a single declaration before allocating or processing its memberships.
                     val groups = parts.drop(1).mapNotNull(::boundedName).distinct()
-                    if (groups.size > MAX_NAMED_PARTS) return null
+                    if (tooManyDeclaredNames || groups.size > MAX_NAMED_PARTS) return null
                     activeGroupNames = groups
                 }
                 "v" -> {
