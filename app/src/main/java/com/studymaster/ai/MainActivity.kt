@@ -4010,9 +4010,10 @@ private fun StudyScreenTitle(title: String) {
         ) {}
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = androidx.compose.ui.graphics.Color(0xFF173B70),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 21.sp
         )
     }
 }
@@ -4026,13 +4027,14 @@ private fun StudySectionTitle(title: String) {
     ) {
         Surface(
             modifier = Modifier.size(width = 4.dp, height = 24.dp),
-            color = MaterialTheme.colorScheme.primary,
-            shape = MaterialTheme.shapes.extraSmall
+            color = androidx.compose.ui.graphics.Color(0xFFD9B85F),
+            shape = RoundedCornerShape(50)
         ) {}
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleLarge
+            color = androidx.compose.ui.graphics.Color(0xFF244875),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
         )
     }
 }
