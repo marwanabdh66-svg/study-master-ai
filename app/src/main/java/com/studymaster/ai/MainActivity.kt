@@ -1823,7 +1823,15 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     if (libraryFilter == "downloaded") "عند تنزيل كتاب أو ملف مسموح به سيظهر هنا لتتمكن من الوصول إليه دون اتصال." else if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
                 )
             } else {
-                displayedRecords.forEach { record ->
+                displayedRecords.forEachIndexed { bookIndex, record ->
+                    val bookAccent = listOf(
+                        androidx.compose.ui.graphics.Color(0xFF7656D6),
+                        androidx.compose.ui.graphics.Color(0xFF19A66A),
+                        androidx.compose.ui.graphics.Color(0xFF2477D4),
+                        androidx.compose.ui.graphics.Color(0xFFD83C52),
+                        androidx.compose.ui.graphics.Color(0xFFE0A326),
+                        androidx.compose.ui.graphics.Color(0xFF1597B5)
+                    )[bookIndex % 6]
                     val stableBookId = UUID.nameUUIDFromBytes(
                         listOf(profile.institutionId, profile.college, profile.department, profile.program,
                             record.courseCode, record.academicYear, record.edition.orEmpty()).joinToString("|").toByteArray()
@@ -1840,8 +1848,29 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(record.courseName + " • " + record.courseCode, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(11.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = bookAccent.copy(alpha = 0.13f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, bookAccent.copy(alpha = 0.24f))
+                                ) {
+                                    Icon(
+                                        Icons.Filled.MenuBook,
+                                        contentDescription = "كتاب " + record.courseName,
+                                        tint = bookAccent,
+                                        modifier = Modifier.padding(11.dp).size(27.dp)
+                                    )
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(record.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)
+                                    Text(record.courseCode, color = bookAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
                             Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
                                 .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                             Text(listOf(record.sourcePublisher, record.edition, record.usageRights)
