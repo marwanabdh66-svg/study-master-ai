@@ -4335,7 +4335,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 title = {
                     Text(
                         "إعدادات التطبيق",
-                        color = androidx.compose.ui.graphics.Color(0xFF244875),
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.ExtraBold
                     )
                 },
