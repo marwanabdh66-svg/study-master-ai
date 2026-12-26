@@ -1711,6 +1711,24 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             }
                         }
                     }
+                    if (questionAnswered && !submitted) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    answers.remove(question.id)
+                                    showUnansweredWarning = false
+                                },
+                                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                                    contentColor = androidx.compose.ui.graphics.Color(0xFF286FC1)
+                                )
+                            ) {
+                                Text("مسح إجابة هذا السؤال")
+                            }
+                        }
+                    }
                 }
             }
         }
