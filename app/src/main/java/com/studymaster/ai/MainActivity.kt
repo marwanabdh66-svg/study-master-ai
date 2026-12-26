@@ -860,7 +860,8 @@ private fun HomeScreen(
                                 ),
                                 contentDescription = "صورة الطالب",
                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter
                             )
                         }
                     }
