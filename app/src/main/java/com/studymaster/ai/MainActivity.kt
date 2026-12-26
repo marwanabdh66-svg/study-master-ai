@@ -1732,14 +1732,25 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(27.dp),
-            color = androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+            color = androidx.compose.ui.graphics.Color.Transparent,
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                1.2.dp, androidx.compose.ui.graphics.Color(0xFFB8D5F4).copy(alpha = 0.88f)
             ),
-            shadowElevation = 4.dp
+            shadowElevation = 6.dp
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFE7F1FF),
+                                androidx.compose.ui.graphics.Color(0xFFF9FCFF),
+                                androidx.compose.ui.graphics.Color(0xFFE9F5FF)
+                            )
+                        )
+                    )
+                    .padding(horizontal = 5.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
