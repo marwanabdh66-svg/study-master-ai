@@ -168,7 +168,8 @@ fun InteractiveBookReader(
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        // In the Arabic RTL layout, Start is the visual right edge.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             Button(
                 enabled = page.lineTranslations.isNotEmpty(),
                 onClick = { showArabic = !showArabic }
