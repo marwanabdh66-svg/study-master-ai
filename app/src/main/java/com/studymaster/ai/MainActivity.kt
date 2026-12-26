@@ -558,6 +558,25 @@ private fun HomeScreen(
                         fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                     )
                 }
+                Surface(
+                    modifier = Modifier.size(52.dp).clickable(onClick = onOpenProfile),
+                    shape = CircleShape,
+                    color = androidx.compose.ui.graphics.Color(0xFFDAEEFF),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
+                    ),
+                    shadowElevation = 4.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        CompanionAvatar(
+                            stage = companion.stage,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 48.dp,
+                            motionEnabled = false,
+                            mood = CompanionMood.FRIENDLY
+                        )
+                    }
+                }
             }
         }
         Card(
