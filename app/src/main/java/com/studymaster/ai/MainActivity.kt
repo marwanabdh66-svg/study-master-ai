@@ -2149,12 +2149,27 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         currentBooks.forEach { book ->
                             Card(
                                 Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.medium,
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.78f)
+                                ),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                             ) {
                                 Column(
-                                    Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                                listOf(
+                                                    androidx.compose.ui.graphics.Color.White,
+                                                    androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                                                    androidx.compose.ui.graphics.Color(0xFFF4F0FF)
+                                                )
+                                            )
+                                        )
+                                        .padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(book.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                                     Text(
