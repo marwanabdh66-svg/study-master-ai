@@ -921,12 +921,12 @@ private fun HomeScreen(
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
                     val tiles = listOf(
-                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
-                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
-                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile),
+                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
+                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
+                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
                         Triple("تقدمي", Icons.Filled.School, onOpenProfile),
-                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses)
+                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
                     )
                     tiles.chunked(3).forEach { rowItems ->
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
@@ -982,12 +982,22 @@ private fun HomeScreen(
                                                     .padding(if (compact) 8.dp else 11.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                Icon(
-                                                    tile.second,
-                                                    tile.first,
-                                                    tint = tileTint,
-                                                    modifier = Modifier.size(if (compact) 26.dp else 34.dp)
-                                                )
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        tile.second,
+                                                        null,
+                                                        tint = tileTint.copy(alpha = 0.48f),
+                                                        modifier = Modifier
+                                                            .offset(x = 1.5.dp, y = 2.dp)
+                                                            .size(if (compact) 27.dp else 35.dp)
+                                                    )
+                                                    Icon(
+                                                        tile.second,
+                                                        tile.first,
+                                                        tint = tileTint,
+                                                        modifier = Modifier.size(if (compact) 26.dp else 34.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                         Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
