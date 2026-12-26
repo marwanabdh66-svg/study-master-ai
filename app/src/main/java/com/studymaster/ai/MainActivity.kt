@@ -1066,8 +1066,10 @@ private fun HomeScreen(
                         )
                     }
                     TextButton(onClick = {
-                        companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                        val nextGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                        companionGreetingIndex = nextGreetingIndex
                         companionMood = CompanionMood.CELEBRATING
+                        speechController.speakArabic(companionGreetings[nextGreetingIndex])
                     }) {
                         Text("رسالة جديدة")
                     }
