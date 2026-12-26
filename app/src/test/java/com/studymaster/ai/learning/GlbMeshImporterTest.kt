@@ -101,6 +101,13 @@ class GlbMeshImporterTest {
         )
         assertNull(GlbMeshImporter.parse(misalignedIndices))
 
+        // glTF byteStride is reserved for vertex attributes; index views must be tightly packed.
+        val stridedIndices = replaceAscii(
+            fixture(),
+            "\"byteOffset\":48,\"byteLength\":6",
+            "\"byteOffset\":48,\"byteLength\":6,\"byteStride\":2"
+        )
+        assertNull(GlbMeshImporter.parse(stridedIndices))
     }
 
     @Test
