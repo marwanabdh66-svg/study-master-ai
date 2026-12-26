@@ -492,15 +492,14 @@ fun PdfInteractiveBookReader(
                 importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
-        (pageModels[pageIndex].orEmpty() + importedModels[pageIndex].orEmpty()).forEach { (modelId, mesh) ->
-            Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
-            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
-        }
         pageObjects[pageIndex].orEmpty().forEach { item ->
             if (item.bookId == bookId) {
                 BookObjectLabExperience(
                     item = item,
                     binding = pageLabBindings[pageIndex]?.get(item.objectId),
+                    mesh = item.modelId?.let { modelId ->
+                        pageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
