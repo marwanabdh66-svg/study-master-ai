@@ -844,6 +844,39 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         StudyScreenTitle("الاختبارات والتقييم")
         Card(
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
+            border = androidx.compose.foundation.BorderStroke(
+                1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.82f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(19.dp),
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.17f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.42f))
+                ) {
+                    Icon(
+                        Icons.Filled.EmojiEvents,
+                        contentDescription = "الإنجاز والتفوق",
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.padding(13.dp).size(39.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("استعد للتفوق!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    Text("اختبر معلوماتك وتابع نتائجك وتقدمك الدراسي.", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.84f), fontSize = 11.sp)
+                }
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(22.dp))
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
