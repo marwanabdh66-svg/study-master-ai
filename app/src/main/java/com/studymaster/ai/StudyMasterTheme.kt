@@ -47,7 +47,7 @@ internal fun paletteForAge(ageText: String): AgePalette {
             outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFFA9C9F3)
         )
         age != null && age in 10..12 -> AgePalette(
-            primary = Color(0xFF1769E0), onPrimary = Color.White,
+            primary = Color(0xFF1682C8), onPrimary = Color.White,
             primaryContainer = Color(0xFFDDE9F8), onPrimaryContainer = Color(0xFF1B416D),
             secondary = Color(0xFFD7A943), onSecondary = Color(0xFF352807),
             secondaryContainer = Color(0xFFFFF0C8), onSecondaryContainer = Color(0xFF624B13),
@@ -57,7 +57,7 @@ internal fun paletteForAge(ageText: String): AgePalette {
             outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFFA8C5E8)
         )
         age != null && age in 13..17 -> AgePalette(
-            primary = Color(0xFF1769E0), onPrimary = Color.White,
+            primary = Color(0xFF315BB6), onPrimary = Color.White,
             primaryContainer = Color(0xFFDCE8FF), onPrimaryContainer = Color(0xFF173B78),
             secondary = Color(0xFFD6AE4D), onSecondary = Color(0xFF352807),
             secondaryContainer = Color(0xFFFFF1CF), onSecondaryContainer = Color(0xFF624B13),
@@ -67,7 +67,7 @@ internal fun paletteForAge(ageText: String): AgePalette {
             outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFAAB8E2)
         )
         else -> AgePalette(
-            primary = Color(0xFF1769E0), onPrimary = Color.White,
+            primary = Color(0xFF173F91), onPrimary = Color.White,
             primaryContainer = Color(0xFFDCE8FF), onPrimaryContainer = Color(0xFF173B78),
             secondary = Color(0xFFEBC65F), onSecondary = Color(0xFF352807),
             secondaryContainer = Color(0xFFFFF3D5), onSecondaryContainer = Color(0xFF6D4D12),
