@@ -1100,7 +1100,25 @@ private fun HomeScreen(
                         CompanionDialogueTopic.FOCUS to "ساعدني أركز"
                     ).forEach { (topic, label) ->
                         OutlinedButton(
-                            onClick = { dialogueTopic = topic },
+                            onClick = {
+                                dialogueTopic = topic
+                                companionMood = if (topic == CompanionDialogueTopic.CELEBRATION) {
+                                    CompanionMood.CELEBRATING
+                                } else {
+                                    CompanionMood.HAPPY
+                                }
+                                val reply = CompanionDialogue.reply(
+                                    topic = topic,
+                                    studentName = profile.studentName,
+                                    completedTasks = 0,
+                                    dailyStreak = dailyStreak
+                                )
+                                dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
+                                    "بدأ تشغيل الرد الصوتي."
+                                } else {
+                                    "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
+                                }
+                            },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(17.dp),
                             border = androidx.compose.foundation.BorderStroke(
@@ -1114,7 +1132,21 @@ private fun HomeScreen(
                     }
                 }
                 OutlinedButton(
-                    onClick = { dialogueTopic = CompanionDialogueTopic.CELEBRATION },
+                    onClick = {
+                        dialogueTopic = CompanionDialogueTopic.CELEBRATION
+                        companionMood = CompanionMood.CELEBRATING
+                        val reply = CompanionDialogue.reply(
+                            topic = CompanionDialogueTopic.CELEBRATION,
+                            studentName = profile.studentName,
+                            completedTasks = 0,
+                            dailyStreak = dailyStreak
+                        )
+                        dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
+                            "بدأ تشغيل الرد الصوتي."
+                        } else {
+                            "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(17.dp),
                     border = androidx.compose.foundation.BorderStroke(
@@ -1134,7 +1166,25 @@ private fun HomeScreen(
                         CompanionDialogueTopic.REST_BREAK to "أحتاج استراحة"
                     ).forEach { (topic, label) ->
                         OutlinedButton(
-                            onClick = { dialogueTopic = topic },
+                            onClick = {
+                                dialogueTopic = topic
+                                companionMood = if (topic == CompanionDialogueTopic.CELEBRATION) {
+                                    CompanionMood.CELEBRATING
+                                } else {
+                                    CompanionMood.HAPPY
+                                }
+                                val reply = CompanionDialogue.reply(
+                                    topic = topic,
+                                    studentName = profile.studentName,
+                                    completedTasks = 0,
+                                    dailyStreak = dailyStreak
+                                )
+                                dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
+                                    "بدأ تشغيل الرد الصوتي."
+                                } else {
+                                    "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
+                                }
+                            },
                             modifier = Modifier.weight(1f)
                         ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
                     }
