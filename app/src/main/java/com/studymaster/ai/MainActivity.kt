@@ -2862,23 +2862,23 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         accountActions.forEachIndexed { index, (label, icon, key) ->
             val iconTint = accountIconTints[index]
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                shape = RoundedCornerShape(19.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
+                shape = RoundedCornerShape(17.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (accountDialog == key)
-                        androidx.compose.ui.graphics.Color(0xFFEAF2FF)
-                    else androidx.compose.ui.graphics.Color(0xFFF8FBFF)
+                        androidx.compose.ui.graphics.Color(0xFFE5EEFF)
+                    else androidx.compose.ui.graphics.Color(0xFFFAFCFF)
                 ),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
                     if (accountDialog == key) androidx.compose.ui.graphics.Color(0xFF8CB5EF)
                     else androidx.compose.ui.graphics.Color(0xFFDCE8F6)
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 onClick = { accountDialog = key }
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -2891,7 +2891,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.padding(9.dp).size(22.dp)
+                            modifier = Modifier.padding(8.dp).size(21.dp)
                         )
                     }
                     Column(
