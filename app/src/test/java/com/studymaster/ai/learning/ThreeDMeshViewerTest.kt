@@ -154,7 +154,11 @@ class ThreeDMeshViewerTest {
         assertEquals("front", ThreeDMeshPartSelection.nextPartId(parts, 2, "object"))
         assertEquals("left", ThreeDMeshPartSelection.nextPartId(parts, 2, "front"))
         assertEquals("object", ThreeDMeshPartSelection.nextPartId(parts, 2, "left"))
+        // A stale selection (for example after changing the loaded book page) restarts
+        // deterministically at the first part assigned to the tapped triangle.
+        assertEquals("object", ThreeDMeshPartSelection.nextPartId(parts, 2, "removed-part"))
         assertNull(ThreeDMeshPartSelection.nextPartId(parts, 99, "object"))
+        assertNull(ThreeDMeshPartSelection.nextPartId(emptyList(), 2, null))
     }
 
 
