@@ -22,6 +22,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -245,8 +247,37 @@ fun PdfInteractiveBookReader(
         return
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleLarge)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (pageCount > 0) "${((pageIndex + 1) * 100 / pageCount).coerceIn(0, 100)}٪" else "—",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { if (pageCount > 0) (pageIndex + 1).toFloat() / pageCount else 0f },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "تقدم القراءة • صفحة ${pageIndex + 1} من $pageCount",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (bitmap != null) {
@@ -368,9 +399,38 @@ fun PdfInteractiveBookReader(
                 BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }) { Text("السابق") }
-            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }) { Text("التالي") }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("انتقل إلى صفحة", style = MaterialTheme.typography.labelLarge)
+                Slider(
+                    value = pageIndex.toFloat(),
+                    onValueChange = { selected -> pageIndex = selected.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0)) },
+                    valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
+                    enabled = pageCount > 1 && !loading && !flipAngle.isRunning,
+                    steps = (pageCount - 2).coerceAtLeast(0)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("البداية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    Text("صفحة ${pageIndex + 1}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    Text("النهاية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }, modifier = Modifier.weight(1f)) { Text("السابق") }
+            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }, modifier = Modifier.weight(1f)) { Text("التالي") }
             Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
             Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
         }
