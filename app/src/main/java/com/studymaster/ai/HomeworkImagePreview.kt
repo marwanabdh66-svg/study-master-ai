@@ -51,7 +51,7 @@ internal fun HomeworkImagePreview(uri: Uri) {
         )
     } else if (bitmap != null) {
         Image(
-            bitmap = it.asImageBitmap(),
+            bitmap = bitmap!!.asImageBitmap(),
             contentDescription = "صورة الواجب المختارة",
             modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
             contentScale = ContentScale.Fit
