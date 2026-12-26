@@ -8,7 +8,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
@@ -92,14 +91,14 @@ object BookPageSwipe {
 @Composable
 private fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "study_master_loading_logo")
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
+    val floatOffset by transition.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3_200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+            animation = tween(durationMillis = 1_100),
+            repeatMode = RepeatMode.Reverse
         ),
-        label = "logo_rotation"
+        label = "logo_float"
     )
     val pulse by transition.animateFloat(
         initialValue = 0.94f,
@@ -114,8 +113,8 @@ private fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
         painter = painterResource(id = com.studymaster.ai.R.drawable.study_master_logo),
         contentDescription = "شعار STUDY MASTER AI أثناء التحميل",
         modifier = modifier
+            .offset(y = floatOffset.dp)
             .graphicsLayer {
-                rotationZ = rotation
                 scaleX = pulse
                 scaleY = pulse
             }
