@@ -3172,8 +3172,19 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     val fraction = snapshot.progress
                                     if (fraction != null) {
                                         LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                                        Text(
+                                            "اكتمل التنزيل بنسبة ${(fraction * 100f).toInt().coerceIn(0, 100)}٪",
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        )
                                     } else {
                                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                        Text(
+                                            "جارٍ حساب نسبة التنزيل…",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        )
                                     }
                                     Text(
                                         if (snapshot.totalBytes > 0L) {
