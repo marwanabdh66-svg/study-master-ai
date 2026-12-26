@@ -543,14 +543,29 @@ private fun HomeScreen(
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF2FF)),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5FA)
+                1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.72f)
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFD8E9FF),
+                                androidx.compose.ui.graphics.Color(0xFFF4F8FF),
+                                androidx.compose.ui.graphics.Color(0xFFDCEEFF),
+                                androidx.compose.ui.graphics.Color(0xFFEDE5FF)
+                            )
+                        )
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CompanionAvatar(
                         stage = companion.stage,
