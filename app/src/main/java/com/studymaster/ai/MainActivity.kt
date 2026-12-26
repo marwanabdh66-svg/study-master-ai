@@ -3471,20 +3471,31 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 val isCurrentProfile = saved.studentId == profile.studentId
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isCurrentProfile) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
-                            else MaterialTheme.colorScheme.surface
-                    ),
+                    shape = RoundedCornerShape(23.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        if (isCurrentProfile) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                        if (isCurrentProfile) 1.4.dp else 1.dp,
+                        if (isCurrentProfile) androidx.compose.ui.graphics.Color(0xFF9FC5EE)
+                        else androidx.compose.ui.graphics.Color(0xFFD4E3F5)
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (isCurrentProfile) 2.dp else 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (isCurrentProfile) 4.dp else 2.dp)
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    if (isCurrentProfile) listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFE5F1FF),
+                                        androidx.compose.ui.graphics.Color(0xFFF0EDFF),
+                                        androidx.compose.ui.graphics.Color.White
+                                    ) else listOf(
+                                        androidx.compose.ui.graphics.Color.White,
+                                        androidx.compose.ui.graphics.Color(0xFFF1F6FD)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(11.dp)
                     ) {
