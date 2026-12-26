@@ -2660,14 +2660,26 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
         StudySectionTitle("مسارك في هذا القسم")
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            )
+                1.1.dp, androidx.compose.ui.graphics.Color(0xFFB9D4F1)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(15.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.White,
+                                androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                androidx.compose.ui.graphics.Color(0xFFF1EDFF)
+                            )
+                        )
+                    )
+                    .padding(15.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
