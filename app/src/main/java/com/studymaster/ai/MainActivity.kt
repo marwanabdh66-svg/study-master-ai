@@ -257,7 +257,7 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Surface(
+            if (experiencePolicy.isConfigured) Surface(
                 color = MaterialTheme.colorScheme.primary,
                 shadowElevation = 4.dp
             ) {
@@ -324,7 +324,7 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            NavigationBar(
+            if (experiencePolicy.isConfigured) NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 tonalElevation = 10.dp
             ) {
@@ -400,7 +400,7 @@ private fun StudyMasterApp(
                 label = "main-page-transition"
             ) { destination ->
                 if (!experiencePolicy.isConfigured) {
-                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController)
+                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, isInitialRegistration = true)
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
@@ -3983,7 +3983,9 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, isInitialRegistration: Boolean) {
+    var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
+    val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
@@ -4095,6 +4097,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
+        if (!showRegistrationFlow) {
         StudyScreenTitle("حسابي")
         Text("ملفك الدراسي وإعدادات تجربتك التعليمية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Card(
@@ -4861,6 +4864,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 color = if (backupMessage.startsWith("تم")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
             )
+        }
         }
         }
         val questionKeys = StudentRegistrationFlowPolicy.questionKeys(track)
