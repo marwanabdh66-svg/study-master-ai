@@ -1234,8 +1234,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 )
                             )
                         )
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1265,7 +1265,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             modifier = Modifier.weight(1f).padding(top = 5.dp),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
+                            fontSize = 15.sp
                         )
                     }
                     Row(
@@ -1307,7 +1307,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     answers[question.id] = optionIndex
                                     resultText = ""
                                 }
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
