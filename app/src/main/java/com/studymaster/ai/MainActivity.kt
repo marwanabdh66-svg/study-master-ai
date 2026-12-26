@@ -2955,15 +2955,47 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            shape = RoundedCornerShape(23.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFB9D4F1)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
-            Text(
-                "تنبيه تقني: هذا القفل يمنع التعديل من واجهة التطبيق فقط. تسجيل الدخول المركزي وصلاحيات الخادم وقفل البيانات خارج الجهاز لم تُنفّذ بعد؛ لذلك لا يُعد هذا حماية أمنية نهائية.",
-                Modifier.padding(14.dp),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                androidx.compose.ui.graphics.Color(0xFFF1F0FF),
+                                androidx.compose.ui.graphics.Color.White
+                            )
+                        )
+                    )
+                    .padding(15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = androidx.compose.ui.graphics.Color(0xFF477FC0),
+                    modifier = Modifier.size(25.dp)
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "ملفك الدراسي في مكان واحد",
+                        color = androidx.compose.ui.graphics.Color(0xFF244875),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "يمكنك مراجعة بياناتك التعليمية المسجلة هنا بسهولة.",
+                        color = androidx.compose.ui.graphics.Color(0xFF607B9C),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
         }
     }
 }
