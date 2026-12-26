@@ -61,16 +61,17 @@ fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Fl
     )
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9DDF1)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
                 .background(Brush.verticalGradient(listOf(
-                    androidx.compose.ui.graphics.Color(0xFFF1F8FF),
-                    androidx.compose.ui.graphics.Color.White
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                    MaterialTheme.colorScheme.surface,
+                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f)
                 ))).padding(horizontal = 18.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -78,30 +79,31 @@ fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Fl
             Box(
                 modifier = Modifier.size(104.dp).clip(RoundedCornerShape(30.dp))
                     .background(Brush.radialGradient(listOf(
-                        androidx.compose.ui.graphics.Color(0xFFE2F2FF),
-                        androidx.compose.ui.graphics.Color.White
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
                     )))
-                    .border(1.dp, androidx.compose.ui.graphics.Color(0xFFD5E8FA), RoundedCornerShape(30.dp)),
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(30.dp)),
                 contentAlignment = Alignment.Center
             ) { AnimatedStudyMasterLoadingLogo(Modifier.size(76.dp)) }
-            Text(message, color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+            Text(message, color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             if (progress == null) {
                 androidx.compose.material3.LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(0.72f),
-                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
-                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             } else {
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier.fillMaxWidth(0.72f),
-                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
-                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
                 Text(
                     "${((targetProgress ?: 0f) * 100f).roundToInt()}%",
-                    color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelLarge
                 )
