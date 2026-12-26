@@ -14,6 +14,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -151,6 +153,49 @@ fun InteractiveBookReader(
             if (showArabic) BookTranslationEngine.translateLines(page.title, page.lineTranslations) else page.title,
             style = MaterialTheme.typography.titleLarge
         )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("تقدم القراءة", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${session.currentPageIndex + 1} / ${pages.size}",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { (session.currentPageIndex + 1).toFloat() / pages.size },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (pages.size > 1) {
+                    Slider(
+                        value = session.currentPageIndex.toFloat(),
+                        onValueChange = { selected ->
+                            if (!flipAngle.isRunning) {
+                                session = session.copy(
+                                    currentPageIndex = selected.toInt().coerceIn(pages.indices)
+                                )
+                                modelHidden = false
+                                onPageChanged(session.currentPageIndex)
+                                onProgressChanged(session.currentPageIndex, session.zoom)
+                            }
+                        },
+                        valueRange = 0f..pages.lastIndex.toFloat(),
+                        enabled = !flipAngle.isRunning
+                    )
+                }
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth().graphicsLayer {
                 rotationY = flipAngle.value
