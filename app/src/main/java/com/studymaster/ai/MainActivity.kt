@@ -3454,9 +3454,13 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                         shape = RoundedCornerShape(13.dp),
                         color = colors[index % colors.size]
                     ) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(10.dp).size(19.dp))
+                        Text(
+                            (index + 1).toString(),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+                            color = androidx.compose.ui.graphics.Color(0xFF8B6A24),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp
+                        )
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(item.first, style = MaterialTheme.typography.labelMedium,
