@@ -127,4 +127,21 @@ class ThreeDMeshViewerTest {
         assertNull(ThreeDMeshPartSelection.nextPartId(parts, 99, "object"))
     }
 
+
+    @Test fun meshRejectsGeometricallyDegenerateTriangles() {
+        val vertices = listOf(
+            MeshVertex(0f, 0f, 0f),
+            MeshVertex(1f, 0f, 0f),
+            MeshVertex(2f, 0f, 0f),
+            MeshVertex(0f, 1f, 0f)
+        )
+        val mesh = ThreeDMesh(
+            vertices = vertices,
+            edges = listOf(MeshEdge(0, 1), MeshEdge(1, 2), MeshEdge(2, 3), MeshEdge(3, 0)),
+            triangles = listOf(MeshTriangle(0, 1, 2))
+        )
+        assertFalse(mesh.isValid())
+        assertNull(mesh.normalizedForDisplay())
+    }
+
 }
