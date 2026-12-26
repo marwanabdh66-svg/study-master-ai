@@ -336,15 +336,15 @@ private fun StudyMasterApp(
                                 modifier = Modifier
                                     .size(if (selected) 46.dp else 42.dp)
                                     .animateContentSize(tween(220)),
-                                shape = MaterialTheme.shapes.medium,
-                                color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-                                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
                                 ),
-                                shadowElevation = if (selected) 5.dp else 1.dp
+                                shadowElevation = if (selected) 6.dp else 1.dp
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     AnimatedContent(
@@ -357,7 +357,7 @@ private fun StudyMasterApp(
                                         Icon(
                                             tab.icon,
                                             contentDescription = tab.title,
-                                            tint = if (active) MaterialTheme.colorScheme.primary
+                                            tint = if (active) androidx.compose.ui.graphics.Color.White
                                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(if (active) 25.dp else 22.dp)
                                         )
@@ -371,7 +371,7 @@ private fun StudyMasterApp(
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
