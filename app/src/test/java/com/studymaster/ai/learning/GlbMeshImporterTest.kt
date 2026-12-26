@@ -13,6 +13,7 @@ class GlbMeshImporterTest {
         minVersion: String? = null,
         normalizedPosition: Boolean = false,
         normalizedIndices: Boolean = false,
+        stridedIndices: Boolean = false,
         vertexCount: Int = 4
     ): ByteArray {
         require(vertexCount in 3..4)
@@ -38,7 +39,12 @@ class GlbMeshImporterTest {
             """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}"""
         }
         val positions = if (vertexCount == 3) positionAccessor.replace("\"count\":4", "\"count\":3") else positionAccessor
-        val json = """{"asset":$assetJson,"buffers":[{"byteLength":$binLength}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":$positionBytes},{"buffer":0,"byteOffset":$indexOffset,"byteLength":6}],"accessors":[$positions,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
+        val indexView = if (stridedIndices) {
+            """{"buffer":0,"byteOffset":$indexOffset,"byteLength":6,"byteStride":2}"""
+        } else {
+            """{"buffer":0,"byteOffset":$indexOffset,"byteLength":6}"""
+        }
+        val json = """{"asset":$assetJson,"buffers":[{"byteLength":$binLength}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":$positionBytes},$indexView],"accessors":[$positions,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
         val jsonBytesRaw = json.toByteArray(Charsets.UTF_8)
         val jsonLength = (jsonBytesRaw.size + 3) and -4
         val total = 12 + 8 + jsonLength + 8 + binLength
@@ -102,12 +108,7 @@ class GlbMeshImporterTest {
         assertNull(GlbMeshImporter.parse(misalignedIndices))
 
         // glTF byteStride is reserved for vertex attributes; index views must be tightly packed.
-        val stridedIndices = replaceAscii(
-            fixture(),
-            "\"byteOffset\":48,\"byteLength\":6",
-            "\"byteOffset\":48,\"byteLength\":6,\"byteStride\":2"
-        )
-        assertNull(GlbMeshImporter.parse(stridedIndices))
+        assertNull(GlbMeshImporter.parse(fixture(stridedIndices = true)))
     }
 
     @Test
