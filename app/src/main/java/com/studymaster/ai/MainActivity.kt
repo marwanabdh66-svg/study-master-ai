@@ -1509,8 +1509,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         val questionAccent = listOf(
                             androidx.compose.ui.graphics.Color(0xFF2467B5),
                             androidx.compose.ui.graphics.Color(0xFF36A9D6),
-                            androidx.compose.ui.graphics.Color(0xFF7656D6),
-                            androidx.compose.ui.graphics.Color(0xFFD8A83F)
+                            androidx.compose.ui.graphics.Color(0xFF258ACB),
+                            androidx.compose.ui.graphics.Color(0xFFD4A83F)
                         )[index % 4]
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -1711,9 +1711,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 listOf(
-                                    androidx.compose.ui.graphics.Color(0xFF172F78),
-                                    androidx.compose.ui.graphics.Color(0xFF4967C9),
-                                    androidx.compose.ui.graphics.Color(0xFF7958C8),
+                                    androidx.compose.ui.graphics.Color(0xFF12366F),
+                                    androidx.compose.ui.graphics.Color(0xFF245AA8),
+                                    androidx.compose.ui.graphics.Color(0xFF258ACB),
                                     androidx.compose.ui.graphics.Color(0xFF35A9D4)
                                 )
                             )
