@@ -4348,9 +4348,9 @@ private fun StudyMasterSplashOverlay() {
         modifier = Modifier.fillMaxSize().background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
                 colorStops = arrayOf(
-                    0.0f to androidx.compose.ui.graphics.Color(0xFF4B94F2),
-                    0.42f to androidx.compose.ui.graphics.Color(0xFFB9D9FF),
-                    0.72f to androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+                    0.0f to androidx.compose.ui.graphics.Color.White,
+                    0.38f to androidx.compose.ui.graphics.Color(0xFFF5FAFF),
+                    0.72f to androidx.compose.ui.graphics.Color(0xFFEAF4FF),
                     1.0f to androidx.compose.ui.graphics.Color.White
                 )
             )
@@ -4365,7 +4365,13 @@ private fun StudyMasterSplashOverlay() {
                 modifier = Modifier
                     .size(160.dp)
                     .background(
-                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f),
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFE5F2FF),
+                                androidx.compose.ui.graphics.Color.White,
+                                androidx.compose.ui.graphics.Color(0xFFF7FAFF)
+                            )
+                        ),
                         CircleShape
                     )
                     .padding(6.dp),
@@ -4390,7 +4396,7 @@ private fun StudyMasterSplashOverlay() {
             }
             Text(
                 "STUDY MASTER AI",
-                color = androidx.compose.ui.graphics.Color(0xFF26345C),
+                color = androidx.compose.ui.graphics.Color(0xFF183B70),
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 19.sp
             )
