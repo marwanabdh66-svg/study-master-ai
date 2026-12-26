@@ -182,6 +182,21 @@ class ObjMeshImporterTest {
     }
 
     @Test
+    fun rejectsGroupDeclarationsWithTooManyDistinctNames() {
+        val groupNames = (1..501).joinToString(" ") { "group-$it" }
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            g $groupNames
+            f 1 2 3
+        """.trimIndent()
+        assertNull(ObjMeshImporter.parse(source))
+    }
+
+    @Test
     fun boundsImportedPartNamesToKeepPublishedMeshValid() {
         val longName = "A".repeat(3000)
         val source = """
