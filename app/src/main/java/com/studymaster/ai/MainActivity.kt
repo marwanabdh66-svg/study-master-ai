@@ -4163,7 +4163,21 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 )
                             }
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, androidx.compose.ui.graphics.Color(0xFFFFE3A1).copy(alpha = 0.72f)
+                                )
+                            ) {
+                                Icon(
+                                    questionIcon,
+                                    contentDescription = null,
+                                    tint = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
+                                    modifier = Modifier.padding(7.dp).size(19.dp)
+                                )
+                            }
                             Text(questionTitle, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                             Text(questionSubtitle, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
                         }
