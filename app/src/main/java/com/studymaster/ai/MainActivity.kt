@@ -2127,14 +2127,26 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(25.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                )
+                    1.2.dp, androidx.compose.ui.graphics.Color(0xFFB9D4F1).copy(alpha = 0.9f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(13.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color.White,
+                                    androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+                                    androidx.compose.ui.graphics.Color(0xFFF2EEFF)
+                                )
+                            )
+                        )
+                        .padding(13.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
