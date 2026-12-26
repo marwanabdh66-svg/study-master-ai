@@ -561,13 +561,41 @@ private fun HomeScreen(
                         Text("يتحرك ويتفاعل معك أثناء رحلتك.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text("من أين أبدأ؟", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onOpenTeacher, modifier = Modifier.weight(1f)) { Text("ابدأ التعلم") }
-                    OutlinedButton(onClick = onOpenCourses, modifier = Modifier.weight(1f)) { Text("المواد والكتب") }
-                }
-                OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) {
-                    Text("ملفي الدراسي وإعداداتي")
+                Text("اكتشف مساحتك الدراسية", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    listOf(
+                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
+                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
+                    ).forEachIndexed { index, item ->
+                        val tileTint = listOf(
+                            androidx.compose.ui.graphics.Color(0xFF356FE0),
+                            androidx.compose.ui.graphics.Color(0xFF7656D6),
+                            androidx.compose.ui.graphics.Color(0xFF159B83)
+                        )[index]
+                        Card(
+                            modifier = Modifier.weight(1f).heightIn(min = 94.dp),
+                            onClick = item.third,
+                            shape = RoundedCornerShape(19.dp),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.22f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = tileTint.copy(alpha = 0.13f)
+                                ) {
+                                    Icon(item.second, contentDescription = null, tint = tileTint, modifier = Modifier.padding(10.dp).size(25.dp))
+                                }
+                                Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
+                            }
+                        }
+                    }
                 }
             }
         }
