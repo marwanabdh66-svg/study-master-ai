@@ -77,7 +77,7 @@ fun BookObjectLabExperience(
                                 hiddenPartIds + part.partId
                             }
                             hiddenPartIds = nextHiddenPartIds
-                            if (part.partId in nextHiddenPartIds) selectedPartId = null
+                            if (selectedPartId == part.partId && part.partId in nextHiddenPartIds) selectedPartId = null
                         }
                     ) {
                         Text(if (part.partId in hiddenPartIds) "إظهار ${part.displayName}" else "إخفاء ${part.displayName}")
