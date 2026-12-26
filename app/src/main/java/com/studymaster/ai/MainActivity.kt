@@ -1855,9 +1855,9 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             shape = RoundedCornerShape(27.dp),
             color = androidx.compose.ui.graphics.Color.Transparent,
             border = androidx.compose.foundation.BorderStroke(
-                1.2.dp, androidx.compose.ui.graphics.Color(0xFFB8D5F4).copy(alpha = 0.88f)
+                1.35.dp, androidx.compose.ui.graphics.Color(0xFFD9BC72).copy(alpha = 0.78f)
             ),
-            shadowElevation = 6.dp
+            shadowElevation = 7.dp
         ) {
             Row(
                 modifier = Modifier
@@ -1865,7 +1865,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color(0xFFE7F1FF),
+                                androidx.compose.ui.graphics.Color(0xFFE2EEFF),
                                 androidx.compose.ui.graphics.Color(0xFFF9FCFF),
                                 androidx.compose.ui.graphics.Color(0xFFE9F5FF)
                             )
