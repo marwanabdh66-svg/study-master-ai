@@ -1622,7 +1622,67 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     Text(resultText, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-            resultFeedback.forEachIndexed { index, feedback -> InfoCard("مراجعة السؤال ${index + 1}", feedback) }
+            resultFeedback.forEachIndexed { index, feedback ->
+                val isCorrect = feedback.startsWith("✓")
+                val reviewAccent = if (isCorrect) androidx.compose.ui.graphics.Color(0xFF239B83)
+                    else androidx.compose.ui.graphics.Color(0xFFD18A45)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, reviewAccent.copy(alpha = 0.42f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        if (isCorrect) androidx.compose.ui.graphics.Color(0xFFE7F7F2)
+                                        else androidx.compose.ui.graphics.Color(0xFFFFF3E8),
+                                        androidx.compose.ui.graphics.Color.White
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = reviewAccent.copy(alpha = 0.13f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, reviewAccent.copy(alpha = 0.3f))
+                        ) {
+                            Icon(
+                                if (isCorrect) Icons.Filled.CheckCircle else Icons.Filled.Lightbulb,
+                                contentDescription = if (isCorrect) "إجابة صحيحة" else "مراجعة الإجابة",
+                                tint = reviewAccent,
+                                modifier = Modifier.padding(9.dp).size(21.dp)
+                            )
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(
+                                "مراجعة السؤال ${index + 1}",
+                                color = androidx.compose.ui.graphics.Color(0xFF173D72),
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp
+                            )
+                            Text(
+                                feedback.removePrefix("✓ ").removePrefix("✗ "),
+                                color = androidx.compose.ui.graphics.Color(0xFF40536D),
+                                style = MaterialTheme.typography.bodySmall,
+                                lineHeight = 19.sp
+                            )
+                            Text(
+                                if (isCorrect) "إجابة صحيحة" else "راجع الحل والتفسير",
+                                color = reviewAccent,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
+                }
+            }
         }
         if (savedAttempts.isNotEmpty()) {
             StudySectionTitle("سجل محاولاتك المحفوظة")
