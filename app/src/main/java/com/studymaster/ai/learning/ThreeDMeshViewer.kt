@@ -163,6 +163,31 @@ internal object ThreeDMeshHitTesting {
 }
 
 /** Cycles through every named part sharing a tapped triangle. */
+internal object ThreeDMeshVisibility {
+    fun hiddenTriangleIndices(mesh: ThreeDMesh, hiddenPartIds: Set<String>): Set<Int> =
+        mesh.parts.asSequence()
+            .filter { it.partId in hiddenPartIds }
+            .flatMap { it.triangleIndices.asSequence() }
+            .toSet()
+
+    fun visibleTriangleIndices(mesh: ThreeDMesh, hiddenTriangleIndices: Set<Int>): List<Int> =
+        mesh.triangles.indices.filterNot { it in hiddenTriangleIndices }
+
+    fun visibleEdges(mesh: ThreeDMesh, visibleTriangleIndices: List<Int>): Set<Pair<Int, Int>> {
+        if (mesh.triangles.isEmpty()) {
+            return mesh.edges.map { edge ->
+                if (edge.start < edge.end) edge.start to edge.end else edge.end to edge.start
+            }.toSet()
+        }
+        return visibleTriangleIndices.flatMap { index ->
+            val triangle = mesh.triangles[index]
+            listOf(triangle.a to triangle.b, triangle.b to triangle.c, triangle.c to triangle.a)
+        }.map { (start, end) ->
+            if (start < end) start to end else end to start
+        }.toSet()
+    }
+}
+
 internal object ThreeDMeshPartSelection {
     fun nextPartId(
         parts: List<MeshPart>,
@@ -221,6 +246,7 @@ fun ThreeDMeshViewer(
     lineColor: Color = Color(0xFF68D8FF),
     backgroundColor: Color = Color(0xFF101A2B),
     highlightedTriangleIndices: Set<Int> = emptySet(),
+    hiddenTriangleIndices: Set<Int> = emptySet(),
     onTriangleTap: (Int) -> Unit = {}
 ) {
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
@@ -248,11 +274,15 @@ fun ThreeDMeshViewer(
                                     it, rotationX, rotationY, size.width, size.height, zoom
                                 )
                             }
+                            val visibleIndices = ThreeDMeshVisibility.visibleTriangleIndices(
+                                renderMesh, hiddenTriangleIndices
+                            )
+                            val visibleTriangles = visibleIndices.map { renderMesh.triangles[it] }
                             ThreeDMeshHitTesting.findFrontmostTriangleAt(
                                 projectedPoints = points,
-                                triangles = renderMesh.triangles,
+                                triangles = visibleTriangles,
                                 tap = tap
-                            )?.let(onTriangleTap)
+                            )?.let { visiblePosition -> onTriangleTap(visibleIndices[visiblePosition]) }
                         }
                     },
                     onDoubleTap = {
@@ -270,8 +300,13 @@ fun ThreeDMeshViewer(
             ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height, zoom)
         }
 
+        val visibleIndices = ThreeDMeshVisibility.visibleTriangleIndices(
+            renderMesh, hiddenTriangleIndices
+        )
+        val visibleEdgeKeys = ThreeDMeshVisibility.visibleEdges(renderMesh, visibleIndices)
         // Painter's order: distant faces first, then nearer faces.
-        renderMesh.triangles.mapIndexedNotNull { triangleIndex, triangle ->
+        visibleIndices.mapNotNull { triangleIndex ->
+            val triangle = renderMesh.triangles[triangleIndex]
             val a = points[triangle.a] ?: return@mapIndexedNotNull null
             val b = points[triangle.b] ?: return@mapIndexedNotNull null
             val c = points[triangle.c] ?: return@mapIndexedNotNull null
@@ -314,6 +349,8 @@ fun ThreeDMeshViewer(
         }
 
         renderMesh.edges.forEach { edge ->
+            val edgeKey = if (edge.start < edge.end) edge.start to edge.end else edge.end to edge.start
+            if (edgeKey !in visibleEdgeKeys) return@forEach
             val start = points[edge.start] ?: return@forEach
             val end = points[edge.end] ?: return@forEach
             drawLine(
