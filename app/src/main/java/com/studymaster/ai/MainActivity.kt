@@ -3951,14 +3951,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("رحلتك إلى التفوق", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
-                        Text("$questionNumber / ${questionKeys.size}", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                        Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                        Text("$questionNumber / ${questionKeys.size}", color = androidx.compose.ui.graphics.Color(0xFFFFE18A), fontWeight = FontWeight.Bold)
                     }
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth().height(8.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
+                        color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
+                        trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.38f)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Surface(
@@ -3976,8 +3976,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(questionTitle, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                            Text(questionSubtitle, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f), style = MaterialTheme.typography.bodyMedium)
+                            Text(questionTitle, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                            Text(questionSubtitle, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
