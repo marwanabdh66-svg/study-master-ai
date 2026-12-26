@@ -285,6 +285,21 @@ fun PdfInteractiveBookReader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
+                if (pageCount > 1) {
+                    Slider(
+                        value = pageIndex.toFloat(),
+                        onValueChange = { selected ->
+                            pageIndex = selected.toInt().coerceIn(0, pageCount - 1)
+                        },
+                        valueRange = 0f..(pageCount - 1).toFloat(),
+                        enabled = !loading && !flipAngle.isRunning
+                    )
+                    Text(
+                        "اسحب المؤشر للانتقال مباشرة إلى صفحة أخرى",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
         }
         Card(
