@@ -35,7 +35,7 @@ class ThreeDMeshViewerTest {
         assertEquals((2 until mesh.triangles.size).toList(), visible)
         val edges = ThreeDMeshVisibility.visibleEdges(mesh, visible)
         assertTrue(edges.isNotEmpty())
-        assertFalse(edges.contains(1 to 2))
+        assertFalse(edges.contains(0 to 2))
         assertEquals(
             setOf(0, 1),
             ThreeDMeshVisibility.visibleTriangleIndices(mesh, emptySet()).take(2).toSet()
