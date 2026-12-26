@@ -2792,12 +2792,25 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
         StudyScreenTitle("ملفي الدراسي المعتمد")
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.82f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+            shape = RoundedCornerShape(27.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(
+                1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.82f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(17.dp),
+                Modifier.fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF102B63),
+                                androidx.compose.ui.graphics.Color(0xFF24549B),
+                                androidx.compose.ui.graphics.Color(0xFF3C83B8)
+                            )
+                        )
+                    )
+                    .padding(17.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(13.dp)
             ) {
