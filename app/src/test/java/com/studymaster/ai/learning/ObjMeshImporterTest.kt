@@ -94,7 +94,7 @@ class ObjMeshImporterTest {
             v 0 1 0
             v 0 0 1
             f 1 2 3
-            g Side Face
+            g Side_Face
             f 1 3 4
             f 1 4 5
         """.trimIndent()
@@ -103,7 +103,7 @@ class ObjMeshImporterTest {
         assertEquals(2, mesh!!.parts.size)
         assertEquals("Upper_Case", mesh.parts[0].displayName)
         assertEquals(listOf(0), mesh.parts[0].triangleIndices)
-        assertEquals("Side Face", mesh.parts[1].displayName)
+        assertEquals("Side_Face", mesh.parts[1].displayName)
         assertEquals(listOf(1, 2), mesh.parts[1].triangleIndices)
         assertTrue(mesh.parts.all { it.explanation.contains("لم يتضمن الملف شرحاً") })
     }
