@@ -1175,25 +1175,16 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 
 @Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
-    val practiceLesson = remember {
-        InteractiveLesson(
-            id = "embedded-circuit-intro",
-            institutionId = profile.institutionId.ifBlank { "local-practice" },
-            subjectId = "science-lab-practice",
-            title = "اكتشاف الدائرة الكهربائية",
-            sourceReference = null,
-            steps = listOf(
-                LessonStep("identify", "تعرّف على المكونات", "تتكون التجربة الافتراضية من بطارية ومفتاح ومصباح وأسلاك."),
-                LessonStep("connect", "افهم مسار التوصيل", "يجب أن يصل المسار من قطب البطارية إلى المصباح ثم يعود إلى القطب الآخر."),
-                LessonStep("test", "اختبر المفتاح", "افتح المفتاح ولاحظ انقطاع التيار، ثم أغلقه ولاحظ نتيجة المحاكاة.")
-            )
-        )
+    var draft by remember(profile.studentId) { mutableStateOf("") }
+    var chatMessages by remember(profile.studentId) {
+        mutableStateOf(emptyList<Pair<Boolean, String>>())
     }
-    var lessonProgress by remember { mutableStateOf(LessonProgress("embedded-circuit-intro", emptySet())) }
-    var speechMessage by remember { mutableStateOf("") }
-    var homeworkImageUri by remember { mutableStateOf<Uri?>(null) }
-    var homeworkImageStatus by remember { mutableStateOf("") }
+    var showLocalTools by remember(profile.studentId) { mutableStateOf(false) }
+    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
+    var homeworkImageStatus by remember(profile.studentId) { mutableStateOf("") }
+    var sendNotice by remember(profile.studentId) { mutableStateOf("") }
     val context = LocalContext.current
+    val scrollState = rememberScrollState()
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
         homeworkImageStatus = if (uri == null) "" else {
@@ -1229,146 +1220,249 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     header.copyOf(count)
                 )
             }.getOrDefault(false)
-            if (!intake.accepted) intake.safeReason
-            else if (!signatureValid) "محتوى الملف لا يطابق صيغة الصورة المعلنة؛ تم رفضه."
-            else "تم التحقق من الملف وصيغته الفعلية. أدخل نص السؤال يدوياً في أداة حل الواجب أدناه؛ OCR العربي غير متاح بعد."
+            when {
+                !intake.accepted -> intake.safeReason
+                !signatureValid -> "محتوى الملف لا يطابق صيغة الصورة المعلنة؛ تم رفضه."
+                else -> "تم إرفاق الصورة ومعاينة الملف. قراءة محتوى الصورة تلقائياً غير متاحة حالياً؛ اكتب السؤال في مربع الرسالة."
+            }
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("المعلم الذكي")
-        Text("افهم الدرس خطوة بخطوة، واستعن بالأدوات التعليمية المتاحة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+
+    LaunchedEffect(chatMessages.size, homeworkImageUri) {
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(42.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.AutoAwesome,
-                        contentDescription = "المعلم الذكي",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(12.dp).size(28.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.AutoAwesome,
+                            contentDescription = "المعلم الذكي",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(23.dp)
+                        )
+                    }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("المعلم الذكي", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text(
-                        "رفيقك في فهم الدروس",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        profile.institutionName.ifBlank { "مساعد دراسي مرتبط بمسارك التعليمي" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        "مساعدك الدراسي • ${profile.studentName.ifBlank { "طالب" }}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp
                     )
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+                ) {
                     Text(
-                        "التجارب والمحاكاة تظهر داخل الدرس أو الكتاب الذي يشرح موضوعها.",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                        fontSize = 10.sp
+                        "غير متصل",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
         }
-        InfoCard(
-            "حالة المساعد",
-            "الأدوات التعليمية المحلية متاحة، أما الاتصال بنموذج ذكاء اصطناعي سحابي فلم يُفعّل بعد. لن نعرض إجابات على أنها مولّدة سحابياً قبل ربط الخدمة والتحقق منها."
-        )
-        StudySectionTitle("شرح درس نموذجي")
-        InfoCard(
-            practiceLesson.title,
-            "يعرض هذا المثال طريقة تقسيم الشرح إلى خطوات قصيرة. أما التجربة التفاعلية نفسها فتُعرض داخل صفحة الكتاب والدرس المرتبط بها فقط."
-        )
-        val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
-        val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("تقدم النشاط", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    Text("${lessonProgressPercent}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+            if (chatMessages.isEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(25.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                    ) {
+                        Icon(
+                            Icons.Filled.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(19.dp).size(38.dp)
+                        )
+                    }
+                    Text(
+                        "كيف أستطيع مساعدتك؟",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        "اسأل عن درس أو مفهوم أو مسألة دراسية، واكتب سؤالك في الأسفل.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
-                LinearProgressIndicator(
-                    progress = { lessonProgressPercent / 100f },
-                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-                Text(
-                    "${lessonProgress.completedStepIds.size} من ${practiceLesson.steps.size} خطوات مكتملة",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp
-                )
+                Text("ابدأ بسؤال مثل", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                listOf(
+                    "اشرح لي هذا الدرس بطريقة مبسطة",
+                    "ساعدني في حل مسألة خطوة بخطوة",
+                    "ما الفرق بين الخلية النباتية والحيوانية؟"
+                ).forEach { prompt ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { draft = prompt },
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                        )
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(prompt, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.Filled.ArrowOutward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            } else {
+                chatMessages.forEach { (isStudent, message) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End
+                    ) {
+                        Surface(
+                            modifier = Modifier.widthIn(max = 310.dp),
+                            shape = RoundedCornerShape(
+                                topStart = 20.dp, topEnd = 20.dp,
+                                bottomStart = if (isStudent) 5.dp else 20.dp,
+                                bottomEnd = if (isStudent) 20.dp else 5.dp
+                            ),
+                            color = if (isStudent) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surface,
+                            border = if (isStudent) null else androidx.compose.foundation.BorderStroke(
+                                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                            )
+                        ) {
+                            Column(Modifier.padding(horizontal = 15.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    if (isStudent) "أنت" else "تنبيه النظام",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(message, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (homeworkImageUri != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("الصورة المرفقة", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { homeworkImageUri = null; homeworkImageStatus = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
+                            }
+                        }
+                        HomeworkImagePreview(homeworkImageUri!!)
+                        Text(homeworkImageStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    }
+                }
             }
         }
-        if (nextLessonStep != null) {
-            Text(nextLessonStep.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Text(nextLessonStep.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                onClick = { lessonProgress = lessonProgress.markCompleted(practiceLesson, nextLessonStep.id) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+
+        if (sendNotice.isNotBlank()) {
+            Text(sendNotice, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            IconButton(
+                onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             ) {
-                Text("إكمال هذه الخطوة")
+                Icon(Icons.Filled.AttachFile, contentDescription = "إرفاق صورة", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        } else {
-            InfoCard("أحسنت!", "أكملت جميع خطوات هذا النشاط التعليمي.")
-            OutlinedButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { lessonProgress = LessonProgress(practiceLesson.id, emptySet()) }
-            ) { Text("إعادة النشاط") }
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it; sendNotice = "" },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("اكتب رسالتك...") },
+                shape = RoundedCornerShape(24.dp),
+                maxLines = 4,
+                minLines = 1
+            )
+            IconButton(
+                enabled = draft.isNotBlank(),
+                onClick = {
+                    val message = draft.trim()
+                    if (message.isNotEmpty()) {
+                        chatMessages = chatMessages + (true to message) + (
+                            false to "لم يتم إرسال رسالتك إلى نموذج ذكاء اصطناعي؛ الاتصال بالخدمة لم يُفعّل بعد. يمكنك استخدام الأدوات المحلية أو متابعة الدروس والكتب من قسم المواد."
+                        )
+                        draft = ""
+                        sendNotice = ""
+                    }
+                },
+                modifier = Modifier.size(48.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
+            }
         }
-        Button(
+
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            onClick = {
-                speechMessage = if (speech.speakArabic(nextLessonStep?.body ?: "أحسنت! أكملت هذا النشاط التعليمي.")) {
-                    "يتم تشغيل القراءة الصوتية."
-                } else {
-                    "الصوت العربي غير جاهز على هذا الجهاز أو يحتاج إلى تثبيت بيانات النطق."
-                }
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.VolumeUp, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("استمع إلى شرح الخطوة")
+            TextButton(onClick = { showLocalTools = !showLocalTools }) {
+                Icon(
+                    if (showLocalTools) Icons.Filled.ExpandLess else Icons.Filled.Calculate,
+                    contentDescription = null
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(if (showLocalTools) "إخفاء الأدوات الدراسية" else "الأدوات الدراسية المحلية")
+            }
         }
-        if (speechMessage.isNotBlank()) {
-            Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        if (showLocalTools) {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState())
+            ) {
+                OfflineStudyTools(profile, speech)
+            }
         }
-        StudySectionTitle("مساعدة الواجب")
-        OutlinedButton(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-        ) {
-            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("إرفاق صورة السؤال")
-        }
-        if (homeworkImageUri != null) {
-            InfoCard("حالة الصورة", homeworkImageStatus)
-            HomeworkImagePreview(homeworkImageUri!!)
-            Text("الصورة معروضة للمعاينة، لكن استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال في الأداة المحلية أدناه.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        }
-        InfoCard("أدوات المساعدة المحلية", "يمكنك استخدام الأدوات الحسابية المتاحة وكتابة السؤال يدوياً. لاستخراج النص من الصور أو الحصول على إجابات سحابية يلزم تفعيل الخدمات المخصصة لها.")
-        OfflineStudyTools(profile, speech)
-        InfoCard("تابع تعلمك", "انتقل إلى المواد والكتب لاختيار الدرس التالي ومواصلة القراءة من حيث توقفت.")
     }
 }
 
