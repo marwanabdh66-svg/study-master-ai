@@ -1579,16 +1579,16 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 .clip(RoundedCornerShape(20.dp))
                                 .border(
                                     width = if (selected) 1.5.dp else 1.dp,
-                                    color = if (selected) androidx.compose.ui.graphics.Color(0xFFD5AD45)
+                                    color = if (selected) androidx.compose.ui.graphics.Color(0xFF4A91D8)
                                         else androidx.compose.ui.graphics.Color(0xFFD7E5F6),
                                     shape = RoundedCornerShape(20.dp)
                                 )
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         if (selected) listOf(
-                                            androidx.compose.ui.graphics.Color(0xFFFFF0C2),
-                                            androidx.compose.ui.graphics.Color(0xFFE2F1FF),
-                                            androidx.compose.ui.graphics.Color(0xFFDDF2FF)
+                                            androidx.compose.ui.graphics.Color(0xFFE8F5FF),
+                                            androidx.compose.ui.graphics.Color(0xFFDDF0FF),
+                                            androidx.compose.ui.graphics.Color(0xFFD5EBFF)
                                         ) else listOf(
                                             androidx.compose.ui.graphics.Color.White,
                                             androidx.compose.ui.graphics.Color(0xFFF0F6FF)
