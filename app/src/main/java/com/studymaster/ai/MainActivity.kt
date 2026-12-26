@@ -248,6 +248,8 @@ private fun StudyMasterApp(
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var navigationDirection by remember { mutableIntStateOf(1) }
     var showPastExamsDrawer by remember { mutableStateOf(false) }
+    var showPastExamsPage by remember { mutableStateOf(false) }
+    var selectedPastExamCategory by remember { mutableStateOf("") }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
@@ -428,7 +430,22 @@ private fun StudyMasterApp(
             }
             }
             if (showPastExamsDrawer) {
-                PastExamsSideDrawer(profile = profile, onDismiss = { showPastExamsDrawer = false })
+                PastExamsSideDrawer(
+                    profile = profile,
+                    onDismiss = { showPastExamsDrawer = false },
+                    onSelectCategory = { category ->
+                        selectedPastExamCategory = category
+                        showPastExamsDrawer = false
+                        showPastExamsPage = true
+                    }
+                )
+            }
+            if (showPastExamsPage) {
+                PastExamsArchiveScreen(
+                    profile = profile,
+                    category = selectedPastExamCategory,
+                    onBack = { showPastExamsPage = false }
+                )
             }
         }
         if (showSplash && experiencePolicy.isConfigured) {
@@ -474,7 +491,8 @@ private fun StudyMasterApp(
 @Composable
 private fun PastExamsSideDrawer(
     profile: StudentStudyProfile,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onSelectCategory: (String) -> Unit
 ) {
     var schoolExpanded by remember { mutableStateOf(true) }
     var universityExpanded by remember { mutableStateOf(true) }
@@ -530,21 +548,24 @@ private fun PastExamsSideDrawer(
                     subtitle = "الصفوف والمراحل حسب المنهج",
                     expanded = schoolExpanded,
                     onToggle = { schoolExpanded = !schoolExpanded },
-                    items = listOf("المرحلة الأساسية", "المرحلة الإعدادية", "المرحلة الثانوية", "اختبارات الأعوام السابقة")
+                    items = listOf("المرحلة الأساسية", "المرحلة الإعدادية", "المرحلة الثانوية", "اختبارات الأعوام السابقة"),
+                    onSelectItem = onSelectCategory
                 )
                 PastExamDrawerGroup(
                     title = "المرحلة الجامعية",
                     subtitle = "الجامعة والكلية والتخصص",
                     expanded = universityExpanded,
                     onToggle = { universityExpanded = !universityExpanded },
-                    items = listOf("اختبارات الجامعة", "اختبارات الكلية", "اختبارات التخصص", "اختبارات المستويات والسنوات")
+                    items = listOf("اختبارات الجامعة", "اختبارات الكلية", "اختبارات التخصص", "اختبارات المستويات والسنوات"),
+                    onSelectItem = onSelectCategory
                 )
                 PastExamDrawerGroup(
                     title = "المعاهد والمراحل الأخرى",
                     subtitle = "حسب المؤسسة والبرنامج",
                     expanded = otherExpanded,
                     onToggle = { otherExpanded = !otherExpanded },
-                    items = listOf("اختبارات المعاهد", "اختبارات البرامج المهنية", "اختبارات المراحل الأخرى")
+                    items = listOf("اختبارات المعاهد", "اختبارات البرامج المهنية", "اختبارات المراحل الأخرى"),
+                    onSelectItem = onSelectCategory
                 )
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -573,12 +594,143 @@ private fun PastExamsSideDrawer(
 }
 
 @Composable
+private fun PastExamsArchiveScreen(
+    profile: StudentStudyProfile,
+    category: String,
+    onBack: () -> Unit
+) {
+    val navy = androidx.compose.ui.graphics.Color(0xFF123D83)
+    val blue = androidx.compose.ui.graphics.Color(0xFF176ED0)
+    val gold = androidx.compose.ui.graphics.Color(0xFFE5BD55)
+    val policy = StudentExperiencePolicy.resolve(profile)
+    Column(
+        Modifier.fillMaxSize()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(
+                        androidx.compose.ui.graphics.Color(0xFFEAF6FF),
+                        androidx.compose.ui.graphics.Color.White,
+                        androidx.compose.ui.graphics.Color(0xFFFFFCF2)
+                    )
+                )
+            )
+            .verticalScroll(rememberScrollState())
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "العودة إلى الرئيسية", tint = navy)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("نماذج الاختبارات السابقة", color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                Text(category, color = blue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            }
+            Image(
+                painter = painterResource(id = R.drawable.study_master_logo),
+                contentDescription = "شعار التطبيق",
+                modifier = Modifier.size(42.dp)
+            )
+        }
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
+            border = androidx.compose.foundation.BorderStroke(1.2.dp, gold),
+            shadowElevation = 3.dp
+        ) {
+            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("ملف الطالب", color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+                    listOf(
+                        profile.studentName,
+                        profile.educationTrack,
+                        profile.region,
+                        profile.schoolName.ifBlank { profile.institutionName.ifBlank { profile.college } },
+                        profile.grade.ifBlank { profile.level },
+                        profile.program
+                    ).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "لم يكتمل الملف الدراسي" },
+                    color = blue,
+                    fontSize = 11.sp
+                )
+                Text(
+                    "سيقتصر الأرشيف على النماذج المطابقة لهذا الملف الدراسي.",
+                    color = navy,
+                    fontSize = 10.sp
+                )
+            }
+        }
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(25.dp),
+            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9DDF6)),
+            shadowElevation = 2.dp
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9DDF6))
+                ) {
+                    Icon(
+                        Icons.Filled.FolderOpen,
+                        contentDescription = null,
+                        tint = blue,
+                        modifier = Modifier.padding(16.dp).size(34.dp)
+                    )
+                }
+                Text(
+                    if (policy.isConfigured) "لا توجد نماذج موثقة متاحة لهذا التصنيف حالياً"
+                    else "أكمل ملفك الدراسي أولاً",
+                    color = navy,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp
+                )
+                Text(
+                    "لن نعرض ملفات غير متحقق من مصدرها أو حقوق استخدامها. عند اعتماد نموذج مطابق سيظهر هنا مع خيار تنزيله داخل التطبيق وحفظه للاستخدام دون إنترنت.",
+                    color = androidx.compose.ui.graphics.Color(0xFF55799F),
+                    fontSize = 12.sp,
+                    lineHeight = 19.sp
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF27845D), modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("التحقق من المصدر وحقوق الاستخدام مطلوب", color = androidx.compose.ui.graphics.Color(0xFF27845D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.2.dp, blue)
+        ) {
+            Text("العودة إلى الرئيسية", color = navy, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 private fun PastExamDrawerGroup(
     title: String,
     subtitle: String,
     expanded: Boolean,
     onToggle: () -> Unit,
-    items: List<String>
+    items: List<String>,
+    onSelectItem: (String) -> Unit
 ) {
     val navy = androidx.compose.ui.graphics.Color(0xFF123D83)
     Surface(
@@ -604,7 +756,8 @@ private fun PastExamDrawerGroup(
             if (expanded) {
                 items.forEachIndexed { index, item ->
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+                            .clickable { onSelectItem(item) },
                         shape = RoundedCornerShape(15.dp),
                         color = if (index % 2 == 0) androidx.compose.ui.graphics.Color(0xFFF0F7FF)
                             else androidx.compose.ui.graphics.Color(0xFFFFFCF2),
