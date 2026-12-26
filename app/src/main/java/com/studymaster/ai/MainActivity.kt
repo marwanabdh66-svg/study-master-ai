@@ -301,9 +301,6 @@ private fun StudyMasterApp(
                             )
                         }
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                            IconButton(onClick = { showPastExamsDrawer = true }) {
-                                Icon(Icons.Filled.MenuOpen, contentDescription = "نماذج الاختبارات السابقة", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(25.dp))
-                            }
                             IconButton(onClick = { selectedDestination = 4 }) {
                                 Surface(
                                     shape = CircleShape,
@@ -320,6 +317,9 @@ private fun StudyMasterApp(
                                         modifier = Modifier.padding(10.dp).size(24.dp)
                                     )
                                 }
+                            }
+                            IconButton(onClick = { showPastExamsDrawer = true }) {
+                                Icon(Icons.Filled.MenuOpen, contentDescription = "نماذج الاختبارات السابقة", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(25.dp))
                             }
                         }
                     }
