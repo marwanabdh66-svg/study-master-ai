@@ -3954,7 +3954,20 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Surface(
+                                modifier = Modifier.size(38.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                color = androidx.compose.ui.graphics.Color.White
+                            ) {
+                                Image(
+                                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.study_master_logo),
+                                    contentDescription = "شعار STUDY MASTER AI",
+                                    modifier = Modifier.padding(4.dp)
+                                )
+                            }
+                            Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                        }
                         Text("$questionNumber / ${questionKeys.size}", color = androidx.compose.ui.graphics.Color(0xFFFFE18A), fontWeight = FontWeight.Bold)
                     }
                     LinearProgressIndicator(
