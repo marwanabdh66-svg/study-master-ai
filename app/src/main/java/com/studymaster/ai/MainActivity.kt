@@ -4066,7 +4066,22 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 }
                             }
                         }
-                        "name" -> ProfileField("اسم الطالب", name) { name = it }
+                        "name" -> {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                CompanionAvatar(
+                                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                    gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                    size = 104.dp,
+                                    motionEnabled = true,
+                                    mood = CompanionMood.FRIENDLY
+                                )
+                                ProfileField("اسم الطالب", name) { name = it }
+                            }
+                        }
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
                         "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                             if (it != track) {
