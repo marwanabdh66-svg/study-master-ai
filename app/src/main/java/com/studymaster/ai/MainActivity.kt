@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
@@ -505,7 +506,7 @@ private fun PastExamsSideDrawer(
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("ملف الطالب الحالي", color = navy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text(
-                            listOf(profile.studentName, profile.grade, profile.institution).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "سيتم تحديد الاختبارات بعد إعداد الملف" },
+                            listOf(profile.studentName, profile.grade, profile.institutionName.ifBlank { profile.schoolName.ifBlank { profile.college } }).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "سيتم تحديد الاختبارات بعد إعداد الملف" },
                             color = blue, fontSize = 11.sp
                         )
                         Text("تُعرض هنا الملفات المطابقة لمرحلتك ومناهجك فقط", color = navy, fontSize = 10.sp)
