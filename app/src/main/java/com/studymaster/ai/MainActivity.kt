@@ -94,6 +94,7 @@ import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.FunctionGraphLab
 import com.studymaster.ai.learning.PdfInteractiveBookReader
+import com.studymaster.ai.learning.StudyMasterLoadingCard
 import com.studymaster.ai.learning.ChemistryBiologyLab
 import com.studymaster.ai.learning.UniversalLabWorkbench
 import com.studymaster.ai.learning.InteractiveLesson
@@ -4532,7 +4533,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
-                            else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                            else -> StudyMasterLoadingCard(
+                                message = "جارٍ تجهيز الأصوات العربية...",
+                                detail = "لحظات ونجهز خيارات الصوت المتاحة على جهازك.",
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
                         }
                         if (availableArabicVoices.isNotEmpty()) {
                             Text(
