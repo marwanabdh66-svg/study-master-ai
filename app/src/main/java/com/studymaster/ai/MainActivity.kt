@@ -820,7 +820,6 @@ private fun HomeScreen(
     showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit
 ) {
-    val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val navy = androidx.compose.ui.graphics.Color(0xFF123B86)
     val blue = androidx.compose.ui.graphics.Color(0xFF176ED0)
     val gold = androidx.compose.ui.graphics.Color(0xFFFFD34F)
@@ -855,7 +854,12 @@ private fun HomeScreen(
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE9F5FF), border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White), shadowElevation = 4.dp,
                         modifier = Modifier.size(if (compact) 42.dp else 50.dp).clickable(onClick = onOpenProfile)) {
                         Box(contentAlignment = Alignment.Center) {
-                            CompanionAvatar(companion.stage, CompanionGender.MALE, size = if (compact) 40.dp else 48.dp, motionEnabled = false)
+                            Image(
+                                painter = painterResource(R.drawable.companion_boy),
+                                contentDescription = "صورة الطالب",
+                                modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
                         }
                     }
                 }
@@ -880,8 +884,13 @@ private fun HomeScreen(
                         }
                     }
                     Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                        // Existing in-app 3D-style character renderer; no new artwork files are fabricated.
-                        CompanionAvatar(companion.stage, CompanionGender.MALE, size = if (compact) 140.dp else 190.dp, mood = CompanionMood.POINTING, motionEnabled = false)
+                        Image(
+                            painter = painterResource(R.drawable.companion_boy),
+                            contentDescription = "الطالب",
+                            modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.BottomCenter
+                        )
                     }
                 }
             }
@@ -946,7 +955,12 @@ private fun HomeScreen(
                 shadowElevation = 7.dp
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CompanionAvatar(companion.stage, CompanionGender.FEMALE, size = if (compact) 72.dp else 98.dp, mood = CompanionMood.POINTING, motionEnabled = false)
+                    Image(
+                        painter = painterResource(R.drawable.companion_girl),
+                        contentDescription = "الطالبة",
+                        modifier = Modifier.size(if (compact) 72.dp else 98.dp),
+                        contentScale = ContentScale.Fit
+                    )
                     Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.size(if (compact) 21.dp else 27.dp))
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
