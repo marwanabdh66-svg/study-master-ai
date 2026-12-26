@@ -41,9 +41,9 @@ internal fun paletteForAge(ageText: String): AgePalette {
             primaryContainer = Color(0xFFDCEBFF), onPrimaryContainer = Color(0xFF1D426F),
             secondary = Color(0xFFE2B84D), onSecondary = Color(0xFF352807),
             secondaryContainer = Color(0xFFFFF1C9), onSecondaryContainer = Color(0xFF624B13),
-            tertiary = Color(0xFFD71935), background = Color(0xFFFFFAF2),
+            tertiary = Color(0xFFD71935), background = Color(0xFFF0F3FF),
             surface = Color.White, ink = Color(0xFF29364A), muted = Color(0xFF59677B),
-            border = Color(0xFFE8E3D9), surfaceVariant = Color(0xFFF1F4FA),
+            border = Color(0xFFE8E3D9), surfaceVariant = Color(0xFFE8EEFC),
             outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFFA9C9F3)
         )
         age != null && age in 10..12 -> AgePalette(
@@ -51,9 +51,9 @@ internal fun paletteForAge(ageText: String): AgePalette {
             primaryContainer = Color(0xFFDDE9F8), onPrimaryContainer = Color(0xFF1B416D),
             secondary = Color(0xFFD7A943), onSecondary = Color(0xFF352807),
             secondaryContainer = Color(0xFFFFF0C8), onSecondaryContainer = Color(0xFF624B13),
-            tertiary = Color(0xFFD71935), background = Color(0xFFF5F9FC),
+            tertiary = Color(0xFFD71935), background = Color(0xFFF0F3FF),
             surface = Color.White, ink = Color(0xFF26364A), muted = Color(0xFF586A80),
-            border = Color(0xFFE0E8EF), surfaceVariant = Color(0xFFEAF1F7),
+            border = Color(0xFFE0E8EF), surfaceVariant = Color(0xFFE8EEFC),
             outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFFA8C5E8)
         )
         age != null && age in 13..17 -> AgePalette(
@@ -63,7 +63,7 @@ internal fun paletteForAge(ageText: String): AgePalette {
             secondaryContainer = Color(0xFFFFF1CF), onSecondaryContainer = Color(0xFF624B13),
             tertiary = Color(0xFFD71935), background = Color(0xFFF0F3FF),
             surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
-            border = Color(0xFFE1E7F1), surfaceVariant = Color(0xFFEBF0F8),
+            border = Color(0xFFE1E7F1), surfaceVariant = Color(0xFFE8EEFC),
             outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFAAB8E2)
         )
         else -> AgePalette(
@@ -73,7 +73,7 @@ internal fun paletteForAge(ageText: String): AgePalette {
             secondaryContainer = Color(0xFFFFF3D5), onSecondaryContainer = Color(0xFF6D4D12),
             tertiary = Color(0xFFD71935), background = Color(0xFFF0F3FF),
             surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
-            border = Color(0xFFE4E9F2), surfaceVariant = Color(0xFFEDF1F7),
+            border = Color(0xFFE4E9F2), surfaceVariant = Color(0xFFE8EEFC),
             outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFB5C1E8)
         )
     }
