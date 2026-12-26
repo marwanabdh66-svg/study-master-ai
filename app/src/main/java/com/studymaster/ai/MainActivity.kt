@@ -886,6 +886,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
     var resultFeedback by remember { mutableStateOf<List<String>>(emptyList()) }
     var remainingSeconds by remember { mutableIntStateOf(300) }
     var submitted by remember { mutableStateOf(false) }
+    var showUnansweredWarning by remember { mutableStateOf(false) }
     val savedAttempts by attemptRepository.observeSubject(policy, "math-basics").collectAsState(initial = emptyList())
     LaunchedEffect(submitted) {
         while (!submitted && remainingSeconds > 0) {
@@ -938,8 +939,11 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
-                Text("أجب عن الأسئلة ثم أرسل محاولتك عند الانتهاء.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text(
+                    if (answers.size == questions.size) "أجبت عن جميع الأسئلة. يمكنك إنهاء الاختبار ومراجعة النتيجة."
+                    else "تبقى ${questions.size - answers.size} أسئلة دون إجابة. يمكنك مراجعتها قبل الإنهاء.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp
+                )
             }
         }
         Card(
@@ -1042,6 +1046,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             }
         }
         Button(shape = MaterialTheme.shapes.medium, enabled = !submitted, onClick = {
+            if (answers.size < questions.size) {
+                showUnansweredWarning = true
+            } else {
             val result = QuizScoring.evaluate(
                 quizInstitutionId, questions,
                 answers.map { QuizAnswer(it.key, it.value) }
@@ -1064,8 +1071,45 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     submittedAtEpochMillis = System.currentTimeMillis()
                 )
             }
+            }
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Text(if (submitted) "انتهى الاختبار" else "إنهاء الاختبار وتصحيحه")
+        }
+        if (showUnansweredWarning && !submitted) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showUnansweredWarning = false },
+                title = { Text("هناك أسئلة دون إجابة") },
+                text = { Text("أجبت عن ${answers.size} من ${questions.size}. هل تريد إنهاء الاختبار الآن وتصحيح الإجابات المتاحة؟") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showUnansweredWarning = false
+                        val result = QuizScoring.evaluate(
+                            quizInstitutionId, questions,
+                            answers.map { QuizAnswer(it.key, it.value) }
+                        )
+                        submitted = true
+                        resultText = "النتيجة: ${result.correctAnswers} من ${result.totalQuestions} — ${result.percentage}%، غير المجاب: ${result.unansweredQuestions}"
+                        resultFeedback = result.feedback.map { feedback ->
+                            val question = questions.first { it.id == feedback.questionId }
+                            (if (feedback.isCorrect) "✓ " else "✗ ") + question.prompt +
+                                "\\nالإجابة الصحيحة: " + question.options[feedback.correctOptionIndex] +
+                                (if (feedback.explanation.isBlank()) "" else "\\nالتفسير: " + feedback.explanation)
+                        }
+                        scope.launch {
+                            attemptRepository.save(
+                                attemptId = UUID.randomUUID().toString(),
+                                subjectId = "math-basics",
+                                policy = policy,
+                                result = result,
+                                submittedAtEpochMillis = System.currentTimeMillis()
+                            )
+                        }
+                    }) { Text("إنهاء وتصحيح") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showUnansweredWarning = false }) { Text("العودة للأسئلة") }
+                }
+            )
         }
         if (resultText.isNotBlank()) {
             InfoCard("نتيجة التدريب", resultText)
@@ -1276,7 +1320,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
         InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
         OfflineStudyTools(profile, speech)
-        InfoCard("انتهيت من التجربة؟", "ارجع إلى الرئيسية، أكمل مهمة من خطة مذاكرتك، ثم علّمها كمكتملة لمتابعة تقدمك.")
+        InfoCard("تابع تعلمك", "انتقل إلى المواد والكتب لاختيار الدرس التالي ومواصلة القراءة من حيث توقفت.")
     }
 }
 
