@@ -2791,12 +2791,22 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             .padding(horizontal = 15.dp, vertical = 16.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(
-                                            Icons.Filled.MenuBook,
-                                            contentDescription = "كتاب " + record.courseName,
-                                            tint = androidx.compose.ui.graphics.Color.White,
-                                            modifier = Modifier.size(31.dp)
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                        ) {
+                                            Surface(
+                                                modifier = Modifier.width(3.dp).height(34.dp),
+                                                shape = RoundedCornerShape(50),
+                                                color = androidx.compose.ui.graphics.Color(0xFFFFE4A3)
+                                            ) {}
+                                            Icon(
+                                                Icons.Filled.MenuBook,
+                                                contentDescription = "كتاب " + record.courseName,
+                                                tint = androidx.compose.ui.graphics.Color.White,
+                                                modifier = Modifier.size(31.dp)
+                                            )
+                                        }
                                     }
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
