@@ -3292,8 +3292,40 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     Text(record.courseCode, color = bookAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 }
                             }
-                            Text(listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
-                                .filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (isPdfResource)
+                                        androidx.compose.ui.graphics.Color(0xFFE7F2FF)
+                                    else androidx.compose.ui.graphics.Color(0xFFFFF4DC),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (isPdfResource) androidx.compose.ui.graphics.Color(0xFFBFD8F6)
+                                        else androidx.compose.ui.graphics.Color(0xFFE8D29B)
+                                    )
+                                ) {
+                                    Text(
+                                        if (isPdfResource) "كتاب PDF" else "مورد دراسي",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        color = if (isPdfResource)
+                                            androidx.compose.ui.graphics.Color(0xFF286FC1)
+                                        else androidx.compose.ui.graphics.Color(0xFF8A6820),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Text(
+                                    listOf(record.levelName, record.semesterName, record.academicYear, record.verificationStatus)
+                                        .filter { it.isNotBlank() }.joinToString(" • "),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
+                                    maxLines = 2
+                                )
+                            }
                             Text(listOf(record.sourcePublisher, record.edition, record.usageRights)
                                 .filter { !it.isNullOrBlank() }.joinToString(" • "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
