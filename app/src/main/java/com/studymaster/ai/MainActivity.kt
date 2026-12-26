@@ -842,6 +842,15 @@ private fun HomeScreen(
                                         }
                                     }
                                     Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
+                                    Box(
+                                        Modifier
+                                            .width(25.dp)
+                                            .height(3.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                androidx.compose.ui.graphics.Color(0xFFD9B65D).copy(alpha = 0.88f)
+                                            )
+                                    )
                                 }
                             }
                         }
