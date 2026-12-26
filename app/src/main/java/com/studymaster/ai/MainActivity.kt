@@ -1314,7 +1314,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             listOf(
                                 androidx.compose.ui.graphics.Color.White,
                                 androidx.compose.ui.graphics.Color(0xFFE8F3FF),
-                                androidx.compose.ui.graphics.Color(0xFFF0ECFF)
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                             )
                         )
                     )
@@ -2833,7 +2833,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     listOf(
                                         androidx.compose.ui.graphics.Color(0xFFE7F3FF),
                                         androidx.compose.ui.graphics.Color.White,
-                                        androidx.compose.ui.graphics.Color(0xFFF0ECFF)
+                                        androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                                     )
                                 )
                             )
@@ -3487,7 +3487,7 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(
                                 androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFF2F0FF),
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF),
                                 androidx.compose.ui.graphics.Color.White
                             )
                         )
