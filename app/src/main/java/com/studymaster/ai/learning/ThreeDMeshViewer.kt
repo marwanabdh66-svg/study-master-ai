@@ -44,7 +44,7 @@ data class ThreeDMesh(
     val parts: List<MeshPart> = emptyList()
 ) {
     fun isValid(): Boolean =
-        vertices.size in 4..20_000 &&
+        vertices.size in 3..20_000 &&
             vertices.all { it.x.isFinite() && it.y.isFinite() && it.z.isFinite() } &&
             edges.isNotEmpty() && edges.size <= 60_000 &&
             edges.all { it.start in vertices.indices && it.end in vertices.indices && it.start != it.end } &&
