@@ -12,13 +12,18 @@ class GlbMeshImporterTest {
     private fun fixture(
         minVersion: String? = null,
         normalizedPosition: Boolean = false,
-        normalizedIndices: Boolean = false
+        normalizedIndices: Boolean = false,
+        vertexCount: Int = 4
     ): ByteArray {
-        val binary = ByteBuffer.allocate(60).order(ByteOrder.LITTLE_ENDIAN)
+        require(vertexCount in 3..4)
+        val positionBytes = vertexCount * 12
+        val indexOffset = positionBytes
+        val binLength = (positionBytes + 6 + 3) and -4
+        val binary = ByteBuffer.allocate(binLength).order(ByteOrder.LITTLE_ENDIAN)
         listOf(
             0f, 0f, 0f, 1f, 0f, 0f,
             1f, 1f, 0f, 0f, 1f, 0f
-        ).forEach(binary::putFloat)
+        ).take(vertexCount * 3).forEach(binary::putFloat)
         binary.putShort(0).putShort(1).putShort(2)
         val assetJson = if (minVersion == null) """{"version":"2.0"}"""
             else """{"version":"2.0","minVersion":"$minVersion"}"""
@@ -32,10 +37,10 @@ class GlbMeshImporterTest {
         } else {
             """{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}"""
         }
-        val json = """{"asset":$assetJson,"buffers":[{"byteLength":60}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":6}],"accessors":[$positionAccessor,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
+        val positions = if (vertexCount == 3) positionAccessor.replace("\"count\":4", "\"count\":3") else positionAccessor
+        val json = """{"asset":$assetJson,"buffers":[{"byteLength":$binLength}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":$positionBytes},{"buffer":0,"byteOffset":$indexOffset,"byteLength":6}],"accessors":[$positions,$indexAccessor],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}]}"""
         val jsonBytesRaw = json.toByteArray(Charsets.UTF_8)
         val jsonLength = (jsonBytesRaw.size + 3) and -4
-        val binLength = 60
         val total = 12 + 8 + jsonLength + 8 + binLength
         val output = ByteBuffer.allocate(total).order(ByteOrder.LITTLE_ENDIAN)
         output.putInt(0x46546C67).putInt(2).putInt(total)
@@ -43,6 +48,15 @@ class GlbMeshImporterTest {
         repeat(jsonLength - jsonBytesRaw.size) { output.put(0x20) }
         output.putInt(binLength).putInt(0x004E4942).put(binary.array())
         return output.array()
+    }
+
+    @Test
+    fun importsMinimalThreeVertexGlbTriangle() {
+        val mesh = GlbMeshImporter.parse(fixture(vertexCount = 3))
+        assertNotNull(mesh)
+        assertEquals(3, mesh!!.vertices.size)
+        assertEquals(1, mesh.triangles.size)
+        assertEquals(3, mesh.edges.size)
     }
 
     @Test
