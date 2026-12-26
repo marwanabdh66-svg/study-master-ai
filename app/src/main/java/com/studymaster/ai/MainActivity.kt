@@ -796,9 +796,9 @@ private fun HomeScreen(
                                 androidx.compose.ui.graphics.Color(0xFF8A65C9)
                             )[index]
                             Card(
-                                modifier = Modifier.weight(1f).heightIn(min = 108.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 116.dp),
                                 onClick = item.third,
-                                shape = RoundedCornerShape(23.dp),
+                                shape = RoundedCornerShape(21.dp),
                                 colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                 border = androidx.compose.foundation.BorderStroke(1.15.dp, tileTint.copy(alpha = 0.34f)),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
@@ -814,9 +814,9 @@ private fun HomeScreen(
                                                 )
                                             )
                                         )
-                                        .padding(horizontal = 5.dp, vertical = 13.dp),
+                                        .padding(horizontal = 7.dp, vertical = 14.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(17.dp),
@@ -838,10 +838,10 @@ private fun HomeScreen(
                                                 .padding(11.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(item.second, contentDescription = item.first, tint = tileTint, modifier = Modifier.size(29.dp))
+                                            Icon(item.second, contentDescription = item.first, tint = tileTint, modifier = Modifier.size(30.dp))
                                         }
                                     }
-                                    Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1)
+                                    Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
                                 }
                             }
                         }
