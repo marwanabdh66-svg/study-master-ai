@@ -3431,6 +3431,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         progress = fraction,
                                         modifier = Modifier.padding(vertical = 6.dp)
                                     )
+                                } else {
+                                    StudyMasterLoadingCard(
+                                        message = "جارٍ تجهيز مهمة التنزيل...",
+                                        detail = downloadMessage.ifBlank { "نجهز الكتاب لبدء تنزيله إلى مكتبتك." },
+                                        modifier = Modifier.padding(vertical = 6.dp)
+                                    )
                                 }
                                 OutlinedButton(
                                     shape = MaterialTheme.shapes.medium,
