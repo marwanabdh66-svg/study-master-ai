@@ -12,7 +12,8 @@ object ObjMeshImporter {
         val edges = linkedSetOf<Pair<Int, Int>>()
         val triangles = mutableListOf<MeshTriangle>()
         val namedParts = linkedMapOf<String, MutableList<Int>>()
-        var activeObjectName: String? = null\n        var activeGroupNames: List<String> = emptyList()
+        var activeObjectName: String? = null
+        var activeGroupNames: List<String> = emptyList()
 
         for (rawLine in source.lineSequence()) {
             val line = rawLine.substringBefore('#').trim()
