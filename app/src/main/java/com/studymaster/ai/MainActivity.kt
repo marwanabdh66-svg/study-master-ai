@@ -539,7 +539,7 @@ private fun PastExamsSideDrawer(
                 ) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Icon(Icons.Filled.CloudDownload, contentDescription = null, tint = blue)
-                        Text("تُحفظ النماذج المتاحة داخل التطبيق بعد تنزيلها", color = navy, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("تظهر هنا حالة تنزيل النماذج المتاحة داخل التطبيق", color = navy, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Button(
@@ -590,7 +590,7 @@ private fun PastExamDrawerGroup(
             if (expanded) {
                 items.forEach { item ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { }.padding(start = 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+                        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFD94343), modifier = Modifier.size(19.dp))
