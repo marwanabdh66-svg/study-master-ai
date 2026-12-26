@@ -911,7 +911,7 @@ private fun HomeScreen(
                             listOf(
                                 androidx.compose.ui.graphics.Color(0xFFF7FBFF),
                                 androidx.compose.ui.graphics.Color(0xFFE4F1FF),
-                                androidx.compose.ui.graphics.Color(0xFFF0EBFF)
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                             )
                         )
                     )
@@ -963,7 +963,7 @@ private fun HomeScreen(
                             listOf(
                                 androidx.compose.ui.graphics.Color(0xFFFFFFFF),
                                 androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFF1EEFF)
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                             )
                         )
                     )
@@ -1026,7 +1026,7 @@ private fun HomeScreen(
                             listOf(
                                 androidx.compose.ui.graphics.Color(0xFFFDFEFF),
                                 androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFF1EDFF)
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                             )
                         )
                     )
@@ -1102,7 +1102,7 @@ private fun HomeScreen(
                         1.dp, androidx.compose.ui.graphics.Color(0xFFB8A7E8)
                     ),
                     colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                        containerColor = androidx.compose.ui.graphics.Color(0xFFF1EDFF),
+                        containerColor = androidx.compose.ui.graphics.Color(0xFFE8F6FF),
                         contentColor = androidx.compose.ui.graphics.Color(0xFF55418F)
                     )
                 ) { Text("احتفل بتقدمي في التعلم") }
@@ -1491,7 +1491,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 if (questionAnswered) listOf(
                                     androidx.compose.ui.graphics.Color(0xFFE5F0FF),
-                                    androidx.compose.ui.graphics.Color(0xFFF4F0FF)
+                                    androidx.compose.ui.graphics.Color(0xFFEAF6FF)
                                 ) else listOf(
                                     androidx.compose.ui.graphics.Color.White,
                                     androidx.compose.ui.graphics.Color(0xFFF0F6FF)
@@ -1588,7 +1588,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                         if (selected) listOf(
                                             androidx.compose.ui.graphics.Color(0xFFFFF0C2),
                                             androidx.compose.ui.graphics.Color(0xFFE2F1FF),
-                                            androidx.compose.ui.graphics.Color(0xFFE8E8FF)
+                                            androidx.compose.ui.graphics.Color(0xFFDDF2FF)
                                         ) else listOf(
                                             androidx.compose.ui.graphics.Color.White,
                                             androidx.compose.ui.graphics.Color(0xFFF0F6FF)
@@ -1819,7 +1819,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     listOf(
                                         androidx.compose.ui.graphics.Color.White,
                                         androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                        androidx.compose.ui.graphics.Color(0xFFF1EDFF)
+                                        androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                                     )
                                 )
                             )
@@ -3300,7 +3300,7 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
                             listOf(
                                 androidx.compose.ui.graphics.Color.White,
                                 androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFF1EDFF)
+                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
                             )
                         )
                     )
@@ -3552,7 +3552,7 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                                 listOf(
                                     androidx.compose.ui.graphics.Color.White,
                                     androidx.compose.ui.graphics.Color(0xFFEDF5FF),
-                                    androidx.compose.ui.graphics.Color(0xFFF4F0FF)
+                                    androidx.compose.ui.graphics.Color(0xFFEAF6FF)
                                 )
                             )
                         )
