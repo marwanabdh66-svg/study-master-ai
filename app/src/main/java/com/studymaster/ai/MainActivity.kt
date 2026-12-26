@@ -5349,7 +5349,7 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
     val navy = MaterialTheme.colorScheme.onSurface
     val blue = MaterialTheme.colorScheme.primary
     val sky = MaterialTheme.colorScheme.outlineVariant
-    val gold = androidx.compose.ui.graphics.Color(0xFFD7B95F)
+    val gold = MaterialTheme.colorScheme.secondary
     ProfileQuestionPanel(label = label, hint = "اختر من الخيارات أو اكتب إجابتك بنفسك.") {
         OutlinedTextField(
             value = value,
@@ -5487,7 +5487,7 @@ private fun ProfileQuestionPanel(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(27.dp),
         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        border = androidx.compose.foundation.BorderStroke(1.3.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F).copy(alpha = 0.82f)),
+        border = androidx.compose.foundation.BorderStroke(1.3.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.82f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(
@@ -5495,9 +5495,9 @@ private fun ProfileQuestionPanel(
                 .background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         listOf(
-                            androidx.compose.ui.graphics.Color(0xFFE8F6FF),
-                            androidx.compose.ui.graphics.Color.White,
-                            androidx.compose.ui.graphics.Color(0xFFEDEBFF)
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.secondaryContainer
                         )
                     )
                 )
@@ -5509,9 +5509,9 @@ private fun ProfileQuestionPanel(
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color(0xFF1D66C8),
-                                androidx.compose.ui.graphics.Color(0xFF55C4EA),
-                                androidx.compose.ui.graphics.Color(0xFFE5BD55)
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.tertiary,
+                                MaterialTheme.colorScheme.secondary
                             )
                         ),
                         RoundedCornerShape(50)
@@ -5527,7 +5527,7 @@ private fun ProfileQuestionPanel(
                     shape = RoundedCornerShape(22.dp),
                     color = androidx.compose.ui.graphics.Color.Transparent,
                     border = androidx.compose.foundation.BorderStroke(
-                        1.2.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)
+                        1.2.dp, MaterialTheme.colorScheme.secondary
                     ),
                     shadowElevation = 4.dp
                 ) {
@@ -5535,9 +5535,9 @@ private fun ProfileQuestionPanel(
                         modifier = Modifier.background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 listOf(
-                                    androidx.compose.ui.graphics.Color(0xFF1768B8),
-                                    androidx.compose.ui.graphics.Color(0xFF48B9E8),
-                                    androidx.compose.ui.graphics.Color(0xFF254F9A)
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.tertiary,
+                                    MaterialTheme.colorScheme.primary
                                 )
                             )
                         ),
