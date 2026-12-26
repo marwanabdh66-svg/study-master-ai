@@ -4020,12 +4020,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Person,
-                                                contentDescription = label,
-                                                tint = if (selected) androidx.compose.ui.graphics.Color(0xFF7656D6)
-                                                else androidx.compose.ui.graphics.Color(0xFF1688E8),
-                                                modifier = Modifier.size(54.dp)
+                                            CompanionAvatar(
+                                                stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                                gender = if (gender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                                size = 92.dp,
+                                                motionEnabled = false,
+                                                mood = CompanionMood.FRIENDLY
                                             )
                                             Text(
                                                 label,
