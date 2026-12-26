@@ -85,7 +85,10 @@ object InteractiveBookPackagePolicy {
             models.values.all(ThreeDMesh::isValid) &&
             pages.all { page ->
                 (page.modelId == null || page.modelId in models) &&
-                    page.learningObjects.all { it.bookId == bookId }
+                    page.learningObjects.all { item ->
+                        item.bookId == bookId &&
+                            (item.modelId == null || item.modelId in models)
+                    }
             } &&
             pages.flatMap { it.learningObjects }.map { it.objectId }.distinct().size ==
                 pages.sumOf { it.learningObjects.size }
@@ -277,15 +280,16 @@ fun InteractiveBookReader(
             BookObjectLabExperience(
                 item = learningObject,
                 binding = page.labBindings[learningObject.objectId],
+                mesh = learningObject.modelId?.let(models::get),
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        if (selectedModelId != null) {
-            val mesh = models[selectedModelId]
-            if (mesh != null) {
-                Text("مجسم تفاعلي مرتبط بالصفحة", style = MaterialTheme.typography.titleMedium)
-                ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(230.dp))
-            }
+        if (page.modelId != null && page.learningObjects.none { it.modelId == page.modelId }) {
+            Text(
+                "هذا المجسم مرتبط بالصفحة العامة وليس بعنصر تعليمي محدد؛ أضف modelId إلى العنصر لربطه بالشرح.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         if (models.isNotEmpty()) {
             Row(
