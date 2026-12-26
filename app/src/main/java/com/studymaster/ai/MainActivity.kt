@@ -903,8 +903,11 @@ private fun HomeScreen(
                     }
                     Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                         Image(
-                            painter = painterResource(R.drawable.companion_boy),
-                            contentDescription = "الطالب",
+                            painter = painterResource(
+                                if (profile.companionGender == "male") R.drawable.companion_boy
+                                else R.drawable.companion_girl
+                            ),
+                            contentDescription = "الشخصية التعليمية",
                             modifier = Modifier.fillMaxSize().padding(top = 4.dp),
                             contentScale = ContentScale.Fit,
                             alignment = Alignment.BottomCenter
