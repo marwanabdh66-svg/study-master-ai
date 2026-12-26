@@ -2272,7 +2272,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
-        StudyScreenTitle("إعداد مدرستك الذكية")
+        StudyScreenTitle("حسابي")
+        Text("ملفك الدراسي وإعدادات تجربتك التعليمية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
@@ -2377,24 +2378,57 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Triple("التخزين", Icons.Filled.Storage, "storage"),
             Triple("مركز الخصوصية", Icons.Filled.Security, "privacy")
         )
+        val accountDescriptions = mapOf(
+            "settings" to "تفضيلات التطبيق",
+            "usage" to "المدة والوقت المتاح",
+            "switch" to "ملفات الطلاب",
+            "upgrade" to "الخطط والمزايا",
+            "sound" to "أصوات المساعد",
+            "storage" to "مساحة الملفات",
+            "privacy" to "البيانات والحماية"
+        )
         accountActions.chunked(2).forEach { actionRow ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 actionRow.forEach { (label, icon, key) ->
                     Card(
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.weight(1f).heightIn(min = 104.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (accountDialog == key) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                        ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                         onClick = { accountDialog = key }
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
-                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Surface(
+                                shape = RoundedCornerShape(13.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+                            ) {
+                                Icon(
+                                    icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(9.dp).size(21.dp)
+                                )
+                            }
+                            Text(
+                                label,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                            Text(
+                                accountDescriptions[key].orEmpty(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
