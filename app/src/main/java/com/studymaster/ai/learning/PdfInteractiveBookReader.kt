@@ -425,14 +425,56 @@ fun PdfInteractiveBookReader(
                 }
             }
         }
-        Row(
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            shape = RoundedCornerShape(18.dp)
         ) {
-            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }, modifier = Modifier.weight(1f)) { Text("السابق") }
-            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }, modifier = Modifier.weight(1f)) { Text("التالي") }
-            Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
-            Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
+            Column(
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        enabled = pageIndex > 0 && !flipAngle.isRunning && !loading,
+                        onClick = { turnPage(false) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("السابق") }
+                    Button(
+                        enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning && !loading,
+                        onClick = { turnPage(true) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("التالي") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("تكبير الصفحة", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "${(zoom * 100).toInt()}٪",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Button(
+                        enabled = zoom > 1f,
+                        onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }
+                    ) { Text("−") }
+                    Button(
+                        enabled = zoom < 3f,
+                        onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                    ) { Text("+") }
+                    Button(
+                        enabled = zoom != 1f,
+                        onClick = { zoom = 1f }
+                    ) { Text("إعادة") }
+                }
+            }
         }
     }
 }
