@@ -177,6 +177,8 @@ fun PdfInteractiveBookReader(
         return
     }
     var pageIndex by remember(bookId, documentUri) { mutableIntStateOf(0) }
+    var seekPage by remember(bookId, documentUri) { mutableFloatStateOf(0f) }
+    LaunchedEffect(pageIndex) { seekPage = pageIndex.toFloat() }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
@@ -495,8 +497,13 @@ fun PdfInteractiveBookReader(
             ) {
                 Text("انتقل إلى صفحة", style = MaterialTheme.typography.labelLarge)
                 Slider(
-                    value = pageIndex.toFloat(),
-                    onValueChange = { selected -> pageIndex = selected.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0)) },
+                    value = seekPage,
+                    onValueChange = { selected ->
+                        seekPage = selected.coerceIn(0f, (pageCount - 1).coerceAtLeast(0).toFloat())
+                    },
+                    onValueChangeFinished = {
+                        pageIndex = seekPage.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+                    },
                     valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
                     enabled = pageCount > 1 && !loading && !flipAngle.isRunning,
                     steps = (pageCount - 2).coerceAtLeast(0),
