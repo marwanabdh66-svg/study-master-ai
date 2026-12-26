@@ -925,9 +925,9 @@ private fun HomeScreen(
                     val tiles = listOf(
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
-                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
-                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
-                        Triple("تقدمي", Icons.Filled.School, onOpenProfile),
+                        Triple("المعلم الذكي", Icons.Filled.SmartToy, onOpenTeacher),
+                        Triple("المكتبة", Icons.Filled.AutoStories, onOpenCourses),
+                        Triple("تقدمي", Icons.Filled.BarChart, onOpenProfile),
                         Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
                     )
                     tiles.chunked(3).forEach { rowItems ->
