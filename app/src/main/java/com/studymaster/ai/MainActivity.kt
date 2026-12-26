@@ -248,6 +248,7 @@ private fun StudyMasterApp(
     } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var navigationDirection by remember { mutableIntStateOf(1) }
+    var showPastExamsDrawer by remember { mutableStateOf(false) }
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
@@ -299,6 +300,9 @@ private fun StudyMasterApp(
                             )
                         }
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            IconButton(onClick = { showPastExamsDrawer = true }) {
+                                Icon(Icons.Filled.MenuOpen, contentDescription = "نماذج الاختبارات السابقة", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(25.dp))
+                            }
                             IconButton(onClick = { selectedDestination = 4 }) {
                                 Surface(
                                     shape = CircleShape,
@@ -385,7 +389,8 @@ private fun StudyMasterApp(
             }
         }
     ) { padding ->
-        Surface(Modifier.fillMaxSize().padding(padding), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             AnimatedContent(
                 targetState = selectedDestination,
                 transitionSpec = {
@@ -406,6 +411,10 @@ private fun StudyMasterApp(
                         else HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     else -> StudentProfileSummaryScreen(profile)
                 }
+            }
+            }
+            if (showPastExamsDrawer) {
+                PastExamsSideDrawer(profile = profile, onDismiss = { showPastExamsDrawer = false })
             }
         }
         if (showSplash) {
@@ -444,6 +453,154 @@ private fun StudyMasterApp(
             )
         }
     }
+    }
+}
+
+
+@Composable
+private fun PastExamsSideDrawer(
+    profile: StudentStudyProfile,
+    onDismiss: () -> Unit
+) {
+    var schoolExpanded by remember { mutableStateOf(true) }
+    var universityExpanded by remember { mutableStateOf(true) }
+    var otherExpanded by remember { mutableStateOf(false) }
+    val navy = androidx.compose.ui.graphics.Color(0xFF123D83)
+    val blue = androidx.compose.ui.graphics.Color(0xFF176ED0)
+    val gold = androidx.compose.ui.graphics.Color(0xFFE5BD55)
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.layout.Spacer(
+            Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xCC071B3C)).clickable { onDismiss() }
+        )
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.End) {
+            Column(
+                Modifier.fillMaxHeight().widthIn(max = 344.dp).fillMaxWidth(0.88f)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(androidx.compose.ui.graphics.Color(0xFFF3FAFF), androidx.compose.ui.graphics.Color.White, androidx.compose.ui.graphics.Color(0xFFEAF4FF))
+                        ),
+                        RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
+                    )
+                    .border(2.dp, gold, RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
+                    .padding(14.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.Close, contentDescription = "إغلاق القائمة", tint = navy)
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("نماذج الاختبارات السابقة", color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        Text("أرشيف يناسب مسارك الدراسي", color = blue, fontSize = 11.sp)
+                    }
+                    Image(painter = painterResource(id = R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(42.dp))
+                }
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, gold),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ملف الطالب الحالي", color = navy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(
+                            listOf(profile.studentName, profile.grade, profile.institution).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "سيتم تحديد الاختبارات بعد إعداد الملف" },
+                            color = blue, fontSize = 11.sp
+                        )
+                        Text("تُعرض هنا الملفات المطابقة لمرحلتك ومناهجك فقط", color = navy, fontSize = 10.sp)
+                    }
+                }
+                PastExamDrawerGroup(
+                    title = "المرحلة المدرسية",
+                    subtitle = "الصفوف والمراحل حسب المنهج",
+                    expanded = schoolExpanded,
+                    onToggle = { schoolExpanded = !schoolExpanded },
+                    items = listOf("المرحلة الأساسية", "المرحلة الإعدادية", "المرحلة الثانوية", "اختبارات الأعوام السابقة")
+                )
+                PastExamDrawerGroup(
+                    title = "المرحلة الجامعية",
+                    subtitle = "الجامعة والكلية والتخصص",
+                    expanded = universityExpanded,
+                    onToggle = { universityExpanded = !universityExpanded },
+                    items = listOf("اختبارات الجامعة", "اختبارات الكلية", "اختبارات التخصص", "اختبارات المستويات والسنوات")
+                )
+                PastExamDrawerGroup(
+                    title = "المعاهد والمراحل الأخرى",
+                    subtitle = "حسب المؤسسة والبرنامج",
+                    expanded = otherExpanded,
+                    onToggle = { otherExpanded = !otherExpanded },
+                    items = listOf("اختبارات المعاهد", "اختبارات البرامج المهنية", "اختبارات المراحل الأخرى")
+                )
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, blue)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Icon(Icons.Filled.CloudDownload, contentDescription = null, tint = blue)
+                        Text("تُحفظ النماذج المتاحة داخل التطبيق بعد تنزيلها", color = navy, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = androidx.compose.ui.graphics.Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.5.dp, gold)
+                ) {
+                    Icon(Icons.Filled.Home, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("العودة إلى الرئيسية", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PastExamDrawerGroup(
+    title: String,
+    subtitle: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    items: List<String>
+) {
+    val navy = androidx.compose.ui.graphics.Color(0xFF123D83)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+        border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFF8CC8F0)),
+        shadowElevation = 3.dp
+    ) {
+        Column(Modifier.animateContentSize()) {
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Folder, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF2478D4))
+                Spacer(Modifier.width(9.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(subtitle, color = androidx.compose.ui.graphics.Color(0xFF55799F), fontSize = 10.sp)
+                }
+                Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (expanded) "طي القسم" else "توسيع القسم", tint = navy)
+            }
+            if (expanded) {
+                items.forEach { item ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { }.padding(start = 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFD94343), modifier = Modifier.size(19.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text(item, Modifier.weight(1f), color = navy, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF2777CF), modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
     }
 }
 
