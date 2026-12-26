@@ -45,8 +45,11 @@ fun BookObjectLabExperience(
                     .firstOrNull { it.partId == selectedPartId }
                     ?.triangleIndices?.toSet().orEmpty(),
                 onTriangleTap = { triangleIndex ->
-                    mesh.parts.firstOrNull { triangleIndex in it.triangleIndices }
-                        ?.let { selectedPartId = it.partId }
+                    selectedPartId = ThreeDMeshPartSelection.nextPartId(
+                        parts = mesh.parts,
+                        triangleIndex = triangleIndex,
+                        currentPartId = selectedPartId
+                    )
                 }
             )
             if (mesh.parts.isNotEmpty()) {
