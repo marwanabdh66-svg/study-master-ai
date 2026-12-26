@@ -2816,19 +2816,19 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
                 ) {
                     Icon(
                         Icons.Filled.School,
                         contentDescription = "الملف الدراسي",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = androidx.compose.ui.graphics.Color(0xFFFFD978),
                         modifier = Modifier.padding(13.dp).size(30.dp)
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         profile.studentName.ifBlank { "ملفي الدراسي" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = androidx.compose.ui.graphics.Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 18.sp
                     )
@@ -2836,12 +2836,12 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                         listOf(profile.educationTrack, profile.grade.ifBlank { profile.level })
                             .filter { it.isNotBlank() }.joinToString(" • ")
                             .ifBlank { "بيانات المسار الدراسي" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        color = androidx.compose.ui.graphics.Color(0xFFDCEBFF),
                         fontSize = 11.sp
                     )
                     Text(
                         "ملخص بياناتك التعليمية المعتمدة",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+                        color = androidx.compose.ui.graphics.Color(0xFFFFE7A6),
                         fontSize = 10.sp
                     )
                 }
