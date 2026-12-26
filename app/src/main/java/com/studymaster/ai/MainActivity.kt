@@ -1962,6 +1962,11 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     } else visibleRecords
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
+        Text(
+            "مقرراتك مرتبة حسب مرحلتك ومؤسستك الدراسية",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
+        )
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
@@ -3173,11 +3178,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Filled.AccountCircle,
-                            contentDescription = "ملف الطالب",
-                            tint = androidx.compose.ui.graphics.Color(0xFFFFD978),
-                            modifier = Modifier.size(43.dp)
+                        CompanionAvatar(
+                            stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 58.dp,
+                            motionEnabled = true,
+                            mood = CompanionMood.FRIENDLY
                         )
                     }
                 }
