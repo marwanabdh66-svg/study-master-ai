@@ -2,6 +2,8 @@ package com.studymaster.ai.learning
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -199,15 +201,27 @@ fun ThreeDMeshViewer(
             color = Color.White,
             modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
         )
-        Button(
+        Row(
             modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
-        onClick = {
-            rotationX = -0.35f
-            rotationY = 0.55f
-            zoom = 1f
-        }
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("إعادة ضبط المجسم")
+            Button(
+                enabled = zoom > 0.5f,
+                onClick = { zoom = (zoom / 1.2f).coerceAtLeast(0.5f) }
+            ) { Text("−") }
+            Button(
+                enabled = zoom < 5f,
+                onClick = { zoom = (zoom * 1.2f).coerceAtMost(5f) }
+            ) { Text("+") }
+            Button(onClick = { rotationY -= 0.25f }) { Text("↶") }
+            Button(onClick = { rotationY += 0.25f }) { Text("↷") }
+            Button(
+                onClick = {
+                    rotationX = -0.35f
+                    rotationY = 0.55f
+                    zoom = 1f
+                }
+            ) { Text("إعادة") }
         }
     }
 }
