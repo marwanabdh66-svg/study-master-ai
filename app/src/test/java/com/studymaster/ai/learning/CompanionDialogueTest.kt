@@ -49,7 +49,7 @@ class CompanionDialogueTest {
     fun studentNameIsTrimmedBoundedAndControlCharactersAreRemoved() {
         val reply = CompanionDialogue.reply(
             CompanionDialogueTopic.MOTIVATION,
-            "  طالب\\nممتاز  ",
+            "  طالب" + 10.toChar() + "ممتاز  ",
             0,
             0
         )
