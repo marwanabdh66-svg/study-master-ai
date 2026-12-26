@@ -942,8 +942,19 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             else "تعرض هذه المحاولة الأسئلة التي أنشأتها أنت ضمن ملفك الدراسي. ليست أسئلة رسمية أو معتمدة من جهة تعليمية."
         )
         questions.forEachIndexed { index, question ->
-            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val questionAnswered = answers.containsKey(question.id)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(
+                    if (questionAnswered) 1.5.dp else 1.dp,
+                    if (questionAnswered) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (questionAnswered) 3.dp else 1.dp)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top,
@@ -973,8 +984,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         horizontalArrangement = Arrangement.End
                     ) {
                         Text(
-                            if (answers.containsKey(question.id)) "تم اختيار إجابة" else "بانتظار إجابتك",
-                            color = if (answers.containsKey(question.id)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            if (questionAnswered) "تم اختيار إجابة" else "اختر إجابة واحدة",
+                            color = if (questionAnswered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
