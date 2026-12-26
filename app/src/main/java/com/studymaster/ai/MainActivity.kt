@@ -1210,15 +1210,16 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             savedAttempts.take(5).forEachIndexed { index, attempt ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF1F7FF)),
                     border = androidx.compose.foundation.BorderStroke(
-                        1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
-                    )
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFD5E6FA)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                        Modifier.fillMaxWidth().padding(15.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1226,13 +1227,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                shape = RoundedCornerShape(14.dp),
+                                color = androidx.compose.ui.graphics.Color(0xFFDCEBFF),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F6))
                             ) {
                                 Icon(
                                     Icons.Filled.Assessment,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = androidx.compose.ui.graphics.Color(0xFF286BC2),
                                     modifier = Modifier.padding(10.dp).size(21.dp)
                                 )
                             }
@@ -1248,7 +1250,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             }
                             Text(
                                 "${attempt.percentage}%",
-                                color = if (attempt.percentage >= 60) MaterialTheme.colorScheme.primary
+                                color = if (attempt.percentage >= 60) androidx.compose.ui.graphics.Color(0xFF2474CC)
                                     else MaterialTheme.colorScheme.error,
                                 fontWeight = FontWeight.ExtraBold,
                                 style = MaterialTheme.typography.titleLarge
@@ -1258,7 +1260,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             progress = { attempt.percentage.coerceIn(0, 100) / 100f },
                             modifier = Modifier.fillMaxWidth().height(7.dp)
                                 .clip(RoundedCornerShape(50)),
-                            color = if (attempt.percentage >= 60) MaterialTheme.colorScheme.primary
+                            color = if (attempt.percentage >= 60) androidx.compose.ui.graphics.Color(0xFF347FD1)
                                 else MaterialTheme.colorScheme.error,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
