@@ -5306,7 +5306,7 @@ private fun StudySectionTitle(title: String) {
         ) {}
         Text(
             text = title,
-            color = androidx.compose.ui.graphics.Color(0xFF244875),
+            color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
