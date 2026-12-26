@@ -17,9 +17,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.studymaster.ai.learning.StudyMasterLoadingCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.studymaster.ai.learning.StudyMasterLoadingCard
 
 @Composable
 internal fun HomeworkImagePreview(uri: Uri) {
@@ -50,12 +50,14 @@ internal fun HomeworkImagePreview(uri: Uri) {
             modifier = Modifier.fillMaxWidth()
         )
     } else if (bitmap != null) {
-        Image(
-            bitmap = bitmap!!.asImageBitmap(),
-            contentDescription = "صورة الواجب المختارة",
-            modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
-            contentScale = ContentScale.Fit
-        )
+        bitmap?.let { image ->
+            Image(
+                bitmap = image.asImageBitmap(),
+                contentDescription = "صورة الواجب المختارة",
+                modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
     } else {
         androidx.compose.material3.Text(
             text = "تعذّر عرض الصورة. حاول اختيارها مرة أخرى.",
