@@ -24,8 +24,8 @@ object ObjMeshImporter {
                     activeObjectName = name.takeIf { it.isNotBlank() }
                 }
                 "g" -> {
-                    // OBJ group records may assign one face to several named groups.
-                    activePartNames = parts.drop(1).filter { it.isNotBlank() }.distinct()
+                    // Object and group membership are independent in OBJ; a face may belong to both.
+                    activeGroupNames = parts.drop(1).filter { it.isNotBlank() }.distinct()
                 }
                 "v" -> {
                     if (parts.size < 4 || vertices.size >= MAX_VERTICES) return null
