@@ -1726,9 +1726,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF3F8FF)),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD8E7F8)
             )
         ) {
             Column(
@@ -1741,12 +1741,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Surface(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
+                        color = androidx.compose.ui.graphics.Color(0xFFE2EEFF)
                     ) {
                         Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(recordsCount.toString(), fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary)
+                                color = androidx.compose.ui.graphics.Color(0xFF3479D8))
                             Text("مقرر مسجل", fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -1754,12 +1754,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Surface(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.62f)
+                        color = androidx.compose.ui.graphics.Color(0xFFE6F6F4)
                     ) {
                         Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(downloadedRecords.size.toString(), fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.secondary)
+                                color = androidx.compose.ui.graphics.Color(0xFF159B83))
                             Text("ملف محمّل", fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
