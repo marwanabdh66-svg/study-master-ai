@@ -2024,7 +2024,11 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 color = suggestionTint.copy(alpha = 0.13f)
                             ) {
                                 Icon(
-                                    Icons.Filled.AutoAwesome,
+                                    when (index) {
+                                        0 -> Icons.Filled.MenuBook
+                                        1 -> Icons.Filled.Calculate
+                                        else -> Icons.Filled.Science
+                                    },
                                     contentDescription = null,
                                     tint = suggestionTint,
                                     modifier = Modifier.padding(9.dp).size(19.dp)
