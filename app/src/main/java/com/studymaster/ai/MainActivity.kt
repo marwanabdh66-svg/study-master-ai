@@ -1815,6 +1815,38 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     Text(resultText, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val correctCount = resultFeedback.count { it.startsWith("✓") }
+                val answeredCount = answers.size
+                val unansweredCount = (questions.size - answeredCount).coerceAtLeast(0)
+                listOf(
+                    Triple("إجابات صحيحة", correctCount.toString(), androidx.compose.ui.graphics.Color(0xFF258ACB)),
+                    Triple("تمت الإجابة", answeredCount.toString(), androidx.compose.ui.graphics.Color(0xFF286FC1)),
+                    Triple("دون إجابة", unansweredCount.toString(), androidx.compose.ui.graphics.Color(0xFFC49A38))
+                ).forEach { (label, value, accent) ->
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 5.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(value, color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold, fontSize = 9.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
+            }
             resultFeedback.forEachIndexed { index, feedback ->
                 val isCorrect = feedback.startsWith("✓")
                 val reviewAccent = if (isCorrect) androidx.compose.ui.graphics.Color(0xFF258ACB)
