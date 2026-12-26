@@ -43,7 +43,11 @@ fun BookObjectLabExperience(
                 modifier = Modifier.fillMaxWidth().height(240.dp),
                 highlightedTriangleIndices = mesh.parts
                     .firstOrNull { it.partId == selectedPartId }
-                    ?.triangleIndices?.toSet().orEmpty()
+                    ?.triangleIndices?.toSet().orEmpty(),
+                onTriangleTap = { triangleIndex ->
+                    mesh.parts.firstOrNull { triangleIndex in it.triangleIndices }
+                        ?.let { selectedPartId = it.partId }
+                }
             )
             if (mesh.parts.isNotEmpty()) {
                 Text("اختر جزءاً من المجسم لمعرفة اسمه ووظيفته", style = MaterialTheme.typography.labelLarge)
