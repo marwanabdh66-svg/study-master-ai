@@ -132,7 +132,8 @@ fun ThreeDMeshViewer(
     mesh: ThreeDMesh,
     modifier: Modifier = Modifier,
     lineColor: Color = Color(0xFF68D8FF),
-    backgroundColor: Color = Color(0xFF101A2B)
+    backgroundColor: Color = Color(0xFF101A2B),
+    highlightedTriangleIndices: Set<Int> = emptySet()
 ) {
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
     var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
@@ -165,12 +166,13 @@ fun ThreeDMeshViewer(
         }
 
         // Painter's order: distant faces first, then nearer faces.
-        renderMesh.triangles.mapNotNull { triangle ->
-            val a = points[triangle.a] ?: return@mapNotNull null
-            val b = points[triangle.b] ?: return@mapNotNull null
-            val c = points[triangle.c] ?: return@mapNotNull null
-            Triple(triangle, listOf(a, b, c), (a.depth + b.depth + c.depth) / 3f)
-        }.sortedByDescending { it.third }.forEach { (triangle, projected, _) ->
+        renderMesh.triangles.mapIndexedNotNull { triangleIndex, triangle ->
+            val a = points[triangle.a] ?: return@mapIndexedNotNull null
+            val b = points[triangle.b] ?: return@mapIndexedNotNull null
+            val c = points[triangle.c] ?: return@mapIndexedNotNull null
+            triangleIndex to Triple(triangle, listOf(a, b, c), (a.depth + b.depth + c.depth) / 3f)
+        }.sortedByDescending { it.second.third }.forEach { (triangleIndex, renderData) ->
+            val (triangle, projected, _) = renderData
             val va = renderMesh.vertices[triangle.a]
             val vb = renderMesh.vertices[triangle.b]
             val vc = renderMesh.vertices[triangle.c]
@@ -187,12 +189,16 @@ fun ThreeDMeshViewer(
             val lightLength = sqrt(0.16f + 0.49f + 0.36f)
             val diffuse = abs((nx * -0.4f + ny * 0.7f + nz * -0.6f) / (normalLength * lightLength))
             val shade = (0.24f + diffuse * 0.76f).coerceIn(0.24f, 1f)
-            val faceColor = Color(
-                red = (lineColor.red * shade).coerceIn(0f, 1f),
-                green = (lineColor.green * shade).coerceIn(0f, 1f),
-                blue = (lineColor.blue * shade).coerceIn(0f, 1f),
-                alpha = 0.82f
-            )
+            val faceColor = if (triangleIndex in highlightedTriangleIndices) {
+                Color(0xFFFFC857).copy(alpha = 0.96f)
+            } else {
+                Color(
+                    red = (lineColor.red * shade).coerceIn(0f, 1f),
+                    green = (lineColor.green * shade).coerceIn(0f, 1f),
+                    blue = (lineColor.blue * shade).coerceIn(0f, 1f),
+                    alpha = 0.82f
+                )
+            }
             val path = Path().apply {
                 moveTo(projected[0].x, projected[0].y)
                 lineTo(projected[1].x, projected[1].y)
