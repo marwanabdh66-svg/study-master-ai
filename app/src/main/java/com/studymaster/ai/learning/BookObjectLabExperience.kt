@@ -54,8 +54,15 @@ fun BookObjectLabExperience(
                 mesh.parts.forEach { part ->
                     Button(
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = { selectedPartId = part.partId }
-                    ) { Text(part.displayName) }
+                        onClick = {
+                            selectedPartId = if (selectedPartId == part.partId) null else part.partId
+                        }
+                    ) {
+                        Text(
+                            if (selectedPartId == part.partId) "✓ ${part.displayName} — محدد"
+                            else part.displayName
+                        )
+                    }
                     if (selectedPartId == part.partId) {
                         Text(
                             part.explanation,
