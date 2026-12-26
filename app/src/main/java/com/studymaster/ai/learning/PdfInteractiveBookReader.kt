@@ -250,7 +250,14 @@ fun PdfInteractiveBookReader(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(24.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF4F9FF)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.75f)
+            ),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(14.dp),
@@ -278,7 +285,17 @@ fun PdfInteractiveBookReader(
                 )
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFB9DDF1)
+            ),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (bitmap != null) {
                     BoxWithConstraints(
