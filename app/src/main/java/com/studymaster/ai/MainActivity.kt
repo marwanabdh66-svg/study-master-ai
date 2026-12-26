@@ -1379,6 +1379,13 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         repository.observeDownloaded(experiencePolicy)
     }
     val downloadedRecords by downloadedRecordsFlow.collectAsState(initial = emptyList())
+    var libraryFilter by remember { mutableStateOf("all") }
+    val displayedRecords = if (libraryFilter == "downloaded") {
+        downloadedRecords.filter { record ->
+            record.courseName.contains(query, ignoreCase = true) ||
+                record.courseCode.contains(query, ignoreCase = true)
+        }
+    } else visibleRecords
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المواد والمكتبة")
         Card(
@@ -1644,20 +1651,32 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         Text("المقررات المسجلة: " + recordsCount,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         Text(
-                            if (query.isBlank()) "كل المقررات" else "نتائج البحث: " + visibleRecords.size,
+                            if (query.isBlank()) "كل المقررات" else "نتائج البحث: " + displayedRecords.size,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold, fontSize = 11.sp
                         )
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = libraryFilter == "all",
+                            onClick = { libraryFilter = "all" },
+                            label = { Text("كل الملفات") }
+                        )
+                        FilterChip(
+                            selected = libraryFilter == "downloaded",
+                            onClick = { libraryFilter = "downloaded" },
+                            label = { Text("المحمّلة دون إنترنت") }
+                        )
+                    }
                 }
             }
-            if (visibleRecords.isEmpty()) {
+            if (displayedRecords.isEmpty()) {
                 InfoCard(
-                    if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
-                    if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
+                    if (libraryFilter == "downloaded") "لا توجد ملفات محمّلة مطابقة" else if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
+                    if (libraryFilter == "downloaded") "عند تنزيل كتاب أو ملف مسموح به سيظهر هنا لتتمكن من الوصول إليه دون اتصال." else if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
                 )
             } else {
-                visibleRecords.forEach { record ->
+                displayedRecords.forEach { record ->
                     val stableBookId = UUID.nameUUIDFromBytes(
                         listOf(profile.institutionId, profile.college, profile.department, profile.program,
                             record.courseCode, record.academicYear, record.edition.orEmpty()).joinToString("|").toByteArray()
