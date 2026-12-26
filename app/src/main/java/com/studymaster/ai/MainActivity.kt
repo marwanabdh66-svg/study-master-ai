@@ -1922,17 +1922,31 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             fontWeight = FontWeight.SemiBold, fontSize = 11.sp
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = libraryFilter == "all",
-                            onClick = { libraryFilter = "all" },
-                            label = { Text("كل الملفات (${visibleRecords.size})") }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFF1F6FF),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, androidx.compose.ui.graphics.Color(0xFFDCE8FA)
                         )
-                        FilterChip(
-                            selected = libraryFilter == "downloaded",
-                            onClick = { libraryFilter = "downloaded" },
-                            label = { Text("المحمّلة دون إنترنت ($matchingDownloadedCount)") }
-                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            FilterChip(
+                                selected = libraryFilter == "all",
+                                onClick = { libraryFilter = "all" },
+                                label = { Text("كل الملفات (${visibleRecords.size})") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            FilterChip(
+                                selected = libraryFilter == "downloaded",
+                                onClick = { libraryFilter = "downloaded" },
+                                label = { Text("المحمّلة دون إنترنت ($matchingDownloadedCount)") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
