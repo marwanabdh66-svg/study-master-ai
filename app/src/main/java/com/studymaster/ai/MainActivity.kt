@@ -3630,7 +3630,16 @@ private fun StudyMasterSplashOverlay() {
         label = "logo-pulse"
     )
     Box(
-        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White),
+        modifier = Modifier.fillMaxSize().background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.0f to androidx.compose.ui.graphics.Color(0xFF4B94F2),
+                    0.42f to androidx.compose.ui.graphics.Color(0xFFB9D9FF),
+                    0.72f to androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+                    1.0f to androidx.compose.ui.graphics.Color.White
+                )
+            )
+        ),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -3638,7 +3647,14 @@ private fun StudyMasterSplashOverlay() {
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Box(
-                modifier = Modifier.size(148.dp),
+                modifier = Modifier
+                    .size(160.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f),
+                        CircleShape
+                    )
+                    .padding(6.dp),
+
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
