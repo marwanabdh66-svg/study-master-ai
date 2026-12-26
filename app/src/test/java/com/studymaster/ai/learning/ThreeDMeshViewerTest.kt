@@ -144,4 +144,26 @@ class ThreeDMeshViewerTest {
         assertNull(mesh.normalizedForDisplay())
     }
 
+
+    @Test fun hitTestingIgnoresNonFiniteProjectedPointsAndTapCoordinates() {
+        val triangles = listOf(MeshTriangle(0, 1, 2), MeshTriangle(3, 4, 5))
+        val points = listOf(
+            ProjectedMeshPoint(0f, 0f, 1f),
+            ProjectedMeshPoint(10f, 0f, 1f),
+            ProjectedMeshPoint(0f, 10f, 1f),
+            ProjectedMeshPoint(0f, 0f, Float.NaN),
+            ProjectedMeshPoint(10f, 0f, 0f),
+            ProjectedMeshPoint(0f, 10f, 0f)
+        )
+        assertEquals(
+            0,
+            ThreeDMeshHitTesting.findFrontmostTriangleAt(points, triangles, Offset(2f, 2f))
+        )
+        assertNull(
+            ThreeDMeshHitTesting.findFrontmostTriangleAt(
+                points, triangles, Offset(Float.NaN, 2f)
+            )
+        )
+    }
+
 }
