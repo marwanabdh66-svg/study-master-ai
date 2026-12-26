@@ -29,6 +29,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
@@ -1193,10 +1194,23 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .border(
+                                    width = if (selected) 1.4.dp else 1.dp,
+                                    color = if (selected) androidx.compose.ui.graphics.Color(0xFF78A8EB)
+                                        else androidx.compose.ui.graphics.Color(0xFFD7E5F6),
+                                    shape = RoundedCornerShape(18.dp)
+                                )
                                 .background(
-                                    if (selected) androidx.compose.ui.graphics.Color(0xFFDCEBFF)
-                                    else androidx.compose.ui.graphics.Color(0xFFEEF4FC)
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        if (selected) listOf(
+                                            androidx.compose.ui.graphics.Color(0xFFDCEBFF),
+                                            androidx.compose.ui.graphics.Color(0xFFF0EAFE)
+                                        ) else listOf(
+                                            androidx.compose.ui.graphics.Color.White,
+                                            androidx.compose.ui.graphics.Color(0xFFF0F6FF)
+                                        )
+                                    )
                                 )
                                 .clickable(enabled = !submitted && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
