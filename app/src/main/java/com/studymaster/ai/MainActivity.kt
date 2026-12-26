@@ -1077,8 +1077,73 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         }
         if (savedAttempts.isNotEmpty()) {
             StudySectionTitle("سجل محاولاتك المحفوظة")
-            savedAttempts.take(5).forEach { attempt ->
-                InfoCard("محاولة • " + attempt.percentage + "%", "الصحيح: ${attempt.correctAnswers} من ${attempt.totalQuestions} • التاريخ: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(attempt.submittedAtEpochMillis))}")
+            Text(
+                "آخر ${savedAttempts.take(5).size} محاولات محفوظة لهذا الملف الدراسي",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+            savedAttempts.take(5).forEachIndexed { index, attempt ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                    )
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Icon(
+                                    Icons.Filled.Assessment,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(10.dp).size(21.dp)
+                                )
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("المحاولة ${index + 1}", fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface)
+                                Text(
+                                    java.text.SimpleDateFormat("yyyy-MM-dd • HH:mm", java.util.Locale.US)
+                                        .format(java.util.Date(attempt.submittedAtEpochMillis)),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                            Text(
+                                "${attempt.percentage}%",
+                                color = if (attempt.percentage >= 60) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.error,
+                                fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                        }
+                        LinearProgressIndicator(
+                            progress = { attempt.percentage.coerceIn(0, 100) / 100f },
+                            modifier = Modifier.fillMaxWidth().height(7.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = if (attempt.percentage >= 60) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.error,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                        Text(
+                            "الإجابات الصحيحة: ${attempt.correctAnswers} من ${attempt.totalQuestions}",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             }
         }
         InfoCard("اختبارات منهجك", "سيتم تفعيل الأسئلة المرتبطة بجامعتك أو نظامك المدرسي بعد إدخال مصادر موثقة ومراجعتها.")
