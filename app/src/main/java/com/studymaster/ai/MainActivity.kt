@@ -963,12 +963,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             colors = CardDefaults.cardColors(
                 containerColor = if (remainingSeconds <= 60 && !submitted)
                     MaterialTheme.colorScheme.errorContainer
-                else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.58f)
+                else androidx.compose.ui.graphics.Color(0xFFEAF4FF)
             ),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
                 if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                else androidx.compose.ui.graphics.Color(0xFFD5E7FA)
             )
         ) {
             Row(
@@ -980,13 +980,13 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     shape = CircleShape,
                     color = if (remainingSeconds <= 60 && !submitted)
                         MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
-                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    else androidx.compose.ui.graphics.Color(0xFF3479D8).copy(alpha = 0.12f)
                 ) {
                     Icon(
                         Icons.Filled.Timer,
                         contentDescription = null,
                         tint = if (remainingSeconds <= 60 && !submitted)
-                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF3479D8),
                         modifier = Modifier.padding(10.dp).size(22.dp)
                     )
                 }
@@ -997,14 +997,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية",
                         fontWeight = FontWeight.ExtraBold,
                         color = if (remainingSeconds <= 60 && !submitted)
-                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF18345F),
                         fontSize = 17.sp
                     )
                 }
                 Text(
                     if (submitted) "مكتمل" else if (remainingSeconds <= 60) "أوشك الوقت" else "جارٍ",
                     color = if (remainingSeconds <= 60 && !submitted)
-                        MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF3479D8),
                     fontWeight = FontWeight.Bold,
                     fontSize = 10.sp
                 )
