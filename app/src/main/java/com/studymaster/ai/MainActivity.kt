@@ -2874,14 +2874,14 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                 Icon(
                     Icons.Filled.Lock,
                     contentDescription = "بيانات مقفلة",
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = androidx.compose.ui.graphics.Color(0xFF416FA8),
                     modifier = Modifier.size(32.dp)
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("بياناتك الدراسية للعرض فقط", fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("تم إيقاف التعديل من واجهة الطالب بعد إعداد الملف. تظهر هنا البيانات التي تم اختيارها.",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = androidx.compose.ui.graphics.Color(0xFF244875))
+                    Text("يمكنك مراجعة بيانات المسار الدراسي المعتمد من هذه الصفحة.",
+                        color = androidx.compose.ui.graphics.Color(0xFF607B9C),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
