@@ -406,7 +406,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
@@ -808,12 +808,10 @@ private fun PastExamDrawerGroup(
 }
 
 @Composable
-@Composable
 private fun HomeScreen(
     preferences: StudentPreferences,
     profile: StudentStudyProfile,
     speechController: ArabicSpeechController,
-    onGainExperience: (String) -> Unit,
     onOpenTeacher: () -> Unit,
     onOpenCourses: () -> Unit,
     onOpenQuiz: () -> Unit,
@@ -828,7 +826,6 @@ private fun HomeScreen(
         val compact = maxHeight < 680.dp
         val headerHeight = if (compact) 48.dp else 58.dp
         val heroHeight = if (compact) 142.dp else 190.dp
-        val tileHeight = if (compact) 91.dp else 112.dp
         val bannerHeight = if (compact) 78.dp else 104.dp
         Image(
             painter = painterResource(R.drawable.home_background),
@@ -906,7 +903,7 @@ private fun HomeScreen(
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
                         Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile),
-                        Triple("تقدمي", Icons.Filled.School, { onGainExperience(profile.studentId) }),
+                        Triple("تقدمي", Icons.Filled.School, onOpenProfile),
                         Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses)
                     )
                     tiles.chunked(3).forEach { rowItems ->
@@ -916,13 +913,43 @@ private fun HomeScreen(
                                     Modifier.weight(1f).fillMaxHeight(),
                                     onClick = tile.third,
                                     shape = RoundedCornerShape(27.dp),
-                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xEFFFFFFF)),
-                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xE6FFFFFF)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
                                 ) {
-                                    Column(Modifier.fillMaxSize().padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                        Icon(tile.second, tile.first, tint = blue, modifier = Modifier.weight(1f).padding(top = 3.dp).size(42.dp))
-                                        Text(tile.first, color = androidx.compose.ui.graphics.Color(0xFF111B38), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 11.sp else 14.sp, maxLines = 1)
+                                    Column(
+                                        Modifier.fillMaxSize().background(
+                                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                                listOf(
+                                                    androidx.compose.ui.graphics.Color(0xF7FFFFFF),
+                                                    androidx.compose.ui.graphics.Color(0xE8EAF8FF),
+                                                    androidx.compose.ui.graphics.Color(0xDDFEF9E9)
+                                                )
+                                            )
+                                        ).padding(horizontal = 5.dp, vertical = if (compact) 6.dp else 9.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(18.dp),
+                                            color = androidx.compose.ui.graphics.Color(0xDDE2F2FF),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xBFFFFFFF))
+                                        ) {
+                                            Icon(
+                                                tile.second,
+                                                tile.first,
+                                                tint = blue,
+                                                modifier = Modifier.padding(if (compact) 8.dp else 10.dp).size(if (compact) 27.dp else 34.dp)
+                                            )
+                                        }
+                                        Spacer(Modifier.height(if (compact) 4.dp else 7.dp))
+                                        Text(
+                                            tile.first,
+                                            color = androidx.compose.ui.graphics.Color(0xFF111B38),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = if (compact) 11.sp else 14.sp,
+                                            maxLines = 1
+                                        )
                                     }
                                 }
                             }
