@@ -3452,7 +3452,11 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                 ) {
                     Surface(
                         shape = RoundedCornerShape(13.dp),
-                        color = colors[index % colors.size]
+                        color = androidx.compose.ui.graphics.Color(0xFFFFF5D9),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, androidx.compose.ui.graphics.Color(0xFFE7C66F)
+                        ),
+                        shadowElevation = 2.dp
                     ) {
                         Text(
                             (index + 1).toString(),
