@@ -883,30 +883,52 @@ private fun HomeScreen(
                     }
                 }
             }
-            // Six and only six shortcut tiles, in the same two-row / three-column arrangement.
-            Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val tiles = listOf(
-                    Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
-                    Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
-                    Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
-                    Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
-                    Triple("تقدمي", Icons.Filled.School, onGainExperienceAction@{ onGainExperience(profile.studentId) }),
-                    Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
-                )
-                tiles.chunked(3).forEach { rowItems ->
-                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        rowItems.forEach { tile ->
-                            Card(
-                                Modifier.weight(1f).fillMaxHeight(),
-                                onClick = tile.third,
-                                shape = RoundedCornerShape(27.dp),
-                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xEFFFFFFF)),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
-                            ) {
-                                Column(Modifier.fillMaxSize().padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                    Icon(tile.second, tile.first, tint = blue, modifier = Modifier.weight(1f).padding(top = 3.dp).size(42.dp))
-                                    Text(tile.first, color = androidx.compose.ui.graphics.Color(0xFF111B38), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 11.sp else 14.sp, maxLines = 1)
+            // School facade and trees sit behind the six glass shortcut tiles.
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.padding(start = 4.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(3) { Box(Modifier.size(34.dp).background(androidx.compose.ui.graphics.Color(0xFF65A85C), CircleShape)) }
+                    }
+                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.58f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                        Box(Modifier.fillMaxWidth(0.72f).height(15.dp).background(androidx.compose.ui.graphics.Color(0xFFB9D5EA), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)))
+                        Surface(Modifier.fillMaxWidth().weight(1f), color = androidx.compose.ui.graphics.Color(0xFFD9E8F1), shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp), shadowElevation = 5.dp) {
+                            Column(Modifier.fillMaxSize().padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    repeat(3) { Surface(Modifier.weight(1f).padding(3.dp).height(28.dp), color = androidx.compose.ui.graphics.Color(0xFF78A9D2), shape = RoundedCornerShape(4.dp)) {} }
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Surface(Modifier.width(38.dp).height(48.dp), color = androidx.compose.ui.graphics.Color(0xFF8BA9C0), shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)) {}
+                            }
+                        }
+                    }
+                    Column(Modifier.padding(end = 4.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(3) { Box(Modifier.size(38.dp).background(androidx.compose.ui.graphics.Color(0xFF559D55), CircleShape)) }
+                    }
+                }
+                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val tiles = listOf(
+                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
+                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
+                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("تقدمي", Icons.Filled.School, { onGainExperience(profile.studentId) }),
+                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
+                    )
+                    tiles.chunked(3).forEach { rowItems ->
+                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            rowItems.forEach { tile ->
+                                Card(
+                                    Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = tile.third,
+                                    shape = RoundedCornerShape(27.dp),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xEFFFFFFF)),
+                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                                ) {
+                                    Column(Modifier.fillMaxSize().padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                        Icon(tile.second, tile.first, tint = blue, modifier = Modifier.weight(1f).padding(top = 3.dp).size(42.dp))
+                                        Text(tile.first, color = androidx.compose.ui.graphics.Color(0xFF111B38), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 11.sp else 14.sp, maxLines = 1)
+                                    }
                                 }
                             }
                         }
