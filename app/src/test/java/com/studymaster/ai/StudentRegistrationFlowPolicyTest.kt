@@ -7,7 +7,7 @@ class StudentRegistrationFlowPolicyTest {
     @Test
     fun schoolFlowIncludesGovernorateSystemSchoolAndGrade() {
         assertEquals(
-            listOf("companion", "name", "age", "track", "region", "system", "school", "grade", "review"),
+            listOf("name", "age", "track", "region", "system", "school", "grade", "review"),
             StudentRegistrationFlowPolicy.questionKeys("مدرسي")
         )
     }
@@ -15,7 +15,7 @@ class StudentRegistrationFlowPolicyTest {
     @Test
     fun universityFlowIncludesAcademicIdentityQuestions() {
         assertEquals(
-            listOf("companion", "name", "age", "track", "universitySearch", "institution", "college", "department", "program", "level", "semester", "year", "review"),
+            listOf("name", "age", "track", "universitySearch", "institution", "college", "department", "program", "level", "semester", "year", "review"),
             StudentRegistrationFlowPolicy.questionKeys("جامعي")
         )
     }
@@ -23,7 +23,7 @@ class StudentRegistrationFlowPolicyTest {
     @Test
     fun instituteFlowDoesNotShowSchoolOrUniversityOnlyQuestions() {
         assertEquals(
-            listOf("companion", "name", "age", "track", "instituteSearch", "institution", "program", "level", "semester", "year", "review"),
+            listOf("name", "age", "track", "instituteSearch", "institution", "program", "level", "semester", "year", "review"),
             StudentRegistrationFlowPolicy.questionKeys("معهد")
         )
     }
