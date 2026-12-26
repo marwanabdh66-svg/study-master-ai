@@ -1369,15 +1369,26 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             savedAttempts.take(5).forEachIndexed { index, attempt ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF1F7FF)),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     border = androidx.compose.foundation.BorderStroke(
-                        1.dp, androidx.compose.ui.graphics.Color(0xFFD5E6FA)
+                        1.1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F2)
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(15.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White,
+                                        androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                        androidx.compose.ui.graphics.Color(0xFFF1EDFF)
+                                    )
+                                )
+                            )
+                            .padding(15.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
