@@ -1539,11 +1539,11 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (questionAnswered)
-                                androidx.compose.ui.graphics.Color(0xFFE5F6EF)
+                                androidx.compose.ui.graphics.Color(0xFFE3F3FF)
                             else androidx.compose.ui.graphics.Color(0xFFEAF2FC),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (questionAnswered) androidx.compose.ui.graphics.Color(0xFFB8E3D1)
+                                if (questionAnswered) androidx.compose.ui.graphics.Color(0xFFB9DFF2)
                                 else androidx.compose.ui.graphics.Color(0xFFD4E3F4)
                             )
                         ) {
@@ -1556,14 +1556,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     Icon(
                                         Icons.Filled.CheckCircle,
                                         contentDescription = null,
-                                        tint = androidx.compose.ui.graphics.Color(0xFF15956F),
+                                        tint = androidx.compose.ui.graphics.Color(0xFF258ACB),
                                         modifier = Modifier.size(13.dp)
                                     )
                                 }
                                 Text(
                                     if (questionAnswered) "تم اختيار إجابة" else "اختر إجابة واحدة",
                                     color = if (questionAnswered)
-                                        androidx.compose.ui.graphics.Color(0xFF147A60)
+                                        androidx.compose.ui.graphics.Color(0xFF247FB5)
                                     else androidx.compose.ui.graphics.Color(0xFF55718F),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold
