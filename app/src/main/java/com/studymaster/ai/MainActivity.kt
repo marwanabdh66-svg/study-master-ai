@@ -2032,7 +2032,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
-                            "يعمل محلياً",
+                            "AI غير مفعّل",
                             color = androidx.compose.ui.graphics.Color(0xFF245A9B),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
