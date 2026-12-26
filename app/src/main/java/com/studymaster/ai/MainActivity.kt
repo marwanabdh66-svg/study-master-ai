@@ -3556,8 +3556,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(29.dp),
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
-                title = { Text("مدة الاستخدام") },
-                text = { Text("لا تتوفر حالياً بيانات موثوقة عن تاريخ بدء الاشتراك أو رصيد المدة. ستظهر مدة الاستخدام والوقت المتبقي هنا عند ربط نظام الخطط والاشتراكات.") },
+                title = { Text("مدة الاستخدام", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
+                text = { Text("لا تتوفر حالياً بيانات موثوقة عن تاريخ بدء الاشتراك أو رصيد المدة. ستظهر مدة الاستخدام والوقت المتبقي هنا عند ربط نظام الخطط والاشتراكات.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "upgrade" -> AlertDialog(
@@ -3565,8 +3565,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(29.dp),
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
-                title = { Text("ترقية الخطة") },
-                text = { Text("ستظهر الخطط المتاحة ومزايا كل خطة ووسائل الدفع عند تفعيل نظام الاشتراكات. لن يتم خصم أي مبلغ من هذه الصفحة حالياً.") },
+                title = { Text("ترقية الخطة", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
+                text = { Text("ستظهر الخطط المتاحة ومزايا كل خطة ووسائل الدفع عند تفعيل نظام الاشتراكات. لن يتم خصم أي مبلغ من هذه الصفحة حالياً.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "storage" -> AlertDialog(
@@ -3574,8 +3574,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(29.dp),
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
-                title = { Text("التخزين") },
-                text = { Text("لإدارة مساحة التطبيق والملفات المؤقتة، افتح إعدادات التخزين الخاصة بالتطبيق في جهازك.") },
+                title = { Text("التخزين", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
+                text = { Text("لإدارة مساحة التطبيق والملفات المؤقتة، افتح إعدادات التخزين الخاصة بالتطبيق في جهازك.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
                 confirmButton = {
                     TextButton(onClick = {
                         accountDialog = ""
@@ -3592,12 +3592,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(29.dp),
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
-                title = { Text("مركز الخصوصية") },
+                title = { Text("مركز الخصوصية", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("ملفات الطلاب والنسخ الاحتياطية تُدار من هذا الجهاز.")
-                        Text("لا تشارك رمز النسخة الاحتياطية أو كلمة مرورها مع أي شخص.")
-                        Text("يمكنك مراجعة أذونات التطبيق والتحكم بها من إعدادات الجهاز.")
+                        Text("ملفات الطلاب والنسخ الاحتياطية تُدار من هذا الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                        Text("لا تشارك رمز النسخة الاحتياطية أو كلمة مرورها مع أي شخص.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                        Text("يمكنك مراجعة أذونات التطبيق والتحكم بها من إعدادات الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
                     }
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("فهمت") } }
