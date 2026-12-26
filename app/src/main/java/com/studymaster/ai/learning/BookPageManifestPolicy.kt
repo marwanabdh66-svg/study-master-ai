@@ -32,6 +32,11 @@ object BookPageManifestPolicy {
         }
         if (objectList.any { (_, item) -> !item.isValid() || item.bookId != bookId }) return false
         if (objectList.map { it.second.objectId }.distinct().size != objectList.size) return false
+        // A learning object may only reference a model declared on its own PDF page.
+        if (objectList.any { (pageIndex, item) ->
+                item.modelId != null && item.modelId !in pageModels[pageIndex].orEmpty()
+            }
+        ) return false
 
         val models = pageModels.values.flatMap { it.entries }
         if (models.size > MAX_PAGE_MODELS ||
