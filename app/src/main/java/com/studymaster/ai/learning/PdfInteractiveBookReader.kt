@@ -276,7 +276,9 @@ fun PdfInteractiveBookReader(
                 }
                 LinearProgressIndicator(
                     progress = { if (pageCount > 0) (pageIndex + 1).toFloat() / pageCount else 0f },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 7.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
                 )
                 Text(
                     "تقدم القراءة • صفحة ${pageIndex + 1} من $pageCount",
@@ -449,7 +451,17 @@ fun PdfInteractiveBookReader(
                     onValueChange = { selected -> pageIndex = selected.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0)) },
                     valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
                     enabled = pageCount > 1 && !loading && !flipAngle.isRunning,
-                    steps = (pageCount - 2).coerceAtLeast(0)
+                    steps = (pageCount - 2).coerceAtLeast(0),
+                    colors = androidx.compose.material3.SliderDefaults.colors(
+                        thumbColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                        activeTrackColor = androidx.compose.ui.graphics.Color(0xFF36A9D6),
+                        inactiveTrackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                        activeTickColor = androidx.compose.ui.graphics.Color.White,
+                        inactiveTickColor = androidx.compose.ui.graphics.Color(0xFF9DBBD8),
+                        disabledThumbColor = androidx.compose.ui.graphics.Color(0xFF9DBBD8),
+                        disabledActiveTrackColor = androidx.compose.ui.graphics.Color(0xFFB9D9EE),
+                        disabledInactiveTrackColor = androidx.compose.ui.graphics.Color(0xFFEAF2FA)
+                    )
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
