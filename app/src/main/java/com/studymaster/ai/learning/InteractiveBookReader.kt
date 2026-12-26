@@ -18,9 +18,11 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -115,6 +117,9 @@ fun InteractiveBookReader(
         onDispose { speechController.shutdown() }
     }
     var speechMessage by remember(bookId, pages.size) { mutableStateOf("") }
+    var seekPage by remember(bookId, pages.size) {
+        mutableFloatStateOf(initialPageIndex.coerceIn(pages.indices).toFloat())
+    }
     var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
     var showArabic by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
@@ -129,6 +134,9 @@ fun InteractiveBookReader(
                 availableModelIds = models.keys
             )
         )
+    }
+    LaunchedEffect(session.currentPageIndex) {
+        seekPage = session.currentPageIndex.toFloat()
     }
     val page = pages[session.currentPageIndex]
     val flipAngle = remember(bookId) { Animatable(0f) }
@@ -179,15 +187,19 @@ fun InteractiveBookReader(
                 )
                 if (pages.size > 1) {
                     Slider(
-                        value = session.currentPageIndex.toFloat(),
+                        value = seekPage,
                         onValueChange = { selected ->
+                            if (!flipAngle.isRunning) seekPage = selected.coerceIn(0f, pages.lastIndex.toFloat())
+                        },
+                        onValueChangeFinished = {
                             if (!flipAngle.isRunning) {
-                                session = session.copy(
-                                    currentPageIndex = selected.toInt().coerceIn(pages.indices)
-                                )
-                                modelHidden = false
-                                onPageChanged(session.currentPageIndex)
-                                onProgressChanged(session.currentPageIndex, session.zoom)
+                                val selectedPage = seekPage.toInt().coerceIn(pages.indices)
+                                if (selectedPage != session.currentPageIndex) {
+                                    session = session.copy(currentPageIndex = selectedPage)
+                                    modelHidden = false
+                                    onPageChanged(selectedPage)
+                                    onProgressChanged(selectedPage, session.zoom)
+                                }
                             }
                         },
                         valueRange = 0f..pages.lastIndex.toFloat(),
