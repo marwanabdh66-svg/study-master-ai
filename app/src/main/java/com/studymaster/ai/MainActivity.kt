@@ -1441,29 +1441,65 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 chatMessages.forEach { (isStudent, message) ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End
+                        horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End,
+                        verticalAlignment = Alignment.Bottom
                     ) {
+                        if (!isStudent) {
+                            Surface(
+                                shape = CircleShape,
+                                color = androidx.compose.ui.graphics.Color(0xFFEAF1FF),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Filled.AutoAwesome,
+                                    contentDescription = "المعلم الذكي",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(8.dp).size(17.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(7.dp))
+                        }
                         Surface(
                             modifier = Modifier.widthIn(max = 310.dp),
                             shape = RoundedCornerShape(
-                                topStart = 20.dp, topEnd = 20.dp,
-                                bottomStart = if (isStudent) 5.dp else 20.dp,
-                                bottomEnd = if (isStudent) 20.dp else 5.dp
+                                topStart = 21.dp, topEnd = 21.dp,
+                                bottomStart = if (isStudent) 7.dp else 21.dp,
+                                bottomEnd = if (isStudent) 21.dp else 7.dp
                             ),
-                            color = if (isStudent) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surface,
-                            border = if (isStudent) null else androidx.compose.foundation.BorderStroke(
-                                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
-                            )
+                            color = if (isStudent) androidx.compose.ui.graphics.Color(0xFFDCEAFF)
+                                else androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (isStudent) androidx.compose.ui.graphics.Color(0xFF7EA9F2).copy(alpha = 0.40f)
+                                else androidx.compose.ui.graphics.Color(0xFFD8E3F4)
+                            ),
+                            shadowElevation = 2.dp
                         ) {
-                            Column(Modifier.padding(horizontal = 15.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Column(
+                                Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF3978E8).copy(alpha = 0.11f)
+                                        else androidx.compose.ui.graphics.Color(0xFF159B83).copy(alpha = 0.11f)
+                                ) {
+                                    Text(
+                                        if (isStudent) "أنت" else "المعلم الذكي",
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                        color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF2864C5)
+                                            else androidx.compose.ui.graphics.Color(0xFF12836F),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                                 Text(
-                                    if (isStudent) "أنت" else "تنبيه النظام",
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
+                                    message,
+                                    color = androidx.compose.ui.graphics.Color(0xFF263650),
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
-                                Text(message, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }
