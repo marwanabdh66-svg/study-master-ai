@@ -1743,20 +1743,34 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             }
-                            Text(
-                                "${attempt.percentage}%",
-                                color = if (attempt.percentage >= 60) androidx.compose.ui.graphics.Color(0xFF2474CC)
-                                    else MaterialTheme.colorScheme.error,
-                                fontWeight = FontWeight.ExtraBold,
-                                style = MaterialTheme.typography.titleLarge
-                            )
+                            val scoreColor = when {
+                                attempt.percentage >= 85 -> androidx.compose.ui.graphics.Color(0xFF168B78)
+                                attempt.percentage >= 60 -> androidx.compose.ui.graphics.Color(0xFF2474CC)
+                                else -> androidx.compose.ui.graphics.Color(0xFFC47B35)
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = scoreColor.copy(alpha = 0.10f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, scoreColor.copy(alpha = 0.34f))
+                            ) {
+                                Text(
+                                    "${attempt.percentage}%",
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                    color = scoreColor,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
                         }
                         LinearProgressIndicator(
                             progress = { attempt.percentage.coerceIn(0, 100) / 100f },
                             modifier = Modifier.fillMaxWidth().height(7.dp)
                                 .clip(RoundedCornerShape(50)),
-                            color = if (attempt.percentage >= 60) androidx.compose.ui.graphics.Color(0xFF347FD1)
-                                else MaterialTheme.colorScheme.error,
+                            color = when {
+                                attempt.percentage >= 85 -> androidx.compose.ui.graphics.Color(0xFF239B83)
+                                attempt.percentage >= 60 -> androidx.compose.ui.graphics.Color(0xFF347FD1)
+                                else -> androidx.compose.ui.graphics.Color(0xFFD18A45)
+                            },
                             trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                         Text(
