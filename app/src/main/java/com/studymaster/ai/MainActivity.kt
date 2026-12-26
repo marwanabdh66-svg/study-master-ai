@@ -798,12 +798,22 @@ private fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CompanionAvatar(
-                        stage = companion.stage,
-                        gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                        size = 104.dp,
-                        mood = companionMood
-                    )
+                    Box(
+                        modifier = Modifier.clickable {
+                            val nextGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                            companionGreetingIndex = nextGreetingIndex
+                            companionMood = CompanionMood.HAPPY
+                            speechController.speakArabic(companionGreetings[nextGreetingIndex])
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CompanionAvatar(
+                            stage = companion.stage,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 104.dp,
+                            mood = companionMood
+                        )
+                    }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("رفيقك الدراسي", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleLarge)
                         Text(
