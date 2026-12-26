@@ -5216,12 +5216,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "year" -> ProfileField("السنة الأكاديمية", year) { year = it }
                         "review" -> {
                             val candidate = buildCandidate()
-                            val details = when (candidate.educationTrack) {
+                            val details = (listOf("${candidate.studentAge} سنة") + when (candidate.educationTrack) {
                                 "مدرسي" -> listOf(candidate.region, candidate.schoolSystem, candidate.schoolName, candidate.grade)
-                                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester)
-                                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester)
+                                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester, candidate.academicYear)
+                                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester, candidate.academicYear)
                                 else -> emptyList()
-                            }.filter { it.isNotBlank() }.joinToString(" • ")
+                            }).filter { it.isNotBlank() }.joinToString(" • ")
                             InfoCard(candidate.studentName, candidate.educationTrack + " • " + details)
                             Text("يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
