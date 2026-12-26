@@ -1283,10 +1283,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             "حالة المساعد",
             "الأدوات التعليمية المحلية متاحة، أما الاتصال بنموذج ذكاء اصطناعي سحابي فلم يُفعّل بعد. لن نعرض إجابات على أنها مولّدة سحابياً قبل ربط الخدمة والتحقق منها."
         )
-        StudySectionTitle("نشاط تطبيقي داخل الدرس")
+        StudySectionTitle("شرح درس نموذجي")
         InfoCard(
             practiceLesson.title,
-            "تظهر التجربة هنا ضمن شرح موضوعها، وتتقدم عبر خطوات تعليمية بدلاً من فتح قسم مختبر منفصل."
+            "يعرض هذا المثال طريقة تقسيم الشرح إلى خطوات قصيرة. أما التجربة التفاعلية نفسها فتُعرض داخل صفحة الكتاب والدرس المرتبط بها فقط."
         )
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
         val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
@@ -1317,13 +1317,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         if (nextLessonStep != null) {
             Text(nextLessonStep.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(nextLessonStep.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (nextLessonStep.id == "connect" || nextLessonStep.id == "test") {
-                CircuitLessonLab(Modifier.fillMaxWidth())
-                InfoCard(
-                    "محاكاة مرتبطة بالشرح",
-                    "جرّب فهم مسار التيار داخل الدائرة أثناء دراسة هذا الجزء من الدرس. المحاكاة تعليمية ولا تتحكم بكهرباء حقيقية."
-                )
-            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
