@@ -2004,12 +2004,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF9FBFF)),
                         border = androidx.compose.foundation.BorderStroke(
-                            1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                            1.dp, androidx.compose.ui.graphics.Color(0xFFD9E7F7)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
+                    )) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
