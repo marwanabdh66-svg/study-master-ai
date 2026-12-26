@@ -100,7 +100,7 @@ fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Fl
                     trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
                 )
                 Text(
-                    "${(targetProgress * 100f).roundToInt()}%",
+                    "${((targetProgress ?: 0f) * 100f).roundToInt()}%",
                     color = androidx.compose.ui.graphics.Color(0xFF286FC1),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelLarge
