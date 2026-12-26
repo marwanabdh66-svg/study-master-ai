@@ -50,7 +50,7 @@ fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun StudyMasterLoadingCard(message: String, detail: String? = null, modifier: Modifier = Modifier) {
+fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Float? = null, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -78,11 +78,20 @@ fun StudyMasterLoadingCard(message: String, detail: String? = null, modifier: Mo
             ) { AnimatedStudyMasterLoadingLogo(Modifier.size(76.dp)) }
             Text(message, color = androidx.compose.ui.graphics.Color(0xFF286FC1),
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
-            androidx.compose.material3.LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth(0.72f),
-                color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
-                trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
-            )
+            if (progress == null) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(0.72f),
+                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                )
+            } else {
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(0.72f),
+                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                )
+            }
             if (!detail.isNullOrBlank()) Text(detail,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
