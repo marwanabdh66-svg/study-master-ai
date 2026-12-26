@@ -95,6 +95,7 @@ import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.FunctionGraphLab
 import com.studymaster.ai.learning.PdfInteractiveBookReader
 import com.studymaster.ai.learning.StudyMasterLoadingCard
+import com.studymaster.ai.learning.AnimatedStudyMasterLoadingLogo
 import com.studymaster.ai.learning.ChemistryBiologyLab
 import com.studymaster.ai.learning.UniversalLabWorkbench
 import com.studymaster.ai.learning.InteractiveLesson
@@ -5700,15 +5701,6 @@ private fun StudyMasterSplashOverlay() {
         ),
         label = "logo-trace"
     )
-    val pulse by infinite.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1050, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo-pulse"
-    )
     Box(
         modifier = Modifier.fillMaxSize().background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
@@ -5750,14 +5742,7 @@ private fun StudyMasterSplashOverlay() {
                     trackColor = androidx.compose.ui.graphics.Color(0xFFF4E9C8),
                     strokeWidth = 2.5.dp
                 )
-                Image(
-                    painter = painterResource(id = R.drawable.study_master_logo),
-                    contentDescription = "أيقونة STUDY MASTER AI",
-                    modifier = Modifier.size(108.dp).graphicsLayer {
-                        scaleX = pulse
-                        scaleY = pulse
-                    }
-                )
+                AnimatedStudyMasterLoadingLogo(Modifier.size(108.dp))
             }
             Text(
                 "STUDY MASTER AI",
