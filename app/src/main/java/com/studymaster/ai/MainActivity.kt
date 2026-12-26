@@ -1402,15 +1402,34 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(25.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                        shape = RoundedCornerShape(27.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFE4F0FF),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F6)
+                        ),
+                        shadowElevation = 5.dp
                     ) {
-                        Icon(
-                            Icons.Filled.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(19.dp).size(38.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(
+                                            androidx.compose.ui.graphics.Color(0xFFD9E9FF),
+                                            androidx.compose.ui.graphics.Color(0xFFF4F9FF),
+                                            androidx.compose.ui.graphics.Color(0xFFE5F5FF)
+                                        )
+                                    )
+                                )
+                                .padding(19.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = androidx.compose.ui.graphics.Color(0xFF3479D8),
+                                modifier = Modifier.size(42.dp)
+                            )
+                        }
                     }
                     Text(
                         "كيف أستطيع مساعدتك؟",
