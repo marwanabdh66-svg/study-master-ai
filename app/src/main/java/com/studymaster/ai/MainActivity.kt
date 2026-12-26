@@ -2929,14 +2929,26 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F6FF)),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5FA)
-            )
+                1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF142D59),
+                                androidx.compose.ui.graphics.Color(0xFF285F9E),
+                                androidx.compose.ui.graphics.Color(0xFF63B9E8)
+                            )
+                        )
+                    )
+                    .padding(15.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
