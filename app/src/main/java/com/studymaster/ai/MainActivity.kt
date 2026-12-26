@@ -989,7 +989,7 @@ private fun HomeScreen(
             // Purple-blue encouragement ribbon with the girl character and adjacent star.
             Surface(
                 Modifier.fillMaxWidth().padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 5.dp).height(bannerHeight),
-                shape = RoundedCornerShape(32.dp),
+                shape = RoundedCornerShape(if (compact) 26.dp else 32.dp),
                 color = androidx.compose.ui.graphics.Color(0xFF5146C7),
                 border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
                 shadowElevation = 7.dp
@@ -1012,13 +1012,13 @@ private fun HomeScreen(
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
-                        modifier = Modifier.size(if (compact) 72.dp else 98.dp),
+                        modifier = Modifier.size(if (compact) 68.dp else 92.dp),
                         contentScale = ContentScale.Fit
                     )
-                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.size(if (compact) 21.dp else 27.dp))
+                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.size(if (compact) 19.dp else 25.dp))
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
-                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(27.dp)) }
+                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(if (compact) 22.dp else 27.dp)) }
                     }
                     }
                 }
