@@ -146,4 +146,31 @@ class BookPageManifestPolicyTest {
         )
     }
 
+
+    @Test
+    fun acceptsLearningObjectReferenceToVerifiedImportableAssetOnSamePage() {
+        val learningObject = item().copy(modelId = "asset-001")
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10,
+                mapOf(0 to listOf(learningObject)),
+                emptyMap(),
+                mapOf(0 to listOf(asset("asset-001")))
+            )
+        )
+    }
+
+    @Test
+    fun rejectsLearningObjectReferenceToAssetDeclaredOnAnotherPage() {
+        val learningObject = item().copy(modelId = "asset-001")
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10,
+                mapOf(0 to listOf(learningObject)),
+                emptyMap(),
+                mapOf(1 to listOf(asset("asset-001")))
+            )
+        )
+    }
+
 }
