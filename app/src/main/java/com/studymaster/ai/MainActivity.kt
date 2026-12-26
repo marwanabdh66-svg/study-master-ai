@@ -4259,8 +4259,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                         modifier = Modifier.weight(1f).clickable { companionGender = gender },
                                         shape = RoundedCornerShape(24.dp),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (selected) androidx.compose.ui.graphics.Color(0xFFE9E2FF)
-                                            else androidx.compose.ui.graphics.Color(0xFFEAF6FF)
+                                            containerColor = androidx.compose.ui.graphics.Color.Transparent
                                         ),
                                         border = androidx.compose.foundation.BorderStroke(
                                             if (selected) 2.dp else 1.dp,
@@ -4270,7 +4269,21 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                         elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 6.dp else 2.dp)
                                     ) {
                                         Column(
-                                            Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 8.dp),
+                                            Modifier.fillMaxWidth()
+                                                .background(
+                                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                                        if (selected) listOf(
+                                                            androidx.compose.ui.graphics.Color(0xFFE9E2FF),
+                                                            androidx.compose.ui.graphics.Color.White,
+                                                            androidx.compose.ui.graphics.Color(0xFFE2F5FF)
+                                                        ) else listOf(
+                                                            androidx.compose.ui.graphics.Color(0xFFF5FBFF),
+                                                            androidx.compose.ui.graphics.Color.White,
+                                                            androidx.compose.ui.graphics.Color(0xFFEAF4FF)
+                                                        )
+                                                    )
+                                                )
+                                                .padding(vertical = 20.dp, horizontal = 8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
@@ -4287,7 +4300,29 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                                 fontWeight = FontWeight.ExtraBold,
                                                 style = MaterialTheme.typography.titleLarge
                                             )
-                                            if (selected) Text("تم الاختيار", color = androidx.compose.ui.graphics.Color(0xFF9A7927), fontWeight = FontWeight.Bold)
+                                            if (selected) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = androidx.compose.ui.graphics.Color(0xFFFFF5D8),
+                                                    border = androidx.compose.foundation.BorderStroke(
+                                                        1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)
+                                                    )
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                                    ) {
+                                                        Icon(
+                                                            Icons.Filled.CheckCircle,
+                                                            contentDescription = null,
+                                                            tint = androidx.compose.ui.graphics.Color(0xFF9A7927),
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                        Text("تم الاختيار", color = androidx.compose.ui.graphics.Color(0xFF9A7927), fontWeight = FontWeight.Bold)
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
