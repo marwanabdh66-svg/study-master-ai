@@ -1048,20 +1048,32 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = if (remainingSeconds <= 60 && !submitted)
-                    MaterialTheme.colorScheme.errorContainer
-                else androidx.compose.ui.graphics.Color(0xFFEAF4FF)
-            ),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
-                else androidx.compose.ui.graphics.Color(0xFFD5E7FA)
-            )
+                1.2.dp,
+                if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+                else androidx.compose.ui.graphics.Color(0xFFD8C58C)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        if (remainingSeconds <= 60 && !submitted)
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.surface)
+                            )
+                        else androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF142D59),
+                                androidx.compose.ui.graphics.Color(0xFF285F9E),
+                                androidx.compose.ui.graphics.Color(0xFF63B9E8)
+                            )
+                        )
+                    )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -1081,19 +1093,19 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("الوقت المتبقي", fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                        color = if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
                     Text(
                         "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية",
                         fontWeight = FontWeight.ExtraBold,
                         color = if (remainingSeconds <= 60 && !submitted)
-                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF18345F),
+                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.White,
                         fontSize = 17.sp
                     )
                 }
                 Text(
                     if (submitted) "مكتمل" else if (remainingSeconds <= 60) "أوشك الوقت" else "جارٍ",
                     color = if (remainingSeconds <= 60 && !submitted)
-                        MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF3479D8),
+                        MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFFFFE3A1),
                     fontWeight = FontWeight.Bold,
                     fontSize = 10.sp
                 )
