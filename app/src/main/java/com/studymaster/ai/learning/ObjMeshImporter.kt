@@ -22,11 +22,11 @@ object ObjMeshImporter {
             when (parts.firstOrNull()) {
                 "o" -> {
                     val name = parts.drop(1).joinToString(" ").trim()
-                    activeObjectName = name.takeIf { it.isNotBlank() }
+                    activeObjectName = name.take(120).takeIf { it.isNotBlank() }
                 }
                 "g" -> {
                     // Object and group membership are independent in OBJ; a face may belong to both.
-                    activeGroupNames = parts.drop(1).filter { it.isNotBlank() }.distinct()
+                    activeGroupNames = parts.drop(1).filter { it.isNotBlank() }.map { it.take(120) }.distinct()
                 }
                 "v" -> {
                     if (parts.size < 4 || vertices.size >= MAX_VERTICES) return null
@@ -57,6 +57,8 @@ object ObjMeshImporter {
                     val firstTriangleIndex = triangles.size
                     triangles += faceTriangles
                     (listOfNotNull(activeObjectName) + activeGroupNames).distinct().forEach { name ->
+                        if (name.isBlank()) return@forEach
+                        if (name !in namedParts && namedParts.size >= MAX_NAMED_PARTS) return null
                         val partTriangles = namedParts.getOrPut(name) { mutableListOf() }
                         partTriangles.addAll(firstTriangleIndex until triangles.size)
                     }
@@ -168,4 +170,5 @@ object ObjMeshImporter {
     private const val MAX_EDGES = 60_000
     private const val MAX_TRIANGLES = 60_000
     private const val MAX_FACE_VERTICES = 256
+    private const val MAX_NAMED_PARTS = 500
 }
