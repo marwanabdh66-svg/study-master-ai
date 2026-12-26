@@ -757,7 +757,7 @@ private fun HomeScreen(
                             val reply = CompanionDialogue.reply(
                                 topic = topic,
                                 studentName = profile.studentName,
-                                completedTasks = tasks.count { it.isCompleted },
+                                completedTasks = 0,
                                 dailyStreak = dailyStreak
                             )
                             Text(
@@ -802,7 +802,7 @@ private fun HomeScreen(
                 )
                 StudySectionTitle("إنجازاتي التعليمية")
                 val achievements = StudyAchievementCatalog.evaluate(
-                    completedTasks = tasks.count { it.isCompleted },
+                    completedTasks = 0,
                     experience = profile.companionExperience,
                     completedSubjects = 0,
                     dailyStreak = dailyStreak
