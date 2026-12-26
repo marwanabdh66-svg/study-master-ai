@@ -217,6 +217,7 @@ private fun StudyMasterApp(
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
+    var showAddStudentRegistration by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(1650)
         showSplash = false
@@ -407,7 +408,22 @@ private fun StudyMasterApp(
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                         else HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
-                    else -> StudentProfileSummaryScreen(profile)
+                    else -> if (showAddStudentRegistration) {
+                        ProfileScreen(
+                            profile = StudentStudyProfile(),
+                            onSave = { newProfile ->
+                                onSaveProfile(newProfile)
+                                showAddStudentRegistration = false
+                                selectedDestination = 0
+                            },
+                            savedProfiles = savedProfiles,
+                            onSwitchProfile = switchStudentProfile,
+                            speechController = speechController,
+                            isInitialRegistration = true
+                        )
+                    } else StudentProfileSummaryScreen(profile, onAddStudent = {
+                        showAddStudentRegistration = true
+                    })
                 }
             }
             }
@@ -3735,7 +3751,7 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
 }
 
 @Composable
-private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
+private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStudent: () -> Unit) {
     val cards = listOf(
         "الطالب" to profile.studentName,
         "العمر" to profile.studentAge,
@@ -3979,6 +3995,17 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                 }
             }
         }
+        Button(
+            onClick = onAddStudent,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = androidx.compose.ui.graphics.Color.White)
+        ) {
+            Icon(Icons.Filled.PersonAdd, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("إضافة طالب جديد", fontWeight = FontWeight.Bold)
+        }
+
     }
 }
 
