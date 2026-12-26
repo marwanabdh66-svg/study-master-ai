@@ -3281,9 +3281,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
             "sound" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("أصوات المساعد الذكي") },
                 text = {
                     Column(
