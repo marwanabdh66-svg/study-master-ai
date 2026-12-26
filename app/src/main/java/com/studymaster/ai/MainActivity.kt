@@ -2538,10 +2538,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Text("ملفك الدراسي وإعدادات تجربتك التعليمية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.88f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -2551,26 +2551,27 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Surface(
                     modifier = Modifier.size(54.dp),
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.24f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = "ملف الطالب", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                        Icon(Icons.Filled.AccountCircle, contentDescription = "ملف الطالب", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(38.dp))
                     }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         name.ifBlank { "ملف الطالب" },
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = androidx.compose.ui.graphics.Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
                         listOf(track, institution.ifBlank { school }, grade.ifBlank { level }).filter(String::isNotBlank).joinToString(" • ").ifBlank { "أكمل بياناتك لتخصيص رحلتك التعليمية" },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(23.dp))
             }
         }
         Card(
