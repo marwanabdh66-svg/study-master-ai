@@ -3877,6 +3877,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val currentQuestion = questionKeys[questionIndex]
         val questionNumber = questionIndex + 1
         val questionTitle = when (currentQuestion) {
+            "companion" -> "اختر شخصيتك"
             "name" -> "ما اسمك؟"
             "age" -> "كم عمرك؟"
             "track" -> "ما نوع تعليمك؟"
@@ -3895,6 +3896,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             else -> "راجع بياناتك الدراسية"
         }
         val questionSubtitle = when (currentQuestion) {
+            "companion" -> "اختر الرفيق الذي سيرافقك في رحلتك الدراسية."
             "name" -> "نريد أن نناديك باسمك ونرحب بك."
             "age" -> "سنضبط شكل الواجهة وطريقة الشرح بما يناسب عمرك."
             "track" -> "اختر المسار الذي تدرسه حتى نعرض لك المحتوى المناسب."
@@ -3913,6 +3915,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             else -> "تأكد من صحة البيانات قبل حفظ ملفك."
         }
         val questionIcon = when (currentQuestion) {
+            "companion" -> Icons.Filled.AutoAwesome
             "name" -> Icons.Filled.Person
             "age" -> Icons.Filled.Cake
             "track", "college" -> Icons.Filled.School
@@ -3994,6 +3997,48 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ) { key ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (key) {
+                        "companion" -> {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                listOf("female" to "فتاة", "male" to "صبي").forEach { (gender, label) ->
+                                    val selected = companionGender == gender
+                                    Card(
+                                        modifier = Modifier.weight(1f).clickable { companionGender = gender },
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (selected) androidx.compose.ui.graphics.Color(0xFFE9E2FF)
+                                            else androidx.compose.ui.graphics.Color(0xFFEAF6FF)
+                                        ),
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            if (selected) 2.dp else 1.dp,
+                                            if (selected) androidx.compose.ui.graphics.Color(0xFFD7B95F)
+                                            else androidx.compose.ui.graphics.Color(0xFF79BCEB)
+                                        ),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 6.dp else 2.dp)
+                                    ) {
+                                        Column(
+                                            Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.Person,
+                                                contentDescription = label,
+                                                tint = if (selected) androidx.compose.ui.graphics.Color(0xFF7656D6)
+                                                else androidx.compose.ui.graphics.Color(0xFF1688E8),
+                                                modifier = Modifier.size(54.dp)
+                                            )
+                                            Text(
+                                                label,
+                                                color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                                                fontWeight = FontWeight.ExtraBold,
+                                                style = MaterialTheme.typography.titleLarge
+                                            )
+                                            if (selected) Text("تم الاختيار", color = androidx.compose.ui.graphics.Color(0xFF9A7927), fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         "name" -> ProfileField("اسم الطالب", name) { name = it }
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
                         "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
