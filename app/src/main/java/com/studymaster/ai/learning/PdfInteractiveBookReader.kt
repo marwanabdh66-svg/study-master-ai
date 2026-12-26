@@ -117,6 +117,7 @@ fun PdfInteractiveBookReader(
     pageLabBindings: Map<Int, Map<String, BookLabBinding>> = emptyMap(),
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
+    pageAssetUris: Map<Int, Map<String, Uri>> = emptyMap(),
     pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
@@ -171,6 +172,15 @@ fun PdfInteractiveBookReader(
         )
     ) {
         Text("تعذر فتح محتوى الكتاب التفاعلي: بيان الصفحات أو المجسمات غير صالح.", modifier = modifier)
+        return
+    }
+    if (pageCount > 0 && pageAssetUris.any { (index, uris) ->
+            index !in 0 until pageCount || uris.keys.any { assetId ->
+                pageAssets[index].orEmpty().none { it.assetId == assetId }
+            }
+        }
+    ) {
+        Text("تعذر فتح المجسمات: يوجد ملف محلي غير مرتبط بأصل موثق في صفحة الكتاب.", modifier = modifier)
         return
     }
     if (pageCount > 0 && pageLabBindings.any { (index, bindings) ->
@@ -488,7 +498,11 @@ fun PdfInteractiveBookReader(
             )
         }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
-            VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
+            VerifiedObjModelImportControl(
+                asset = asset,
+                downloadedUri = pageAssetUris[pageIndex]?.get(asset.assetId),
+                modifier = Modifier.fillMaxWidth()
+            ) { mesh ->
                 importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
