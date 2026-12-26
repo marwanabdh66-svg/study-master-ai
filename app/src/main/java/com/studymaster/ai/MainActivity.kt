@@ -1740,8 +1740,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             }
             resultFeedback.forEachIndexed { index, feedback ->
                 val isCorrect = feedback.startsWith("✓")
-                val reviewAccent = if (isCorrect) androidx.compose.ui.graphics.Color(0xFF239B83)
-                    else androidx.compose.ui.graphics.Color(0xFFD18A45)
+                val reviewAccent = if (isCorrect) androidx.compose.ui.graphics.Color(0xFF258ACB)
+                    else androidx.compose.ui.graphics.Color(0xFFC49A38)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
@@ -1754,8 +1754,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             .background(
                                 androidx.compose.ui.graphics.Brush.linearGradient(
                                     listOf(
-                                        if (isCorrect) androidx.compose.ui.graphics.Color(0xFFE7F7F2)
-                                        else androidx.compose.ui.graphics.Color(0xFFFFF3E8),
+                                        if (isCorrect) androidx.compose.ui.graphics.Color(0xFFE6F5FF)
+                                        else androidx.compose.ui.graphics.Color(0xFFFFF8E7),
                                         androidx.compose.ui.graphics.Color.White
                                     )
                                 )
