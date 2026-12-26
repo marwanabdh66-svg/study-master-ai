@@ -1537,8 +1537,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF1FF)),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.26f))
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(15.dp),
@@ -1547,30 +1548,30 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             ) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f)
                 ) {
                     Icon(
                         Icons.Filled.MenuBook,
                         contentDescription = "المكتبة الدراسية",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.padding(12.dp).size(27.dp)
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "مكتبتك الدراسية",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = androidx.compose.ui.graphics.Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 16.sp
                     )
                     Text(
                         profile.institutionName.ifBlank { "خصص مكتبتك وفق مسارك الدراسي" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f),
                         fontSize = 11.sp
                     )
                     Text(
                         "ابحث عن المقررات والكتب والملفات التعليمية في مكان واحد.",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.76f),
                         fontSize = 10.sp
                     )
                 }
