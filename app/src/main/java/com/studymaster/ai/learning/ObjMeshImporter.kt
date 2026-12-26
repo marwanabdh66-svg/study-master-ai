@@ -26,7 +26,10 @@ object ObjMeshImporter {
                 }
                 "g" -> {
                     // Object and group membership are independent in OBJ; a face may belong to both.
-                    activeGroupNames = parts.drop(1).filter { it.isNotBlank() }.map { it.take(120) }.distinct()
+                    // Bound a single declaration before allocating or processing its memberships.
+                    val groups = parts.drop(1).filter { it.isNotBlank() }.map { it.take(120) }.distinct()
+                    if (groups.size > MAX_NAMED_PARTS) return null
+                    activeGroupNames = groups
                 }
                 "v" -> {
                     if (parts.size < 4 || vertices.size >= MAX_VERTICES) return null
