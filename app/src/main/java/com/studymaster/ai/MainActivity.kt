@@ -4705,6 +4705,10 @@ private fun StudyTextField(
 @Composable
 private fun ProfileChoiceField(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val navy = androidx.compose.ui.graphics.Color(0xFF173F78)
+    val blue = androidx.compose.ui.graphics.Color(0xFF0878DB)
+    val sky = androidx.compose.ui.graphics.Color(0xFF78BCEB)
+    val gold = androidx.compose.ui.graphics.Color(0xFFD7B95F)
     ProfileQuestionPanel(label = label, hint = "اختر من الخيارات أو اكتب إجابتك بنفسك.") {
         OutlinedTextField(
             value = value,
@@ -4712,47 +4716,71 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
             modifier = Modifier.fillMaxWidth(),
             label = { Text("اكتب $label") },
             singleLine = true,
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
-                unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF78BCEB),
-                focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                focusedBorderColor = blue,
+                unfocusedBorderColor = sky,
+                focusedLabelColor = blue,
                 unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
-                cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
-                focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
-                unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
-                focusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
-                unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
+                cursorColor = blue,
+                focusedTextColor = navy,
+                unfocusedTextColor = navy,
+                focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+                unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f)
             )
         )
         Box {
-            OutlinedButton(
-                onClick = { expanded = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
-                shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFF78BCEB)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
-                    contentColor = androidx.compose.ui.graphics.Color(0xFF174A91)
-                )
+            Surface(
+                modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp)
+                    .clickable { expanded = true },
+                shape = RoundedCornerShape(19.dp),
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
+                border = androidx.compose.foundation.BorderStroke(1.4.dp, if (value.isNotBlank()) gold else sky),
+                shadowElevation = 2.dp
             ) {
-                Text(
-                    if (value.isBlank()) "عرض الخيارات المقترحة" else "اختر من القائمة بدلاً من الكتابة",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = "عرض الخيارات")
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, sky)
+                    ) {
+                        Icon(
+                            if (value.isNotBlank()) Icons.Filled.CheckCircle else Icons.Filled.ListAlt,
+                            contentDescription = null,
+                            tint = if (value.isNotBlank()) blue else navy,
+                            modifier = Modifier.padding(8.dp).size(20.dp)
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            if (value.isBlank()) "الخيارات المقترحة" else value,
+                            color = navy,
+                            fontWeight = if (value.isBlank()) FontWeight.Medium else FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            if (value.isBlank()) "اضغط لعرض الاختيارات المتاحة" else "اضغط لتغيير الاختيار",
+                            color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    Icon(Icons.Filled.ExpandMore, contentDescription = "عرض الخيارات", tint = blue)
+                }
             }
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         listOf(
-                            androidx.compose.ui.graphics.Color(0xFFF5FBFF),
+                            androidx.compose.ui.graphics.Color(0xFFF1F9FF),
                             androidx.compose.ui.graphics.Color.White,
-                            androidx.compose.ui.graphics.Color(0xFFF4F1FF)
+                            androidx.compose.ui.graphics.Color(0xFFFFFCF2)
                         )
                     )
                 )
@@ -4769,17 +4797,12 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                                 Text(
                                     option,
                                     modifier = Modifier.weight(1f),
-                                    color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                                    color = navy,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                 )
                                 if (selected) {
-                                    Icon(
-                                        Icons.Filled.CheckCircle,
-                                        contentDescription = "الخيار المحدد",
-                                        tint = androidx.compose.ui.graphics.Color(0xFF1682D8),
-                                        modifier = Modifier.size(18.dp)
-                                    )
+                                    Icon(Icons.Filled.CheckCircle, contentDescription = "الخيار المحدد", tint = blue, modifier = Modifier.size(19.dp))
                                 }
                             }
                         },
