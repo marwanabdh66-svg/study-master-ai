@@ -4492,10 +4492,46 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 )
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = "عرض الخيارات")
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = MaterialTheme.shapes.medium) {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color(0xFFF5FBFF),
+                            androidx.compose.ui.graphics.Color.White,
+                            androidx.compose.ui.graphics.Color(0xFFF4F1FF)
+                        )
+                    )
+                )
+            ) {
                 options.forEach { option ->
+                    val selected = option == value
                     DropdownMenuItem(
-                        text = { Text(option, style = MaterialTheme.typography.bodyMedium) },
+                        text = {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                Text(
+                                    option,
+                                    modifier = Modifier.weight(1f),
+                                    color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                                if (selected) {
+                                    Icon(
+                                        Icons.Filled.CheckCircle,
+                                        contentDescription = "الخيار المحدد",
+                                        tint = androidx.compose.ui.graphics.Color(0xFF1682D8),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        },
                         onClick = { onChange(option); expanded = false }
                     )
                 }
