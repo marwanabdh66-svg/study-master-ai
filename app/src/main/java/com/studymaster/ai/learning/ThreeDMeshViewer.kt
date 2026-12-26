@@ -121,8 +121,8 @@ fun ThreeDMeshViewer(
     var zoom by remember(mesh) { mutableFloatStateOf(1f) }
 
     Box(modifier = modifier) {
-    Canvas(
-        modifier = Modifier.fillMaxSize()
+        Canvas(
+            modifier = Modifier.fillMaxSize()
             .pointerInput(mesh) {
                 detectTransformGestures { _, pan, zoomChange, rotationChange ->
                     rotationY += pan.x * 0.012f + rotationChange * 0.01f
@@ -194,16 +194,21 @@ fun ThreeDMeshViewer(
             )
         }
     }
-    Button(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
+        Text(
+            text = "اسحب لتدوير المجسم • قرّب بإصبعين • انقر مرتين لإعادة العرض",
+            color = Color.White,
+            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
+        )
+        Button(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
         onClick = {
             rotationX = -0.35f
             rotationY = 0.55f
             zoom = 1f
         }
-    ) {
-        Text("إعادة ضبط المجسم")
-    }
+        ) {
+            Text("إعادة ضبط المجسم")
+        }
     }
 }
 
