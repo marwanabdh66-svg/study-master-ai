@@ -67,8 +67,6 @@ import com.studymaster.ai.data.local.StudentExperiencePolicy
 import com.studymaster.ai.data.local.StudyLibraryRepository
 import com.studymaster.ai.data.local.StudyMasterDatabase
 import com.studymaster.ai.data.local.StudyRecord
-import com.studymaster.ai.data.local.StudyTaskEntity
-import com.studymaster.ai.data.local.StudyTaskRepository
 import com.studymaster.ai.data.local.ResourceDownloadManager
 import com.studymaster.ai.data.local.ResourceDownloadWork
 import com.studymaster.ai.data.local.DownloadSnapshot
@@ -105,7 +103,6 @@ import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
 import com.studymaster.ai.learning.QuizScoring
 import com.studymaster.ai.learning.StudyPlanner
-import com.studymaster.ai.learning.StudyTask
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -130,7 +127,6 @@ class MainActivity : ComponentActivity() {
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val libraryRepository = StudyLibraryRepository(database.studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
-        val taskRepository = StudyTaskRepository(database.studyTaskDao(), database)
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
         lifecycleScope.launch {
             val savedProfile = preferences.profile.first()
@@ -155,13 +151,7 @@ class MainActivity : ComponentActivity() {
                         libraryRepository = libraryRepository,
                         resourceDownloadManager = resourceDownloadManager,
                         speechController = speechController,
-                        taskRepository = taskRepository,
                         quizAttemptRepository = quizAttemptRepository,
-                        onSaveTask = { task, policy -> lifecycleScope.launch { taskRepository.save(task, policy) } },
-                        onCompleteTask = { taskId, policy -> lifecycleScope.launch {
-                            taskRepository.setCompleted(taskId, policy, true, System.currentTimeMillis())
-                            preferences.claimTaskCompanionExperience(taskId, policy.contentScope.studentId)
-                        } },
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
                             val policy = StudentExperiencePolicy.resolve(profile)
@@ -196,10 +186,7 @@ private fun StudyMasterApp(
     libraryRepository: StudyLibraryRepository,
     resourceDownloadManager: ResourceDownloadManager,
     speechController: ArabicSpeechController,
-    taskRepository: StudyTaskRepository,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
-    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
-    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onSaveProfile: (StudentStudyProfile) -> Unit,
     onGainExperience: (String) -> Unit
 ) {
@@ -421,11 +408,11 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                        else HomeScreen(preferences, profile, experiencePolicy, taskRepository, speechController, onSaveTask, onCompleteTask, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
+                        else HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
                     else -> StudentProfileSummaryScreen(profile)
                 }
             }
@@ -473,25 +460,14 @@ private fun StudyMasterApp(
 private fun HomeScreen(
     preferences: StudentPreferences,
     profile: StudentStudyProfile,
-    policy: StudentExperiencePolicy,
-    taskRepository: StudyTaskRepository,
     speechController: ArabicSpeechController,
-    onSaveTask: (StudyTaskEntity, StudentExperiencePolicy) -> Unit,
-    onCompleteTask: (String, StudentExperiencePolicy) -> Unit,
     onGainExperience: (String) -> Unit,
     onOpenTeacher: () -> Unit,
     onOpenCourses: () -> Unit,
     onOpenProfile: () -> Unit
 ) {
-    val studentScopeId = policy.studentScopeId
-    val tasksFlow = remember(taskRepository, studentScopeId) { taskRepository.observeAll(policy) }
-    val tasks by tasksFlow.collectAsState(initial = emptyList())
     val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
     val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
-    var taskTitle by remember { mutableStateOf("") }
-    var taskSubject by remember { mutableStateOf("") }
-    var taskMinutes by remember { mutableStateOf("30") }
-    var dailyPlan by remember { mutableStateOf("") }
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
     val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
     var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
@@ -502,7 +478,7 @@ private fun HomeScreen(
         "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
         "كل خطوة صغيرة تقربك من هدفك.",
         "أنا فخور باستمرارك، واصل التقدم!",
-        "اختر مهمة دراسية وسننجزها معاً."
+        "اختر درساً وسنتعلمه معاً."
     )
     LaunchedEffect(profile.studentId) {
         delay(700)
@@ -522,7 +498,7 @@ private fun HomeScreen(
         val reply = CompanionDialogue.reply(
             topic = topic,
             studentName = profile.studentName,
-            completedTasks = tasks.count { it.isCompleted },
+            completedTasks = 0,
             dailyStreak = dailyStreak
         )
         dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
@@ -610,8 +586,6 @@ private fun HomeScreen(
             }
         }
         StudyReminderCard()
-        StudyProgressCard(tasks)
-        WeeklyStudyScheduleCard(tasks, policy)
         Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
         Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = (14f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
@@ -830,11 +804,7 @@ private fun HomeScreen(
                 val achievements = StudyAchievementCatalog.evaluate(
                     completedTasks = tasks.count { it.isCompleted },
                     experience = profile.companionExperience,
-                    completedSubjects = tasks.filter { it.isCompleted }
-                        .map { it.subjectName.trim() }
-                        .filter(String::isNotBlank)
-                        .distinctBy { it.lowercase(Locale.ROOT) }
-                        .size,
+                    completedSubjects = 0,
                     dailyStreak = dailyStreak
                 )
                 achievements.forEach { achievement ->
@@ -880,76 +850,6 @@ private fun HomeScreen(
                     }
                 }
             }
-        }
-        StudySectionTitle("خطة مذاكرتي")
-        val pendingTasks = tasks.filterNot { it.isCompleted }
-        val completedTasks = tasks.filter { it.isCompleted }
-        val pendingMinutes = pendingTasks.sumOf { it.estimatedMinutes }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("ملخص مهامك", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        Triple(pendingTasks.size.toString(), "متبقية", MaterialTheme.colorScheme.primaryContainer),
-                        Triple(completedTasks.size.toString(), "مكتملة", MaterialTheme.colorScheme.secondaryContainer),
-                        Triple("$pendingMinutes", "دقيقة متبقية", MaterialTheme.colorScheme.tertiaryContainer)
-                    ).forEach { item ->
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            color = item.third.copy(alpha = 0.72f)
-                        ) {
-                            Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(item.first, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp)
-                                Text(item.second, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
-                Text(
-                    if (pendingTasks.isEmpty()) "لا توجد مهام متبقية. يمكنك إضافة مهمة جديدة متى أردت."
-                    else "ابدأ بمهمة واحدة، ثم حدّث حالتها عند إكمالها.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp
-                )
-            }
-        }
-        StudyTextField("المهمة الدراسية", taskTitle) { taskTitle = it }
-        StudyTextField("المادة", taskSubject) { taskSubject = it }
-        StudyTextField("المدة بالدقائق", taskMinutes) { taskMinutes = it.filter(Char::isDigit) }
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            val duration = taskMinutes.toIntOrNull()?.coerceIn(5, 600) ?: 30
-            if (taskTitle.isNotBlank() && taskSubject.isNotBlank()) {
-                onSaveTask(StudyTaskEntity(UUID.randomUUID().toString(), taskTitle.trim(), taskSubject.trim(), duration, 3, null, false, System.currentTimeMillis(), studentScopeId), policy)
-                taskTitle = ""
-            }
-        }, enabled = taskTitle.isNotBlank() && taskSubject.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Text("إضافة إلى خطة المذاكرة")
-        }
-        if (tasks.isEmpty()) {
-            Text("لم تضف مهاماً بعد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        } else {
-            tasks.forEach { task ->
-                InfoCard(task.title + " • " + task.subjectName,
-                    task.estimatedMinutes.toString() + " دقيقة • " + if (task.isCompleted) "مكتملة" else "قيد التنفيذ")
-                if (!task.isCompleted) TextButton(shape = MaterialTheme.shapes.small, onClick = { onCompleteTask(task.taskId, policy) }) { Text("تحديد كمكتملة") }
-            }
-            Button(shape = MaterialTheme.shapes.medium, onClick = {
-                val plan = StudyPlanner.plan(
-                    tasks.map { StudyTask(it.taskId, it.subjectName, it.estimatedMinutes, it.priority, it.dueAtEpochMillis, it.isCompleted) },
-                    60
-                )
-                dailyPlan = if (plan.isEmpty()) "لا توجد مهام متبقية." else
-                    plan.joinToString(" • ") { it.subjectName + ": " + it.allocatedMinutes + " دقيقة" }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                Text("أنشئ خطة 60 دقيقة")
-            }
-            if (dailyPlan.isNotBlank()) InfoCard("خطة اليوم المقترحة", dailyPlan)
         }
         StudySectionTitle("مكتبتك التعليمية")
         InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
