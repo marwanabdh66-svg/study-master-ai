@@ -3456,8 +3456,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         accountActions.forEachIndexed { index, (label, icon, key) ->
             val iconTint = accountIconTints[index]
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp),
-                shape = RoundedCornerShape(21.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (accountDialog == key)
                         androidx.compose.ui.graphics.Color(0xFFE5EEFF)
@@ -3487,9 +3487,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 )
                             )
                         )
-                        .padding(horizontal = 13.dp, vertical = 8.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Surface(
                         shape = RoundedCornerShape(15.dp),
@@ -3500,7 +3500,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.padding(8.dp).size(21.dp)
+                            modifier = Modifier.padding(9.dp).size(23.dp)
                         )
                     }
                     Column(
