@@ -4860,17 +4860,30 @@ private fun ProfileQuestionPanel(
                         )
                     )
                 )
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Box(
+                Modifier.fillMaxWidth().height(5.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF1D66C8),
+                                androidx.compose.ui.graphics.Color(0xFF55C4EA),
+                                androidx.compose.ui.graphics.Color(0xFFE5BD55)
+                            )
+                        ),
+                        RoundedCornerShape(50)
+                    )
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    modifier = Modifier.size(62.dp),
-                    shape = RoundedCornerShape(21.dp),
+                    modifier = Modifier.size(66.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = androidx.compose.ui.graphics.Color.Transparent,
                     border = androidx.compose.foundation.BorderStroke(
                         1.2.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)
