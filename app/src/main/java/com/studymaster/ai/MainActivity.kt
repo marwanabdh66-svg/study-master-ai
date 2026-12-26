@@ -23,11 +23,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -5687,16 +5682,6 @@ private fun AppReviewPromptDialog(
 
 @Composable
 private fun StudyMasterSplashOverlay() {
-    val infinite = rememberInfiniteTransition(label = "study-master-splash")
-    val trace by infinite.animateFloat(
-        initialValue = 0.08f,
-        targetValue = 0.88f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1450, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo-trace"
-    )
     Box(
         modifier = Modifier.fillMaxSize().background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
@@ -5710,53 +5695,10 @@ private fun StudyMasterSplashOverlay() {
         ),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.radialGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFFE5F2FF),
-                                androidx.compose.ui.graphics.Color.White,
-                                androidx.compose.ui.graphics.Color(0xFFF7FAFF)
-                            )
-                        ),
-                        CircleShape
-                    )
-                    .padding(6.dp),
-
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    progress = { trace },
-                    modifier = Modifier.fillMaxSize(),
-                    color = androidx.compose.ui.graphics.Color(0xFFEBC65F),
-                    trackColor = androidx.compose.ui.graphics.Color(0xFFF4E9C8),
-                    strokeWidth = 2.5.dp
-                )
-                AnimatedStudyMasterLoadingLogo(Modifier.size(108.dp))
-            }
-            Text(
-                "STUDY MASTER AI",
-                color = androidx.compose.ui.graphics.Color(0xFF183B70),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 19.sp
-            )
-            Text(
-                "نجهّز لك رحلة تعلّم أكثر ذكاءً",
-                color = androidx.compose.ui.graphics.Color(0xFF68738F),
-                fontSize = 13.sp
-            )
-            LinearProgressIndicator(
-                progress = { trace },
-                modifier = Modifier.width(112.dp).height(3.dp),
-                color = androidx.compose.ui.graphics.Color(0xFF26345C),
-                trackColor = androidx.compose.ui.graphics.Color(0xFFE9ECF4)
-            )
-        }
+        StudyMasterLoadingCard(
+            message = "جارٍ تجهيز التطبيق...",
+            detail = "STUDY MASTER AI • نجهّز لك رحلة تعلّم أكثر ذكاءً",
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
     }
 }
