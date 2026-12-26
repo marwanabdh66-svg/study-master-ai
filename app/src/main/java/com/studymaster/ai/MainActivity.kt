@@ -3900,6 +3900,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "school" -> "ما اسم مدرستك؟"
             "grade" -> "في أي صف تدرس؟"
             "universitySearch" -> "ابحث عن جامعتك"
+            "instituteSearch" -> "ابحث عن معهدك"
             "institution" -> if (isInstitute) "ما اسم المعهد؟" else "ما اسم الجامعة أو الكلية؟"
             "college" -> "في أي كلية تدرس؟"
             "department" -> "ما القسم الذي تنتمي إليه؟"
@@ -3919,6 +3920,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "school" -> "اكتب اسم المدرسة أو اخترها من النتائج المقترحة."
             "grade" -> "سنخصص الكتب والاختبارات حسب صفك الدراسي."
             "universitySearch" -> "اكتب جزءاً من الاسم للبحث في دليل الجامعات والكليات."
+            "instituteSearch" -> "اكتب اسم المعهد للعثور عليه في دليل المؤسسات التدريبية."
             "institution" -> "يمكنك اختيار اسم من الدليل أو كتابته بنفسك."
             "college" -> "اختر كليتك من القائمة أو أدخل اسمها."
             "department" -> "اكتب القسم أو اختره إذا كان متاحاً."
@@ -3936,7 +3938,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "region" -> Icons.Filled.Place
             "system", "school" -> Icons.Filled.AccountBalance
             "grade", "level" -> Icons.Filled.MenuBook
-            "universitySearch", "institution" -> Icons.Filled.Business
+            "universitySearch", "instituteSearch", "institution" -> Icons.Filled.Business
             "department", "program" -> Icons.Filled.Science
             "semester", "year" -> Icons.Filled.CalendarToday
             else -> Icons.Filled.AutoAwesome
@@ -4106,6 +4108,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 if (selected == "مؤسسة أخرى (إدخال يدوي)") { institution = ""; institutionId = "" }
                                 else { institution = selected; institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty() }
                                 college = ""; department = ""; program = ""
+                            }
+                        }
+                        "instituteSearch" -> {
+                            ProfileField("ابحث عن المعهد", instituteSearchQuery) { instituteSearchQuery = it }
+                            val matches = instituteMatches
+                            if (matches.isNotEmpty()) ProfileChoiceField("نتائج دليل المعاهد", institution, matches.map { it.nameAr } + "معهد آخر (إدخال يدوي)") { selected ->
+                                if (selected == "معهد آخر (إدخال يدوي)") { institution = ""; institutionId = "" }
+                                else { institution = selected; institutionId = YemenEducationCatalog.canonicalInstitutionId(selected).orEmpty() }
+                                program = ""; level = ""; semester = ""; year = ""
                             }
                         }
                         "institution" -> {
