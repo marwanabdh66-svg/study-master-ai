@@ -102,7 +102,7 @@ class ObjMeshImporterTest {
         assertNotNull(mesh)
         assertEquals(2, mesh!!.parts.size)
         assertEquals("Upper_Case", mesh.parts[0].displayName)
-        assertEquals(listOf(0), mesh.parts[0].triangleIndices)
+        assertEquals(listOf(0, 1, 2), mesh.parts[0].triangleIndices)
         assertEquals("Side_Face", mesh.parts[1].displayName)
         assertEquals(listOf(1, 2), mesh.parts[1].triangleIndices)
         assertTrue(mesh.parts.all { it.explanation.contains("لم يتضمن الملف شرحاً") })
@@ -132,5 +132,30 @@ class ObjMeshImporterTest {
         assertEquals(listOf(0, 1), mesh.parts[1].triangleIndices)
         assertEquals("Rear", mesh.parts[2].displayName)
         assertEquals(listOf(2), mesh.parts[2].triangleIndices)
+    }
+
+    @Test
+    fun objectMembershipContinuesWhenGroupMembershipChangesOrClears() {
+        val source = """
+            o Whole_Model
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            g Front Side
+            f 1 2 3
+            g
+            f 1 3 4
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(3, mesh!!.parts.size)
+        assertEquals("Whole_Model", mesh.parts[0].displayName)
+        assertEquals(listOf(0, 1), mesh.parts[0].triangleIndices)
+        assertEquals("Front", mesh.parts[1].displayName)
+        assertEquals(listOf(0), mesh.parts[1].triangleIndices)
+        assertEquals("Side", mesh.parts[2].displayName)
+        assertEquals(listOf(0), mesh.parts[2].triangleIndices)
     }
 }
