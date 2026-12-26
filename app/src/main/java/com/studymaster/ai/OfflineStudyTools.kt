@@ -217,9 +217,11 @@ internal fun OfflineStudyTools(profile: com.studymaster.ai.data.local.StudentStu
                 }
                 OutlinedTextField(right, { right = it }, label = { Text("العدد الثاني") }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    mathAnswer = runCatching { StepByStepMathSolver.solve(left, operator, right).steps.joinToString("\n") { it.title + ": " + it.explanation } +
-                        "\nالناتج: " + StepByStepMathSolver.solve(left, operator, right).result }
-                        .getOrElse { it.message ?: "تعذر الحل." }
+                    mathAnswer = runCatching {
+                        val solution = StepByStepMathSolver.solve(left, operator, right)
+                        solution.steps.joinToString("\n") { it.title + ": " + it.explanation } +
+                            "\nالناتج: " + solution.result
+                    }.getOrElse { it.message ?: "تعذر الحل." }
                 }, modifier = Modifier.fillMaxWidth()) { Text("اشرح الحل") }
                 if (mathAnswer.isNotBlank()) Text(mathAnswer, color = MaterialTheme.colorScheme.primary)
             }
