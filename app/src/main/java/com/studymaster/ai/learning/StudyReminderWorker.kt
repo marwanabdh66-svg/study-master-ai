@@ -93,7 +93,7 @@ object StudyReminderScheduler {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("حان وقت خطوتك الجميلة")
-            .setContentText("ابدأ بعشر دقائق فقط؛ المثابرة تصنع فرقاً كبيراً مع الأيام. رفيقك ينتظرك!")
+            .setContentText("ابدأ بعشر دقائق فقط؛ المثابرة تصنع فرقاً كبيراً مع الأيام.")
             .setStyle(NotificationCompat.BigTextStyle().bigText("لا تحتاج إلى إنجاز كل شيء دفعة واحدة. ابدأ بعشر دقائق من التركيز، وخذ استراحة قصيرة، ثم واصل. كل يوم تتقدم فيه هو خطوة نحو حلمك."))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -179,7 +179,7 @@ fun StudyReminderCard() {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
                 ) {
                     androidx.compose.material3.Text(
-                        "رفيقك يذكّرك بالمذاكرة",
+                        "تذكيرك اليومي بالمذاكرة",
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         style = androidx.compose.material3.MaterialTheme.typography.titleMedium
                     )
