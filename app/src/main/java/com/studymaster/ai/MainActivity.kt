@@ -574,25 +574,42 @@ private fun HomeScreen(
                             androidx.compose.ui.graphics.Color(0xFF159B83)
                         )[index]
                         Card(
-                            modifier = Modifier.weight(1f).heightIn(min = 94.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 108.dp),
                             onClick = item.third,
-                            shape = RoundedCornerShape(19.dp),
-                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.22f)),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                            shape = RoundedCornerShape(23.dp),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.25f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 13.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = tileTint.copy(alpha = 0.13f)
+                                    shape = RoundedCornerShape(17.dp),
+                                    color = tileTint.copy(alpha = 0.10f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.18f)),
+                                    shadowElevation = 2.dp
                                 ) {
-                                    Icon(item.second, contentDescription = null, tint = tileTint, modifier = Modifier.padding(10.dp).size(25.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .background(
+                                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                                    listOf(
+                                                        androidx.compose.ui.graphics.Color.White,
+                                                        tileTint.copy(alpha = 0.17f),
+                                                        tileTint.copy(alpha = 0.08f)
+                                                    )
+                                                )
+                                            )
+                                            .padding(11.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(item.second, contentDescription = null, tint = tileTint, modifier = Modifier.size(29.dp))
+                                    }
                                 }
-                                Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
+                                Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1)
                             }
                         }
                     }
