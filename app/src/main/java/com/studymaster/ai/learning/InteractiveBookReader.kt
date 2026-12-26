@@ -195,7 +195,6 @@ fun InteractiveBookReader(
                                 val selectedPage = seekPage.toInt().coerceIn(pages.indices)
                                 if (selectedPage != session.currentPageIndex) {
                                     session = session.copy(currentPageIndex = selectedPage)
-                                    modelHidden = false
                                     onPageChanged(selectedPage)
                                     onProgressChanged(selectedPage, session.zoom)
                                 }
