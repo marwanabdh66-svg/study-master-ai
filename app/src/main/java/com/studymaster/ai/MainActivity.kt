@@ -930,16 +930,31 @@ private fun HomeScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(18.dp),
-                                            color = androidx.compose.ui.graphics.Color(0xDDE2F2FF),
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xBFFFFFFF))
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(18.dp))
+                                                .background(
+                                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                                        listOf(
+                                                            androidx.compose.ui.graphics.Color(0xFFE5F3FF),
+                                                            androidx.compose.ui.graphics.Color(0xFFD7E7FF),
+                                                            androidx.compose.ui.graphics.Color(0xFFFFF2C9)
+                                                        )
+                                                    )
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    androidx.compose.ui.graphics.Color(0xDFFFFFFF),
+                                                    RoundedCornerShape(18.dp)
+                                                )
+                                                .padding(if (compact) 8.dp else 10.dp),
+                                            contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 tile.second,
                                                 tile.first,
                                                 tint = blue,
-                                                modifier = Modifier.padding(if (compact) 8.dp else 10.dp).size(if (compact) 27.dp else 34.dp)
+                                                modifier = Modifier.size(if (compact) 27.dp else 34.dp)
                                             )
                                         }
                                         Spacer(Modifier.height(if (compact) 4.dp else 7.dp))
