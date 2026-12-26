@@ -415,7 +415,7 @@ private fun StudyMasterApp(
                 PastExamsSideDrawer(profile = profile, onDismiss = { showPastExamsDrawer = false })
             }
         }
-        if (showSplash) {
+        if (showSplash && experiencePolicy.isConfigured) {
             StudyMasterSplashOverlay()
         }
         if (showCompanionIntroduction) {
