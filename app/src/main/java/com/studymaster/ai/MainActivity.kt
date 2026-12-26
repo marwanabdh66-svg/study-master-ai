@@ -2702,7 +2702,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 listOf(
                                     androidx.compose.ui.graphics.Color.White,
                                     androidx.compose.ui.graphics.Color(0xFFEAF3FF),
-                                    androidx.compose.ui.graphics.Color(0xFFF2EEFF)
+                                    androidx.compose.ui.graphics.Color(0xFFE6F7FF)
                                 )
                             )
                         )
