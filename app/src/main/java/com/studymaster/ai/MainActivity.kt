@@ -4774,6 +4774,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
             OutlinedButton(
                 onClick = {
+                    isAddingStudentProfile = true
+                    questionIndex = 0
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
