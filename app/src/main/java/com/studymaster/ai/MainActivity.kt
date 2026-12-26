@@ -1716,7 +1716,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End
                         ) {
-                            TextButton(
+                            androidx.compose.material3.TextButton(
                                 onClick = {
                                     answers.remove(question.id)
                                     showUnansweredWarning = false
