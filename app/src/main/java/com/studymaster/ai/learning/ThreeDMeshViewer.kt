@@ -197,11 +197,13 @@ object ThreeDMeshProjection {
         val denominator = cameraDistance + z2
         if (denominator <= 0.1f) return null
         val scale = minOf(viewportWidth, viewportHeight) * 0.34f * cameraDistance * zoom / denominator
-        return ProjectedMeshPoint(
+        if (!scale.isFinite() || !x2.isFinite() || !y1.isFinite() || !z2.isFinite()) return null
+        val projected = ProjectedMeshPoint(
             x = viewportWidth / 2f + x2 * scale,
             y = viewportHeight / 2f - y1 * scale,
             depth = z2
         )
+        return projected.takeIf { it.x.isFinite() && it.y.isFinite() && it.depth.isFinite() }
     }
 }
 
