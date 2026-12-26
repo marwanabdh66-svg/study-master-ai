@@ -1020,11 +1020,11 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF8FBFF)),
                 border = androidx.compose.foundation.BorderStroke(
                     if (questionAnswered) 1.5.dp else 1.dp,
                     if (questionAnswered) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    else androidx.compose.ui.graphics.Color(0xFFDCE8F7)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = if (questionAnswered) 3.dp else 1.dp)
             ) {
@@ -1078,8 +1078,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(
-                                    if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f)
+                                    if (selected) androidx.compose.ui.graphics.Color(0xFFDCEBFF)
+                                    else androidx.compose.ui.graphics.Color(0xFFEEF4FC)
                                 )
                                 .clickable(enabled = !submitted && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
@@ -1101,7 +1101,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             Text(
                                 option,
                                 modifier = Modifier.weight(1f).padding(vertical = 9.dp),
-                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                color = if (selected) androidx.compose.ui.graphics.Color(0xFF173D72) else androidx.compose.ui.graphics.Color(0xFF293B55),
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                             )
                         }
