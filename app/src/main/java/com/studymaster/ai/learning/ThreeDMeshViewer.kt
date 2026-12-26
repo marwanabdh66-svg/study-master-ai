@@ -117,6 +117,20 @@ internal object ThreeDMeshHitTesting {
     }.minByOrNull { it.second }?.first
 }
 
+/** Cycles through every named part sharing a tapped triangle. */
+internal object ThreeDMeshPartSelection {
+    fun nextPartId(
+        parts: List<MeshPart>,
+        triangleIndex: Int,
+        currentPartId: String?
+    ): String? {
+        val matches = parts.filter { triangleIndex in it.triangleIndices }
+        if (matches.isEmpty()) return null
+        val currentIndex = matches.indexOfFirst { it.partId == currentPartId }
+        return matches[(currentIndex + 1) % matches.size].partId
+    }
+}
+
 object ThreeDMeshProjection {
     fun project(
         vertex: MeshVertex,
