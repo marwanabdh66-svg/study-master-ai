@@ -2045,12 +2045,12 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(27.dp),
+            shape = RoundedCornerShape(25.dp),
             color = androidx.compose.ui.graphics.Color.Transparent,
             border = androidx.compose.foundation.BorderStroke(
-                1.35.dp, androidx.compose.ui.graphics.Color(0xFFD9BC72).copy(alpha = 0.78f)
+                1.5.dp, androidx.compose.ui.graphics.Color(0xFFD9BC72).copy(alpha = 0.88f)
             ),
-            shadowElevation = 7.dp
+            shadowElevation = 6.dp
         ) {
             Row(
                 modifier = Modifier
@@ -2064,9 +2064,9 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             )
                         )
                     )
-                    .padding(horizontal = 5.dp, vertical = 5.dp),
+                    .padding(horizontal = 7.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 IconButton(
                     onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -2077,15 +2077,16 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     value = draft,
                     onValueChange = { draft = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("اكتب رسالتك...") },
-                    shape = RoundedCornerShape(22.dp),
+                    placeholder = { Text("اكتب سؤالك أو ما تريد شرحه...") },
+                    shape = RoundedCornerShape(20.dp),
                     maxLines = 4,
                     minLines = 1,
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
                         focusedContainerColor = androidx.compose.ui.graphics.Color.White,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFD7E5F5),
+                        focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF4A91D4),
+                        cursorColor = androidx.compose.ui.graphics.Color(0xFF2467B5)
                     )
                 )
                 IconButton(
