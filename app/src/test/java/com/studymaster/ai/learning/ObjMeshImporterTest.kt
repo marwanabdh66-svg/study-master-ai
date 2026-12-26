@@ -108,4 +108,29 @@ class ObjMeshImporterTest {
         assertTrue(mesh.parts.all { it.explanation.contains("لم يتضمن الملف شرحاً") })
     }
 
+
+    @Test
+    fun assignsFacesToEveryNamedObjGroup() {
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            g Front Left
+            f 1 2 3
+            f 1 3 4
+            g Rear
+            f 1 4 5
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(3, mesh!!.parts.size)
+        assertEquals("Front", mesh.parts[0].displayName)
+        assertEquals(listOf(0, 1), mesh.parts[0].triangleIndices)
+        assertEquals("Left", mesh.parts[1].displayName)
+        assertEquals(listOf(0, 1), mesh.parts[1].triangleIndices)
+        assertEquals("Rear", mesh.parts[2].displayName)
+        assertEquals(listOf(2), mesh.parts[2].triangleIndices)
+    }
 }
