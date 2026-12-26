@@ -4253,7 +4253,16 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
             modifier = Modifier.fillMaxWidth(),
             label = { Text("اكتب $label") },
             singleLine = true,
-            shape = MaterialTheme.shapes.small
+            shape = RoundedCornerShape(22.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF78BCEB),
+                focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
+                cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+                unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78)
+            )
         )
         Box {
             OutlinedButton(
