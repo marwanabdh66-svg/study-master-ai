@@ -1315,6 +1315,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 color = if (selected) androidx.compose.ui.graphics.Color(0xFF173D72) else androidx.compose.ui.graphics.Color(0xFF293B55),
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                             )
+                            if (selected) {
+                                Icon(
+                                    Icons.Filled.CheckCircle,
+                                    contentDescription = "الإجابة المحددة",
+                                    tint = androidx.compose.ui.graphics.Color(0xFF2878C8),
+                                    modifier = Modifier.padding(end = 8.dp).size(20.dp)
+                                )
+                            }
                         }
                     }
                 }
