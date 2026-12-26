@@ -825,8 +825,8 @@ private fun HomeScreen(
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 680.dp || maxWidth < 380.dp
         val headerHeight = if (compact) 48.dp else 58.dp
-        val heroHeight = if (compact) 136.dp else 190.dp
-        val bannerHeight = if (compact) 78.dp else 104.dp
+        val heroHeight = if (compact) 128.dp else 182.dp
+        val bannerHeight = if (compact) 74.dp else 100.dp
         Image(
             painter = painterResource(R.drawable.home_background),
             contentDescription = null,
@@ -911,7 +911,7 @@ private fun HomeScreen(
             }
             // Shortcut tiles sit directly over the supplied background image.
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
+                Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
                     val tiles = listOf(
                         Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
