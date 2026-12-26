@@ -128,14 +128,22 @@ internal object ThreeDMeshHitTesting {
         projectedPoints: List<ProjectedMeshPoint?>,
         triangles: List<MeshTriangle>,
         tap: Offset
-    ): Int? = triangles.mapIndexedNotNull { index, triangle ->
-        val a = projectedPoints.getOrNull(triangle.a) ?: return@mapIndexedNotNull null
-        val b = projectedPoints.getOrNull(triangle.b) ?: return@mapIndexedNotNull null
-        val c = projectedPoints.getOrNull(triangle.c) ?: return@mapIndexedNotNull null
-        if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
-            index to (a.depth + b.depth + c.depth) / 3f
-        } else null
-    }.minByOrNull { it.second }?.first
+    ): Int? {
+        if (!tap.x.isFinite() || !tap.y.isFinite()) return null
+        return triangles.mapIndexedNotNull { index, triangle ->
+            val a = projectedPoints.getOrNull(triangle.a) ?: return@mapIndexedNotNull null
+            val b = projectedPoints.getOrNull(triangle.b) ?: return@mapIndexedNotNull null
+            val c = projectedPoints.getOrNull(triangle.c) ?: return@mapIndexedNotNull null
+            if (listOf(a, b, c).any { point ->
+                    !point.x.isFinite() || !point.y.isFinite() || !point.depth.isFinite()
+                }) return@mapIndexedNotNull null
+            val averageDepth = (a.depth + b.depth + c.depth) / 3f
+            if (!averageDepth.isFinite()) return@mapIndexedNotNull null
+            if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
+                index to averageDepth
+            } else null
+        }.minByOrNull { it.second }?.first
+    }
 }
 
 /** Cycles through every named part sharing a tapped triangle. */
