@@ -1389,6 +1389,21 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         else androidx.compose.ui.graphics.Color.White,
                         fontSize = 17.sp
                     )
+                    Box(
+                        Modifier.fillMaxWidth().height(4.dp)
+                            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f), RoundedCornerShape(50))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth((remainingSeconds / 300f).coerceIn(0f, 1f))
+                                .fillMaxHeight()
+                                .background(
+                                    if (remainingSeconds <= 60 && !submitted)
+                                        androidx.compose.ui.graphics.Color(0xFFFFB6B6)
+                                    else androidx.compose.ui.graphics.Color(0xFFFFD978),
+                                    RoundedCornerShape(50)
+                                )
+                        )
+                    }
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
