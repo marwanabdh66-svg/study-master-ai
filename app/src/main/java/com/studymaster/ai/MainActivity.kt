@@ -2509,9 +2509,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -2530,17 +2530,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         name.ifBlank { "ملف الطالب" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
                         listOf(track, institution.ifBlank { school }, grade.ifBlank { level }).filter(String::isNotBlank).joinToString(" • ").ifBlank { "أكمل بياناتك لتخصيص رحلتك التعليمية" },
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(23.dp))
+                Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
             }
         }
         Card(
@@ -2619,9 +2619,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "storage" to "مساحة الملفات",
             "privacy" to "البيانات والحماية"
         )
-        accountActions.chunked(2).forEach { actionRow ->
+        val accountIconTints = listOf(
+            androidx.compose.ui.graphics.Color(0xFF1769E0),
+            androidx.compose.ui.graphics.Color(0xFFE6A11A),
+            androidx.compose.ui.graphics.Color(0xFF19A66A),
+            androidx.compose.ui.graphics.Color(0xFFD49A16),
+            androidx.compose.ui.graphics.Color(0xFF8B4DCE),
+            androidx.compose.ui.graphics.Color(0xFF1597B5),
+            androidx.compose.ui.graphics.Color(0xFF2465C7)
+        )
+        accountActions.chunked(2).forEachIndexed { rowIndex, actionRow ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                actionRow.forEach { (label, icon, key) ->
+                actionRow.forEachIndexed { actionIndex, (label, icon, key) ->
+                    val iconTint = accountIconTints[(rowIndex * 2 + actionIndex).coerceAtMost(accountIconTints.lastIndex)]
                     Card(
                         modifier = Modifier.weight(if (actionRow.size == 1) 2f else 1f).heightIn(min = 112.dp),
                         shape = RoundedCornerShape(20.dp),
@@ -2640,12 +2650,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(13.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+                                color = iconTint.copy(alpha = 0.13f)
                             ) {
                                 Icon(
                                     icon,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = iconTint,
                                     modifier = Modifier.padding(9.dp).size(21.dp)
                                 )
                             }
