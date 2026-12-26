@@ -1214,10 +1214,10 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val questionAccent = listOf(
-                            androidx.compose.ui.graphics.Color(0xFF356FE0),
+                            androidx.compose.ui.graphics.Color(0xFF2467B5),
+                            androidx.compose.ui.graphics.Color(0xFF36A9D6),
                             androidx.compose.ui.graphics.Color(0xFF7656D6),
-                            androidx.compose.ui.graphics.Color(0xFF159B83),
-                            androidx.compose.ui.graphics.Color(0xFFE0A326)
+                            androidx.compose.ui.graphics.Color(0xFFD8A83F)
                         )[index % 4]
                         Surface(
                             shape = RoundedCornerShape(12.dp),
