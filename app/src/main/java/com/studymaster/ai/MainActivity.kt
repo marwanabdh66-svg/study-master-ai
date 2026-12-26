@@ -832,13 +832,29 @@ private fun HomeScreen(
                     ).forEach { (topic, label) ->
                         OutlinedButton(
                             onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(17.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, androidx.compose.ui.graphics.Color(0xFF9FC5EE)
+                            ),
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                containerColor = androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                contentColor = androidx.compose.ui.graphics.Color(0xFF245A9B)
+                            )
                         ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
                     }
                 }
                 OutlinedButton(
                     onClick = { dialogueTopic = CompanionDialogueTopic.CELEBRATION },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(17.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFB8A7E8)
+                    ),
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                        containerColor = androidx.compose.ui.graphics.Color(0xFFF1EDFF),
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF55418F)
+                    )
                 ) { Text("احتفل بتقدمي في التعلم") }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
