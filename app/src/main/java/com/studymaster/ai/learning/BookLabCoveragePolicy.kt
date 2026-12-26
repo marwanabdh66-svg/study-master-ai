@@ -16,7 +16,8 @@ data class BookLearningObject(
     val pageId: String,
     val domain: LabDomain,
     val displayName: String,
-    val sourceReference: String
+    val sourceReference: String,
+    val modelId: String? = null
 ) {
     fun isValid(): Boolean = objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
         bookId.isNotBlank() && bookId.length <= 160 &&
