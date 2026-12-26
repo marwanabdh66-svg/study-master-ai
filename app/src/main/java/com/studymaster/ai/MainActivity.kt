@@ -2039,7 +2039,44 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                Text("ابدأ بسؤال مثل", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "ابدأ بسؤال مثل",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = androidx.compose.ui.graphics.Color(0xFFFFF3D5),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, androidx.compose.ui.graphics.Color(0xFFE5C36B).copy(alpha = 0.75f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.TouchApp,
+                                contentDescription = null,
+                                tint = androidx.compose.ui.graphics.Color(0xFF9A7425),
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                "اضغط لتعبئة السؤال",
+                                color = androidx.compose.ui.graphics.Color(0xFF8A6827),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
                 listOf(
                     "اشرح لي هذا الدرس بطريقة مبسطة",
                     "ساعدني في حل مسألة خطوة بخطوة",
