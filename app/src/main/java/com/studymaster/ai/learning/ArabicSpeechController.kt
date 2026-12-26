@@ -73,7 +73,7 @@ class ArabicSpeechController(context: Context) : TextToSpeech.OnInitListener {
     fun previewArabicVoice(name: String): Boolean {
         val activeEngine = engine ?: return false
         if (!selectArabicVoice(name)) return false
-        return speakWithEngine(activeEngine, "مرحباً، أنا رفيقك الذكي في رحلة التعلم. يسعدني أن أساعدك اليوم.")
+        return speakWithEngine(activeEngine, "مرحباً، هذا مثال على الصوت العربي المختار. يسعدني أن أساعدك في التعلم.")
     }
 
     @Synchronized
