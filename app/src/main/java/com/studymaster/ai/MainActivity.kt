@@ -1182,7 +1182,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     var showLocalTools by remember(profile.studentId) { mutableStateOf(false) }
     var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
     var homeworkImageStatus by remember(profile.studentId) { mutableStateOf("") }
-    var sendNotice by remember(profile.studentId) { mutableStateOf("") }
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -1397,10 +1396,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }
         }
 
-        if (sendNotice.isNotBlank()) {
-            Text(sendNotice, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-        }
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1413,7 +1408,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }
             OutlinedTextField(
                 value = draft,
-                onValueChange = { draft = it; sendNotice = "" },
+                onValueChange = { draft = it },
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("اكتب رسالتك...") },
                 shape = RoundedCornerShape(24.dp),
@@ -1429,7 +1424,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             false to "لم يتم إرسال رسالتك إلى نموذج ذكاء اصطناعي؛ الاتصال بالخدمة لم يُفعّل بعد. يمكنك استخدام الأدوات المحلية أو متابعة الدروس والكتب من قسم المواد."
                         )
                         draft = ""
-                        sendNotice = ""
                     }
                 },
                 modifier = Modifier.size(48.dp),
