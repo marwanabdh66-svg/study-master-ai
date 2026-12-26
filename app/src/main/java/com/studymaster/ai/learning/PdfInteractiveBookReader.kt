@@ -243,7 +243,65 @@ fun PdfInteractiveBookReader(
     }
 
     if (renderer == null) {
-        Text(openError.ifBlank { "جارٍ فتح الكتاب..." }, modifier = modifier)
+        if (openError.isNotBlank()) {
+            Card(
+                modifier = modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFFFF7E8)
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, androidx.compose.ui.graphics.Color(0xFFE8D29B)
+                )
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("تعذر فتح الكتاب", fontWeight = FontWeight.Bold,
+                        color = androidx.compose.ui.graphics.Color(0xFF8A6820))
+                    Text(
+                        openError,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+        } else {
+            Card(
+                modifier = modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFF1F8FF)
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F2)
+                )
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(11.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                        strokeWidth = 3.dp
+                    )
+                    Text(
+                        "جارٍ تجهيز كتابك...",
+                        color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "يتم فتح الملف وتجهيز صفحات القراءة.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
         return
     }
 
