@@ -37,44 +37,44 @@ internal fun paletteForAge(ageText: String): AgePalette {
     val age = normalizeStudentAgeInput(ageText).toIntOrNull()
     return when {
         age != null && age in 4..9 -> AgePalette(
-            primary = Color(0xFF087F79), onPrimary = Color.White,
-            primaryContainer = Color(0xFFD9F4EF), onPrimaryContainer = Color(0xFF075B56),
-            secondary = Color(0xFF805A16), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFFFEFC9), onSecondaryContainer = Color(0xFF62430D),
-            tertiary = Color(0xFF6955B5), background = Color(0xFFFFFAF2),
+            primary = Color(0xFF345F9C), onPrimary = Color.White,
+            primaryContainer = Color(0xFFDCEBFF), onPrimaryContainer = Color(0xFF1D426F),
+            secondary = Color(0xFFE2B84D), onSecondary = Color(0xFF352807),
+            secondaryContainer = Color(0xFFFFF1C9), onSecondaryContainer = Color(0xFF624B13),
+            tertiary = Color(0xFF8A70C8), background = Color(0xFFFFFAF2),
             surface = Color.White, ink = Color(0xFF29364A), muted = Color(0xFF59677B),
             border = Color(0xFFE8E3D9), surfaceVariant = Color(0xFFF1F4FA),
-            outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFF8DE0D9)
+            outlineVariant = Color(0xFFDADFE8), inversePrimary = Color(0xFFA9C9F3)
         )
         age != null && age in 10..12 -> AgePalette(
-            primary = Color(0xFF176B83), onPrimary = Color.White,
-            primaryContainer = Color(0xFFDDF3F7), onPrimaryContainer = Color(0xFF104E61),
-            secondary = Color(0xFF6652A3), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFEEE8FF), onSecondaryContainer = Color(0xFF493879),
-            tertiary = Color(0xFF9A594A), background = Color(0xFFF5F9FC),
+            primary = Color(0xFF2C568D), onPrimary = Color.White,
+            primaryContainer = Color(0xFFDDE9F8), onPrimaryContainer = Color(0xFF1B416D),
+            secondary = Color(0xFFD7A943), onSecondary = Color(0xFF352807),
+            secondaryContainer = Color(0xFFFFF0C8), onSecondaryContainer = Color(0xFF624B13),
+            tertiary = Color(0xFF7659B5), background = Color(0xFFF5F9FC),
             surface = Color.White, ink = Color(0xFF26364A), muted = Color(0xFF586A80),
             border = Color(0xFFE0E8EF), surfaceVariant = Color(0xFFEAF1F7),
-            outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFF91D6E2)
+            outlineVariant = Color(0xFFD5E0E9), inversePrimary = Color(0xFFA8C5E8)
         )
         age != null && age in 13..17 -> AgePalette(
-            primary = Color(0xFF2456A6), onPrimary = Color.White,
-            primaryContainer = Color(0xFFE1EBFF), onPrimaryContainer = Color(0xFF173D7B),
-            secondary = Color(0xFF087F79), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFDDF5F2), onSecondaryContainer = Color(0xFF075B58),
-            tertiary = Color(0xFF7656B8), background = Color(0xFFF3F6FC),
+            primary = Color(0xFF26345C), onPrimary = Color.White,
+            primaryContainer = Color(0xFFE4E9F6), onPrimaryContainer = Color(0xFF26345C),
+            secondary = Color(0xFFD6AE4D), onSecondary = Color(0xFF352807),
+            secondaryContainer = Color(0xFFFFF1CF), onSecondaryContainer = Color(0xFF624B13),
+            tertiary = Color(0xFF6E5AA8), background = Color(0xFFF3F6FC),
             surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
             border = Color(0xFFE1E7F1), surfaceVariant = Color(0xFFEBF0F8),
-            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFA8C5FF)
+            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFAAB8E2)
         )
         else -> AgePalette(
-            primary = Color(0xFF087F79), onPrimary = Color.White,
-            primaryContainer = Color(0xFFDDF5F2), onPrimaryContainer = Color(0xFF075B58),
-            secondary = Color(0xFF805A16), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFFFF2D7), onSecondaryContainer = Color(0xFF6D4D12),
+            primary = Color(0xFF26345C), onPrimary = Color.White,
+            primaryContainer = Color(0xFFE8ECF7), onPrimaryContainer = Color(0xFF26345C),
+            secondary = Color(0xFFEBC65F), onSecondary = Color(0xFF352807),
+            secondaryContainer = Color(0xFFFFF3D5), onSecondaryContainer = Color(0xFF6D4D12),
             tertiary = Color(0xFF7765C8), background = Color(0xFFF4F6FB),
             surface = Color.White, ink = Color(0xFF26344D), muted = Color(0xFF58677F),
             border = Color(0xFFE4E9F2), surfaceVariant = Color(0xFFEDF1F7),
-            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFF8DE0D9)
+            outlineVariant = Color(0xFFD8E0EB), inversePrimary = Color(0xFFB5C1E8)
         )
     }
 }
