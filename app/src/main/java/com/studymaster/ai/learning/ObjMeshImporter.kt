@@ -11,12 +11,18 @@ object ObjMeshImporter {
         val vertices = mutableListOf<MeshVertex>()
         val edges = linkedSetOf<Pair<Int, Int>>()
         val triangles = mutableListOf<MeshTriangle>()
+        val namedParts = linkedMapOf<String, MutableList<Int>>()
+        var activePartName: String? = null
 
         for (rawLine in source.lineSequence()) {
             val line = rawLine.substringBefore('#').trim()
             if (line.isEmpty()) continue
             val parts = line.split(Regex("\\s+"))
             when (parts.firstOrNull()) {
+                "o", "g" -> {
+                    val name = parts.drop(1).joinToString(" ").trim()
+                    activePartName = name.takeIf { it.isNotBlank() }
+                }
                 "v" -> {
                     if (parts.size < 4 || vertices.size >= MAX_VERTICES) return null
                     val x = parts[1].toFloatOrNull() ?: return null
@@ -43,13 +49,28 @@ object ObjMeshImporter {
                         if (edges.size > MAX_EDGES) return null
                     }
                     val faceTriangles = triangulateFace(indices, vertices) ?: return null
+                    val firstTriangleIndex = triangles.size
                     triangles += faceTriangles
+                    activePartName?.let { name ->
+                        val partTriangles = namedParts.getOrPut(name) { mutableListOf() }
+                        partTriangles.addAll(firstTriangleIndex until triangles.size)
+                    }
                     if (triangles.size > MAX_TRIANGLES) return null
                 }
             }
         }
         if (vertices.size < 4 || edges.isEmpty()) return null
-        return ThreeDMesh(vertices, edges.map { MeshEdge(it.first, it.second) }, triangles)
+        val parts = namedParts.entries.mapIndexed { index, (name, triangleIndices) ->
+            val safeId = name.lowercase().replace(Regex("[^a-z0-9_-]+"), "-")
+                .trim('-').take(80).ifBlank { "part-${index + 1}" }
+            MeshPart(
+                partId = "obj-${index + 1}-$safeId",
+                displayName = name.take(120),
+                explanation = "اسم هذا الجزء مأخوذ من مجموعة ملف OBJ: $name. لم يتضمن الملف شرحاً تعليمياً موثقاً لهذا الجزء.",
+                triangleIndices = triangleIndices.distinct()
+            )
+        }
+        return ThreeDMesh(vertices, edges.map { MeshEdge(it.first, it.second) }, triangles, parts)
             .takeIf { it.isValid() }
     }
 
