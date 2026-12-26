@@ -2038,16 +2038,32 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 horizontalArrangement = Arrangement.spacedBy(11.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(15.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     color = bookAccent.copy(alpha = 0.13f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, bookAccent.copy(alpha = 0.24f))
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, bookAccent.copy(alpha = 0.28f)),
+                                    shadowElevation = 3.dp
                                 ) {
-                                    Icon(
-                                        Icons.Filled.MenuBook,
-                                        contentDescription = "كتاب " + record.courseName,
-                                        tint = bookAccent,
-                                        modifier = Modifier.padding(11.dp).size(27.dp)
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .background(
+                                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                                    listOf(
+                                                        bookAccent.copy(alpha = 0.22f),
+                                                        androidx.compose.ui.graphics.Color.White,
+                                                        bookAccent.copy(alpha = 0.10f)
+                                                    )
+                                                )
+                                            )
+                                            .padding(horizontal = 13.dp, vertical = 14.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.MenuBook,
+                                            contentDescription = "كتاب " + record.courseName,
+                                            tint = bookAccent,
+                                            modifier = Modifier.size(31.dp)
+                                        )
+                                    }
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(record.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)
