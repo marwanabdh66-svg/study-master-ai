@@ -2846,7 +2846,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     shape = RoundedCornerShape(26.dp),
                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     border = androidx.compose.foundation.BorderStroke(
-                        1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.9f)
+                        1.2.dp, androidx.compose.ui.graphics.Color(0xFFB9DFF2)
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
