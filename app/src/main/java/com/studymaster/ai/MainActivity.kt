@@ -1053,32 +1053,34 @@ private fun HomeScreen(
                     }
                 }
             }
-            // Reference bottom navigation: three items only.
-            Row(
-                Modifier.fillMaxWidth().height(navigationHeight)
-                    .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF), RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                val navItems = listOf(
-                    Triple("الرئيسية", Icons.Filled.Home, 0),
-                    Triple("بحث", Icons.Filled.Search, 1),
-                    Triple("المزيد", Icons.Filled.MenuBook, 2)
-                )
-                navItems.forEach { item ->
-                    Column(Modifier.weight(1f).fillMaxHeight().clickable {
-                        selectedBottom = item.third
-                        when (item.third) { 1 -> onOpenTeacher(); 2 -> onOpenProfile() }
-                    }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(item.second, item.first, tint = if (selectedBottom == item.third) blue else navy, modifier = Modifier.size(if (compact) 23.dp else 27.dp))
-                        Text(item.first, color = if (selectedBottom == item.third) blue else navy, fontWeight = if (selectedBottom == item.third) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 10.sp)
+            // Reference bottom navigation: enforce the reference RTL order explicitly.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Row(
+                    Modifier.fillMaxWidth().height(navigationHeight)
+                        .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF), RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    val navItems = listOf(
+                        Triple("الرئيسية", Icons.Filled.Home, 0),
+                        Triple("بحث", Icons.Filled.Search, 1),
+                        Triple("المزيد", Icons.Filled.MenuBook, 2)
+                    )
+                    navItems.forEach { item ->
+                        Column(Modifier.weight(1f).fillMaxHeight().clickable {
+                            selectedBottom = item.third
+                            when (item.third) { 1 -> onOpenTeacher(); 2 -> onOpenProfile() }
+                        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Icon(item.second, item.first, tint = if (selectedBottom == item.third) blue else navy, modifier = Modifier.size(if (compact) 23.dp else 27.dp))
+                            Text(item.first, color = if (selectedBottom == item.third) blue else navy, fontWeight = if (selectedBottom == item.third) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 10.sp)
+                        }
                     }
                 }
             }
         }
     }
-}
+            }
 
 @Composable
 private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
