@@ -398,11 +398,11 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                        else HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenProfile = { selectedDestination = 4 })
+                        else HomeScreen(preferences, profile, speechController, onGainExperience, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     else -> StudentProfileSummaryScreen(profile)
                 }
             }
@@ -454,6 +454,8 @@ private fun HomeScreen(
     onGainExperience: (String) -> Unit,
     onOpenTeacher: () -> Unit,
     onOpenCourses: () -> Unit,
+    onOpenQuiz: () -> Unit,
+    showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit
 ) {
     val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
@@ -592,56 +594,67 @@ private fun HomeScreen(
                     }
                 }
                 Text("اكتشف مساحتك الدراسية", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    listOf(
-                        Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
-                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
-                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
-                    ).forEachIndexed { index, item ->
-                        val tileTint = listOf(
-                            androidx.compose.ui.graphics.Color(0xFF356FE0),
-                            androidx.compose.ui.graphics.Color(0xFF7656D6),
-                            androidx.compose.ui.graphics.Color(0xFF159B83)
-                        )[index]
-                        Card(
-                            modifier = Modifier.weight(1f).heightIn(min = 108.dp),
-                            onClick = item.third,
-                            shape = RoundedCornerShape(23.dp),
-                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.25f)),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 13.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                val shortcuts = buildList {
+                    add(Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher))
+                    add(Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses))
+                    if (showQuizShortcut) add(Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz))
+                    add(Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile))
+                    add(Triple("مساري الدراسي", Icons.Filled.School, onOpenProfile))
+                    add(Triple("رفيقي", Icons.Filled.Forum, { dialogueTopic = CompanionDialogueTopic.MOTIVATION }))
+                }
+                shortcuts.chunked(3).forEachIndexed { rowIndex, rowItems ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        rowItems.forEachIndexed { columnIndex, item ->
+                            val index = rowIndex * 3 + columnIndex
+                            val tileTint = listOf(
+                                androidx.compose.ui.graphics.Color(0xFF356FE0),
+                                androidx.compose.ui.graphics.Color(0xFF7656D6),
+                                androidx.compose.ui.graphics.Color(0xFF159B83),
+                                androidx.compose.ui.graphics.Color(0xFFDBA83B),
+                                androidx.compose.ui.graphics.Color(0xFF278EBC),
+                                androidx.compose.ui.graphics.Color(0xFF8A65C9)
+                            )[index]
+                            Card(
+                                modifier = Modifier.weight(1f).heightIn(min = 108.dp),
+                                onClick = item.third,
+                                shape = RoundedCornerShape(23.dp),
+                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.25f)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(17.dp),
-                                    color = tileTint.copy(alpha = 0.10f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.18f)),
-                                    shadowElevation = 2.dp
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 13.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .background(
-                                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                                    listOf(
-                                                        androidx.compose.ui.graphics.Color.White,
-                                                        tileTint.copy(alpha = 0.17f),
-                                                        tileTint.copy(alpha = 0.08f)
+                                    Surface(
+                                        shape = RoundedCornerShape(17.dp),
+                                        color = tileTint.copy(alpha = 0.10f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.18f)),
+                                        shadowElevation = 2.dp
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .background(
+                                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                                        listOf(
+                                                            androidx.compose.ui.graphics.Color.White,
+                                                            tileTint.copy(alpha = 0.17f),
+                                                            tileTint.copy(alpha = 0.08f)
+                                                        )
                                                     )
                                                 )
-                                            )
-                                            .padding(11.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(item.second, contentDescription = null, tint = tileTint, modifier = Modifier.size(29.dp))
+                                                .padding(11.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(item.second, contentDescription = item.first, tint = tileTint, modifier = Modifier.size(29.dp))
+                                        }
                                     }
+                                    Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1)
                                 }
-                                Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1)
                             }
                         }
+                        repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
