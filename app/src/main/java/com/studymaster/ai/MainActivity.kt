@@ -1080,7 +1080,28 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             )
         }
         if (resultText.isNotBlank()) {
-            InfoCard("نتيجة التدريب", resultText)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        Icons.Filled.EmojiEvents,
+                        contentDescription = "نتيجة الاختبار",
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(42.dp)
+                    )
+                    Text("نتيجتك الأخيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(resultText, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                }
+            }
             resultFeedback.forEachIndexed { index, feedback -> InfoCard("مراجعة السؤال ${index + 1}", feedback) }
         }
         if (savedAttempts.isNotEmpty()) {
