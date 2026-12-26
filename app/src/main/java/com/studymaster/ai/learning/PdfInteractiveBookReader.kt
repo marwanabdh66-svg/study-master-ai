@@ -311,9 +311,12 @@ fun PdfInteractiveBookReader(
                 )
                 if (pageCount > 1) {
                     Slider(
-                        value = pageIndex.toFloat(),
+                        value = seekPage,
                         onValueChange = { selected ->
-                            pageIndex = selected.toInt().coerceIn(0, pageCount - 1)
+                            seekPage = selected.coerceIn(0f, (pageCount - 1).coerceAtLeast(0).toFloat())
+                        },
+                        onValueChangeFinished = {
+                            pageIndex = seekPage.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0))
                         },
                         valueRange = 0f..(pageCount - 1).toFloat(),
                         enabled = !loading && !flipAngle.isRunning
