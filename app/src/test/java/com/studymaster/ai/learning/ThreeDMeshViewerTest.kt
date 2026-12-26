@@ -27,6 +27,28 @@ class ThreeDMeshViewerTest {
         ).isValid())
     }
 
+    @Test fun meshPartsRequireUniqueIdsValidTriangleReferencesAndExplanations() {
+        val base = educationalCubeMesh().copy(
+            triangles = listOf(MeshTriangle(0, 1, 2), MeshTriangle(0, 2, 3)),
+            parts = listOf(
+                MeshPart(
+                    partId = "front-panel",
+                    displayName = "اللوحة الأمامية",
+                    explanation = "سطح المجسم الأمامي.",
+                    triangleIndices = listOf(0, 1)
+                )
+            )
+        )
+        assertTrue(base.isValid())
+        assertFalse(base.copy(parts = base.parts + base.parts).isValid())
+        assertFalse(
+            base.copy(parts = listOf(base.parts.single().copy(triangleIndices = listOf(8)))).isValid()
+        )
+        assertFalse(
+            base.copy(parts = listOf(base.parts.single().copy(explanation = " "))).isValid()
+        )
+    }
+
     @Test fun perspectiveProjectionProducesFiniteCenteredCoordinates() {
         val projected = ThreeDMeshProjection.project(
             MeshVertex(0f, 0f, 0f), 0.2f, 0.3f, 400f, 300f
