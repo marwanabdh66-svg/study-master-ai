@@ -1338,12 +1338,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         color = MaterialTheme.colorScheme.onSurface)
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = androidx.compose.ui.graphics.Color(0xFFFFF6D9),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE6CA78))
+                        color = androidx.compose.ui.graphics.Color(0xFFE5F4FF),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9DFF2))
                     ) {
                         Text("${answers.size} / ${questions.size}",
                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                            color = androidx.compose.ui.graphics.Color(0xFF775A16),
+                            color = androidx.compose.ui.graphics.Color(0xFF286FC1),
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp)
                     }
