@@ -9,6 +9,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThreeDMeshViewerTest {
+    @Test fun validThreeVertexTriangleMeshPassesMeshValidation() {
+        val mesh = ThreeDMesh(
+            vertices = listOf(
+                MeshVertex(0f, 0f, 0f),
+                MeshVertex(1f, 0f, 0f),
+                MeshVertex(0f, 1f, 0f)
+            ),
+            edges = listOf(MeshEdge(0, 1), MeshEdge(1, 2), MeshEdge(2, 0)),
+            triangles = listOf(MeshTriangle(0, 1, 2))
+        )
+        assertTrue(mesh.isValid())
+        assertNotNull(mesh.normalizedForDisplay())
+    }
+
     @Test fun educationalCubeHasEightVerticesAndTwelveValidEdges() {
         val cube = educationalCubeMesh()
         assertTrue(cube.isValid())
