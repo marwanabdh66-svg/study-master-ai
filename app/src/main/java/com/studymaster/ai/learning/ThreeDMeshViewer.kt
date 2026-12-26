@@ -264,7 +264,7 @@ fun ThreeDMeshViewer(
                     zoom = (zoom * zoomChange).coerceIn(0.5f, 5f)
                 }
             }
-            .pointerInput(mesh, rotationX, rotationY, zoom) {
+            .pointerInput(mesh, rotationX, rotationY, zoom, hiddenTriangleIndices) {
                 detectTapGestures(
                     onTap = { tap ->
                         val renderMesh = displayMesh
@@ -307,9 +307,9 @@ fun ThreeDMeshViewer(
         // Painter's order: distant faces first, then nearer faces.
         visibleIndices.mapNotNull { triangleIndex ->
             val triangle = renderMesh.triangles[triangleIndex]
-            val a = points[triangle.a] ?: return@mapIndexedNotNull null
-            val b = points[triangle.b] ?: return@mapIndexedNotNull null
-            val c = points[triangle.c] ?: return@mapIndexedNotNull null
+            val a = points[triangle.a] ?: return@mapNotNull null
+            val b = points[triangle.b] ?: return@mapNotNull null
+            val c = points[triangle.c] ?: return@mapNotNull null
             triangleIndex to Triple(triangle, listOf(a, b, c), (a.depth + b.depth + c.depth) / 3f)
         }.sortedByDescending { it.second.third }.forEach { (triangleIndex, renderData) ->
             val (triangle, projected, _) = renderData
