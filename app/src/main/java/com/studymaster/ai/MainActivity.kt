@@ -1454,12 +1454,40 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        Text(
-                            if (questionAnswered) "تم اختيار إجابة" else "اختر إجابة واحدة",
-                            color = if (questionAnswered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (questionAnswered)
+                                androidx.compose.ui.graphics.Color(0xFFE5F6EF)
+                            else androidx.compose.ui.graphics.Color(0xFFEAF2FC),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (questionAnswered) androidx.compose.ui.graphics.Color(0xFFB8E3D1)
+                                else androidx.compose.ui.graphics.Color(0xFFD4E3F4)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                if (questionAnswered) {
+                                    Icon(
+                                        Icons.Filled.CheckCircle,
+                                        contentDescription = null,
+                                        tint = androidx.compose.ui.graphics.Color(0xFF15956F),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                }
+                                Text(
+                                    if (questionAnswered) "تم اختيار إجابة" else "اختر إجابة واحدة",
+                                    color = if (questionAnswered)
+                                        androidx.compose.ui.graphics.Color(0xFF147A60)
+                                    else androidx.compose.ui.graphics.Color(0xFF55718F),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
                     }
                     question.options.forEachIndexed { optionIndex, option ->
                         val selected = answers[question.id] == optionIndex
