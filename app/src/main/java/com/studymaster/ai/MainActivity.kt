@@ -1277,14 +1277,15 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 .clip(RoundedCornerShape(18.dp))
                                 .border(
                                     width = if (selected) 1.4.dp else 1.dp,
-                                    color = if (selected) androidx.compose.ui.graphics.Color(0xFF78A8EB)
+                                    color = if (selected) androidx.compose.ui.graphics.Color(0xFFD5AD45)
                                         else androidx.compose.ui.graphics.Color(0xFFD7E5F6),
                                     shape = RoundedCornerShape(18.dp)
                                 )
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         if (selected) listOf(
-                                            androidx.compose.ui.graphics.Color(0xFFDCEBFF),
+                                            androidx.compose.ui.graphics.Color(0xFFFFF7DE),
+                                            androidx.compose.ui.graphics.Color(0xFFE5F2FF),
                                             androidx.compose.ui.graphics.Color(0xFFF0EAFE)
                                         ) else listOf(
                                             androidx.compose.ui.graphics.Color.White,
