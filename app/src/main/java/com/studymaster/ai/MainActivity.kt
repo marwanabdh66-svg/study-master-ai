@@ -854,7 +854,10 @@ private fun HomeScreen(
                         modifier = Modifier.size(if (compact) 40.dp else 50.dp).clickable(onClick = onOpenProfile)) {
                         Box(contentAlignment = Alignment.Center) {
                             Image(
-                                painter = painterResource(R.drawable.companion_boy),
+                                painter = painterResource(
+                                    if (profile.companionGender == "male") R.drawable.companion_boy
+                                    else R.drawable.companion_girl
+                                ),
                                 contentDescription = "صورة الطالب",
                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
                                 contentScale = ContentScale.Crop
