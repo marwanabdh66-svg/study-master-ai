@@ -790,7 +790,7 @@ private fun HomeScreen(
                                 androidx.compose.ui.graphics.Color(0xFFD8E9FF),
                                 androidx.compose.ui.graphics.Color(0xFFF4F8FF),
                                 androidx.compose.ui.graphics.Color(0xFFDCEEFF),
-                                androidx.compose.ui.graphics.Color(0xFFEDE5FF)
+                                androidx.compose.ui.graphics.Color(0xFFE6F7FF)
                             )
                         )
                     )
