@@ -38,7 +38,13 @@ fun BookObjectLabExperience(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (item.modelId != null && mesh != null) {
             Text("مجسم الدرس: ${item.displayName}", style = MaterialTheme.typography.titleMedium)
-            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(240.dp))
+            ThreeDMeshViewer(
+                mesh = mesh,
+                modifier = Modifier.fillMaxWidth().height(240.dp),
+                highlightedTriangleIndices = mesh.parts
+                    .firstOrNull { it.partId == selectedPartId }
+                    ?.triangleIndices?.toSet().orEmpty()
+            )
             if (mesh.parts.isNotEmpty()) {
                 Text("اختر جزءاً من المجسم لمعرفة اسمه ووظيفته", style = MaterialTheme.typography.labelLarge)
                 mesh.parts.forEach { part ->
