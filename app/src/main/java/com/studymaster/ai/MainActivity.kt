@@ -2838,7 +2838,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 onClick = { accountDialog = key }
-            ) { = key }
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
