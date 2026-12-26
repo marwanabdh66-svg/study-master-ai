@@ -1393,7 +1393,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             val questionAnswered = answers.containsKey(question.id)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 border = androidx.compose.foundation.BorderStroke(
                     if (questionAnswered) 1.5.dp else 1.dp,
@@ -1416,8 +1416,8 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 )
                             )
                         )
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                        .padding(horizontal = 19.dp, vertical = 17.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1466,12 +1466,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(20.dp))
                                 .border(
-                                    width = if (selected) 1.4.dp else 1.dp,
+                                    width = if (selected) 1.5.dp else 1.dp,
                                     color = if (selected) androidx.compose.ui.graphics.Color(0xFFD5AD45)
                                         else androidx.compose.ui.graphics.Color(0xFFD7E5F6),
-                                    shape = RoundedCornerShape(18.dp)
+                                    shape = RoundedCornerShape(20.dp)
                                 )
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
@@ -1489,7 +1489,7 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                     answers[question.id] = optionIndex
                                     resultText = ""
                                 }
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                                .padding(horizontal = 11.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
