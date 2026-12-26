@@ -3249,7 +3249,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                     if (fraction != null) {
                                         LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                                         Text(
-                                            "اكتمل التنزيل بنسبة ${(fraction * 100f).toInt().coerceIn(0, 100)}٪",
+                                            if (fraction >= 1f) "اكتمل تنزيل الكتاب بنسبة 100٪" else "تقدم التنزيل: ${(fraction * 100f).toInt().coerceIn(0, 99)}٪",
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
