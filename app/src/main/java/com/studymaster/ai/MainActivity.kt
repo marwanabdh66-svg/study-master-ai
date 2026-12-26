@@ -946,7 +946,7 @@ private fun HomeScreen(
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(18.dp))
+                                                .clip(RoundedCornerShape(if (compact) 15.dp else 18.dp))
                                                 .background(
                                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                                         listOf(
@@ -959,24 +959,24 @@ private fun HomeScreen(
                                                 .border(
                                                     1.dp,
                                                     androidx.compose.ui.graphics.Color(0xDFFFFFFF),
-                                                    RoundedCornerShape(18.dp)
+                                                    RoundedCornerShape(if (compact) 15.dp else 18.dp)
                                                 )
-                                                .padding(if (compact) 8.dp else 10.dp),
+                                                .padding(if (compact) 7.dp else 9.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 tile.second,
                                                 tile.first,
                                                 tint = blue,
-                                                modifier = Modifier.size(if (compact) 27.dp else 34.dp)
+                                                modifier = Modifier.size(if (compact) 25.dp else 32.dp)
                                             )
                                         }
-                                        Spacer(Modifier.height(if (compact) 4.dp else 7.dp))
+                                        Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
                                         Text(
                                             tile.first,
                                             color = androidx.compose.ui.graphics.Color(0xFF111B38),
                                             fontWeight = FontWeight.ExtraBold,
-                                            fontSize = if (compact) 11.sp else 14.sp,
+                                            fontSize = if (compact) 10.sp else 13.sp,
                                             maxLines = 1
                                         )
                                     }
