@@ -3547,20 +3547,20 @@ private fun AppReviewPromptDialog(
 @Composable
 private fun StudyMasterSplashOverlay() {
     val infinite = rememberInfiniteTransition(label = "study-master-splash")
-    val rotation by infinite.animateFloat(
-        initialValue = -8f,
-        targetValue = 8f,
+    val trace by infinite.animateFloat(
+        initialValue = 0.08f,
+        targetValue = 0.88f,
         animationSpec = infiniteRepeatable(
-            animation = tween(950, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            animation = tween(1450, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "logo-rotation"
+        label = "logo-trace"
     )
     val pulse by infinite.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
+        initialValue = 0.96f,
+        targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
-            animation = tween(850, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            animation = tween(1050, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "logo-pulse"
@@ -3569,16 +3569,30 @@ private fun StudyMasterSplashOverlay() {
         modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Image(
-                painter = painterResource(id = R.drawable.study_master_logo),
-                contentDescription = "أيقونة STUDY MASTER AI",
-                modifier = Modifier.size(116.dp).graphicsLayer {
-                    rotationZ = rotation
-                    scaleX = pulse
-                    scaleY = pulse
-                }
-            )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(148.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    progress = { trace },
+                    modifier = Modifier.fillMaxSize(),
+                    color = androidx.compose.ui.graphics.Color(0xFFEBC65F),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFF4E9C8),
+                    strokeWidth = 2.5.dp
+                )
+                Image(
+                    painter = painterResource(id = R.drawable.study_master_logo),
+                    contentDescription = "أيقونة STUDY MASTER AI",
+                    modifier = Modifier.size(108.dp).graphicsLayer {
+                        scaleX = pulse
+                        scaleY = pulse
+                    }
+                )
+            }
             Text(
                 "STUDY MASTER AI",
                 color = androidx.compose.ui.graphics.Color(0xFF26345C),
@@ -3590,10 +3604,11 @@ private fun StudyMasterSplashOverlay() {
                 color = androidx.compose.ui.graphics.Color(0xFF68738F),
                 fontSize = 13.sp
             )
-            CircularProgressIndicator(
-                modifier = Modifier.size(25.dp),
-                color = androidx.compose.ui.graphics.Color(0xFFEBC65F),
-                strokeWidth = 2.5.dp
+            LinearProgressIndicator(
+                progress = { trace },
+                modifier = Modifier.width(112.dp).height(3.dp),
+                color = androidx.compose.ui.graphics.Color(0xFF26345C),
+                trackColor = androidx.compose.ui.graphics.Color(0xFFE9ECF4)
             )
         }
     }
