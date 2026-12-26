@@ -23,6 +23,25 @@ class ThreeDMeshViewerTest {
         assertNotNull(mesh.normalizedForDisplay())
     }
 
+    @Test fun hidingAMeshPartRemovesItsFacesAndOnlyUnusedEdges() {
+        val mesh = educationalCubeMesh().copy(
+            parts = listOf(
+                MeshPart("front", "الأمام", "الوجه الأمامي", listOf(0, 1)),
+                MeshPart("back", "الخلف", "الوجه الخلفي", listOf(2, 3))
+            )
+        )
+        val hidden = ThreeDMeshVisibility.hiddenTriangleIndices(mesh, setOf("front"))
+        val visible = ThreeDMeshVisibility.visibleTriangleIndices(mesh, hidden)
+        assertEquals((2 until mesh.triangles.size).toList(), visible)
+        val edges = ThreeDMeshVisibility.visibleEdges(mesh, visible)
+        assertTrue(edges.isNotEmpty())
+        assertFalse(edges.contains(0 to 1))
+        assertEquals(
+            setOf(0, 1),
+            ThreeDMeshVisibility.visibleTriangleIndices(mesh, emptySet()).take(2).toSet()
+        )
+    }
+
     @Test fun educationalCubeHasEightVerticesAndTwelveValidEdges() {
         val cube = educationalCubeMesh()
         assertTrue(cube.isValid())
