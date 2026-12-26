@@ -528,14 +528,18 @@ private fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(15.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                    shape = RoundedCornerShape(16.dp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
+                    ),
+                    shadowElevation = 3.dp
                 ) {
-                    Icon(
-                        Icons.Filled.AutoAwesome,
-                        contentDescription = "رسالة ترحيبية",
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(11.dp).size(25.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.study_master_logo),
+                        contentDescription = "شعار STUDY MASTER AI",
+                        modifier = Modifier.size(48.dp).padding(5.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
                     )
                 }
                 Column(
