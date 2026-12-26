@@ -41,6 +41,34 @@ class InteractiveBookPageTest {
     }
 
     @Test
+    fun lessonObjectModelMustResolveToAnIncludedMesh() {
+        val objectItem = BookLearningObject(
+            objectId = "object-heart-1",
+            bookId = "book-1",
+            pageId = "p-1",
+            domain = LabDomain.MEDICINE,
+            displayName = "القلب",
+            sourceReference = "https://example.edu/books/book-1/p-1",
+            modelId = "heart-model"
+        )
+        val page = InteractiveBookPage(
+            "p-1", "القلب والدورة الدموية", "شرح القلب",
+            learningObjects = listOf(objectItem)
+        )
+        assertTrue(
+            InteractiveBookPackagePolicy.isValid(
+                "book-1", listOf(page), mapOf("heart-model" to educationalCubeMesh())
+            )
+        )
+        assertFalse(InteractiveBookPackagePolicy.isValid("book-1", listOf(page), emptyMap()))
+        assertFalse(
+            InteractiveBookPackagePolicy.isValid(
+                "book-1", listOf(page), mapOf("different-model" to educationalCubeMesh())
+            )
+        )
+    }
+
+    @Test
     fun sessionNavigationAndZoomStayWithinBookBounds() {
         var session = InteractiveBookSession("book-1", 3)
         session = session.previousPage()
