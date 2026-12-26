@@ -1089,7 +1089,7 @@ private fun HomeScreen(
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                 )
-                Text("اضغط على الرفيق لتظهر لك رسالة تشجيع جديدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                Text("المس الرفيق لسماع رسالة تشجيعية، أو اختر أحد أزرار الحوار ليجيبك بصوت عربي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 Text("تحدث مع رفيقك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
