@@ -252,11 +252,18 @@ fun PdfInteractiveBookReader(
     }
 
     if (renderer == null) {
-        if (openError.isNotBlank()) {
+        if (openError.isBlank()) {
             StudyMasterLoadingCard(
-                message = "جارٍ تجهيز كتابك...",
-                detail = "يتم فتح الملف وتجهيز صفحات القراءة.",
+                message = "جارٍ فتح كتابك...",
+                detail = "نحمّل بنية ملف PDF ونجهّز صفحات القراءة.",
                 modifier = modifier
+            )
+        } else {
+            Text(
+                text = openError + " تأكد من أن الملف متاح ويمكن قراءته، ثم أعد المحاولة.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = modifier.padding(16.dp)
             )
         }
         return
