@@ -498,9 +498,9 @@ private fun HomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f)
+                1.dp, androidx.compose.ui.graphics.Color(0xFFE5B94F)
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
@@ -541,9 +541,9 @@ private fun HomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.96f)),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF2FF)),
             border = androidx.compose.foundation.BorderStroke(
-                1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5FA)
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
