@@ -3375,20 +3375,30 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                     modifier = Modifier.fillMaxWidth().clickable {
                                         if (speechController.selectArabicVoice(voice.name)) selectedArabicVoice = voice.name
                                     },
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (selectedArabicVoice == voice.name)
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                        else MaterialTheme.colorScheme.surface
-                                    ),
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (selectedArabicVoice == voice.name) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.outlineVariant
-                                    )
+                                        if (selectedArabicVoice == voice.name) 1.5.dp else 1.dp,
+                                        if (selectedArabicVoice == voice.name) androidx.compose.ui.graphics.Color(0xFF6D8FE8)
+                                        else androidx.compose.ui.graphics.Color(0xFFD8E5F6)
+                                    ),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .background(
+                                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                                    if (selectedArabicVoice == voice.name) listOf(
+                                                        androidx.compose.ui.graphics.Color(0xFFDCEBFF),
+                                                        androidx.compose.ui.graphics.Color(0xFFECE5FF),
+                                                        androidx.compose.ui.graphics.Color(0xFFF7F9FF)
+                                                    ) else listOf(
+                                                        androidx.compose.ui.graphics.Color.White,
+                                                        androidx.compose.ui.graphics.Color(0xFFF0F6FF)
+                                                    )
+                                                )
+                                            )
+                                            .padding(10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
