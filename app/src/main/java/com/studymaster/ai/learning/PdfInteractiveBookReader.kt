@@ -195,7 +195,7 @@ fun PdfInteractiveBookReader(
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
-    var importedModels by remember(documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
+    var importedModels by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
