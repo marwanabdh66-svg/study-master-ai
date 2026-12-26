@@ -3968,7 +3968,7 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "ملفك الدراسي في مكان واحد",
-                        color = androidx.compose.ui.graphics.Color(0xFF244875),
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -5284,7 +5284,7 @@ private fun StudyScreenTitle(title: String) {
         ) {}
         Text(
             text = title,
-            color = androidx.compose.ui.graphics.Color(0xFF173B70),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 21.sp
@@ -5301,7 +5301,7 @@ private fun StudySectionTitle(title: String) {
     ) {
         Surface(
             modifier = Modifier.size(width = 4.dp, height = 24.dp),
-            color = androidx.compose.ui.graphics.Color(0xFFD9B85F),
+            color = MaterialTheme.colorScheme.secondary,
             shape = RoundedCornerShape(50)
         ) {}
         Text(
@@ -5330,13 +5330,13 @@ private fun StudyTextField(
         shape = RoundedCornerShape(22.dp),
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
-            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF78BCEB),
-            focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
-            unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
-            cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
-            focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
-            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            cursorColor = MaterialTheme.colorScheme.primary,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             focusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
             unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
         )
@@ -5346,9 +5346,9 @@ private fun StudyTextField(
 @Composable
 private fun ProfileChoiceField(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    val navy = androidx.compose.ui.graphics.Color(0xFF173F78)
-    val blue = androidx.compose.ui.graphics.Color(0xFF0878DB)
-    val sky = androidx.compose.ui.graphics.Color(0xFF78BCEB)
+    val navy = MaterialTheme.colorScheme.onSurface
+    val blue = MaterialTheme.colorScheme.primary
+    val sky = MaterialTheme.colorScheme.outlineVariant
     val gold = androidx.compose.ui.graphics.Color(0xFFD7B95F)
     ProfileQuestionPanel(label = label, hint = "اختر من الخيارات أو اكتب إجابتك بنفسك.") {
         OutlinedTextField(
@@ -5362,7 +5362,7 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 focusedBorderColor = blue,
                 unfocusedBorderColor = sky,
                 focusedLabelColor = blue,
-                unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 cursorColor = blue,
                 focusedTextColor = navy,
                 unfocusedTextColor = navy,
