@@ -12,6 +12,24 @@ object ObjMeshImporter {
         val edges = linkedSetOf<Pair<Int, Int>>()
         val triangles = mutableListOf<MeshTriangle>()
         val namedParts = linkedMapOf<String, MutableList<Int>>()
+        val boundedNames = linkedMapOf<String, String>()
+        val usedBoundedNames = mutableSetOf<String>()
+        fun boundedName(rawName: String): String? {
+            val original = rawName.trim()
+            if (original.isBlank()) return null
+            return boundedNames.getOrPut(original) {
+                val base = original.take(120)
+                var candidate = base
+                var suffix = 2
+                while (candidate in usedBoundedNames) {
+                    val marker = "-$suffix"
+                    candidate = original.take(120 - marker.length) + marker
+                    suffix++
+                }
+                usedBoundedNames += candidate
+                candidate
+            }
+        }
         var activeObjectName: String? = null
         var activeGroupNames: List<String> = emptyList()
 
@@ -22,12 +40,12 @@ object ObjMeshImporter {
             when (parts.firstOrNull()) {
                 "o" -> {
                     val name = parts.drop(1).joinToString(" ").trim()
-                    activeObjectName = name.take(120).takeIf { it.isNotBlank() }
+                    activeObjectName = boundedName(name)
                 }
                 "g" -> {
                     // Object and group membership are independent in OBJ; a face may belong to both.
                     // Bound a single declaration before allocating or processing its memberships.
-                    val groups = parts.drop(1).filter { it.isNotBlank() }.map { it.take(120) }.distinct()
+                    val groups = parts.drop(1).mapNotNull(::boundedName).distinct()
                     if (groups.size > MAX_NAMED_PARTS) return null
                     activeGroupNames = groups
                 }
