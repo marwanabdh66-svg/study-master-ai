@@ -1,7 +1,6 @@
 package com.studymaster.ai.learning
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,33 +16,50 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** Imports a permitted OBJ or STL asset only when its manifest size and SHA-256 match. */
+/**
+ * Imports only a file already downloaded into the app's private resource store.
+ * Network acquisition and progress remain the responsibility of the in-app
+ * resource download flow; this control never opens an external document picker.
+ */
 @Composable
 fun VerifiedObjModelImportControl(
     asset: ThreeDAssetDescriptor,
+    downloadedUri: Uri?,
     modifier: Modifier = Modifier,
     onImported: (ThreeDMesh) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var status by remember(asset.assetId) { mutableStateOf("") }
+    var status by remember(asset.assetId, downloadedUri) { mutableStateOf("") }
     val previewable = ThreeDAssetPolicy.canPreviewLocally(asset)
-    val formatLabel = when (asset.format) { ThreeDAssetFormat.STL -> "STL"; ThreeDAssetFormat.GLB -> "GLB"; else -> "OBJ" }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) {
-            status = "لم يتم اختيار ملف."
-        } else {
+    val formatLabel = when (asset.format) {
+        ThreeDAssetFormat.STL -> "STL"
+        ThreeDAssetFormat.GLB -> "GLB"
+        else -> "OBJ"
+    }
+
+    Text(asset.title)
+    asset.attribution?.takeIf { it.isNotBlank() }?.let { Text("نسبة الأصل: $it") }
+    Button(
+        modifier = modifier,
+        enabled = previewable && downloadedUri != null,
+        onClick = {
+            val localUri = downloadedUri ?: return@Button
             scope.launch {
-                status = "جارٍ التحقق من الملف..."
+                status = "جارٍ التحقق من الملف المحلي..."
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        require(previewable)
-                        val bytes = context.contentResolver.openInputStream(uri)?.use {
+                        require(previewable) { "المصدر أو حقوق الاستخدام غير معتمدة." }
+                        val bytes = context.contentResolver.openInputStream(localUri)?.use {
                             it.readBounded(ThreeDAssetPolicy.MAX_ASSET_BYTES)
-                        } ?: error("تعذر قراءة الملف أو تجاوز حد الحجم.")
-                        require(bytes.size.toLong() == asset.fileSizeBytes) { "حجم الملف لا يطابق البيان." }
+                        } ?: error("تعذر قراءة الملف المحلي أو تجاوز حد الحجم.")
+                        require(bytes.size.toLong() == asset.fileSizeBytes) {
+                            "حجم الملف لا يطابق البيان."
+                        }
                         val digest = ThreeDAssetPolicy.sha256Hex(bytes)
-                        require(digest.equals(asset.sha256, ignoreCase = true)) { "بصمة الملف لا تطابق المصدر المتحقق." }
+                        require(digest.equals(asset.sha256, ignoreCase = true)) {
+                            "بصمة الملف لا تطابق المصدر المتحقق."
+                        }
                         when (asset.format) {
                             ThreeDAssetFormat.OBJ -> ObjMeshImporter.parse(bytes.toString(Charsets.UTF_8))
                                 ?: error("صيغة OBJ غير صالحة أو تتجاوز الحدود.")
@@ -63,16 +79,8 @@ fun VerifiedObjModelImportControl(
                 }
             }
         }
-    }
-
-    Text(asset.title)
-    asset.attribution?.takeIf { it.isNotBlank() }?.let { Text("نسبة الأصل: $it") }
-    Button(
-        modifier = modifier,
-        enabled = previewable,
-        onClick = { picker.launch(arrayOf("*/*")) }
     ) {
-        Text("استيراد مجسم $formatLabel موثق")
+        Text(if (downloadedUri == null) "نزّل المجسم من داخل التطبيق أولاً" else "فتح المجسم $formatLabel")
     }
     if (!previewable) {
         Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وصيغة OBJ أو STL أو GLB.")
