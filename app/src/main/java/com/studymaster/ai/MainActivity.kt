@@ -3607,8 +3607,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(29.dp),
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
-                title = { Text("تبديل الحساب") },
-                text = { Text("يمكنك اختيار حساب آخر من قائمة «ملفات الطلاب على هذا الجهاز» الموجودة أسفل هذا القسم. اختر الملف المطلوب للانتقال إليه.") },
+                title = {
+                    Text(
+                        "تبديل الحساب",
+                        color = androidx.compose.ui.graphics.Color(0xFF244875),
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                },
+                text = {
+                    Text(
+                        "يمكنك اختيار حساب آخر من قائمة «ملفات الطلاب على هذا الجهاز» الموجودة أسفل هذا القسم. اختر الملف المطلوب للانتقال إليه.",
+                        color = androidx.compose.ui.graphics.Color(0xFF607B9C)
+                    )
+                },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("عرض الملفات") } }
             )
         }
