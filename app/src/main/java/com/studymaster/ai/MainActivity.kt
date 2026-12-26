@@ -976,7 +976,7 @@ private fun HomeScreen(
                                             tile.first,
                                             color = androidx.compose.ui.graphics.Color(0xFF111B38),
                                             fontWeight = FontWeight.ExtraBold,
-                                            fontSize = if (compact) 10.sp else 13.sp,
+                                            fontSize = if (compact) 11.sp else 13.sp,
                                             maxLines = 1
                                         )
                                     }
