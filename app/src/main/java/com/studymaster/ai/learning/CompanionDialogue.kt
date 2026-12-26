@@ -11,7 +11,7 @@ object CompanionDialogue {
         completedTasks: Int,
         dailyStreak: Int
     ): String {
-        val name = studentName.trim().takeIf { it.isNotEmpty() } ?: "صديقي"
+        val name = studentName.filterNot(Char::isISOControl).trim().take(40).ifBlank { "صديقي" }
         val tasks = completedTasks.coerceAtLeast(0)
         val streak = dailyStreak.coerceAtLeast(0)
         return when (topic) {
