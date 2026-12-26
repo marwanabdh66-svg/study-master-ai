@@ -823,13 +823,14 @@ private fun HomeScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         rowItems.forEachIndexed { columnIndex, item ->
                             val index = rowIndex * 3 + columnIndex
+                            // Keep every shortcut inside the app's blue, cyan and gold identity.
                             val tileTint = listOf(
-                                androidx.compose.ui.graphics.Color(0xFF356FE0),
-                                androidx.compose.ui.graphics.Color(0xFF7656D6),
-                                androidx.compose.ui.graphics.Color(0xFF159B83),
-                                androidx.compose.ui.graphics.Color(0xFFDBA83B),
-                                androidx.compose.ui.graphics.Color(0xFF278EBC),
-                                androidx.compose.ui.graphics.Color(0xFF8A65C9)
+                                androidx.compose.ui.graphics.Color(0xFF245AA8),
+                                androidx.compose.ui.graphics.Color(0xFF258ACB),
+                                androidx.compose.ui.graphics.Color(0xFF18A6C5),
+                                androidx.compose.ui.graphics.Color(0xFFD4A83F),
+                                androidx.compose.ui.graphics.Color(0xFF356FC0),
+                                androidx.compose.ui.graphics.Color(0xFF58B9D9)
                             )[index]
                             Card(
                                 modifier = Modifier.weight(1f).heightIn(min = 116.dp),
