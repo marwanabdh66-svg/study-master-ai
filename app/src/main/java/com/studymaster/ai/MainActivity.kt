@@ -4216,16 +4216,16 @@ private fun StudyTextField(
         label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
         modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
         singleLine = true,
-        shape = MaterialTheme.shapes.small,
+        shape = RoundedCornerShape(22.dp),
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedLabelColor = MaterialTheme.colorScheme.primary,
-            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            cursorColor = MaterialTheme.colorScheme.primary,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF78BCEB),
+            focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+            unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
+            cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+            focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78)
         )
     )
 }
