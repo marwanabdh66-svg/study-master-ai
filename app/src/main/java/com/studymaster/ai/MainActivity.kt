@@ -260,7 +260,7 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (experiencePolicy.isConfigured && !showAddStudentRegistration) Surface(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0) Surface(
                 color = MaterialTheme.colorScheme.primary,
                 shadowElevation = 4.dp
             ) {
@@ -327,7 +327,7 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            if (experiencePolicy.isConfigured && !showAddStudentRegistration) NavigationBar(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0) NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 tonalElevation = 10.dp
             ) {
@@ -807,6 +807,7 @@ private fun PastExamDrawerGroup(
 }
 
 @Composable
+@Composable
 private fun HomeScreen(
     preferences: StudentPreferences,
     profile: StudentStudyProfile,
@@ -818,611 +819,141 @@ private fun HomeScreen(
     showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit
 ) {
-    val dailyStreak by preferences.companionStreak(profile.studentId).collectAsState(initial = 0)
-    val bestDailyStreak by preferences.bestCompanionStreak(profile.studentId).collectAsState(initial = 0)
     val companion = CompanionProgression.fromExperience(profile.companionExperience)
-    val agePresentation = StudentAgePresentationResolver.resolve(profile.studentAge)
-    var companionGreetingIndex by remember(profile.studentId) { mutableIntStateOf(0) }
-    var dialogueTopic by remember(profile.studentId) { mutableStateOf<CompanionDialogueTopic?>(null) }
-    var dialogueSpeechMessage by remember(profile.studentId) { mutableStateOf("") }
-    var companionMood by remember(profile.studentId) { mutableStateOf(CompanionMood.FRIENDLY) }
-    val companionGreetings = listOf(
-        "أنا رفيقك في رحلة التعلم، هيا نبدأ!",
-        "كل خطوة صغيرة تقربك من هدفك.",
-        "أنا فخور باستمرارك، واصل التقدم!",
-        "اختر درساً وسنتعلمه معاً."
-    )
-    LaunchedEffect(profile.studentId) {
-        delay(700)
-        speechController.speakArabic("مرحباً ${profile.studentName.ifBlank { "بك" }}، أنا رفيقك الدراسي. اضغط ابدأ التعلم لنبدأ معاً.")
-    }
-    LaunchedEffect(profile.studentId) {
-        val moods = listOf(CompanionMood.FRIENDLY, CompanionMood.THINKING, CompanionMood.POINTING, CompanionMood.HAPPY, CompanionMood.CELEBRATING)
-        var index = 0
-        while (true) {
-            delay(4200)
-            index = (index + 1) % moods.size
-            companionMood = moods[index]
-        }
-    }
-    LaunchedEffect(dialogueTopic, profile.studentId) {
-        val topic = dialogueTopic ?: return@LaunchedEffect
-        val reply = CompanionDialogue.reply(
-            topic = topic,
-            studentName = profile.studentName,
-            completedTasks = 0,
-            dailyStreak = dailyStreak
-        )
-        dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-            "الرفيق يقرأ رده تلقائياً."
-        } else {
-            "ظهر الرد كتابةً؛ الصوت العربي غير جاهز على هذا الجهاز."
-        }
-    }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        Spacer(Modifier.height(4.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(
-                1.4.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.88f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    val navy = androidx.compose.ui.graphics.Color(0xFF123B86)
+    val blue = androidx.compose.ui.graphics.Color(0xFF176ED0)
+    val gold = androidx.compose.ui.graphics.Color(0xFFFFD34F)
+    var selectedBottom by remember { mutableIntStateOf(0) }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxHeight < 680.dp
+        val headerHeight = if (compact) 48.dp else 58.dp
+        val heroHeight = if (compact) 142.dp else 190.dp
+        val tileHeight = if (compact) 91.dp else 112.dp
+        val bannerHeight = if (compact) 78.dp else 104.dp
+        Column(
+            Modifier.fillMaxSize()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(androidx.compose.ui.graphics.Color(0xFF0C4CCB), androidx.compose.ui.graphics.Color(0xFF75B9E9), androidx.compose.ui.graphics.Color(0xFFE8F2FF), androidx.compose.ui.graphics.Color(0xFFFFD98B))
+                ))
         ) {
+            // Reference header: app mark, notification bell, and student profile only.
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFF102B63),
-                                androidx.compose.ui.graphics.Color(0xFF24549B),
-                                androidx.compose.ui.graphics.Color(0xFF3C83B8)
-                            )
-                        )
-                    )
-                    .padding(horizontal = 18.dp, vertical = 17.dp),
+                Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = androidx.compose.ui.graphics.Color.White,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
-                    ),
-                    shadowElevation = 3.dp
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.study_master_logo),
-                        contentDescription = "شعار STUDY MASTER AI",
-                        modifier = Modifier.size(48.dp).padding(5.dp),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                    )
+                Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color.White, shadowElevation = 4.dp) {
+                    Image(painterResource(R.drawable.study_master_logo), "شعار التطبيق", Modifier.size(if (compact) 40.dp else 48.dp).padding(3.dp))
                 }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        agePresentation.greeting + " " + profile.studentName.ifBlank { "بك" },
-                        color = androidx.compose.ui.graphics.Color.White,
-                        fontSize = (16f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        agePresentation.learningHint,
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f),
-                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                    )
-                }
-                Surface(
-                    modifier = Modifier.size(52.dp).clickable(onClick = onOpenProfile),
-                    shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color(0xFFDAEEFF),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
-                    ),
-                    shadowElevation = 4.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        CompanionAvatar(
-                            stage = companion.stage,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 48.dp,
-                            motionEnabled = false,
-                            mood = CompanionMood.FRIENDLY
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                    Box {
+                        Icon(Icons.Filled.Notifications, "الإشعارات", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(31.dp))
+                        Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(androidx.compose.ui.graphics.Color(0xFFFF5A68), CircleShape))
                     }
-                }
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(
-                1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.72f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFFD8E9FF),
-                                androidx.compose.ui.graphics.Color(0xFFF4F8FF),
-                                androidx.compose.ui.graphics.Color(0xFFDCEEFF),
-                                androidx.compose.ui.graphics.Color(0xFFE6F7FF)
-                            )
-                        )
-                    )
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(
-                        modifier = Modifier.clickable {
-                            val nextGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
-                            companionGreetingIndex = nextGreetingIndex
-                            companionMood = CompanionMood.HAPPY
-                            speechController.speakArabic(companionGreetings[nextGreetingIndex])
-                        },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CompanionAvatar(
-                            stage = companion.stage,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 104.dp,
-                            mood = companionMood
-                        )
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("رفيقك الدراسي", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            companionGreetings[companionGreetingIndex],
-                            modifier = Modifier.clickable {
-                                companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
-                            },
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text("يتحرك ويتفاعل معك أثناء رحلتك.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                Text("اكتشف مساحتك الدراسية", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                val shortcuts = buildList {
-                    add(Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher))
-                    add(Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses))
-                    if (showQuizShortcut) add(Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz))
-                    add(Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile))
-                    add(Triple("مساري الدراسي", Icons.Filled.School, onOpenCourses))
-                    add(Triple("رفيقي", Icons.Filled.Forum, { dialogueTopic = CompanionDialogueTopic.MOTIVATION }))
-                }
-                shortcuts.chunked(3).forEachIndexed { rowIndex, rowItems ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        rowItems.forEachIndexed { columnIndex, item ->
-                            val index = rowIndex * 3 + columnIndex
-                            // Keep every shortcut inside the app's blue, cyan and gold identity.
-                            val tileTint = listOf(
-                                androidx.compose.ui.graphics.Color(0xFF245AA8),
-                                androidx.compose.ui.graphics.Color(0xFF258ACB),
-                                androidx.compose.ui.graphics.Color(0xFF18A6C5),
-                                androidx.compose.ui.graphics.Color(0xFFD4A83F),
-                                androidx.compose.ui.graphics.Color(0xFF356FC0),
-                                androidx.compose.ui.graphics.Color(0xFF58B9D9)
-                            )[index]
-                            Card(
-                                modifier = Modifier.weight(1f).heightIn(min = 116.dp),
-                                onClick = item.third,
-                                shape = RoundedCornerShape(21.dp),
-                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                border = androidx.compose.foundation.BorderStroke(1.15.dp, tileTint.copy(alpha = 0.34f)),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth()
-                                        .background(
-                                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                                listOf(
-                                                    androidx.compose.ui.graphics.Color.White,
-                                                    tileTint.copy(alpha = 0.09f),
-                                                    androidx.compose.ui.graphics.Color(0xFFEAF4FF)
-                                                )
-                                            )
-                                        )
-                                        .padding(horizontal = 7.dp, vertical = 14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(17.dp),
-                                        color = tileTint.copy(alpha = 0.10f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.18f)),
-                                        shadowElevation = 2.dp
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                                        listOf(
-                                                            androidx.compose.ui.graphics.Color.White,
-                                                            tileTint.copy(alpha = 0.17f),
-                                                            tileTint.copy(alpha = 0.08f)
-                                                        )
-                                                    )
-                                                )
-                                                .padding(11.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(item.second, contentDescription = item.first, tint = tileTint, modifier = Modifier.size(30.dp))
-                                        }
-                                    }
-                                    Text(item.first, color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
-                                    Box(
-                                        Modifier
-                                            .width(25.dp)
-                                            .height(3.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                androidx.compose.ui.graphics.Color(0xFFD9B65D).copy(alpha = 0.88f)
-                                            )
-                                    )
-                                }
-                            }
+                    Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE9F5FF), border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White), shadowElevation = 4.dp,
+                        modifier = Modifier.size(if (compact) 42.dp else 50.dp).clickable(onClick = onOpenProfile)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            CompanionAvatar(companion.stage, CompanionGender.MALE, size = if (compact) 40.dp else 48.dp, motionEnabled = false)
                         }
-                        repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFB8D6F5)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFFF7FBFF),
-                                androidx.compose.ui.graphics.Color(0xFFE4F1FF),
-                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
-                            )
-                        )
-                    )
-                    .padding(horizontal = 15.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(13.dp),
-                    color = androidx.compose.ui.graphics.Color.White
-                ) {
-                    Icon(
-                        Icons.Filled.NotificationsActive,
-                        contentDescription = "تذكير دراسي",
-                        tint = androidx.compose.ui.graphics.Color(0xFF3479D8),
-                        modifier = Modifier.padding(10.dp).size(23.dp)
-                    )
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("موعدك مع التعلّم", color = androidx.compose.ui.graphics.Color(0xFF18345F), fontWeight = FontWeight.Bold)
-                    Text("خصص وقتاً قصيراً اليوم لمراجعة أحد دروسك.", color = androidx.compose.ui.graphics.Color(0xFF526B8C), fontSize = 11.sp)
-                }
-            }
-        }
-        val pathSummary = when (profile.educationTrack) {
-            "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "جامعي" -> listOf(profile.institutionName, profile.college, profile.department, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            "معهد" -> listOf(profile.institutionName, profile.program, profile.level, profile.semester)
-                .filter { it.isNotBlank() }.joinToString(" • ")
-            else -> "أكمل بياناتك لعرض مسارك"
-        }
-        StudySectionTitle("مسارك الدراسي")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(
-                1.2.dp, androidx.compose.ui.graphics.Color(0xFFBBD7F4)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFFFFFFFF),
-                                androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
-                            )
-                        )
-                    )
-                    .padding(16.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Icon(
-                        Icons.Filled.School,
-                        contentDescription = "المسار الدراسي",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(11.dp).size(24.dp)
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        profile.educationTrack.ifBlank { "لم تحدد المرحلة التعليمية" },
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        pathSummary,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    TextButton(
-                        onClick = onOpenProfile,
-                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
-                    ) {
-                        Text("تحديث بيانات المسار")
-                        Icon(
-                            Icons.Filled.ArrowBack,
-                            contentDescription = null,
-                            modifier = Modifier.padding(start = 5.dp).size(16.dp)
-                        )
-                    }
-                }
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(27.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFBBD7F4)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFFFDFEFF),
-                                androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                androidx.compose.ui.graphics.Color(0xFFE8F6FF)
-                            )
-                        )
-                    )
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+            // Hero and school backdrop are kept inside the fixed screen height.
+            Box(Modifier.fillMaxWidth().height(heroHeight)) {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    // Glass encouragement bubble on the left.
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        Modifier.weight(1.12f).padding(start = 14.dp, end = 4.dp),
+                        shape = RoundedCornerShape(34.dp),
+                        color = androidx.compose.ui.graphics.Color(0xAA647FE9),
+                        border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
+                        shadowElevation = 8.dp
                     ) {
-                        Icon(
-                            Icons.Filled.Forum,
-                            contentDescription = "محادثة الرفيق",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(11.dp).size(23.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        StudySectionTitle("تواصل مع رفيقك")
-                        Text(
-                            (if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") +
-                                " • " + companion.stage.titleAr,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                        )
-                    }
-                    TextButton(onClick = {
-                        val nextGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
-                        companionGreetingIndex = nextGreetingIndex
-                        companionMood = CompanionMood.CELEBRATING
-                        speechController.speakArabic(companionGreetings[nextGreetingIndex])
-                    }) {
-                        Text("رسالة جديدة")
-                    }
-                }
-                Text(
-                    companionGreetings[companionGreetingIndex],
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                )
-                Text("المس الرفيق لسماع رسالة تشجيعية، أو اختر أحد أزرار الحوار ليجيبك بصوت عربي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text("تحدث مع رفيقك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.MOTIVATION to "شجّعني",
-                        CompanionDialogueTopic.FOCUS to "ساعدني أركز"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = {
-                                dialogueTopic = topic
-                                companionMood = if (topic == CompanionDialogueTopic.CELEBRATION) {
-                                    CompanionMood.CELEBRATING
-                                } else {
-                                    CompanionMood.HAPPY
-                                }
-                                val reply = CompanionDialogue.reply(
-                                    topic = topic,
-                                    studentName = profile.studentName,
-                                    completedTasks = 0,
-                                    dailyStreak = dailyStreak
-                                )
-                                dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                                    "بدأ تشغيل الرد الصوتي."
-                                } else {
-                                    "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(17.dp),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp, androidx.compose.ui.graphics.Color(0xFF9FC5EE)
-                            ),
-                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                                containerColor = androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                                contentColor = androidx.compose.ui.graphics.Color(0xFF245A9B)
-                            )
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                OutlinedButton(
-                    onClick = {
-                        dialogueTopic = CompanionDialogueTopic.CELEBRATION
-                        companionMood = CompanionMood.CELEBRATING
-                        val reply = CompanionDialogue.reply(
-                            topic = CompanionDialogueTopic.CELEBRATION,
-                            studentName = profile.studentName,
-                            completedTasks = 0,
-                            dailyStreak = dailyStreak
-                        )
-                        dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                            "بدأ تشغيل الرد الصوتي."
-                        } else {
-                            "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(17.dp),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, androidx.compose.ui.graphics.Color(0xFFB8A7E8)
-                    ),
-                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                        containerColor = androidx.compose.ui.graphics.Color(0xFFE8F6FF),
-                        contentColor = androidx.compose.ui.graphics.Color(0xFF55418F)
-                    )
-                ) { Text("احتفل بتقدمي في التعلم") }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.REVIEW_MISTAKES to "راجع أخطائي",
-                        CompanionDialogueTopic.REST_BREAK to "أحتاج استراحة"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = {
-                                dialogueTopic = topic
-                                companionMood = if (topic == CompanionDialogueTopic.CELEBRATION) {
-                                    CompanionMood.CELEBRATING
-                                } else {
-                                    CompanionMood.HAPPY
-                                }
-                                val reply = CompanionDialogue.reply(
-                                    topic = topic,
-                                    studentName = profile.studentName,
-                                    completedTasks = 0,
-                                    dailyStreak = dailyStreak
-                                )
-                                dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                                    "بدأ تشغيل الرد الصوتي."
-                                } else {
-                                    "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
-                                }
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
-                dialogueTopic?.let { topic ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val reply = CompanionDialogue.reply(
-                                topic = topic,
-                                studentName = profile.studentName,
-                                completedTasks = 0,
-                                dailyStreak = dailyStreak
-                            )
-                            Text(
-                                reply,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = {
-                                    dialogueSpeechMessage = if (speechController.speakArabic(reply)) {
-                                        "بدأ تشغيل الرد الصوتي."
-                                    } else {
-                                        "الصوت العربي غير جاهز على هذا الجهاز؛ يمكنك قراءة الرد."
-                                    }
-                                }) { Text("إعادة الاستماع") }
-                                Text(
-                                    dialogueSpeechMessage,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = if (compact) 9.dp else 15.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
+                                Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
                             }
-                            TextButton(onClick = { dialogueTopic = null }) { Text("إغلاق") }
+                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
+                        }
+                    }
+                    Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                        // Existing in-app 3D-style character renderer; no new artwork files are fabricated.
+                        CompanionAvatar(companion.stage, CompanionGender.MALE, size = if (compact) 140.dp else 190.dp, mood = CompanionMood.POINTING, motionEnabled = false)
+                    }
+                }
+            }
+            // Six and only six shortcut tiles, in the same two-row / three-column arrangement.
+            Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val tiles = listOf(
+                    Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
+                    Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
+                    Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
+                    Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
+                    Triple("تقدمي", Icons.Filled.School, onGainExperienceAction@{ onGainExperience(profile.studentId) }),
+                    Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
+                )
+                tiles.chunked(3).forEach { rowItems ->
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        rowItems.forEach { tile ->
+                            Card(
+                                Modifier.weight(1f).fillMaxHeight(),
+                                onClick = tile.third,
+                                shape = RoundedCornerShape(27.dp),
+                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xEFFFFFFF)),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                            ) {
+                                Column(Modifier.fillMaxSize().padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                    Icon(tile.second, tile.first, tint = blue, modifier = Modifier.weight(1f).padding(top = 3.dp).size(42.dp))
+                                    Text(tile.first, color = androidx.compose.ui.graphics.Color(0xFF111B38), fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 11.sp else 14.sp, maxLines = 1)
+                                }
+                            }
                         }
                     }
                 }
-                Text("نقاط التعلم: " + companion.experience.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                LinearProgressIndicator(
-                    progress = { companion.progressToNext },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(companion.nextStage?.let { "المرحلة التالية: " + it.titleAr } ?: "وصلت إلى أعلى مرحلة حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Button(shape = MaterialTheme.shapes.medium, onClick = { onGainExperience(profile.studentId) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("${agePresentation.rewardEmoji} مكافأة التعلم اليومية +10")
+            }
+            // Purple-blue encouragement ribbon with the girl character and adjacent star.
+            Surface(
+                Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 5.dp).height(bannerHeight),
+                shape = RoundedCornerShape(32.dp),
+                color = androidx.compose.ui.graphics.Color(0xFF5146C7),
+                border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
+                shadowElevation = 7.dp
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CompanionAvatar(companion.stage, CompanionGender.FEMALE, size = if (compact) 72.dp else 98.dp, mood = CompanionMood.POINTING, motionEnabled = false)
+                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.size(if (compact) 21.dp else 27.dp))
+                    Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
+                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(27.dp)) }
+                    }
                 }
-                Text("تُمنح المكافأة مرة واحدة في اليوم على هذا الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                Text(
-                    "🔥 سلسلة الالتزام: $dailyStreak يوم • أفضل سلسلة: $bestDailyStreak يوم",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
-                    fontWeight = FontWeight.SemiBold
+            }
+            // Reference bottom navigation: three items only.
+            Row(
+                Modifier.fillMaxWidth().height(if (compact) 58.dp else 68.dp)
+                    .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF), RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                val navItems = listOf(
+                    Triple("الرئيسية", Icons.Filled.Home, 0),
+                    Triple("بحث", Icons.Filled.Search, 1),
+                    Triple("المزيد", Icons.Filled.MenuBook, 2)
                 )
-                StudySectionTitle("استمر في التعلم")
-                InfoCard(
-                    "سلسلة التعلم",
-                    if (dailyStreak > 0) "حافظت على نشاطك التعليمي لمدة $dailyStreak يوم متتالٍ. واصل القراءة والتدرب لتطوير مستواك."
-                    else "ابدأ اليوم بقراءة درس من مكتبتك أو حل تدريب قصير، وواصل التعلم بانتظام."
-                )
+                navItems.forEach { item ->
+                    Column(Modifier.weight(1f).fillMaxHeight().clickable {
+                        selectedBottom = item.third
+                        when (item.third) { 1 -> onOpenTeacher(); 2 -> onOpenProfile }
+                    }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(item.second, item.first, tint = if (selectedBottom == item.third) blue else navy, modifier = Modifier.size(if (compact) 23.dp else 27.dp))
+                        Text(item.first, color = if (selectedBottom == item.third) blue else navy, fontWeight = if (selectedBottom == item.third) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 10.sp)
+                    }
+                }
             }
         }
-        StudySectionTitle("مكتبتك التعليمية")
-        InfoCard("المقررات والكتب والمحاضرات", "ستظهر المصادر المرتبطة بمؤسستك وسنتك الدراسية بعد فهرستها والتحقق منها.")
-        InfoCard("أدوات التعلم", "المعلم الذكي والأنشطة التفاعلية المدمجة داخل الدروس والكتب، إلى جانب الاختبارات والمراجعة المناسبة لمرحلتك.")
-        Text("المحتوى غير المتحقق منه لن يُعرض على أنه رسمي أو مكتمل.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
     }
 }
 
