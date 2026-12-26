@@ -112,9 +112,9 @@ private fun triangleHasArea(vertices: List<MeshVertex>, triangle: MeshTriangle):
 
 data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
 
-private fun pointInsideTriangle(point: Offset, a: Offset, b: Offset, c: Offset): Boolean {
-    // Use Double precision and reject only truly degenerate projected faces.
-    // A fixed Float-area threshold made small but visible faces unselectable when zoomed out.
+/** Returns barycentric weights for a point inside a projected triangle. */
+private fun triangleWeightsAt(point: Offset, a: Offset, b: Offset, c: Offset): Triple<Double, Double, Double>? {
+    // Double precision keeps tiny projected faces selectable when zoomed out.
     val px = point.x.toDouble()
     val py = point.y.toDouble()
     val ax = a.x.toDouble()
@@ -124,11 +124,14 @@ private fun pointInsideTriangle(point: Offset, a: Offset, b: Offset, c: Offset):
     val cx = c.x.toDouble()
     val cy = c.y.toDouble()
     val denominator = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-    if (!denominator.isFinite() || denominator == 0.0) return false
+    if (!denominator.isFinite() || denominator == 0.0) return null
     val alpha = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / denominator
     val beta = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denominator
     val gamma = 1.0 - alpha - beta
-    return alpha >= -0.015 && beta >= -0.015 && gamma >= -0.015
+    if (!alpha.isFinite() || !beta.isFinite() || !gamma.isFinite() ||
+        alpha < -0.015 || beta < -0.015 || gamma < -0.015
+    ) return null
+    return Triple(alpha, beta, gamma)
 }
 
 
@@ -147,11 +150,14 @@ internal object ThreeDMeshHitTesting {
             if (listOf(a, b, c).any { point ->
                     !point.x.isFinite() || !point.y.isFinite() || !point.depth.isFinite()
                 }) return@mapIndexedNotNull null
-            val averageDepth = (a.depth + b.depth + c.depth) / 3f
-            if (!averageDepth.isFinite()) return@mapIndexedNotNull null
-            if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
-                index to averageDepth
-            } else null
+            val weights = triangleWeightsAt(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))
+                ?: return@mapIndexedNotNull null
+            // Interpolate depth at the actual tap location; a triangle's average depth can
+            // incorrectly hide its nearer corner behind another overlapping face.
+            val tapDepth = weights.first * a.depth.toDouble() +
+                weights.second * b.depth.toDouble() +
+                weights.third * c.depth.toDouble()
+            if (tapDepth.isFinite()) index to tapDepth else null
         }.minByOrNull { it.second }?.first
     }
 }
