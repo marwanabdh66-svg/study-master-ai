@@ -2888,12 +2888,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             } else {
                 displayedRecords.forEachIndexed { bookIndex, record ->
                     val bookAccent = listOf(
-                        androidx.compose.ui.graphics.Color(0xFF7656D6),
-                        androidx.compose.ui.graphics.Color(0xFF19A66A),
-                        androidx.compose.ui.graphics.Color(0xFF2477D4),
-                        androidx.compose.ui.graphics.Color(0xFFD83C52),
-                        androidx.compose.ui.graphics.Color(0xFFE0A326),
-                        androidx.compose.ui.graphics.Color(0xFF1597B5)
+                        androidx.compose.ui.graphics.Color(0xFF2869C8),
+                        androidx.compose.ui.graphics.Color(0xFF35A9D6),
+                        androidx.compose.ui.graphics.Color(0xFFD6AD4D),
+                        androidx.compose.ui.graphics.Color(0xFF173F78),
+                        androidx.compose.ui.graphics.Color(0xFF63BFE2),
+                        androidx.compose.ui.graphics.Color(0xFF397FB2)
                     )[bookIndex % 6]
                     val stableBookId = UUID.nameUUIDFromBytes(
                         listOf(profile.institutionId, profile.college, profile.department, profile.program,
