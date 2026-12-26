@@ -88,39 +88,6 @@ object BookPageSwipe {
 
 
 
-@Composable
-private fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "study_master_loading_logo")
-    val floatOffset by transition.animateFloat(
-        initialValue = -5f,
-        targetValue = 5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1_100),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo_float"
-    )
-    val pulse by transition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo_pulse"
-    )
-    Image(
-        painter = painterResource(id = com.studymaster.ai.R.drawable.study_master_logo),
-        contentDescription = "شعار STUDY MASTER AI أثناء التحميل",
-        modifier = modifier
-            .offset(y = floatOffset.dp)
-            .graphicsLayer {
-                scaleX = pulse
-                scaleY = pulse
-            }
-    )
-}
-
 data class PdfPageTextTranslation(
     val sourceText: String,
     val translatedText: String,
@@ -286,60 +253,11 @@ fun PdfInteractiveBookReader(
 
     if (renderer == null) {
         if (openError.isNotBlank()) {
-            Card(
-                modifier = modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = androidx.compose.ui.graphics.Color(0xFFFFF7E8)
-                ),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp, androidx.compose.ui.graphics.Color(0xFFE8D29B)
-                )
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("تعذر فتح الكتاب", fontWeight = FontWeight.Bold,
-                        color = androidx.compose.ui.graphics.Color(0xFF8A6820))
-                    Text(
-                        openError,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                }
-            }
-        } else {
-            Card(
-                modifier = modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = androidx.compose.ui.graphics.Color(0xFFF1F8FF)
-                ),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F2)
-                )
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(11.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    AnimatedStudyMasterLoadingLogo(Modifier.size(88.dp))
-                    Text(
-                        "جارٍ تجهيز كتابك...",
-                        color = androidx.compose.ui.graphics.Color(0xFF286FC1),
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "يتم فتح الملف وتجهيز صفحات القراءة.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
+            StudyMasterLoadingCard(
+                message = "جارٍ تجهيز كتابك...",
+                detail = "يتم فتح الملف وتجهيز صفحات القراءة.",
+                modifier = modifier
+            )
         }
         return
     }
@@ -473,23 +391,10 @@ fun PdfInteractiveBookReader(
                         }
                     }
                 } else if (loading) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-                    ) {
-                        AnimatedStudyMasterLoadingLogo(Modifier.size(76.dp))
-                        LinearProgressIndicator(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
-                            trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
-                        )
-                        Text(
-                            "جارٍ تجهيز معاينة الصفحة...",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
+                    StudyMasterLoadingCard(
+                        message = "جارٍ تجهيز معاينة الصفحة...",
+                        modifier = Modifier.padding(14.dp)
+                    )
                 } else {
                     Text(
                         "تعذر عرض هذه الصفحة. تحقق من سلامة ملف PDF ثم أعد فتح الكتاب.",
