@@ -3444,27 +3444,27 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
             "usage" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("مدة الاستخدام") },
                 text = { Text("لا تتوفر حالياً بيانات موثوقة عن تاريخ بدء الاشتراك أو رصيد المدة. ستظهر مدة الاستخدام والوقت المتبقي هنا عند ربط نظام الخطط والاشتراكات.") },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "upgrade" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("ترقية الخطة") },
                 text = { Text("ستظهر الخطط المتاحة ومزايا كل خطة ووسائل الدفع عند تفعيل نظام الاشتراكات. لن يتم خصم أي مبلغ من هذه الصفحة حالياً.") },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "storage" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("التخزين") },
                 text = { Text("لإدارة مساحة التطبيق والملفات المؤقتة، افتح إعدادات التخزين الخاصة بالتطبيق في جهازك.") },
                 confirmButton = {
@@ -3480,9 +3480,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
             "privacy" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("مركز الخصوصية") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3495,9 +3495,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             )
             "switch" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
+                tonalElevation = 12.dp,
                 title = { Text("تبديل الحساب") },
                 text = { Text("يمكنك اختيار حساب آخر من قائمة «ملفات الطلاب على هذا الجهاز» الموجودة أسفل هذا القسم. اختر الملف المطلوب للانتقال إليه.") },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("عرض الملفات") } }
