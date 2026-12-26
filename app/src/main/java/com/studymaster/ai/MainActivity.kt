@@ -1284,11 +1284,32 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(11.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFE4F2FF),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB8D7F4))
+                    ) {
+                        Icon(
+                            Icons.Filled.AutoAwesome,
+                            contentDescription = "مؤشر تقدم الإجابة",
+                            tint = androidx.compose.ui.graphics.Color(0xFF2869B8),
+                            modifier = Modifier.padding(7.dp).size(17.dp)
+                        )
+                    }
                     Text("تقدم الإجابة", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface)
-                    Text("${answers.size} / ${questions.size}",
-                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = androidx.compose.ui.graphics.Color(0xFFFFF6D9),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE6CA78))
+                    ) {
+                        Text("${answers.size} / ${questions.size}",
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                            color = androidx.compose.ui.graphics.Color(0xFF775A16),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp)
+                    }
                 }
                 LinearProgressIndicator(
                     progress = { answers.size.toFloat() / questions.size.coerceAtLeast(1).toFloat() },
