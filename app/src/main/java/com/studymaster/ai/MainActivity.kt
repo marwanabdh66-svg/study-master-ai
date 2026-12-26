@@ -2974,7 +2974,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     trackColor = androidx.compose.ui.graphics.Color(0x66FFFFFF)
                 )
                 Text("${completedProfileFields} من ${profileRequiredFields.size} بيانات مكتملة",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    color = androidx.compose.ui.graphics.Color(0xFFE5F1FF), fontSize = 10.sp)
             }
         }
 
