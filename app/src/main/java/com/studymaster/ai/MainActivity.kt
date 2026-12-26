@@ -1893,6 +1893,44 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                     }
                 }
             }
+            val flaggedQuestions = questions.filter { reviewLater[it.id] == true }
+            if (flaggedQuestions.isNotEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFB9DFF2)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFE8F5FF),
+                                        androidx.compose.ui.graphics.Color.White
+                                    )
+                                )
+                            )
+                            .padding(15.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(
+                            "أسئلة اخترت مراجعتها",
+                            color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        flaggedQuestions.forEachIndexed { index, question ->
+                            Text(
+                                "${index + 1}. ${question.prompt}",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
             resultFeedback.forEachIndexed { index, feedback ->
                 val isCorrect = feedback.startsWith("✓")
                 val reviewAccent = if (isCorrect) androidx.compose.ui.graphics.Color(0xFF258ACB)
