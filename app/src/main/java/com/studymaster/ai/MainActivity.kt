@@ -1236,23 +1236,23 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f),
                     modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Filled.AutoAwesome,
                             contentDescription = "المعلم الذكي",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(23.dp)
                         )
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("المعلم الذكي", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("المعلم الذكي", fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
                     Text(
                         "مساعدك الدراسي • ${profile.studentName.ifBlank { "طالب" }}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f),
                         fontSize = 11.sp
                     )
                 }
