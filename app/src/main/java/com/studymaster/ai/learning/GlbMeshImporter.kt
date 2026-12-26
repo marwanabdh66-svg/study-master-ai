@@ -126,7 +126,9 @@ object GlbMeshImporter {
                     val viewIndex = accessor.getInt("bufferView")
                     val (start, end) = viewRange(viewIndex, accessorIndex)
                     val view = views.getJSONObject(viewIndex)
-                    val strideBytes = view.optInt("byteStride", bytesPerIndex)
+                    // glTF byteStride is only valid for vertex attributes, not index accessors.
+                    require(!view.has("byteStride"))
+                    val strideBytes = bytesPerIndex
                     require(start % bytesPerIndex == 0 && strideBytes >= bytesPerIndex &&
                         strideBytes % bytesPerIndex == 0 &&
                         start.toLong() + (count - 1L) * strideBytes + bytesPerIndex <= end)
