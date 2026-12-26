@@ -32,6 +32,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -830,12 +831,13 @@ private fun HomeScreen(
         val heroHeight = if (compact) 142.dp else 190.dp
         val tileHeight = if (compact) 91.dp else 112.dp
         val bannerHeight = if (compact) 78.dp else 104.dp
-        Column(
-            Modifier.fillMaxSize()
-                .background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(androidx.compose.ui.graphics.Color(0xFF0C4CCB), androidx.compose.ui.graphics.Color(0xFF75B9E9), androidx.compose.ui.graphics.Color(0xFFE8F2FF), androidx.compose.ui.graphics.Color(0xFFFFD98B))
-                ))
-        ) {
+        Image(
+            painter = painterResource(R.drawable.home_background),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Column(Modifier.fillMaxSize()) {
             // Reference header: app mark, notification bell, and student profile only.
             Row(
                 Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = 15.dp),
