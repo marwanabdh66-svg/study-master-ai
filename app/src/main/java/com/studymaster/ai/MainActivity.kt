@@ -4043,7 +4043,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
                         "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                             if (it != track) {
-                                track = it; validationMessage = ""; questionDirection = 1; questionIndex = 2
+                                track = it; validationMessage = ""; questionDirection = 1; questionIndex = 3
                                 region = ""; system = ""; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                                 school = ""; grade = ""; institutionId = ""; institution = ""; college = ""; department = ""
                                 program = ""; level = ""; semester = ""; year = ""
