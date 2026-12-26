@@ -2059,14 +2059,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         ?: activeDownloadId.takeIf { activeDownloadBookId == stableBookId }
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF9FBFF)),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp, androidx.compose.ui.graphics.Color(0xFFD9E7F7)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(
+                                            bookAccent.copy(alpha = 0.075f),
+                                            androidx.compose.ui.graphics.Color.White,
+                                            androidx.compose.ui.graphics.Color(0xFFF7FAFF)
+                                        )
+                                    )
+                                )
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -2089,7 +2103,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                     )
                                                 )
                                             )
-                                            .padding(horizontal = 13.dp, vertical = 14.dp),
+                                            .padding(horizontal = 14.dp, vertical = 15.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
