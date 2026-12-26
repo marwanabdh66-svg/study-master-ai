@@ -1148,6 +1148,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
         StudyScreenTitle("المعلم الذكي")
+        Text("افهم الدرس خطوة بخطوة، واستعن بالأدوات التعليمية المتاحة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
@@ -1194,10 +1195,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             "حالة المساعد",
             "الأدوات التعليمية المحلية متاحة، أما الاتصال بنموذج ذكاء اصطناعي سحابي فلم يُفعّل بعد. لن نعرض إجابات على أنها مولّدة سحابياً قبل ربط الخدمة والتحقق منها."
         )
-        StudySectionTitle("نشاط تعليمي مدمج في الدرس")
+        StudySectionTitle("نشاط تطبيقي داخل الدرس")
         InfoCard(
             practiceLesson.title,
-            "هذا نموذج يوضح كيف تظهر المحاكاة في سياق شرح الدرس، مع خطوات متتابعة وتقدم محفوظ أثناء النشاط."
+            "تظهر التجربة هنا ضمن شرح موضوعها، وتتقدم عبر خطوات تعليمية بدلاً من فتح قسم مختبر منفصل."
         )
         val nextLessonStep = practiceLesson.steps.firstOrNull { it.id !in lessonProgress.completedStepIds }
         val lessonProgressPercent = lessonProgress.percentage(practiceLesson)
@@ -1269,10 +1270,16 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         if (speechMessage.isNotBlank()) {
             Text(speechMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
-        StudySectionTitle("حل الواجبات بالصور")
-        Button(shape = MaterialTheme.shapes.medium, onClick = {
-            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("اختيار صورة من الجهاز") }
+        StudySectionTitle("مساعدة الواجب")
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        ) {
+            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("إرفاق صورة السؤال")
+        }
         if (homeworkImageUri != null) {
             InfoCard("حالة الصورة", homeworkImageStatus)
             HomeworkImagePreview(homeworkImageUri!!)
