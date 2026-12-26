@@ -653,24 +653,36 @@ private fun HomeScreen(
         }
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconButton(
-                        onClick = {
-                            companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
-                            companionMood = CompanionMood.CELEBRATING
-                        },
-                        modifier = Modifier.size(88.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
-                        CompanionAvatar(
-                            stage = companion.stage,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 80.dp,
-                            mood = companionMood
+                        Icon(
+                            Icons.Filled.Forum,
+                            contentDescription = "محادثة الرفيق",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(11.dp).size(23.dp)
                         )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        StudySectionTitle((if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") + " • " + companion.stage.titleAr)
-                        Text("رفيقك يتطور مع تقدمك في التعلم", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        StudySectionTitle("تواصل مع رفيقك")
+                        Text(
+                            (if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر") +
+                                " • " + companion.stage.titleAr,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                        )
+                    }
+                    TextButton(onClick = {
+                        companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                        companionMood = CompanionMood.CELEBRATING
+                    }) {
+                        Text("رسالة جديدة")
                     }
                 }
                 Text(
