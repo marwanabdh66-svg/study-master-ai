@@ -158,4 +158,46 @@ class ObjMeshImporterTest {
         assertEquals("Side", mesh.parts[2].displayName)
         assertEquals(listOf(0), mesh.parts[2].triangleIndices)
     }
+
+    @Test
+    fun objectDeclarationsCreateSeparateSelectableParts() {
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            o First_Object
+            f 1 2 3
+            o Second_Object
+            f 1 3 4
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(2, mesh!!.parts.size)
+        assertEquals("First_Object", mesh.parts[0].displayName)
+        assertEquals(listOf(0), mesh.parts[0].triangleIndices)
+        assertEquals("Second_Object", mesh.parts[1].displayName)
+        assertEquals(listOf(1), mesh.parts[1].triangleIndices)
+    }
+
+    @Test
+    fun boundsImportedPartNamesToKeepPublishedMeshValid() {
+        val longName = "A".repeat(3000)
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            o $longName
+            f 1 2 3
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertTrue(mesh!!.isValid())
+        assertEquals(120, mesh.parts.single().displayName.length)
+        assertTrue(mesh.parts.single().explanation.length <= 2000)
+    }
+
 }
