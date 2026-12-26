@@ -3506,10 +3506,55 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
         StudySectionTitle("اختر رفيقك التعليمي")
         Text("اختر رفيقك الخيالي: ساحر النجوم أو ساحرة القمر. سيرافقك ويتطور مع إنجازاتك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEach { (value, label) ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf("female" to "ساحرة القمر", "male" to "ساحر النجوم").forEachIndexed { index, (value, label) ->
                 val selected = companionGender == value
-                (if (selected) Button(onClick = { companionGender = value }) { Text(label) } else OutlinedButton(onClick = { companionGender = value }) { Text(label) })
+                Card(
+                    modifier = Modifier.weight(1f).heightIn(min = 54.dp).clickable { companionGender = value },
+                    shape = RoundedCornerShape(19.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (selected) 1.5.dp else 1.dp,
+                        if (selected) androidx.compose.ui.graphics.Color(0xFF789CE5)
+                        else androidx.compose.ui.graphics.Color(0xFFD7E5F6)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 4.dp else 2.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    if (selected) listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFDCEBFF),
+                                        androidx.compose.ui.graphics.Color(0xFFECE5FF),
+                                        androidx.compose.ui.graphics.Color(0xFFF8FAFF)
+                                    ) else listOf(
+                                        androidx.compose.ui.graphics.Color.White,
+                                        androidx.compose.ui.graphics.Color(0xFFF0F6FF)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 9.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            if (index == 0) Icons.Filled.AutoAwesome else Icons.Filled.Stars,
+                            contentDescription = null,
+                            tint = if (selected) androidx.compose.ui.graphics.Color(0xFF536FC5)
+                                else androidx.compose.ui.graphics.Color(0xFF6F91C3),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            label,
+                            color = androidx.compose.ui.graphics.Color(0xFF24436F),
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 11.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
