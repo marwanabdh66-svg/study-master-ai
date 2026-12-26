@@ -1916,6 +1916,50 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
+            val bestAttempt = savedAttempts.maxByOrNull { it.percentage }
+            val averagePercentage = savedAttempts.map { it.percentage }.average().toInt()
+            if (bestAttempt != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD98A)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                        androidx.compose.ui.graphics.Color(0xFFFFF8E8)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 15.dp, vertical = 13.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Filled.EmojiEvents,
+                            contentDescription = "أفضل نتيجة",
+                            tint = androidx.compose.ui.graphics.Color(0xFFC49A38),
+                            modifier = Modifier.size(29.dp)
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("أفضل نتيجة لك", color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.ExtraBold)
+                            Text("متوسط محاولاتك: $averagePercentage٪",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("${bestAttempt.percentage}٪",
+                            color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.headlineSmall)
+                    }
+                }
+            }
             savedAttempts.take(5).forEachIndexed { index, attempt ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
