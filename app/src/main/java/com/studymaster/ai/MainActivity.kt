@@ -600,7 +600,7 @@ private fun HomeScreen(
                     add(Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses))
                     if (showQuizShortcut) add(Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz))
                     add(Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile))
-                    add(Triple("مساري الدراسي", Icons.Filled.School, onOpenProfile))
+                    add(Triple("مساري الدراسي", Icons.Filled.School, onOpenCourses))
                     add(Triple("رفيقي", Icons.Filled.Forum, { dialogueTopic = CompanionDialogueTopic.MOTIVATION }))
                 }
                 shortcuts.chunked(3).forEachIndexed { rowIndex, rowItems ->
