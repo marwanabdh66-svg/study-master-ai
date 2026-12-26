@@ -166,4 +166,32 @@ class ThreeDMeshViewerTest {
         )
     }
 
+
+    @Test fun hitTestingCanSelectSmallVisibleTriangles() {
+        val points = listOf(
+            ProjectedMeshPoint(0f, 0f, 0f),
+            ProjectedMeshPoint(0.005f, 0f, 0f),
+            ProjectedMeshPoint(0f, 0.005f, 0f)
+        )
+        assertEquals(
+            0,
+            ThreeDMeshHitTesting.findFrontmostTriangleAt(
+                points, listOf(MeshTriangle(0, 1, 2)), Offset(0.001f, 0.001f)
+            )
+        )
+    }
+
+    @Test fun hitTestingRejectsExactlyDegenerateProjectedTriangles() {
+        val points = listOf(
+            ProjectedMeshPoint(0f, 0f, 0f),
+            ProjectedMeshPoint(1f, 1f, 0f),
+            ProjectedMeshPoint(2f, 2f, 0f)
+        )
+        assertNull(
+            ThreeDMeshHitTesting.findFrontmostTriangleAt(
+                points, listOf(MeshTriangle(0, 1, 2)), Offset(1f, 1f)
+            )
+        )
+    }
+
 }
