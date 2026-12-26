@@ -2732,13 +2732,30 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    modifier = Modifier.size(54.dp),
+                    modifier = Modifier.size(62.dp),
                     shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.24f))
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.78f)),
+                    shadowElevation = 4.dp
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = "ملف الطالب", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(38.dp))
+                    Box(
+                        modifier = Modifier.background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color(0xFF4D8FE8),
+                                    androidx.compose.ui.graphics.Color(0xFF1B4C91),
+                                    androidx.compose.ui.graphics.Color(0xFF142F68)
+                                )
+                            )
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "ملف الطالب",
+                            tint = androidx.compose.ui.graphics.Color(0xFFFFD978),
+                            modifier = Modifier.size(43.dp)
+                        )
                     }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
