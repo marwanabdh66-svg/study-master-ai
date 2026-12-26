@@ -1400,21 +1400,40 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     "اشرح لي هذا الدرس بطريقة مبسطة",
                     "ساعدني في حل مسألة خطوة بخطوة",
                     "ما الفرق بين الخلية النباتية والحيوانية؟"
-                ).forEach { prompt ->
+                ).forEachIndexed { index, prompt ->
+                    val suggestionTint = listOf(
+                        androidx.compose.ui.graphics.Color(0xFF3978E8),
+                        androidx.compose.ui.graphics.Color(0xFF159B83),
+                        androidx.compose.ui.graphics.Color(0xFF8763D8)
+                    )[index]
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { draft = prompt },
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(20.dp),
+                        color = suggestionTint.copy(alpha = 0.075f),
                         border = androidx.compose.foundation.BorderStroke(
-                            1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                        )
+                            1.dp, suggestionTint.copy(alpha = 0.22f)
+                        ),
+                        shadowElevation = 2.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
-                            Text(prompt, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
-                            Icon(Icons.Filled.ArrowOutward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = suggestionTint.copy(alpha = 0.13f)
+                            ) {
+                                Icon(
+                                    Icons.Filled.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = suggestionTint,
+                                    modifier = Modifier.padding(9.dp).size(19.dp)
+                                )
+                            }
+                            Text(prompt, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Filled.ArrowOutward, contentDescription = null, tint = suggestionTint)
                         }
                     }
                 }
@@ -1471,43 +1490,59 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             }
         }
 
-        Row(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            shape = RoundedCornerShape(27.dp),
+            color = androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+            ),
+            shadowElevation = 4.dp
         ) {
-            IconButton(
-                onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Icon(Icons.Filled.AttachFile, contentDescription = "إرفاق صورة", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("اكتب رسالتك...") },
-                shape = RoundedCornerShape(24.dp),
-                maxLines = 4,
-                minLines = 1
-            )
-            IconButton(
-                enabled = draft.isNotBlank(),
-                onClick = {
-                    val message = draft.trim()
-                    if (message.isNotEmpty()) {
-                        chatMessages = chatMessages + (true to message) + (
-                            false to "لم يتم إرسال رسالتك إلى نموذج ذكاء اصطناعي؛ الاتصال بالخدمة لم يُفعّل بعد. يمكنك استخدام الأدوات المحلية أو متابعة الدروس والكتب من قسم المواد."
-                        )
-                        draft = ""
-                    }
-                },
-                modifier = Modifier.size(48.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                IconButton(
+                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                ) {
+                    Icon(Icons.Filled.AttachFile, contentDescription = "إرفاق صورة", tint = MaterialTheme.colorScheme.primary)
+                }
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("اكتب رسالتك...") },
+                    shape = RoundedCornerShape(22.dp),
+                    maxLines = 4,
+                    minLines = 1,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
+                        focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    )
                 )
-            ) {
-                Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
+                IconButton(
+                    enabled = draft.isNotBlank(),
+                    onClick = {
+                        val message = draft.trim()
+                        if (message.isNotEmpty()) {
+                            chatMessages = chatMessages + (true to message) + (
+                                false to "لم يتم إرسال رسالتك إلى نموذج ذكاء اصطناعي؛ الاتصال بالخدمة لم يُفعّل بعد. يمكنك استخدام الأدوات المحلية أو متابعة الدروس والكتب من قسم المواد."
+                            )
+                            draft = ""
+                        }
+                    },
+                    modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
+                }
             }
         }
 
