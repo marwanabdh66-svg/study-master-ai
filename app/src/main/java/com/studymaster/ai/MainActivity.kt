@@ -2828,16 +2828,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 shape = RoundedCornerShape(19.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (accountDialog == key)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
-                    else MaterialTheme.colorScheme.surface
+                        androidx.compose.ui.graphics.Color(0xFFEAF2FF)
+                    else androidx.compose.ui.graphics.Color(0xFFF8FBFF)
                 ),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (accountDialog == key) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)
+                    if (accountDialog == key) androidx.compose.ui.graphics.Color(0xFF8CB5EF)
+                    else androidx.compose.ui.graphics.Color(0xFFDCE8F6)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 onClick = { accountDialog = key }
+            ) { = key }
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
