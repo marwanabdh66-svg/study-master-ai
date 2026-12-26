@@ -4697,7 +4697,34 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.ExtraBold) }
             }
             if (validationMessage.isNotBlank()) {
-                Text(validationMessage, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(17.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFFFF1F0),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFE8A7A2).copy(alpha = 0.78f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Info,
+                            contentDescription = "تنبيه",
+                            tint = androidx.compose.ui.graphics.Color(0xFFB65B55),
+                            modifier = Modifier.size(19.dp)
+                        )
+                        Text(
+                            validationMessage,
+                            modifier = Modifier.weight(1f),
+                            color = androidx.compose.ui.graphics.Color(0xFF8F4542),
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             }
         }
 
