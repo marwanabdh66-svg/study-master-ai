@@ -258,7 +258,7 @@ private fun StudyMasterApp(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(
-                color = androidx.compose.ui.graphics.Color(0xFF102B63),
+                color = MaterialTheme.colorScheme.primary,
                 shadowElevation = 4.dp
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -325,7 +325,7 @@ private fun StudyMasterApp(
         },
         bottomBar = {
             NavigationBar(
-                containerColor = androidx.compose.ui.graphics.Color(0xFFF7FAFF),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 tonalElevation = 10.dp
             ) {
                 visibleTabs.forEach { (destination, tab) ->
@@ -344,12 +344,12 @@ private fun StudyMasterApp(
                                     .size(if (selected) 46.dp else 42.dp)
                                     .animateContentSize(tween(220)),
                                 shape = RoundedCornerShape(16.dp),
-                                color = if (selected) androidx.compose.ui.graphics.Color(0xFF2869D7)
-                                    else androidx.compose.ui.graphics.Color(0xFFEAF1FB),
+                                color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant,
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
-                                    if (selected) androidx.compose.ui.graphics.Color(0xFF8CB9FF)
-                                    else androidx.compose.ui.graphics.Color(0xFFD9E5F4)
+                                    if (selected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.82f)
+                                    else MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shadowElevation = if (selected) 6.dp else 1.dp
                             ) {
@@ -377,7 +377,7 @@ private fun StudyMasterApp(
                         },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = androidx.compose.ui.graphics.Color(0xFF2057AE),
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
                             indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
