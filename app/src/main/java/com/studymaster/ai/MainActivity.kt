@@ -2802,7 +2802,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 },
                                 shape = RoundedCornerShape(15.dp),
                                 colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF245A9B),
+                                    selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
                                     selectedLabelColor = androidx.compose.ui.graphics.Color.White,
                                     containerColor = androidx.compose.ui.graphics.Color.White,
                                     labelColor = androidx.compose.ui.graphics.Color(0xFF315D91)
