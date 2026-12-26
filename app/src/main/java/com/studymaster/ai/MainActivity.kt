@@ -2745,15 +2745,15 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             if (query.isNotBlank()) {
                                 IconButton(onClick = { query = "" }) {
                                     Icon(Icons.Filled.Close, contentDescription = "مسح البحث",
-                                        tint = androidx.compose.ui.graphics.Color(0xFFB18A3B))
+                                        tint = androidx.compose.ui.graphics.Color(0xFF286FC1))
                                 }
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                             focusedContainerColor = androidx.compose.ui.graphics.Color.White,
-                            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFD8C58C),
-                            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF4A91D4),
+                            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFB9DFF2),
+                            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
                             cursorColor = androidx.compose.ui.graphics.Color(0xFF2467B5),
                             focusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8),
                             unfocusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8)
