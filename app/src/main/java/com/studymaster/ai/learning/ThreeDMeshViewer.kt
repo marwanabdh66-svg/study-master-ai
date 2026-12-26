@@ -271,7 +271,7 @@ fun ThreeDMeshViewer(
                         if (renderMesh != null) {
                             val points = renderMesh.vertices.map {
                                 ThreeDMeshProjection.project(
-                                    it, rotationX, rotationY, size.width, size.height, zoom
+                                    it, rotationX, rotationY, size.width.toFloat(), size.height.toFloat(), zoom
                                 )
                             }
                             val visibleIndices = ThreeDMeshVisibility.visibleTriangleIndices(
