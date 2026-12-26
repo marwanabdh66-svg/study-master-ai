@@ -4101,16 +4101,21 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Surface(
-                            modifier = Modifier.size(76.dp),
+                            modifier = Modifier.size(82.dp),
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.tertiaryContainer
+                            color = androidx.compose.ui.graphics.Color(0xFFE8F4FF),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
+                            ),
+                            shadowElevation = 4.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = questionIcon,
-                                    contentDescription = questionTitle,
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.size(42.dp)
+                                CompanionAvatar(
+                                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                    gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                    size = 78.dp,
+                                    motionEnabled = true,
+                                    mood = CompanionMood.FRIENDLY
                                 )
                             }
                         }
