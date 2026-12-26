@@ -26,6 +26,7 @@ fun BookObjectLabExperience(
     modifier: Modifier = Modifier
 ) {
     var selectedPartId by remember(item.objectId, mesh) { mutableStateOf<String?>(null) }
+    var hiddenPartIds by remember(item.objectId, mesh) { mutableStateOf<Set<String>>(emptySet()) }
     val resolvedBinding = binding ?: BookLabBindingResolver.resolve(item)
     val coverage = resolvedBinding?.let { selectedBinding ->
         BookLabCoveragePolicy.audit(
@@ -44,6 +45,7 @@ fun BookObjectLabExperience(
                 highlightedTriangleIndices = mesh.parts
                     .firstOrNull { it.partId == selectedPartId }
                     ?.triangleIndices?.toSet().orEmpty(),
+                hiddenTriangleIndices = ThreeDMeshVisibility.hiddenTriangleIndices(mesh, hiddenPartIds),
                 onTriangleTap = { triangleIndex ->
                     selectedPartId = ThreeDMeshPartSelection.nextPartId(
                         parts = mesh.parts,
@@ -65,6 +67,19 @@ fun BookObjectLabExperience(
                             if (selectedPartId == part.partId) "✓ ${part.displayName} — محدد"
                             else part.displayName
                         )
+                    }
+                    Button(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            hiddenPartIds = if (part.partId in hiddenPartIds) {
+                                hiddenPartIds - part.partId
+                            } else {
+                                hiddenPartIds + part.partId
+                            }
+                            if (part.partId in hiddenPartIds) selectedPartId = null
+                        }
+                    ) {
+                        Text(if (part.partId in hiddenPartIds) "إظهار ${part.displayName}" else "إخفاء ${part.displayName}")
                     }
                     if (selectedPartId == part.partId) {
                         Text(
