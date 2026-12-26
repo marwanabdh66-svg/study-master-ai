@@ -114,6 +114,7 @@ fun PdfInteractiveBookReader(
     documentUri: Uri,
     repository: BookReadingProgressRepository,
     pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
+    pageLabBindings: Map<Int, Map<String, BookLabBinding>> = emptyMap(),
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
     pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
@@ -170,6 +171,16 @@ fun PdfInteractiveBookReader(
         )
     ) {
         Text("تعذر فتح محتوى الكتاب التفاعلي: بيان الصفحات أو المجسمات غير صالح.", modifier = modifier)
+        return
+    }
+    if (pageCount > 0 && pageLabBindings.any { (index, bindings) ->
+            index !in 0 until pageCount || bindings.any { (objectId, binding) ->
+                objectId != binding.objectId || !binding.isValid() ||
+                    pageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
+            }
+        }
+    ) {
+        Text("تعذر فتح التجارب: ربط أحد العناصر التعليمية غير صالح أو لا يطابق صفحة الكتاب.", modifier = modifier)
         return
     }
     if (pageCount > 0 && pageTranslations.keys.any { it !in 0 until pageCount }) {
@@ -487,7 +498,11 @@ fun PdfInteractiveBookReader(
         }
         pageObjects[pageIndex].orEmpty().forEach { item ->
             if (item.bookId == bookId) {
-                BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
+                BookObjectLabExperience(
+                    item = item,
+                    binding = pageLabBindings[pageIndex]?.get(item.objectId),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
         Card(
