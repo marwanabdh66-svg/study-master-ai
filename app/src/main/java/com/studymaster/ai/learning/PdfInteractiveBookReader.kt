@@ -6,7 +6,13 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
@@ -45,6 +51,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.size
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
@@ -77,6 +85,41 @@ object BookPageSwipe {
             else -> null
         }
     }
+}
+
+
+
+@Composable
+private fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "study_master_loading_logo")
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3_200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "logo_rotation"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo_pulse"
+    )
+    Image(
+        painter = painterResource(id = com.studymaster.ai.R.drawable.study_master_logo),
+        contentDescription = "شعار STUDY MASTER AI أثناء التحميل",
+        modifier = modifier
+            .graphicsLayer {
+                rotationZ = rotation
+                scaleX = pulse
+                scaleY = pulse
+            }
+    )
 }
 
 data class PdfPageTextTranslation(
@@ -285,10 +328,7 @@ fun PdfInteractiveBookReader(
                     verticalArrangement = Arrangement.spacedBy(11.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        color = androidx.compose.ui.graphics.Color(0xFF286FC1),
-                        strokeWidth = 3.dp
-                    )
+                    AnimatedStudyMasterLoadingLogo(Modifier.size(88.dp))
                     Text(
                         "جارٍ تجهيز كتابك...",
                         color = androidx.compose.ui.graphics.Color(0xFF286FC1),
@@ -439,7 +479,12 @@ fun PdfInteractiveBookReader(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                     ) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        AnimatedStudyMasterLoadingLogo(Modifier.size(76.dp))
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
+                            trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                        )
                         Text(
                             "جارٍ تجهيز معاينة الصفحة...",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
