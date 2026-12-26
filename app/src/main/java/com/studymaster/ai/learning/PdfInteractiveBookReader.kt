@@ -375,8 +375,26 @@ fun PdfInteractiveBookReader(
                             }
                         }
                     }
+                } else if (loading) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                    ) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text(
+                            "جارٍ تجهيز معاينة الصفحة...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 } else {
-                    Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
+                    Text(
+                        "تعذر عرض هذه الصفحة. تحقق من سلامة ملف PDF ثم أعد فتح الكتاب.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp)
+                    )
                 }
                 Text(
                     "صفحة ${pageIndex + 1} من $pageCount • اسحب الصفحة يميناً أو يساراً للتقليب",
