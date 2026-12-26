@@ -2,6 +2,7 @@ package com.studymaster.ai.learning
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.R
+import kotlin.math.roundToInt
 
 @Composable
 fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
@@ -51,6 +53,12 @@ fun AnimatedStudyMasterLoadingLogo(modifier: Modifier = Modifier) {
 
 @Composable
 fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Float? = null, modifier: Modifier = Modifier) {
+    val targetProgress = progress?.coerceIn(0f, 1f)
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress ?: 0f,
+        animationSpec = tween(durationMillis = 420),
+        label = "study_master_loading_progress"
+    )
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -86,10 +94,16 @@ fun StudyMasterLoadingCard(message: String, detail: String? = null, progress: Fl
                 )
             } else {
                 androidx.compose.material3.LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
+                    progress = { animatedProgress },
                     modifier = Modifier.fillMaxWidth(0.72f),
                     color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
                     trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                )
+                Text(
+                    "${(targetProgress * 100f).roundToInt()}%",
+                    color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
             if (!detail.isNullOrBlank()) Text(detail,
