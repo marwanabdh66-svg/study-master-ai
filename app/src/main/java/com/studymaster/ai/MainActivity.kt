@@ -1318,7 +1318,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             HomeworkImagePreview(homeworkImageUri!!)
             Text("الصورة معروضة للمعاينة، لكن استخراج النص العربي تلقائياً (OCR) غير متاح بعد. يمكنك كتابة السؤال في الأداة المحلية أدناه.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
         }
-        InfoCard("المعلم بالذكاء الاصطناعي", "الاتصال بنموذج الذكاء الاصطناعي لم يُفعّل بعد. المختبرات الحسابية الأساسية تعمل محلياً.")
+        InfoCard("أدوات المساعدة المحلية", "يمكنك استخدام الأدوات الحسابية المتاحة وكتابة السؤال يدوياً. لاستخراج النص من الصور أو الحصول على إجابات سحابية يلزم تفعيل الخدمات المخصصة لها.")
         OfflineStudyTools(profile, speech)
         InfoCard("تابع تعلمك", "انتقل إلى المواد والكتب لاختيار الدرس التالي ومواصلة القراءة من حيث توقفت.")
     }
