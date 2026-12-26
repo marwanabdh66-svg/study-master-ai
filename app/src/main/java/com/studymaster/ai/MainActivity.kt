@@ -2273,16 +2273,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(22.dp),
                         placeholder = { Text("اسم المادة أو رمز المقرر") },
-                        leadingIcon = { Icon(Icons.Filled.MenuBook, contentDescription = null) },
+                        leadingIcon = {
+                            Icon(Icons.Filled.MenuBook, contentDescription = null,
+                                tint = androidx.compose.ui.graphics.Color(0xFF3479D8))
+                        },
                         trailingIcon = {
                             if (query.isNotBlank()) {
                                 IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "مسح البحث")
+                                    Icon(Icons.Filled.Close, contentDescription = "مسح البحث",
+                                        tint = androidx.compose.ui.graphics.Color(0xFFB18A3B))
                                 }
                             }
-                        }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                            focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+                            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFD8C58C),
+                            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF4A91D4),
+                            focusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8),
+                            unfocusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8)
+                        )
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
