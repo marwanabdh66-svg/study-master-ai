@@ -2313,10 +2313,88 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 }
             }
             if (displayedRecords.isEmpty()) {
-                InfoCard(
-                    if (libraryFilter == "downloaded") "لا توجد ملفات محمّلة مطابقة" else if (officialPlanCourses.isNotEmpty()) "لا توجد ملفات دراسية مرفقة بعد" else "لا توجد مقررات مسجلة بعد",
-                    if (libraryFilter == "downloaded") "عند تنزيل كتاب أو ملف مسموح به سيظهر هنا لتتمكن من الوصول إليه دون اتصال." else if (officialPlanCourses.isNotEmpty()) "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة." else "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
-                )
+                val emptyTitle = if (libraryFilter == "downloaded") {
+                    "لا توجد ملفات محمّلة مطابقة"
+                } else if (officialPlanCourses.isNotEmpty()) {
+                    "لا توجد ملفات دراسية مرفقة بعد"
+                } else {
+                    "لا توجد مقررات مسجلة بعد"
+                }
+                val emptyMessage = if (libraryFilter == "downloaded") {
+                    "عند تنزيل كتاب أو ملف مسموح به سيظهر هنا لتتمكن من الوصول إليه دون اتصال."
+                } else if (officialPlanCourses.isNotEmpty()) {
+                    "خطة الجامعة تعرض أسماء المقررات، أما الكتب والمحاضرات والملفات فتحتاج إلى مصدر وحقوق استخدام منفصلة."
+                } else {
+                    "ستظهر هنا المقررات التي يتم استيرادها والتحقق من مصدرها وخطتها الدراسية."
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.9f)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFE7F3FF),
+                                        androidx.compose.ui.graphics.Color.White,
+                                        androidx.compose.ui.graphics.Color(0xFFF0ECFF)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 20.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(76.dp),
+                            shape = RoundedCornerShape(25.dp),
+                            color = androidx.compose.ui.graphics.Color.Transparent,
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.2.dp, androidx.compose.ui.graphics.Color(0xFFE5C66B)
+                            ),
+                            shadowElevation = 4.dp
+                        ) {
+                            Box(
+                                modifier = Modifier.background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(
+                                            androidx.compose.ui.graphics.Color(0xFF1768B8),
+                                            androidx.compose.ui.graphics.Color(0xFF49B9E8),
+                                            androidx.compose.ui.graphics.Color(0xFF294F98)
+                                        )
+                                    )
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    if (libraryFilter == "downloaded") Icons.Filled.CloudDownload
+                                    else Icons.Filled.AutoStories,
+                                    contentDescription = null,
+                                    tint = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier.size(38.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            emptyTitle,
+                            color = androidx.compose.ui.graphics.Color(0xFF183B70),
+                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            emptyMessage,
+                            color = androidx.compose.ui.graphics.Color(0xFF64748B),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
             } else {
                 displayedRecords.forEachIndexed { bookIndex, record ->
                     val bookAccent = listOf(
