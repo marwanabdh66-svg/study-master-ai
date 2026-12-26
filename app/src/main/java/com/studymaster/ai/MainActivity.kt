@@ -1169,37 +1169,62 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    shape = CircleShape,
-                    color = if (remainingSeconds <= 60 && !submitted)
-                        MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
-                    else androidx.compose.ui.graphics.Color(0xFF3479D8).copy(alpha = 0.12f)
+                    shape = RoundedCornerShape(17.dp),
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (remainingSeconds <= 60 && !submitted)
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
+                        else androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.55f)
+                    )
                 ) {
                     Icon(
                         Icons.Filled.Timer,
-                        contentDescription = null,
+                        contentDescription = "مؤقت الاختبار",
                         tint = if (remainingSeconds <= 60 && !submitted)
-                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF3479D8),
-                        modifier = Modifier.padding(10.dp).size(22.dp)
+                            androidx.compose.ui.graphics.Color(0xFFFFB6B6)
+                        else androidx.compose.ui.graphics.Color(0xFFFFD978),
+                        modifier = Modifier.padding(11.dp).size(24.dp)
                     )
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("الوقت المتبقي", fontWeight = FontWeight.SemiBold,
-                        color = if (remainingSeconds <= 60 && !submitted) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        "الوقت المتبقي",
+                        fontWeight = FontWeight.SemiBold,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f),
+                        fontSize = 11.sp
+                    )
                     Text(
                         "${remainingSeconds / 60} دقيقة و${remainingSeconds % 60} ثانية",
                         fontWeight = FontWeight.ExtraBold,
                         color = if (remainingSeconds <= 60 && !submitted)
-                            MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.White,
+                            androidx.compose.ui.graphics.Color(0xFFFFD0D0)
+                        else androidx.compose.ui.graphics.Color.White,
                         fontSize = 17.sp
                     )
                 }
-                Text(
-                    if (submitted) "مكتمل" else if (remainingSeconds <= 60) "أوشك الوقت" else "جارٍ",
-                    color = if (remainingSeconds <= 60 && !submitted)
-                        MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFFFFE3A1),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (submitted) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+                        else if (remainingSeconds <= 60) androidx.compose.ui.graphics.Color(0xFFFFE2E2).copy(alpha = 0.18f)
+                        else androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.17f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (remainingSeconds <= 60 && !submitted)
+                            androidx.compose.ui.graphics.Color(0xFFFFB6B6).copy(alpha = 0.7f)
+                        else androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.5f)
+                    )
+                ) {
+                    Text(
+                        if (submitted) "مكتمل" else if (remainingSeconds <= 60) "أوشك الوقت" else "جارٍ",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        color = if (remainingSeconds <= 60 && !submitted)
+                            androidx.compose.ui.graphics.Color(0xFFFFD0D0)
+                        else androidx.compose.ui.graphics.Color(0xFFFFE7AD),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp
+                    )
+                }
             }
         }
         InfoCard(
