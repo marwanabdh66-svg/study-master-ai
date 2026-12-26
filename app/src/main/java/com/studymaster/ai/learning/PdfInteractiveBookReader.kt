@@ -369,6 +369,12 @@ fun PdfInteractiveBookReader(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = { showArabic = !showArabic }
             ) {
@@ -379,7 +385,14 @@ fun PdfInteractiveBookReader(
             Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = {
+            Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
+                onClick = {
                 val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.sourceText }
                 val spoken = speechController.speak(text, "en")
                 speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
@@ -387,6 +400,12 @@ fun PdfInteractiveBookReader(
                 Text("استمع بالإنجليزية")
             }
             Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = {
                     val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.translatedText }
@@ -455,11 +474,23 @@ fun PdfInteractiveBookReader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                         enabled = pageIndex > 0 && !flipAngle.isRunning && !loading,
                         onClick = { turnPage(false) },
                         modifier = Modifier.weight(1f)
                     ) { Text("السابق") }
                     Button(
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                         enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning && !loading,
                         onClick = { turnPage(true) },
                         modifier = Modifier.weight(1f)
