@@ -1537,11 +1537,13 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF1F7FF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7E6F8)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("الصورة المرفقة", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                            Text("الصورة المرفقة", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF18345F))
                             IconButton(onClick = { homeworkImageUri = null; homeworkImageStatus = "" }) {
                                 Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
                             }
