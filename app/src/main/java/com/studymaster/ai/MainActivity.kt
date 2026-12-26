@@ -2319,9 +2319,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF9FBFF)),
                         border = androidx.compose.foundation.BorderStroke(
-                            1.dp, androidx.compose.ui.graphics.Color(0xFFD9E7F7)
+                            1.2.dp, bookAccent.copy(alpha = 0.30f)
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                     ) {
                         Column(
                             Modifier
@@ -2329,7 +2329,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         listOf(
-                                            bookAccent.copy(alpha = 0.075f),
+                                            bookAccent.copy(alpha = 0.12f),
                                             androidx.compose.ui.graphics.Color.White,
                                             androidx.compose.ui.graphics.Color(0xFFF7FAFF)
                                         )
@@ -2354,9 +2354,9 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             .background(
                                                 androidx.compose.ui.graphics.Brush.linearGradient(
                                                     listOf(
-                                                        bookAccent.copy(alpha = 0.22f),
-                                                        androidx.compose.ui.graphics.Color.White,
-                                                        bookAccent.copy(alpha = 0.10f)
+                                                        bookAccent,
+                                                        bookAccent.copy(alpha = 0.82f),
+                                                        androidx.compose.ui.graphics.Color(0xFF173B70)
                                                     )
                                                 )
                                             )
@@ -2366,7 +2366,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                         Icon(
                                             Icons.Filled.MenuBook,
                                             contentDescription = "كتاب " + record.courseName,
-                                            tint = bookAccent,
+                                            tint = androidx.compose.ui.graphics.Color.White,
                                             modifier = Modifier.size(31.dp)
                                         )
                                     }
