@@ -2220,7 +2220,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                             ) else listOf(
                                                 androidx.compose.ui.graphics.Color.White,
                                                 androidx.compose.ui.graphics.Color(0xFFF0F5FF),
-                                                androidx.compose.ui.graphics.Color(0xFFF3F0FF)
+                                                androidx.compose.ui.graphics.Color(0xFFE6F7FF)
                                             )
                                         )
                                     )
@@ -2230,13 +2230,13 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 Surface(
                                     shape = RoundedCornerShape(50),
                                     color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF3978E8).copy(alpha = 0.11f)
-                                        else androidx.compose.ui.graphics.Color(0xFF159B83).copy(alpha = 0.11f)
+                                        else androidx.compose.ui.graphics.Color(0xFF258ACB).copy(alpha = 0.11f)
                                 ) {
                                     Text(
                                         if (isStudent) "أنت" else "المعلم الذكي",
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                                         color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF2864C5)
-                                            else androidx.compose.ui.graphics.Color(0xFF12836F),
+                                            else androidx.compose.ui.graphics.Color(0xFF247FB5),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
