@@ -806,7 +806,14 @@ private fun HomeScreen(
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("رفيقك الدراسي", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleLarge)
-                        Text(companionGreetings[companionGreetingIndex], color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            companionGreetings[companionGreetingIndex],
+                            modifier = Modifier.clickable {
+                                companionGreetingIndex = (companionGreetingIndex + 1) % companionGreetings.size
+                            },
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         Text("يتحرك ويتفاعل معك أثناء رحلتك.", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
                     }
                 }
