@@ -1120,16 +1120,32 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
             val questionAnswered = answers.containsKey(question.id)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF8FBFF)),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 border = androidx.compose.foundation.BorderStroke(
                     if (questionAnswered) 1.5.dp else 1.dp,
-                    if (questionAnswered) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                    else androidx.compose.ui.graphics.Color(0xFFDCE8F7)
+                    if (questionAnswered) androidx.compose.ui.graphics.Color(0xFF91B9EF)
+                    else androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.72f)
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = if (questionAnswered) 3.dp else 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = if (questionAnswered) 4.dp else 2.dp)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                if (questionAnswered) listOf(
+                                    androidx.compose.ui.graphics.Color(0xFFE5F0FF),
+                                    androidx.compose.ui.graphics.Color(0xFFF4F0FF)
+                                ) else listOf(
+                                    androidx.compose.ui.graphics.Color.White,
+                                    androidx.compose.ui.graphics.Color(0xFFF0F6FF)
+                                )
+                            )
+                        )
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top,
