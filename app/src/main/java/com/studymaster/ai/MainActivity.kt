@@ -1213,13 +1213,25 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         if (resultText.isNotBlank()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFFFFD98A).copy(alpha = 0.88f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color(0xFF172F78),
+                                    androidx.compose.ui.graphics.Color(0xFF4967C9),
+                                    androidx.compose.ui.graphics.Color(0xFF7958C8),
+                                    androidx.compose.ui.graphics.Color(0xFF35A9D4)
+                                )
+                            )
+                        )
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
