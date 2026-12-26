@@ -906,8 +906,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF1FF)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1006,14 +1007,21 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        val questionAccent = listOf(
+                            androidx.compose.ui.graphics.Color(0xFF356FE0),
+                            androidx.compose.ui.graphics.Color(0xFF7656D6),
+                            androidx.compose.ui.graphics.Color(0xFF159B83),
+                            androidx.compose.ui.graphics.Color(0xFFE0A326)
+                        )[index % 4]
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            shape = RoundedCornerShape(12.dp),
+                            color = questionAccent.copy(alpha = 0.13f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, questionAccent.copy(alpha = 0.25f))
                         ) {
                             Text(
                                 (index + 1).toString(),
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                color = questionAccent,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
