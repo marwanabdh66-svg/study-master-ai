@@ -30,11 +30,18 @@ import kotlin.math.sqrt
 data class MeshVertex(val x: Float, val y: Float, val z: Float)
 data class MeshEdge(val start: Int, val end: Int)
 data class MeshTriangle(val a: Int, val b: Int, val c: Int)
+data class MeshPart(
+    val partId: String,
+    val displayName: String,
+    val explanation: String,
+    val triangleIndices: List<Int>
+)
 
 data class ThreeDMesh(
     val vertices: List<MeshVertex>,
     val edges: List<MeshEdge>,
-    val triangles: List<MeshTriangle> = emptyList()
+    val triangles: List<MeshTriangle> = emptyList(),
+    val parts: List<MeshPart> = emptyList()
 ) {
     fun isValid(): Boolean =
         vertices.size in 4..20_000 &&
@@ -43,7 +50,17 @@ data class ThreeDMesh(
             edges.all { it.start in vertices.indices && it.end in vertices.indices && it.start != it.end } &&
             triangles.size <= 60_000 &&
             triangles.all { it.a in vertices.indices && it.b in vertices.indices && it.c in vertices.indices &&
-                it.a != it.b && it.b != it.c && it.a != it.c }
+                it.a != it.b && it.b != it.c && it.a != it.c } &&
+            parts.size <= 500 &&
+            parts.map { it.partId }.distinct().size == parts.size &&
+            parts.all { part ->
+                part.partId.matches(Regex("[a-zA-Z0-9_-]{1,100}")) &&
+                    part.displayName.isNotBlank() && part.displayName.length <= 120 &&
+                    part.explanation.isNotBlank() && part.explanation.length <= 2_000 &&
+                    part.triangleIndices.isNotEmpty() &&
+                    part.triangleIndices.distinct().size == part.triangleIndices.size &&
+                    part.triangleIndices.all { it in triangles.indices }
+            }
 
     /** Centers and uniformly scales imported geometry so small/large source units fit the viewer. */
     fun normalizedForDisplay(): ThreeDMesh? {
