@@ -3807,7 +3807,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             label = { Text("كلمة مرور النسخة (10 أحرف على الأقل)") },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            shape = MaterialTheme.shapes.small
+            shape = RoundedCornerShape(18.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF648FD0),
+                unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFC8D9EE),
+                focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF315F9B),
+                cursorColor = androidx.compose.ui.graphics.Color(0xFF315F9B)
+            )
         )
         OutlinedTextField(
             value = backupText,
@@ -3829,8 +3835,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         backupMessage = "تم إنشاء نسخة مشفرة. انسخ النص واحفظ كلمة المرور بشكل منفصل."
                     }
                 },
-                modifier = Modifier.weight(1f)
-            ) { Text("إنشاء نسخة") }
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color(0xFF315F9B)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF9DBCE3))
+            ) { Text("إنشاء نسخة", fontWeight = FontWeight.Bold) }
             Button(
                 onClick = {
                     val restored = if (backupPassphrase.length < 10) null else StudentProfileBackupCodec.decode(backupText, backupPassphrase.toCharArray())
@@ -3847,8 +3856,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         backupMessage = identityError ?: "تعذر فك النسخة. تحقق من النص وكلمة المرور والمسار الدراسي."
                     }
                 },
-                modifier = Modifier.weight(1f)
-            ) { Text("استعادة النسخة") }
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF477FC2),
+                    contentColor = androidx.compose.ui.graphics.Color.White
+                )
+            ) { Text("استعادة النسخة", fontWeight = FontWeight.Bold) }
         }
         if (backupMessage.isNotBlank()) {
             Text(
