@@ -2629,53 +2629,55 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             androidx.compose.ui.graphics.Color(0xFF1597B5),
             androidx.compose.ui.graphics.Color(0xFF2465C7)
         )
-        accountActions.chunked(2).forEachIndexed { rowIndex, actionRow ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                actionRow.forEachIndexed { actionIndex, (label, icon, key) ->
-                    val iconTint = accountIconTints[(rowIndex * 2 + actionIndex).coerceAtMost(accountIconTints.lastIndex)]
-                    Card(
-                        modifier = Modifier.weight(if (actionRow.size == 1) 2f else 1f).heightIn(min = 112.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (accountDialog == key) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                        onClick = { accountDialog = key }
+        accountActions.forEachIndexed { index, (label, icon, key) ->
+            val iconTint = accountIconTints[index]
+            Card(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (accountDialog == key)
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
+                    else MaterialTheme.colorScheme.surface
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (accountDialog == key) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                onClick = { accountDialog = key }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(13.dp),
+                        color = iconTint.copy(alpha = 0.15f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, iconTint.copy(alpha = 0.20f))
                     ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(13.dp),
-                                color = iconTint.copy(alpha = 0.13f)
-                            ) {
-                                Icon(
-                                    icon,
-                                    contentDescription = null,
-                                    tint = iconTint,
-                                    modifier = Modifier.padding(9.dp).size(21.dp)
-                                )
-                            }
-                            Text(
-                                label,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
-                            Text(
-                                accountDescriptions[key].orEmpty(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp,
-                                maxLines = 2
-                            )
-                        }
+                        Icon(
+                            icon,
+                            contentDescription = null,
+                            tint = iconTint,
+                            modifier = Modifier.padding(9.dp).size(22.dp)
+                        )
                     }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(accountDescriptions[key].orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 1)
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.ChevronLeft,
+                        contentDescription = "فتح $label",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
-                if (actionRow.size == 1) Spacer(Modifier.weight(1f))
             }
         }
         when (accountDialog) {
