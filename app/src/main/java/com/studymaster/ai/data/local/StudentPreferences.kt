@@ -264,6 +264,15 @@ class StudentPreferences(private val context: Context) {
         }
     }
 
+    /** Resolve a persisted student profile by its exact academic scope for background work. */
+    suspend fun profileForScope(studentScopeId: String): StudentStudyProfile? {
+        if (studentScopeId.isBlank()) return null
+        return savedProfiles.first().firstOrNull { profile ->
+            val policy = StudentExperiencePolicy.resolve(profile)
+            policy.isConfigured && policy.studentScopeId == studentScopeId
+        }
+    }
+
     suspend fun switchProfile(studentId: String): Boolean {
         if (studentId.isBlank()) return false
         var switched = false

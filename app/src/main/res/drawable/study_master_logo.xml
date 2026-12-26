@@ -5,6 +5,6 @@
 <path android:fillColor="#E10026" android:fillType="evenOdd" android:pathData="M149,88 L146,99 L148,98 L150,100 L154,100 L155,96 L153,88Z M55,72 L58,76 L85,89 L94,96 L93,93 L86,87Z M108,38 L100,33 L96,32 L56,53 L55,55 L65,60 L69,60 L107,40Z"/>
 <path android:fillColor="#050505" android:fillType="evenOdd" android:pathData="M138,72 L108,87 L103,92 L115,85 L117,85 L131,77 L137,75Z M138,54 L128,48 L125,48 L123,50 L85,69 L85,70 L95,77 L98,77 L107,70 L109,70 L111,68 L138,55Z"/>
 <path android:fillColor="#FFC226" android:fillType="evenOdd" android:pathData="M147,82 L147,85 L150,87 L154,86 L155,84 L153,80 L149,80Z M151,21 L150,24 L144,30 L147,31 L150,34 L151,37 L152,37 L153,34 L156,31 L159,30 L159,29Z"/>
-<path android:fillColor="#12C4CF" android:fillType="evenOdd" android:pathData="M166,13 L164,16 L167,18 L169,15Z"/>
+
 </group>
 </vector>

@@ -1,6 +1,6 @@
 package com.studymaster.ai.data.local
 
-import java.util.concurrent.ConcurrentHashMap
+import java.util.Collections
 
 /**
  * Process-local cancellation state for synchronous HTTP transfers.
@@ -8,9 +8,11 @@ import java.util.concurrent.ConcurrentHashMap
  * with the final rename/metadata commit of a completed download.
  */
 internal object DownloadCancellationRegistry {
-    private val active = ConcurrentHashMap.newKeySet<Long>()
-    private val cancelled = ConcurrentHashMap.newKeySet<Long>()
-    private val completed = ConcurrentHashMap.newKeySet<Long>()
+    // synchronizedSet is available on the app's minSdk (23); unlike
+    // ConcurrentHashMap.newKeySet(), it does not require API 24.
+    private val active = Collections.synchronizedSet(mutableSetOf<Long>())
+    private val cancelled = Collections.synchronizedSet(mutableSetOf<Long>())
+    private val completed = Collections.synchronizedSet(mutableSetOf<Long>())
 
     @Synchronized
     fun begin(id: Long) {
@@ -27,9 +29,9 @@ internal object DownloadCancellationRegistry {
         return true
     }
 
-    fun isActive(id: Long): Boolean = id in active
+    fun isActive(id: Long): Boolean = active.contains(id)
 
-    fun isCancelled(id: Long): Boolean = id in cancelled
+    fun isCancelled(id: Long): Boolean = cancelled.contains(id)
 
     /**
      * Atomically claims the terminal success state. Once successful, a later

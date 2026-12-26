@@ -17,12 +17,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studymaster.ai.learning.CompanionStage
+
+enum class CompanionMood { FRIENDLY, HAPPY, THINKING, CELEBRATING, POINTING }
 
 enum class CompanionGender(
     val labelAr: String,
@@ -72,16 +75,27 @@ fun CompanionAvatar(
     gender: CompanionGender = CompanionGender.FEMALE,
     modifier: Modifier = Modifier,
     size: Dp = 92.dp,
-    motionEnabled: Boolean = true
+    motionEnabled: Boolean = true,
+    mood: CompanionMood = CompanionMood.FRIENDLY
 ) {
     val v = CompanionVisualResolver.resolve(stage, gender)
     val transition = rememberInfiniteTransition(label = "fantasy_companion")
-    val bob by transition.animateFloat(0f, if (motionEnabled) -4f else 0f,
+    val bob by transition.animateFloat(0f, if (motionEnabled) -8f else 0f,
         infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "float")
-    val breathe by transition.animateFloat(1f, if (motionEnabled) 1.035f else 1f,
+    val breathe by transition.animateFloat(1f, if (motionEnabled) 1.05f else 1f,
         infiniteRepeatable(tween(2300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
+    val sway by transition.animateFloat(-2.5f, if (motionEnabled) 2.5f else 0f,
+        infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")
+    val wave by transition.animateFloat(-1f, if (motionEnabled) 1f else 0f,
+        infiniteRepeatable(tween(620, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "wave")
+    val blink by transition.animateFloat(0f, 1f,
+        infiniteRepeatable(tween(3600), RepeatMode.Restart), label = "blink")
 
-    Canvas(modifier.size(size).offset(y = bob.dp).graphicsLayer { scaleX = breathe; scaleY = breathe }.semantics {
+    Canvas(modifier.size(size).offset(y = bob.dp).graphicsLayer {
+        scaleX = breathe
+        scaleY = breathe
+        rotationZ = sway
+    }.semantics {
         val creature = gender.companionDescriptionAr
         contentDescription = "$creature، الرفيق ${gender.labelAr}، ${stage.titleAr}"
     }) {
@@ -132,15 +146,30 @@ fun CompanionAvatar(
         drawRoundRect(v.shadow, p(.30f, .57f), Size(w * .40f, h * .055f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
         drawRoundRect(v.accent, p(.455f, .55f), Size(w * .09f, h * .09f), androidx.compose.ui.geometry.CornerRadius(w * .025f))
 
-        // Sleeves and hands are posed outward like welcoming game companions.
-        drawLine(v.shadow, p(.38f, .39f), p(.19f, .54f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.body, p(.38f, .39f), p(.19f, .54f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.shadow, p(.62f, .39f), p(.81f, .52f), w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(v.body, p(.62f, .39f), p(.81f, .52f), w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawCircle(v.light, w * .045f, p(.18f, .55f))
-        drawCircle(v.light, w * .045f, p(.82f, .53f))
-        drawCircle(v.accent, w * .022f, p(.18f, .55f))
-        drawCircle(v.accent, w * .022f, p(.82f, .53f))
+        // Animated arms: friendly wave, celebration, or a clear pointing gesture.
+        val leftHand = when (mood) {
+            CompanionMood.CELEBRATING -> p(.16f, .29f)
+            CompanionMood.POINTING -> p(.13f, .47f)
+            else -> p(.19f, .54f)
+        }
+        val rightHand = when (mood) {
+            CompanionMood.CELEBRATING -> p(.84f, .29f)
+            CompanionMood.POINTING -> p(.89f, .22f)
+            else -> p(.81f, .52f)
+        }
+        drawLine(v.shadow, p(.38f, .39f), leftHand, w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(v.body, p(.38f, .39f), leftHand, w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        rotate(if (mood == CompanionMood.POINTING) -8f else 12f * wave, pivot = p(.62f, .39f)) {
+            drawLine(v.shadow, p(.62f, .39f), rightHand, w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(v.body, p(.62f, .39f), rightHand, w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawCircle(v.light, w * .045f, rightHand)
+            drawCircle(v.accent, w * .022f, rightHand)
+        }
+        drawCircle(v.light, w * .045f, leftHand)
+        drawCircle(v.accent, w * .022f, leftHand)
+        if (mood == CompanionMood.POINTING) {
+            drawLine(v.accent, rightHand, p(.91f, .12f), w * .018f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
 
         // Head, hair/hood silhouette, expressive eyes and a friendly smile.
         drawCircle(v.shadow, w * .185f, p(.50f, .235f))
@@ -156,15 +185,28 @@ fun CompanionAvatar(
         }
         drawPath(hair, v.body)
         drawPath(hair, v.accent.copy(alpha = .9f), style = Stroke(stroke * .7f))
-        drawCircle(v.eye, w * .018f, p(.445f, .245f))
-        drawCircle(v.eye, w * .018f, p(.555f, .245f))
-        drawCircle(Color.White, w * .007f, p(.451f, .238f))
-        drawCircle(Color.White, w * .007f, p(.561f, .238f))
-        val smile = Path().apply {
-            moveTo(w * .455f, h * .29f)
-            quadraticTo(w * .50f, h * .325f, w * .545f, h * .29f)
+        val eyesClosed = blink in .94f.. .985f
+        if (eyesClosed) {
+            drawLine(v.eye, p(.425f, .245f), p(.465f, .245f), stroke * .8f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(v.eye, p(.535f, .245f), p(.575f, .245f), stroke * .8f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        } else {
+            drawCircle(v.eye, w * .018f, p(.445f, .245f))
+            drawCircle(v.eye, w * .018f, p(.555f, .245f))
+            drawCircle(Color.White, w * .007f, p(.451f, .238f))
+            drawCircle(Color.White, w * .007f, p(.561f, .238f))
         }
-        drawPath(smile, v.shadow, style = Stroke(stroke * .7f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        if (mood == CompanionMood.HAPPY || mood == CompanionMood.CELEBRATING) {
+            drawOval(v.shadow, topLeft = p(.465f, .285f), size = Size(w * .07f, h * .055f))
+            drawOval(v.accent, topLeft = p(.48f, .292f), size = Size(w * .04f, h * .018f))
+        } else if (mood == CompanionMood.THINKING) {
+            drawCircle(v.shadow, w * .012f, p(.50f, .305f))
+        } else {
+            val smile = Path().apply {
+                moveTo(w * .455f, h * .29f)
+                quadraticTo(w * .50f, h * .325f, w * .545f, h * .29f)
+            }
+            drawPath(smile, v.shadow, style = Stroke(stroke * .7f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
 
         // Gender-specific magical crest: star for the boy, crescent-like gem for the girl.
         if (gender == CompanionGender.MALE) {

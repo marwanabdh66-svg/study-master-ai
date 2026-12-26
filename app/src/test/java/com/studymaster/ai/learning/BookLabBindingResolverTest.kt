@@ -2,6 +2,7 @@ package com.studymaster.ai.learning
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BookLabBindingResolverTest {
@@ -32,6 +33,15 @@ class BookLabBindingResolverTest {
         assertEquals("geography-map-scale", BookLabBindingResolver.resolve(item("مقياس رسم الخريطة", LabDomain.GEOGRAPHY))?.experimentId)
         assertEquals("economics-simple-interest", BookLabBindingResolver.resolve(item("الفائدة البسيطة", LabDomain.ECONOMICS))?.experimentId)
         assertEquals("cyber-risk", BookLabBindingResolver.resolve(item("مخاطر الحماية", LabDomain.CYBERSECURITY))?.experimentId)
+    }
+
+    @Test
+    fun circuitBookObjectsExposeConnectAndDisconnectInteractions() {
+        val binding = BookLabBindingResolver.resolve(item("الدائرة الكهربائية", LabDomain.PHYSICS))
+        assertEquals("physics-ohm", binding?.experimentId)
+        assertTrue(binding!!.interactionModes.contains(BookLabInteractionMode.CONNECT_COMPONENTS))
+        assertTrue(binding.interactionModes.contains(BookLabInteractionMode.DISCONNECT_COMPONENTS))
+        assertTrue(binding.interactionModes.contains(BookLabInteractionMode.MEASURE_AND_COMPARE))
     }
 
     @Test

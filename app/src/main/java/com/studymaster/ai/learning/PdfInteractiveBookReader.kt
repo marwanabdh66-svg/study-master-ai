@@ -6,7 +6,12 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,6 +27,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +50,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
@@ -77,6 +86,8 @@ object BookPageSwipe {
     }
 }
 
+
+
 data class PdfPageTextTranslation(
     val sourceText: String,
     val translatedText: String,
@@ -103,8 +114,10 @@ fun PdfInteractiveBookReader(
     documentUri: Uri,
     repository: BookReadingProgressRepository,
     pageObjects: Map<Int, List<BookLearningObject>> = emptyMap(),
+    pageLabBindings: Map<Int, Map<String, BookLabBinding>> = emptyMap(),
     pageModels: Map<Int, Map<String, ThreeDMesh>> = emptyMap(),
     pageAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap(),
+    pageAssetUris: Map<Int, Map<String, Uri>> = emptyMap(),
     pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
@@ -150,17 +163,49 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    if (pageCount > 0 && !BookPageManifestPolicy.isValid(
+            bookId = bookId,
+            pageCount = pageCount,
+            pageObjects = pageObjects,
+            pageModels = pageModels,
+            pageAssets = pageAssets
+        )
+    ) {
+        Text("تعذر فتح محتوى الكتاب التفاعلي: بيان الصفحات أو المجسمات غير صالح.", modifier = modifier)
+        return
+    }
+    if (pageCount > 0 && pageAssetUris.any { (index, uris) ->
+            index !in 0 until pageCount || uris.keys.any { assetId ->
+                pageAssets[index].orEmpty().none { it.assetId == assetId }
+            }
+        }
+    ) {
+        Text("تعذر فتح المجسمات: يوجد ملف محلي غير مرتبط بأصل موثق في صفحة الكتاب.", modifier = modifier)
+        return
+    }
+    if (pageCount > 0 && pageLabBindings.any { (index, bindings) ->
+            index !in 0 until pageCount || bindings.any { (objectId, binding) ->
+                objectId != binding.objectId || !binding.isValid() ||
+                    pageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
+            }
+        }
+    ) {
+        Text("تعذر فتح التجارب: ربط أحد العناصر التعليمية غير صالح أو لا يطابق صفحة الكتاب.", modifier = modifier)
+        return
+    }
     if (pageCount > 0 && pageTranslations.keys.any { it !in 0 until pageCount }) {
         Text("تعذر فتح الترجمة: توجد صفحة خارج نطاق ملف PDF.", modifier = modifier)
         return
     }
     var pageIndex by remember(bookId, documentUri) { mutableIntStateOf(0) }
+    var seekPage by remember(bookId, documentUri) { mutableFloatStateOf(0f) }
+    LaunchedEffect(pageIndex) { seekPage = pageIndex.toFloat() }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
-    var importedModels by remember(documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
+    var importedModels by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
@@ -230,15 +275,100 @@ fun PdfInteractiveBookReader(
     }
 
     if (renderer == null) {
-        Text(openError.ifBlank { "جارٍ فتح الكتاب..." }, modifier = modifier)
+        if (openError.isBlank()) {
+            StudyMasterLoadingCard(
+                message = "جارٍ فتح كتابك...",
+                detail = "نحمّل بنية ملف PDF ونجهّز صفحات القراءة.",
+                modifier = modifier
+            )
+        } else {
+            Text(
+                text = openError + " تأكد من أن الملف متاح ويمكن قراءته، ثم أعد المحاولة.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = modifier.padding(16.dp)
+            )
+        }
         return
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleLarge)
-        Card(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF4F9FF)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.75f)
+            ),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("قارئ الكتاب التفاعلي", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (pageCount > 0) "${((pageIndex + 1) * 100 / pageCount).coerceIn(0, 100)}٪" else "—",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { if (pageCount > 0) (pageIndex + 1).toFloat() / pageCount else 0f },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 7.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFF2B91CF),
+                    trackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA)
+                )
+                Text(
+                    "تقدم القراءة • صفحة ${pageIndex + 1} من $pageCount",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                if (pageCount > 1) {
+                    Slider(
+                        value = seekPage,
+                        onValueChange = { selected ->
+                            seekPage = selected.coerceIn(0f, (pageCount - 1).coerceAtLeast(0).toFloat())
+                        },
+                        onValueChangeFinished = {
+                            pageIndex = seekPage.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+                        },
+                        valueRange = 0f..(pageCount - 1).toFloat(),
+                        enabled = !loading && !flipAngle.isRunning
+                    )
+                    Text(
+                        "اسحب المؤشر للانتقال مباشرة إلى صفحة أخرى",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFB9DDF1)
+            ),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (bitmap != null) {
+                if (loading) {
+                    StudyMasterLoadingCard(
+                        message = "جارٍ تجهيز معاينة الصفحة...",
+                        detail = "نجهز الصفحة التالية مع الحفاظ على وضوح الكتاب.",
+                        modifier = Modifier.padding(14.dp)
+                    )
+                } else if (bitmap != null) {
                     BoxWithConstraints(
                         modifier = Modifier.fillMaxWidth()
                             .aspectRatio(bitmap!!.width.toFloat() / bitmap!!.height.toFloat())
@@ -300,7 +430,12 @@ fun PdfInteractiveBookReader(
                         }
                     }
                 } else {
-                    Text(if (loading) "جارٍ تحميل الصفحة..." else "لا توجد معاينة للصفحة.")
+                    Text(
+                        "تعذر عرض هذه الصفحة. تحقق من سلامة ملف PDF ثم أعد فتح الكتاب.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp)
+                    )
                 }
                 Text(
                     "صفحة ${pageIndex + 1} من $pageCount • اسحب الصفحة يميناً أو يساراً للتقليب",
@@ -310,17 +445,30 @@ fun PdfInteractiveBookReader(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = { showArabic = !showArabic }
             ) {
-                Text(if (showArabic) "إظهار النص الأصلي" else "ترجمة الصفحة في مواضعها")
+                Text(if (showArabic) "العودة إلى النص الأصلي" else "عرض الترجمة العربية")
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
-            Text("ترجمة الصفحة غير متاحة: يلزم ملف نصوص مستخرج ومواضع OCR موثقة.")
+            Text("لا تتوفر ترجمة عربية لهذه الصفحة حالياً.")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = {
+            Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
+                onClick = {
                 val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.sourceText }
                 val spoken = speechController.speak(text, "en")
                 speechMessage = if (spoken) "أُرسل النص الإنجليزي إلى محرك الصوت." else "الصوت الإنجليزي غير جاهز أو لا يوجد نص مستخرج."
@@ -328,6 +476,12 @@ fun PdfInteractiveBookReader(
                 Text("استمع بالإنجليزية")
             }
             Button(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
                 enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
                 onClick = {
                     val text = pageTranslations[pageIndex].orEmpty().joinToString("\n") { it.translatedText }
@@ -344,24 +498,129 @@ fun PdfInteractiveBookReader(
             )
         }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
-            VerifiedObjModelImportControl(asset = asset, modifier = Modifier.fillMaxWidth()) { mesh ->
+            VerifiedObjModelImportControl(
+                asset = asset,
+                downloadedUri = pageAssetUris[pageIndex]?.get(asset.assetId),
+                modifier = Modifier.fillMaxWidth()
+            ) { mesh ->
                 importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
-        (pageModels[pageIndex].orEmpty() + importedModels[pageIndex].orEmpty()).forEach { (modelId, mesh) ->
-            Text("مجسم تفاعلي: $modelId", style = MaterialTheme.typography.titleMedium)
-            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp))
-        }
         pageObjects[pageIndex].orEmpty().forEach { item ->
             if (item.bookId == bookId) {
-                BookObjectLabExperience(item = item, modifier = Modifier.fillMaxWidth())
+                BookObjectLabExperience(
+                    item = item,
+                    binding = pageLabBindings[pageIndex]?.get(item.objectId),
+                    mesh = item.modelId?.let { modelId ->
+                        pageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(enabled = pageIndex > 0 && !flipAngle.isRunning, onClick = { turnPage(false) }) { Text("السابق") }
-            Button(enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning, onClick = { turnPage(true) }) { Text("التالي") }
-            Button(enabled = zoom > 1f, onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) { Text("−") }
-            Button(enabled = zoom < 3f, onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) { Text("+") }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("انتقل إلى صفحة", style = MaterialTheme.typography.labelLarge)
+                Slider(
+                    value = seekPage,
+                    onValueChange = { selected ->
+                        seekPage = selected.coerceIn(0f, (pageCount - 1).coerceAtLeast(0).toFloat())
+                    },
+                    onValueChangeFinished = {
+                        pageIndex = seekPage.toInt().coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+                    },
+                    valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
+                    enabled = pageCount > 1 && !loading && !flipAngle.isRunning,
+                    steps = (pageCount - 2).coerceAtLeast(0),
+                    colors = androidx.compose.material3.SliderDefaults.colors(
+                        thumbColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                        activeTrackColor = androidx.compose.ui.graphics.Color(0xFF36A9D6),
+                        inactiveTrackColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                        activeTickColor = androidx.compose.ui.graphics.Color.White,
+                        inactiveTickColor = androidx.compose.ui.graphics.Color(0xFF9DBBD8),
+                        disabledThumbColor = androidx.compose.ui.graphics.Color(0xFF9DBBD8),
+                        disabledActiveTrackColor = androidx.compose.ui.graphics.Color(0xFFB9D9EE),
+                        disabledInactiveTrackColor = androidx.compose.ui.graphics.Color(0xFFEAF2FA)
+                    )
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("البداية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    Text("صفحة ${pageIndex + 1}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    Text("النهاية", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
+                        enabled = pageIndex > 0 && !flipAngle.isRunning && !loading,
+                        onClick = { turnPage(false) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("السابق") }
+                    Button(
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
+                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
+                ),
+                        enabled = pageIndex < pageCount - 1 && !flipAngle.isRunning && !loading,
+                        onClick = { turnPage(true) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("التالي") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("تكبير الصفحة", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "${(zoom * 100).toInt()}٪",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Button(
+                        enabled = zoom > 1f,
+                        onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }
+                    ) { Text("−") }
+                    Button(
+                        enabled = zoom < 3f,
+                        onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                    ) { Text("+") }
+                    Button(
+                        enabled = zoom != 1f,
+                        onClick = { zoom = 1f }
+                    ) { Text("إعادة") }
+                }
+            }
         }
     }
 }

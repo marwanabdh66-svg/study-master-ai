@@ -55,4 +55,33 @@ class ThreeDAssetPolicyTest {
         assertFalse(ThreeDAssetPolicy.canDownload(asset().copy(fileSizeBytes = ThreeDAssetPolicy.MAX_ASSET_BYTES + 1)))
         assertFalse(ThreeDAssetPolicy.canDownload(asset().copy(sha256 = "not-a-digest")))
     }
+
+    @Test
+    fun rejectsLocalPrivateAndCredentialBearingHttpsTargets() {
+        val valid = asset()
+        assertTrue(ThreeDAssetPolicy.canDownload(valid.copy(sourceUrl = "https://models.example.edu/model.obj")))
+        listOf(
+            "https://localhost/model.obj",
+            "https://192.168.1.1/model.obj",
+            "https://router.local/model.obj",
+            "https://10.0.0.1/model.obj",
+            "https://user:pass@models.example.edu/model.obj",
+            "http://models.example.edu/model.obj",
+            "https://models.example.edu:8443/model.obj",
+            "https://models.example.edu/model.obj#fragment"
+        ).forEach { url ->
+            assertFalse("Must reject unsafe URL: $url", ThreeDAssetPolicy.canDownload(valid.copy(sourceUrl = url)))
+        }
+    }
+
+    @Test
+    fun keepsAssetSizeAndDigestRequirementsEnforced() {
+        val valid = asset()
+        assertTrue(ThreeDAssetPolicy.canDownload(valid.copy(fileSizeBytes = ThreeDAssetPolicy.MAX_ASSET_BYTES)))
+        assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(fileSizeBytes = ThreeDAssetPolicy.MAX_ASSET_BYTES + 1)))
+        assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(fileSizeBytes = 0)))
+        assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(sha256 = null)))
+        assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(sha256 = "z".repeat(64))))
+    }
+
 }

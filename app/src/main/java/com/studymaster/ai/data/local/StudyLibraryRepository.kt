@@ -130,9 +130,7 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
             "Every resource must have a complete academic scope"
         }
         require(records.all {
-            val source = runCatching { java.net.URI(it.sourceUrl.orEmpty()) }.getOrNull()
-            source != null && source.scheme.equals("https", ignoreCase = true) &&
-                !source.host.isNullOrBlank() && source.userInfo == null && source.fragment == null && source.port in listOf(-1, 443) &&
+            ResourceDownloadUrlPolicy.isAllowed(it.sourceUrl) &&
                 it.sourcePublisher?.isNotBlank() == true && it.edition?.isNotBlank() == true
         }) {
             "Every indexed resource must include a valid HTTPS source, publisher and edition"

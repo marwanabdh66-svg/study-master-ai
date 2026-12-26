@@ -2,9 +2,9 @@ name: Android Quality Gate
 
 on:
   push:
-    branches: ["work/**"]
+    branches: ["work/**", "fix/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "work/**", "fix/**"]
   workflow_dispatch:
 
 permissions:

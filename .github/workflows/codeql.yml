@@ -2,9 +2,9 @@ name: CodeQL Security Analysis
 
 on:
   push:
-    branches: ["main", "work/**"]
+    branches: ["main", "work/**", "fix/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "work/**", "fix/**"]
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"

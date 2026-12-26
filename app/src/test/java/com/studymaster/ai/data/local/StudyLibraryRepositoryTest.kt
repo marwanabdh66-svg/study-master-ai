@@ -42,6 +42,24 @@ class StudyLibraryRepositoryTest {
             institutionId, level, semester, college, department, program, academicYear
         ).let { source -> source.map { rows -> rows.filter { it.isDownloaded && it.downloadStudentScopeId == studentScopeId } } }
 
+        override suspend fun findById(recordId: Long): StudyRecord? =
+            (if (savedRecords.isNotEmpty()) savedRecords else records).firstOrNull { it.id == recordId }
+
+        override suspend fun clearDownload(recordId: Long, studentScopeId: String): Int {
+            val index = savedRecords.indexOfFirst {
+                it.id == recordId && it.downloadStudentScopeId == studentScopeId
+            }
+            if (index < 0) return 0
+            savedRecords = savedRecords.toMutableList().also {
+                it[index] = it[index].copy(
+                    downloadId = null,
+                    downloadStudentScopeId = null,
+                    isDownloaded = false
+                )
+            }
+            return 1
+        }
+
         override suspend fun upsertAll(records: List<StudyRecord>) { savedRecords = records }
         override suspend fun setDownloadId(recordId: Long, institutionId: String, studentScopeId: String, downloadId: Long): Int {
             val index = savedRecords.indexOfFirst { it.id == recordId && it.institutionId == institutionId }
@@ -231,6 +249,9 @@ class StudyLibraryRepositoryTest {
             valid.copy(sourceUrl = "https:///missing-host"),
             valid.copy(sourceUrl = "https://university.example.edu/course#fragment"),
             valid.copy(sourceUrl = "https://university.example.edu:8443/course"),
+            valid.copy(sourceUrl = "https://localhost/course"),
+            valid.copy(sourceUrl = "https://192.168.1.1/private"),
+            valid.copy(sourceUrl = "https://router.local/course"),
             valid.copy(sourcePublisher = ""),
             valid.copy(edition = ""),
             valid.copy(usageRights = "UNLICENSED"),

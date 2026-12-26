@@ -77,6 +77,15 @@ fun UniversalLabWorkbench(
             onValueChange = { second = it },
             valueRange = selected.secondParameter.minimum..selected.secondParameter.maximum
         )
+        Button(
+            onClick = {
+                first = selected.firstParameter.initial
+                second = selected.secondParameter.initial
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("إعادة ضبط قيم التجربة")
+        }
         Text(selected.formula, style = MaterialTheme.typography.bodyMedium)
         if (result != null) {
             Text("نتيجة التجربة: ${String.format(Locale.US, "%.3f", result.value)} ${result.label}")

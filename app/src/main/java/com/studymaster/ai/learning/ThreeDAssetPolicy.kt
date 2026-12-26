@@ -1,6 +1,6 @@
 package com.studymaster.ai.learning
 
-import java.net.URI
+import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import java.security.MessageDigest
 
 enum class ThreeDAssetFormat { OBJ, GLB, GLTF, STL }
@@ -55,12 +55,7 @@ object ThreeDAssetPolicy {
             (byte.toInt() and 0xff).toString(16).padStart(2, '0')
         }
 
-    fun isValidHttpsUrl(value: String): Boolean {
-        val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
-        return uri.scheme.equals("https", true) &&
-            !uri.host.isNullOrBlank() &&
-            uri.userInfo == null &&
-            uri.fragment == null &&
-            uri.port in listOf(-1, 443)
-    }
+    /** Reuse the download URL policy so 3D assets cannot target local/private hosts. */
+    fun isValidHttpsUrl(value: String): Boolean =
+        ResourceDownloadUrlPolicy.isAllowed(value)
 }

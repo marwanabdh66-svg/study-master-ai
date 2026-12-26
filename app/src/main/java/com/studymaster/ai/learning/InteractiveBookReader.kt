@@ -1,23 +1,26 @@
 package com.studymaster.ai.learning
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -80,7 +83,10 @@ object InteractiveBookPackagePolicy {
             models.values.all(ThreeDMesh::isValid) &&
             pages.all { page ->
                 (page.modelId == null || page.modelId in models) &&
-                    page.learningObjects.all { it.bookId == bookId }
+                    page.learningObjects.all { item ->
+                        item.bookId == bookId &&
+                            (item.modelId == null || item.modelId in models)
+                    }
             } &&
             pages.flatMap { it.learningObjects }.map { it.objectId }.distinct().size ==
                 pages.sumOf { it.learningObjects.size }
@@ -112,7 +118,9 @@ fun InteractiveBookReader(
         onDispose { speechController.shutdown() }
     }
     var speechMessage by remember(bookId, pages.size) { mutableStateOf("") }
-    var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
+    var seekPage by remember(bookId, pages.size) {
+        mutableFloatStateOf(initialPageIndex.coerceIn(pages.indices).toFloat())
+    }
     var showArabic by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
         mutableStateOf(
@@ -126,6 +134,9 @@ fun InteractiveBookReader(
                 availableModelIds = models.keys
             )
         )
+    }
+    LaunchedEffect(session.currentPageIndex) {
+        seekPage = session.currentPageIndex.toFloat()
     }
     val page = pages[session.currentPageIndex]
     val flipAngle = remember(bookId) { Animatable(0f) }
@@ -144,12 +155,57 @@ fun InteractiveBookReader(
             flipAngle.snapTo(0f)
         }
     }
-    val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             if (showArabic) BookTranslationEngine.translateLines(page.title, page.lineTranslations) else page.title,
             style = MaterialTheme.typography.titleLarge
         )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("تقدم القراءة", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${session.currentPageIndex + 1} / ${pages.size}",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { (session.currentPageIndex + 1).toFloat() / pages.size },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (pages.size > 1) {
+                    Slider(
+                        value = seekPage,
+                        onValueChange = { selected ->
+                            if (!flipAngle.isRunning) seekPage = selected.coerceIn(0f, pages.lastIndex.toFloat())
+                        },
+                        onValueChangeFinished = {
+                            if (!flipAngle.isRunning) {
+                                val selectedPage = seekPage.toInt().coerceIn(pages.indices)
+                                if (selectedPage != session.currentPageIndex) {
+                                    session = session.copy(currentPageIndex = selectedPage)
+                                    onPageChanged(selectedPage)
+                                    onProgressChanged(selectedPage, session.zoom)
+                                }
+                            }
+                        },
+                        valueRange = 0f..pages.lastIndex.toFloat(),
+                        enabled = !flipAngle.isRunning
+                    )
+                }
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth().graphicsLayer {
                 rotationY = flipAngle.value
@@ -167,7 +223,8 @@ fun InteractiveBookReader(
                 Text("صفحة ${session.currentPageIndex + 1} من ${pages.size}")
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        // In the Arabic RTL layout, Start is the visual right edge.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             Button(
                 enabled = page.lineTranslations.isNotEmpty(),
                 onClick = { showArabic = !showArabic }
@@ -218,53 +275,76 @@ fun InteractiveBookReader(
             BookObjectLabExperience(
                 item = learningObject,
                 binding = page.labBindings[learningObject.objectId],
+                mesh = learningObject.modelId?.let(models::get),
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        if (selectedModelId != null) {
-            val mesh = models[selectedModelId]
-            if (mesh != null) {
-                Text("مجسم تفاعلي مرتبط بالصفحة", style = MaterialTheme.typography.titleMedium)
-                ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(230.dp))
-            }
+        if (page.modelId != null && page.learningObjects.none { it.modelId == page.modelId }) {
+            Text(
+                "هذا المجسم مرتبط بالصفحة العامة وليس بعنصر تعليمي محدد؛ أضف modelId إلى العنصر لربطه بالشرح.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
-        if (models.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                models.keys.forEach { modelId ->
-                    Button(
-                        enabled = selectedModelId != modelId,
-                        onClick = { modelHidden = false; session = session.selectModel(modelId) }
-                    ) { Text(modelId) }
-                }
-                Button(
-                    enabled = selectedModelId != null,
-                    onClick = { modelHidden = true; session = session.selectModel(null) }
-                ) { Text("إخفاء المجسم") }
-            }
-        }
-        Row(
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            shape = MaterialTheme.shapes.large
         ) {
-            Button(
-                enabled = session.currentPageIndex > 0 && !flipAngle.isRunning,
-                onClick = { turnPage(forward = false) }
-            ) { Text("السابق") }
-            Button(
-                enabled = session.currentPageIndex < pages.lastIndex && !flipAngle.isRunning,
-                onClick = { turnPage(forward = true) }
-            ) { Text("التالي") }
-            Button(
-                enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
-                onClick = { session = session.zoomOut(); onProgressChanged(session.currentPageIndex, session.zoom) }
-            ) { Text("−") }
-            Button(
-                enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
-                onClick = { session = session.zoomIn(); onProgressChanged(session.currentPageIndex, session.zoom) }
-            ) { Text("+") }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        enabled = session.currentPageIndex > 0 && !flipAngle.isRunning,
+                        onClick = { turnPage(forward = false) }
+                    ) { Text("السابق") }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        enabled = session.currentPageIndex < pages.lastIndex && !flipAngle.isRunning,
+                        onClick = { turnPage(forward = true) }
+                    ) { Text("التالي") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("حجم عرض الصفحة", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "${(session.zoom * 100).toInt()}٪",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Button(
+                        enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
+                        onClick = {
+                            session = session.zoomOut()
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("−") }
+                    Button(
+                        enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
+                        onClick = {
+                            session = session.zoomIn()
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("+") }
+                    Button(
+                        enabled = session.zoom != 1f,
+                        onClick = {
+                            session = session.copy(zoom = 1f)
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("إعادة") }
+                }
+            }
         }
     }
 }
