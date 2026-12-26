@@ -1,5 +1,6 @@
 package com.studymaster.ai.learning
 
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -86,6 +87,26 @@ class ThreeDMeshViewerTest {
             mesh.vertices.maxOf { it.z } - mesh.vertices.minOf { it.z }
         )
         assertEquals(2f, extent, 0.0001f)
+    }
+
+    @Test fun overlappingFacesSelectTheNearestVisibleTriangle() {
+        val points = listOf(
+            ProjectedMeshPoint(0f, 0f, 2f),
+            ProjectedMeshPoint(10f, 0f, 2f),
+            ProjectedMeshPoint(0f, 10f, 2f),
+            ProjectedMeshPoint(0f, 0f, -1f),
+            ProjectedMeshPoint(10f, 0f, -1f),
+            ProjectedMeshPoint(0f, 10f, -1f)
+        )
+        val triangles = listOf(MeshTriangle(0, 1, 2), MeshTriangle(3, 4, 5))
+
+        val selected = ThreeDMeshHitTesting.findFrontmostTriangleAt(
+            projectedPoints = points,
+            triangles = triangles,
+            tap = Offset(2f, 2f)
+        )
+
+        assertEquals(1, selected)
     }
 
     @Test fun projectionRejectsInvalidViewportAndNonFiniteRotation() {
