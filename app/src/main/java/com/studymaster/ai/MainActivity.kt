@@ -823,7 +823,7 @@ private fun HomeScreen(
     val gold = androidx.compose.ui.graphics.Color(0xFFFFD34F)
     var selectedBottom by remember { mutableIntStateOf(0) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 680.dp
+        val compact = maxHeight < 680.dp || maxWidth < 380.dp
         val headerHeight = if (compact) 48.dp else 58.dp
         val heroHeight = if (compact) 142.dp else 190.dp
         val bannerHeight = if (compact) 78.dp else 104.dp
