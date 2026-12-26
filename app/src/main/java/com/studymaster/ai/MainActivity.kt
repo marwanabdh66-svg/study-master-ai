@@ -4120,8 +4120,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex = StudentRegistrationFlowPolicy.previousIndex(questionIndex, questionKeys.size); validationMessage = "" } },
                     enabled = questionIndex > 0,
                     modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
-                    shape = MaterialTheme.shapes.medium
-                ) { Text("السابق", fontWeight = FontWeight.Bold) }
+                    shape = RoundedCornerShape(28.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFF78BCEB)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF174A91),
+                        disabledContentColor = androidx.compose.ui.graphics.Color(0xFF9DB5CA)
+                    )
+                ) { Text("السابق", fontWeight = FontWeight.ExtraBold) }
                 Button(
                     onClick = {
                         validationMessage = when (currentQuestion) {
@@ -4135,10 +4140,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                     },
                     modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(28.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                        contentColor = androidx.compose.ui.graphics.Color.White
                     )
                 ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.ExtraBold) }
             }
@@ -4240,8 +4246,12 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
             OutlinedButton(
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
-                shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                shape = RoundedCornerShape(20.dp),
+                border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFF78BCEB)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
+                    contentColor = androidx.compose.ui.graphics.Color(0xFF174A91)
+                )
             ) {
                 Text(
                     if (value.isBlank()) "عرض الخيارات المقترحة" else "اختر من القائمة بدلاً من الكتابة",
