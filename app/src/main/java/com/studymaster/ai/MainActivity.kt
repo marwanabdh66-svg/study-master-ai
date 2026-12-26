@@ -29,6 +29,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
@@ -955,15 +956,50 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             fontSize = 14.sp
                         )
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            if (answers.containsKey(question.id)) "تم اختيار إجابة" else "بانتظار إجابتك",
+                            color = if (answers.containsKey(question.id)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                     question.options.forEachIndexed { optionIndex, option ->
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            RadioButton(selected = answers[question.id] == optionIndex, onClick = {
-                                if (!submitted && remainingSeconds > 0) {
+                        val selected = answers[question.id] == optionIndex
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f)
+                                )
+                                .clickable(enabled = !submitted && remainingSeconds > 0) {
                                     answers[question.id] = optionIndex
                                     resultText = ""
                                 }
-                            })
-                            Text(option, color = MaterialTheme.colorScheme.onSurface)
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = selected,
+                                enabled = !submitted && remainingSeconds > 0,
+                                onClick = {
+                                    if (!submitted && remainingSeconds > 0) {
+                                        answers[question.id] = optionIndex
+                                        resultText = ""
+                                    }
+                                }
+                            )
+                            Text(
+                                option,
+                                modifier = Modifier.weight(1f).padding(vertical = 9.dp),
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                            )
                         }
                     }
                 }
