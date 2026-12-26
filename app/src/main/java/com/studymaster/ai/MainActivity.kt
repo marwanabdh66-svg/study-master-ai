@@ -2486,8 +2486,8 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        shape = RoundedCornerShape(22.dp),
-                        placeholder = { Text("اسم المادة أو رمز المقرر") },
+                        shape = RoundedCornerShape(19.dp),
+                        placeholder = { Text("ابحث باسم الكتاب أو المادة أو رمز المقرر") },
                         leadingIcon = {
                             Icon(Icons.Filled.MenuBook, contentDescription = null,
                                 tint = androidx.compose.ui.graphics.Color(0xFF3479D8))
@@ -2505,6 +2505,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             focusedContainerColor = androidx.compose.ui.graphics.Color.White,
                             unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFD8C58C),
                             focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF4A91D4),
+                            cursorColor = androidx.compose.ui.graphics.Color(0xFF2467B5),
                             focusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8),
                             unfocusedLeadingIconColor = androidx.compose.ui.graphics.Color(0xFF3479D8)
                         )
