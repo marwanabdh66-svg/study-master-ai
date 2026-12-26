@@ -158,7 +158,7 @@ object GlbMeshImporter {
                 require(edges.size <= MAX_TRIANGLES * 3)
             }
         }
-        require(vertices.size >= 4 && triangles.isNotEmpty() && edges.isNotEmpty())
+        require(vertices.size >= 3 && triangles.isNotEmpty() && edges.isNotEmpty())
         ThreeDMesh(vertices, edges.map { MeshEdge(it.first, it.second) }, triangles).takeIf { it.isValid() }
     }.getOrNull()
 }
