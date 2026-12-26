@@ -49,8 +49,12 @@ data class ThreeDMesh(
             edges.isNotEmpty() && edges.size <= 60_000 &&
             edges.all { it.start in vertices.indices && it.end in vertices.indices && it.start != it.end } &&
             triangles.size <= 60_000 &&
-            triangles.all { it.a in vertices.indices && it.b in vertices.indices && it.c in vertices.indices &&
-                it.a != it.b && it.b != it.c && it.a != it.c } &&
+            triangles.all { triangle ->
+                triangle.a in vertices.indices && triangle.b in vertices.indices &&
+                    triangle.c in vertices.indices && triangle.a != triangle.b &&
+                    triangle.b != triangle.c && triangle.a != triangle.c &&
+                    triangleHasArea(vertices, triangle)
+            } &&
             parts.size <= 500 &&
             parts.map { it.partId }.distinct().size == parts.size &&
             parts.all { part ->
@@ -87,6 +91,23 @@ data class ThreeDMesh(
         }
         return copy(vertices = centered).takeIf { it.isValid() }
     }
+}
+
+private fun triangleHasArea(vertices: List<MeshVertex>, triangle: MeshTriangle): Boolean {
+    val a = vertices[triangle.a]
+    val b = vertices[triangle.b]
+    val c = vertices[triangle.c]
+    val abX = b.x.toDouble() - a.x.toDouble()
+    val abY = b.y.toDouble() - a.y.toDouble()
+    val abZ = b.z.toDouble() - a.z.toDouble()
+    val acX = c.x.toDouble() - a.x.toDouble()
+    val acY = c.y.toDouble() - a.y.toDouble()
+    val acZ = c.z.toDouble() - a.z.toDouble()
+    val crossX = abY * acZ - abZ * acY
+    val crossY = abZ * acX - abX * acZ
+    val crossZ = abX * acY - abY * acX
+    val areaSquared = crossX * crossX + crossY * crossY + crossZ * crossZ
+    return areaSquared.isFinite() && areaSquared > 0.0
 }
 
 data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
