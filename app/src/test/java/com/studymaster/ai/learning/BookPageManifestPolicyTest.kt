@@ -79,6 +79,29 @@ class BookPageManifestPolicyTest {
     }
 
     @Test
+    fun rejectsMissingOrCrossPageModelReferencesOnLearningObjects() {
+        val objectWithModel = item().copy(modelId = "model-cube")
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(objectWithModel)),
+                emptyMap(), emptyMap()
+            )
+        )
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(objectWithModel)),
+                mapOf(1 to mapOf("model-cube" to mesh())), emptyMap()
+            )
+        )
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(objectWithModel)),
+                mapOf(0 to mapOf("model-cube" to mesh())), emptyMap()
+            )
+        )
+    }
+
+    @Test
     fun rejectsMalformedAssetsAndUnboundedManifest() {
         assertFalse(
             BookPageManifestPolicy.isValid(
