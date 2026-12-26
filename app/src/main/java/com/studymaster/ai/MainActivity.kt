@@ -1027,10 +1027,9 @@ private fun HomeScreen(
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
-                        modifier = Modifier.size(if (compact) 68.dp else 92.dp),
+                        modifier = Modifier.size(if (compact) 72.dp else 96.dp),
                         contentScale = ContentScale.Fit
                     )
-                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.size(if (compact) 19.dp else 25.dp))
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(if (compact) 22.dp else 27.dp)) }
