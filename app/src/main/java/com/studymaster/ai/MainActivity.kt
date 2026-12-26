@@ -589,15 +589,50 @@ private fun PastExamDrawerGroup(
                 Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (expanded) "طي القسم" else "توسيع القسم", tint = navy)
             }
             if (expanded) {
-                items.forEach { item ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                items.forEachIndexed { index, item ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        color = if (index % 2 == 0) androidx.compose.ui.graphics.Color(0xFFF0F7FF)
+                            else androidx.compose.ui.graphics.Color(0xFFFFFCF2),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (index % 2 == 0) androidx.compose.ui.graphics.Color(0xFFB9DDF6)
+                            else androidx.compose.ui.graphics.Color(0xFFE9D79A)
+                        ),
+                        shadowElevation = 1.dp
                     ) {
-                        Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFD94343), modifier = Modifier.size(19.dp))
-                        Spacer(Modifier.width(9.dp))
-                        Text(item, Modifier.weight(1f), color = navy, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF2777CF), modifier = Modifier.size(18.dp))
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = androidx.compose.ui.graphics.Color.White,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE9C8C8))
+                            ) {
+                                Icon(
+                                    Icons.Filled.PictureAsPdf,
+                                    contentDescription = "ملف اختبار PDF",
+                                    tint = androidx.compose.ui.graphics.Color(0xFFD94343),
+                                    modifier = Modifier.padding(7.dp).size(18.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                item,
+                                Modifier.weight(1f),
+                                color = navy,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Icon(
+                                Icons.Filled.ChevronLeft,
+                                contentDescription = null,
+                                tint = androidx.compose.ui.graphics.Color(0xFF2777CF),
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
                     }
                 }
             }
