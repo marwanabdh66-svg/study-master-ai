@@ -240,4 +240,36 @@ class ObjMeshImporterTest {
         assertTrue(mesh.parts.single().explanation.length <= 2000)
     }
 
+
+    @Test
+    fun rejectsTooManyDistinctObjectNamesEvenWhenTheyHaveNoFaces() {
+        val vertices = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+        """.trimIndent()
+        val declarations = (1..501).joinToString("\\n") { "o object-$it" }
+        assertNull(ObjMeshImporter.parse("$vertices\\n$declarations"))
+    }
+
+    @Test
+    fun permitsRepeatedObjDeclarationsWithoutCountingTheSameNameTwice() {
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            o Reused_Object
+            f 1 2 3
+            o Reused_Object
+            f 1 3 4
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(1, mesh!!.parts.size)
+        assertEquals(listOf(0, 1), mesh.parts.single().triangleIndices)
+    }
+
 }
