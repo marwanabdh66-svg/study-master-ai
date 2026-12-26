@@ -4448,7 +4448,9 @@ private fun StudyTextField(
             unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
             cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
             focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
-            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78)
+            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+            focusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
+            unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
         )
     )
 }
@@ -4471,7 +4473,9 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF53789C),
                 cursorColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
                 focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
-                unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78)
+                unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+                focusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
+                unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
             )
         )
         Box {
