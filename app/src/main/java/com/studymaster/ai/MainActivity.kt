@@ -586,29 +586,6 @@ private fun HomeScreen(
             }
         }
         StudyReminderCard()
-        Text("STUDY MASTER AI", color = MaterialTheme.colorScheme.onSurface, fontSize = (27f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.ExtraBold)
-        Text("مدرستك الذكية — التعليم اليمني بين يديك", color = MaterialTheme.colorScheme.primary, fontSize = (14f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-        Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                AgeIllustration(
-                    style = agePresentation.illustrationStyle,
-                    emoji = agePresentation.heroEmoji,
-                    modifier = Modifier.size(76.dp)
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("رحلتك التعليمية تبدأ من هنا", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                    Text(profile.institutionName.ifBlank { "جهّز مسارك الدراسي" }, color = MaterialTheme.colorScheme.onPrimary, fontSize = (20f * LocalStudentAgeUiProfile.current.headingTextScale).sp, fontWeight = FontWeight.Bold)
-                    Text("مساحة تعلم تناسب عمرك ومرحلتك الدراسية.", color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = (13f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
-                    Button(shape = MaterialTheme.shapes.medium, onClick = onOpenProfile, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
-                        Text(if (profile.studentName.isBlank()) "إعداد ملفي الدراسي" else "تعديل ملفي الدراسي")
-                    }
-                }
-            }
-        }
         val pathSummary = when (profile.educationTrack) {
             "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
                 .filter { it.isNotBlank() }.joinToString(" • ")
@@ -716,20 +693,10 @@ private fun HomeScreen(
                         ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        CompanionDialogueTopic.STUDY_PLAN to "خطة مذاكرة",
-                        CompanionDialogueTopic.CELEBRATION to "احتفل بإنجازي"
-                    ).forEach { (topic, label) ->
-                        OutlinedButton(
-                            onClick = { dialogueTopic = topic },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(label, fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp) }
-                    }
-                }
+                OutlinedButton(
+                    onClick = { dialogueTopic = CompanionDialogueTopic.CELEBRATION },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("احتفل بتقدمي في التعلم") }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -800,55 +767,12 @@ private fun HomeScreen(
                     fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                StudySectionTitle("إنجازاتي التعليمية")
-                val achievements = StudyAchievementCatalog.evaluate(
-                    completedTasks = 0,
-                    experience = profile.companionExperience,
-                    completedSubjects = 0,
-                    dailyStreak = dailyStreak
+                StudySectionTitle("استمر في التعلم")
+                InfoCard(
+                    "سلسلة التعلم",
+                    if (dailyStreak > 0) "حافظت على نشاطك التعليمي لمدة $dailyStreak يوم متتالٍ. واصل القراءة والتدرب لتطوير مستواك."
+                    else "ابدأ اليوم بقراءة درس من مكتبتك أو حل تدريب قصير، وسيظهر تقدمك في سجل التعلم."
                 )
-                achievements.forEach { achievement ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    if (achievement.unlocked) "🏆" else "🎯",
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        achievement.titleAr,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
-                                    Text(
-                                        achievement.descriptionAr,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                    )
-                                }
-                                Text(
-                                    if (achievement.unlocked) "مكتمل" else "${achievement.progress}/${achievement.requirement}",
-                                    color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                )
-                            }
-                            LinearProgressIndicator(
-                                progress = { achievement.progress.toFloat() / achievement.requirement.toFloat() },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = if (achievement.unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                            )
-                        }
-                    }
-                }
             }
         }
         StudySectionTitle("مكتبتك التعليمية")
