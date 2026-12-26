@@ -3157,11 +3157,23 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
 
 @Composable
 private fun StudyScreenTitle(title: String) {
-    Text(
-        text = title,
-        color = MaterialTheme.colorScheme.onSurface,
-        style = MaterialTheme.typography.headlineMedium
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Surface(
+            modifier = Modifier.size(width = 5.dp, height = 29.dp),
+            color = MaterialTheme.colorScheme.tertiary,
+            shape = RoundedCornerShape(50)
+        ) {}
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold
+        )
+    }
 }
 
 @Composable
