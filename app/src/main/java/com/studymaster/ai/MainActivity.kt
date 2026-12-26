@@ -825,7 +825,7 @@ private fun HomeScreen(
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 680.dp || maxWidth < 380.dp
         val headerHeight = if (compact) 48.dp else 58.dp
-        val heroHeight = if (compact) 142.dp else 190.dp
+        val heroHeight = if (compact) 136.dp else 190.dp
         val bannerHeight = if (compact) 78.dp else 104.dp
         Image(
             painter = painterResource(R.drawable.home_background),
@@ -837,7 +837,7 @@ private fun HomeScreen(
             // Reference header: app mark, notification bell, and student profile only.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
-                    Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = 15.dp),
+                    Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = if (compact) 12.dp else 15.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -869,7 +869,7 @@ private fun HomeScreen(
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     // Glass encouragement bubble on the left.
                     Surface(
-                        Modifier.weight(1.12f).padding(start = 14.dp, end = 4.dp),
+                        Modifier.weight(1.12f).padding(start = if (compact) 10.dp else 14.dp, end = 4.dp),
                         shape = RoundedCornerShape(34.dp),
                         color = androidx.compose.ui.graphics.Color.Transparent,
                         border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
@@ -911,7 +911,7 @@ private fun HomeScreen(
             }
             // Shortcut tiles sit directly over the supplied background image.
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
                     val tiles = listOf(
                         Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
@@ -921,12 +921,12 @@ private fun HomeScreen(
                         Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses)
                     )
                     tiles.chunked(3).forEach { rowItems ->
-                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
                             rowItems.forEach { tile ->
                                 Card(
                                     Modifier.weight(1f).fillMaxHeight(),
                                     onClick = tile.third,
-                                    shape = RoundedCornerShape(27.dp),
+                                    shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xE6FFFFFF)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
@@ -988,7 +988,7 @@ private fun HomeScreen(
             }
             // Purple-blue encouragement ribbon with the girl character and adjacent star.
             Surface(
-                Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 5.dp).height(bannerHeight),
+                Modifier.fillMaxWidth().padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 5.dp).height(bannerHeight),
                 shape = RoundedCornerShape(32.dp),
                 color = androidx.compose.ui.graphics.Color(0xFF5146C7),
                 border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
