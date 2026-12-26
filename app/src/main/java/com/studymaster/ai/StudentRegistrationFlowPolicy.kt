@@ -3,6 +3,7 @@ package com.studymaster.ai
 /** Pure navigation rules for the student onboarding wizard. */
 object StudentRegistrationFlowPolicy {
     fun questionKeys(track: String): List<String> = buildList {
+        add("companion")
         add("name")
         add("age")
         add("track")
