@@ -2269,10 +2269,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        color = androidx.compose.ui.graphics.Color(0xFFE2EEFF)
+                        shape = RoundedCornerShape(17.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F6)),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Column(Modifier.padding(horizontal = 13.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(recordsCount.toString(), fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = androidx.compose.ui.graphics.Color(0xFF3479D8))
@@ -2282,8 +2284,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     }
                     Surface(
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        color = androidx.compose.ui.graphics.Color(0xFFE6F6F4)
+                        shape = RoundedCornerShape(17.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFEAF8F6),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9E4DC)),
+                        shadowElevation = 2.dp
                     ) {
                         Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(downloadedRecords.size.toString(), fontSize = 20.sp,
