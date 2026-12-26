@@ -3557,8 +3557,36 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CompanionAvatar(stage = com.studymaster.ai.learning.CompanionStage.HATCHLING, gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE, size = 112.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(27.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(
+                1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C).copy(alpha = 0.8f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFEAF3FF),
+                                androidx.compose.ui.graphics.Color(0xFFF0EDFF),
+                                androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                                androidx.compose.ui.graphics.Color(0xFFE7F7FF)
+                            )
+                        )
+                    )
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CompanionAvatar(
+                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                    gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                    size = 124.dp
+                )
+            }
         }
         if (savedProfiles.isNotEmpty()) {
             StudySectionTitle("ملفات الطلاب على هذا الجهاز")
