@@ -100,6 +100,23 @@ private fun pointInsideTriangle(point: Offset, a: Offset, b: Offset, c: Offset):
     return alpha >= -0.015f && beta >= -0.015f && gamma >= -0.015f
 }
 
+
+/** Chooses the nearest visible face when projected triangles overlap on screen. */
+internal object ThreeDMeshHitTesting {
+    fun findFrontmostTriangleAt(
+        projectedPoints: List<ProjectedMeshPoint?>,
+        triangles: List<MeshTriangle>,
+        tap: Offset
+    ): Int? = triangles.mapIndexedNotNull { index, triangle ->
+        val a = projectedPoints.getOrNull(triangle.a) ?: return@mapIndexedNotNull null
+        val b = projectedPoints.getOrNull(triangle.b) ?: return@mapIndexedNotNull null
+        val c = projectedPoints.getOrNull(triangle.c) ?: return@mapIndexedNotNull null
+        if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
+            index to (a.depth + b.depth + c.depth) / 3f
+        } else null
+    }.minByOrNull { it.second }?.first
+}
+
 object ThreeDMeshProjection {
     fun project(
         vertex: MeshVertex,
@@ -170,15 +187,11 @@ fun ThreeDMeshViewer(
                                     it, rotationX, rotationY, size.width, size.height, zoom
                                 )
                             }
-                            val hit = renderMesh.triangles.mapIndexedNotNull { index, triangle ->
-                                val a = points[triangle.a] ?: return@mapIndexedNotNull null
-                                val b = points[triangle.b] ?: return@mapIndexedNotNull null
-                                val c = points[triangle.c] ?: return@mapIndexedNotNull null
-                                if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
-                                    index to (a.depth + b.depth + c.depth) / 3f
-                                } else null
-                            }.maxByOrNull { it.second }?.first
-                            hit?.let(onTriangleTap)
+                            ThreeDMeshHitTesting.findFrontmostTriangleAt(
+                                projectedPoints = points,
+                                triangles = renderMesh.triangles,
+                                tap = tap
+                            )?.let(onTriangleTap)
                         }
                     },
                     onDoubleTap = {
