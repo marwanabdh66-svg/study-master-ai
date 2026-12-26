@@ -968,7 +968,7 @@ private fun HomeScreen(
                 navItems.forEach { item ->
                     Column(Modifier.weight(1f).fillMaxHeight().clickable {
                         selectedBottom = item.third
-                        when (item.third) { 1 -> onOpenTeacher(); 2 -> onOpenProfile }
+                        when (item.third) { 1 -> onOpenTeacher(); 2 -> onOpenProfile() }
                     }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(item.second, item.first, tint = if (selectedBottom == item.third) blue else navy, modifier = Modifier.size(if (compact) 23.dp else 27.dp))
                         Text(item.first, color = if (selectedBottom == item.third) blue else navy, fontWeight = if (selectedBottom == item.third) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 10.sp)
