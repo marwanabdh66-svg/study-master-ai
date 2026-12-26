@@ -1656,8 +1656,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 bottomStart = if (isStudent) 7.dp else 21.dp,
                                 bottomEnd = if (isStudent) 21.dp else 7.dp
                             ),
-                            color = if (isStudent) androidx.compose.ui.graphics.Color(0xFFDCEAFF)
-                                else androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                            color = androidx.compose.ui.graphics.Color.Transparent,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
                                 if (isStudent) androidx.compose.ui.graphics.Color(0xFF7EA9F2).copy(alpha = 0.40f)
@@ -1666,7 +1665,21 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             shadowElevation = 2.dp
                         ) {
                             Column(
-                                Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.linearGradient(
+                                            if (isStudent) listOf(
+                                                androidx.compose.ui.graphics.Color(0xFFE0ECFF),
+                                                androidx.compose.ui.graphics.Color(0xFFD5E7FF)
+                                            ) else listOf(
+                                                androidx.compose.ui.graphics.Color.White,
+                                                androidx.compose.ui.graphics.Color(0xFFF0F5FF),
+                                                androidx.compose.ui.graphics.Color(0xFFF3F0FF)
+                                            )
+                                        )
+                                    )
+                                    .padding(horizontal = 15.dp, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Surface(
