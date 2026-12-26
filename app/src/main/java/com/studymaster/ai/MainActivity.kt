@@ -838,11 +838,12 @@ private fun HomeScreen(
         )
         Column(Modifier.fillMaxSize()) {
             // Reference header: app mark, notification bell, and student profile only.
-            Row(
-                Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = 15.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                 Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color.White, shadowElevation = 4.dp) {
                     Image(painterResource(R.drawable.study_master_logo), "شعار التطبيق", Modifier.size(if (compact) 40.dp else 48.dp).padding(3.dp))
                 }
@@ -863,10 +864,12 @@ private fun HomeScreen(
                         }
                     }
                 }
+                }
             }
             // Hero and school backdrop are kept inside the fixed screen height.
             Box(Modifier.fillMaxWidth().height(heroHeight)) {
-                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     // Glass encouragement bubble on the left.
                     Surface(
                         Modifier.weight(1.12f).padding(start = 14.dp, end = 4.dp),
@@ -892,38 +895,19 @@ private fun HomeScreen(
                             alignment = Alignment.BottomCenter
                         )
                     }
+                    }
                 }
             }
-            // School facade and trees sit behind the six glass shortcut tiles.
+            // Shortcut tiles sit directly over the supplied background image.
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.padding(start = 4.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(3) { Box(Modifier.size(34.dp).background(androidx.compose.ui.graphics.Color(0xFF65A85C), CircleShape)) }
-                    }
-                    Column(Modifier.fillMaxHeight().fillMaxWidth(0.58f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                        Box(Modifier.fillMaxWidth(0.72f).height(15.dp).background(androidx.compose.ui.graphics.Color(0xFFB9D5EA), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)))
-                        Surface(Modifier.fillMaxWidth().weight(1f), color = androidx.compose.ui.graphics.Color(0xFFD9E8F1), shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp), shadowElevation = 5.dp) {
-                            Column(Modifier.fillMaxSize().padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                    repeat(3) { Surface(Modifier.weight(1f).padding(3.dp).height(28.dp), color = androidx.compose.ui.graphics.Color(0xFF78A9D2), shape = RoundedCornerShape(4.dp)) {} }
-                                }
-                                Spacer(Modifier.weight(1f))
-                                Surface(Modifier.width(38.dp).height(48.dp), color = androidx.compose.ui.graphics.Color(0xFF8BA9C0), shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)) {}
-                            }
-                        }
-                    }
-                    Column(Modifier.padding(end = 4.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(3) { Box(Modifier.size(38.dp).background(androidx.compose.ui.graphics.Color(0xFF559D55), CircleShape)) }
-                    }
-                }
                 Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val tiles = listOf(
-                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
-                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("المعلم الذكي", Icons.Filled.AutoAwesome, onOpenTeacher),
-                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
+                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile),
                         Triple("تقدمي", Icons.Filled.School, { onGainExperience(profile.studentId) }),
-                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
+                        Triple("المكتبة", Icons.Filled.MenuBook, onOpenCourses)
                     )
                     tiles.chunked(3).forEach { rowItems ->
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -954,7 +938,8 @@ private fun HomeScreen(
                 border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
                 shadowElevation = 7.dp
             ) {
-                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
@@ -965,6 +950,7 @@ private fun HomeScreen(
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(27.dp)) }
+                    }
                     }
                 }
             }
