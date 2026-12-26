@@ -257,7 +257,7 @@ private fun StudyMasterApp(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(
-                color = MaterialTheme.colorScheme.primary,
+                color = androidx.compose.ui.graphics.Color(0xFF102B63),
                 shadowElevation = 4.dp
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -278,7 +278,7 @@ private fun StudyMasterApp(
                             val activeTabTitle = allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
                             Text(
                                 activeTabTitle,
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = androidx.compose.ui.graphics.Color.White,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 maxLines = 1
@@ -291,7 +291,7 @@ private fun StudyMasterApp(
                                     3 -> "اختبر تقدمك ومستواك"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
                                 fontSize = 9.sp,
                                 maxLines = 1
                             )
