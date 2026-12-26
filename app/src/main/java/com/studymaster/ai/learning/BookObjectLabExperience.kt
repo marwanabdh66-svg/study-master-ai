@@ -3,6 +3,7 @@ package com.studymaster.ai.learning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.dp
 fun BookObjectLabExperience(
     item: BookLearningObject,
     binding: BookLabBinding? = null,
+    mesh: ThreeDMesh? = null,
     modifier: Modifier = Modifier
 ) {
     val resolvedBinding = binding ?: BookLabBindingResolver.resolve(item)
@@ -28,6 +30,16 @@ fun BookObjectLabExperience(
     }
     val isReady = coverage != null && BookLabCoveragePolicy.isPublishable(coverage)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (item.modelId != null && mesh != null) {
+            Text("مجسم الدرس: ${item.displayName}", style = MaterialTheme.typography.titleMedium)
+            ThreeDMeshViewer(mesh = mesh, modifier = Modifier.fillMaxWidth().height(240.dp))
+        } else if (item.modelId != null) {
+            Text(
+                "المجسم المرتبط بهذا العنصر غير متوفر في حزمة الكتاب.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large
