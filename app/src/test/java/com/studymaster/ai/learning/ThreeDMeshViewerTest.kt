@@ -46,6 +46,26 @@ class ThreeDMeshViewerTest {
         assertNull(ThreeDMeshProjection.project(vertex, 0f, 0f, 400f, 300f, 0f))
     }
 
+    @Test fun normalizedMeshIsCenteredAndFitsUnitDisplayBounds() {
+        val normalized = educationalCubeMesh().copy(
+            vertices = educationalCubeMesh().vertices.map {
+                MeshVertex(it.x * 12f + 40f, it.y * 6f - 8f, it.z * 3f + 100f)
+            }
+        ).normalizedForDisplay()
+        assertNotNull(normalized)
+        val mesh = normalized!!
+        assertTrue(mesh.isValid())
+        assertEquals(0f, mesh.vertices.map { it.x }.average().toFloat(), 0.0001f)
+        assertEquals(0f, mesh.vertices.map { it.y }.average().toFloat(), 0.0001f)
+        assertEquals(0f, mesh.vertices.map { it.z }.average().toFloat(), 0.0001f)
+        val extent = maxOf(
+            mesh.vertices.maxOf { it.x } - mesh.vertices.minOf { it.x },
+            mesh.vertices.maxOf { it.y } - mesh.vertices.minOf { it.y },
+            mesh.vertices.maxOf { it.z } - mesh.vertices.minOf { it.z }
+        )
+        assertEquals(2f, extent, 0.0001f)
+    }
+
     @Test fun projectionRejectsInvalidViewportAndNonFiniteRotation() {
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), 0f, 0f, 0f, 300f))
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), Float.NaN, 0f, 300f, 300f))
