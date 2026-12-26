@@ -3342,18 +3342,48 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         when (accountDialog) {
             "settings" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(26.dp),
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
-                title = { Text("إعدادات التطبيق") },
+                shape = RoundedCornerShape(29.dp),
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF2F7FF),
+                tonalElevation = 12.dp,
+                title = {
+                    Text(
+                        "إعدادات التطبيق",
+                        color = androidx.compose.ui.graphics.Color(0xFF244875),
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("إدارة تفضيلات تجربتك التعليمية.")
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("المؤثرات الصوتية", modifier = Modifier.weight(1f))
-                            Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                        Text(
+                            "إدارة تفضيلات تجربتك التعليمية.",
+                            color = androidx.compose.ui.graphics.Color(0xFF607B9C)
+                        )
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = androidx.compose.ui.graphics.Color.White,
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5F8)
+                            )
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "المؤثرات الصوتية",
+                                    modifier = Modifier.weight(1f),
+                                    color = androidx.compose.ui.graphics.Color(0xFF244875),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                            }
                         }
-                        Text("يمكنك إدارة أذونات التطبيق من إعدادات الجهاز.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "يمكنك إدارة أذونات التطبيق من إعدادات الجهاز.",
+                            color = androidx.compose.ui.graphics.Color(0xFF607B9C),
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حفظ") } }
