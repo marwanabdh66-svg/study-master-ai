@@ -83,4 +83,29 @@ class ObjMeshImporterTest {
         assertNull(ObjMeshImporter.parse("x".repeat(8_000_001)))
         assertFalse(ObjMeshImporter.parse("v 0 0 0")?.isValid() ?: false)
     }
+
+    @Test
+    fun preservesNamedObjGroupsAsSelectableMeshParts() {
+        val source = """
+            o Upper_Case
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            f 1 2 3
+            g Side Face
+            f 1 3 4
+            f 1 4 5
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(2, mesh!!.parts.size)
+        assertEquals("Upper_Case", mesh.parts[0].displayName)
+        assertEquals(listOf(0), mesh.parts[0].triangleIndices)
+        assertEquals("Side Face", mesh.parts[1].displayName)
+        assertEquals(listOf(1, 2), mesh.parts[1].triangleIndices)
+        assertTrue(mesh.parts.all { it.explanation.contains("لم يتضمن الملف شرحاً") })
+    }
+
 }
