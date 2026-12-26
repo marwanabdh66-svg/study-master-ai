@@ -71,12 +71,13 @@ fun BookObjectLabExperience(
                     Button(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
-                            hiddenPartIds = if (part.partId in hiddenPartIds) {
+                            val nextHiddenPartIds = if (part.partId in hiddenPartIds) {
                                 hiddenPartIds - part.partId
                             } else {
                                 hiddenPartIds + part.partId
                             }
-                            if (part.partId in hiddenPartIds) selectedPartId = null
+                            hiddenPartIds = nextHiddenPartIds
+                            if (part.partId in nextHiddenPartIds) selectedPartId = null
                         }
                     ) {
                         Text(if (part.partId in hiddenPartIds) "إظهار ${part.displayName}" else "إخفاء ${part.displayName}")
