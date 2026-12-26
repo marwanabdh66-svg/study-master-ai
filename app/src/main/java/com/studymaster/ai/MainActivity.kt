@@ -257,8 +257,8 @@ private fun StudyMasterApp(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                shadowElevation = 2.dp
+                color = MaterialTheme.colorScheme.primary,
+                shadowElevation = 4.dp
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
@@ -278,7 +278,7 @@ private fun StudyMasterApp(
                             val activeTabTitle = allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
                             Text(
                                 activeTabTitle,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 maxLines = 1
@@ -291,7 +291,7 @@ private fun StudyMasterApp(
                                     3 -> "اختبر تقدمك ومستواك"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
                                 fontSize = 9.sp,
                                 maxLines = 1
                             )
@@ -300,16 +300,16 @@ private fun StudyMasterApp(
                             IconButton(onClick = onOpenProfile) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
                                     border = androidx.compose.foundation.BorderStroke(
-                                        1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                                        1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.48f)
                                     ),
                                     shadowElevation = 2.dp
                                 ) {
                                     Icon(
                                         Icons.Filled.Person,
                                         contentDescription = "فتح حسابي وإعدادات الطالب",
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(10.dp).size(24.dp)
                                     )
                                 }
