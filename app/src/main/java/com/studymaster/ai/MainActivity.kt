@@ -924,6 +924,14 @@ private fun HomeScreen(
                     tiles.chunked(3).forEach { rowItems ->
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
                             rowItems.forEach { tile ->
+                                val tileTint = when (tile.first) {
+                                    "المعلم الذكي" -> androidx.compose.ui.graphics.Color(0xFF2879D8)
+                                    "الاختبارات" -> androidx.compose.ui.graphics.Color(0xFFE2A83B)
+                                    "كتبي" -> androidx.compose.ui.graphics.Color(0xFF28A7C7)
+                                    "حسابي" -> androidx.compose.ui.graphics.Color(0xFF6B70D8)
+                                    "تقدمي" -> androidx.compose.ui.graphics.Color(0xFF28A58D)
+                                    else -> androidx.compose.ui.graphics.Color(0xFF765BC7)
+                                }
                                 Card(
                                     onClick = tile.third,
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -936,41 +944,44 @@ private fun HomeScreen(
                                         Modifier.fillMaxSize().background(
                                             androidx.compose.ui.graphics.Brush.linearGradient(
                                                 listOf(
-                                                    androidx.compose.ui.graphics.Color(0xF7FFFFFF),
-                                                    androidx.compose.ui.graphics.Color(0xE8EAF8FF),
-                                                    androidx.compose.ui.graphics.Color(0xDDFEF9E9)
+                                                    androidx.compose.ui.graphics.Color(0xEFFFFFFF),
+                                                    tileTint.copy(alpha = 0.13f),
+                                                    androidx.compose.ui.graphics.Color(0xDDF5FAFF)
                                                 )
                                             )
                                         ).padding(horizontal = 5.dp, vertical = if (compact) 6.dp else 9.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(if (compact) 15.dp else 18.dp))
-                                                .background(
-                                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                                        listOf(
-                                                            androidx.compose.ui.graphics.Color(0xFFE5F3FF),
-                                                            androidx.compose.ui.graphics.Color(0xFFD7E7FF),
-                                                            androidx.compose.ui.graphics.Color(0xFFFFF2C9)
+                                        Surface(
+                                            shape = RoundedCornerShape(if (compact) 15.dp else 18.dp),
+                                            color = androidx.compose.ui.graphics.Color.Transparent,
+                                            border = androidx.compose.foundation.BorderStroke(
+                                                1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f)
+                                            ),
+                                            shadowElevation = if (compact) 3.dp else 6.dp
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .background(
+                                                        androidx.compose.ui.graphics.Brush.linearGradient(
+                                                            listOf(
+                                                                androidx.compose.ui.graphics.Color.White,
+                                                                tileTint.copy(alpha = 0.22f),
+                                                                androidx.compose.ui.graphics.Color(0xFFFFF3D2)
+                                                            )
                                                         )
                                                     )
+                                                    .padding(if (compact) 8.dp else 11.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    tile.second,
+                                                    tile.first,
+                                                    tint = tileTint,
+                                                    modifier = Modifier.size(if (compact) 26.dp else 34.dp)
                                                 )
-                                                .border(
-                                                    1.dp,
-                                                    androidx.compose.ui.graphics.Color(0xDFFFFFFF),
-                                                    RoundedCornerShape(if (compact) 15.dp else 18.dp)
-                                                )
-                                                .padding(if (compact) 7.dp else 9.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                tile.second,
-                                                tile.first,
-                                                tint = blue,
-                                                modifier = Modifier.size(if (compact) 25.dp else 32.dp)
-                                            )
+                                            }
                                         }
                                         Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
                                         Text(
