@@ -824,9 +824,10 @@ private fun HomeScreen(
     var selectedBottom by remember { mutableIntStateOf(0) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 680.dp || maxWidth < 380.dp
-        val headerHeight = if (compact) 48.dp else 58.dp
-        val heroHeight = if (compact) 128.dp else 182.dp
-        val bannerHeight = if (compact) 74.dp else 100.dp
+        val headerHeight = if (compact) (maxHeight * 0.13f).coerceIn(42.dp, 48.dp) else 58.dp
+        val heroHeight = if (compact) (maxHeight * 0.27f).coerceIn(92.dp, 128.dp) else 182.dp
+        val bannerHeight = if (compact) (maxHeight * 0.17f).coerceIn(58.dp, 74.dp) else 100.dp
+        val navigationHeight = if (compact) (maxHeight * 0.15f).coerceIn(48.dp, 58.dp) else 68.dp
         Image(
             painter = painterResource(R.drawable.home_background),
             contentDescription = null,
@@ -1025,7 +1026,7 @@ private fun HomeScreen(
             }
             // Reference bottom navigation: three items only.
             Row(
-                Modifier.fillMaxWidth().height(if (compact) 58.dp else 68.dp)
+                Modifier.fillMaxWidth().height(navigationHeight)
                     .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF), RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
