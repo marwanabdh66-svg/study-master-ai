@@ -3453,11 +3453,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     else androidx.compose.ui.graphics.Color(0xFFFAFCFF)
                 ),
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (accountDialog == key) androidx.compose.ui.graphics.Color(0xFF8CB5EF)
+                    if (accountDialog == key) 1.6.dp else 1.dp,
+                    if (accountDialog == key) androidx.compose.ui.graphics.Color(0xFFD9B85F)
                     else androidx.compose.ui.graphics.Color(0xFFDCE8F6)
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (accountDialog == key) 6.dp else 3.dp),
                 onClick = { accountDialog = key }
             ) {
                 Row(
@@ -3465,7 +3465,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         .fillMaxWidth()
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(
+                                if (accountDialog == key) listOf(
+                                    androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                                    androidx.compose.ui.graphics.Color(0xFFFFFCF1),
+                                    androidx.compose.ui.graphics.Color(0xFFDCEEFF)
+                                ) else listOf(
                                     androidx.compose.ui.graphics.Color(0xFFFFFFFF),
                                     androidx.compose.ui.graphics.Color(0xFFF3F7FF),
                                     androidx.compose.ui.graphics.Color(0xFFEAF2FF)
