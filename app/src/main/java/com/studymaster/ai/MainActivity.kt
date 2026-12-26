@@ -1566,15 +1566,17 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f),
-                    modifier = Modifier.size(42.dp)
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.42f)),
+                    modifier = Modifier.size(54.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.AutoAwesome,
-                            contentDescription = "المعلم الذكي",
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(23.dp)
+                        CompanionAvatar(
+                            stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                            size = 52.dp,
+                            motionEnabled = true,
+                            mood = CompanionMood.FRIENDLY
                         )
                     }
                 }
@@ -1631,14 +1633,15 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                         )
                                     )
                                 )
-                                .padding(19.dp),
+                                .padding(10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                Icons.Filled.AutoAwesome,
-                                contentDescription = null,
-                                tint = androidx.compose.ui.graphics.Color(0xFF3479D8),
-                                modifier = Modifier.size(42.dp)
+                            CompanionAvatar(
+                                stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                size = 112.dp,
+                                motionEnabled = true,
+                                mood = CompanionMood.FRIENDLY
                             )
                         }
                     }
