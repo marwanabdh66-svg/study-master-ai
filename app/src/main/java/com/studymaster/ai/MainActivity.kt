@@ -2015,15 +2015,29 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
-                ) {
-                    Text(
-                        "غير متصل",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold
+                    color = androidx.compose.ui.graphics.Color(0xFFE3F4FF),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFF9CCFEA)
                     )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.CloudOff,
+                            contentDescription = null,
+                            tint = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            "يعمل محلياً",
+                            color = androidx.compose.ui.graphics.Color(0xFF245A9B),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }
