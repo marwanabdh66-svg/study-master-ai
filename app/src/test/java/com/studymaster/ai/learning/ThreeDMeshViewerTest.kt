@@ -113,4 +113,18 @@ class ThreeDMeshViewerTest {
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), 0f, 0f, 0f, 300f))
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), Float.NaN, 0f, 300f, 300f))
     }
+
+    @Test fun tappingSharedTriangleCyclesThroughAllAssignedParts() {
+        val parts = listOf(
+            MeshPart("object", "المجسم", "وصف", listOf(2, 3)),
+            MeshPart("front", "الأمام", "وصف", listOf(2)),
+            MeshPart("left", "الجانب", "وصف", listOf(2))
+        )
+        assertEquals("object", ThreeDMeshPartSelection.nextPartId(parts, 2, null))
+        assertEquals("front", ThreeDMeshPartSelection.nextPartId(parts, 2, "object"))
+        assertEquals("left", ThreeDMeshPartSelection.nextPartId(parts, 2, "front"))
+        assertEquals("object", ThreeDMeshPartSelection.nextPartId(parts, 2, "left"))
+        assertNull(ThreeDMeshPartSelection.nextPartId(parts, 99, "object"))
+    }
+
 }
