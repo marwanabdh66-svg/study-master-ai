@@ -320,7 +320,10 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
+            NavigationBar(
+                containerColor = androidx.compose.ui.graphics.Color(0xFFF7FAFF),
+                tonalElevation = 10.dp
+            ) {
                 visibleTabs.forEach { (destination, tab) ->
                     NavigationBarItem(
                         selected = selectedDestination == destination,
@@ -337,12 +340,12 @@ private fun StudyMasterApp(
                                     .size(if (selected) 46.dp else 42.dp)
                                     .animateContentSize(tween(220)),
                                 shape = RoundedCornerShape(16.dp),
-                                color = if (selected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
+                                color = if (selected) androidx.compose.ui.graphics.Color(0xFF2869D7)
+                                    else androidx.compose.ui.graphics.Color(0xFFEAF1FB),
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
+                                    if (selected) androidx.compose.ui.graphics.Color(0xFF8CB9FF)
+                                    else androidx.compose.ui.graphics.Color(0xFFD9E5F4)
                                 ),
                                 shadowElevation = if (selected) 6.dp else 1.dp
                             ) {
@@ -370,7 +373,7 @@ private fun StudyMasterApp(
                         },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            selectedTextColor = androidx.compose.ui.graphics.Color(0xFF2057AE),
                             indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
