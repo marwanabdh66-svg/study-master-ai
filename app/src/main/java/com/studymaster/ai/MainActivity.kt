@@ -2009,7 +2009,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                             1.dp, androidx.compose.ui.graphics.Color(0xFFD9E7F7)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    )) {
+                    ) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
