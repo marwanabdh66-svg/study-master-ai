@@ -642,12 +642,22 @@ private fun HomeScreen(
                                 modifier = Modifier.weight(1f).heightIn(min = 108.dp),
                                 onClick = item.third,
                                 shape = RoundedCornerShape(23.dp),
-                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, tileTint.copy(alpha = 0.25f)),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                                border = androidx.compose.foundation.BorderStroke(1.15.dp, tileTint.copy(alpha = 0.34f)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 13.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                        .background(
+                                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                                listOf(
+                                                    androidx.compose.ui.graphics.Color.White,
+                                                    tileTint.copy(alpha = 0.09f),
+                                                    androidx.compose.ui.graphics.Color(0xFFEAF4FF)
+                                                )
+                                            )
+                                        )
+                                        .padding(horizontal = 5.dp, vertical = 13.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
