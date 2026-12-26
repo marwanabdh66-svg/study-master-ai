@@ -1347,6 +1347,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
     }
     val downloadedRecords by downloadedRecordsFlow.collectAsState(initial = emptyList())
     var libraryFilter by remember { mutableStateOf("all") }
+    val matchingDownloadedCount = downloadedRecords.count { record ->
+        query.isBlank() || record.courseName.contains(query, ignoreCase = true) ||
+            record.courseCode.contains(query, ignoreCase = true)
+    }
     val displayedRecords = if (libraryFilter == "downloaded") {
         downloadedRecords.filter { record ->
             record.courseName.contains(query, ignoreCase = true) ||
@@ -1627,12 +1631,12 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         FilterChip(
                             selected = libraryFilter == "all",
                             onClick = { libraryFilter = "all" },
-                            label = { Text("كل الملفات") }
+                            label = { Text("كل الملفات (${visibleRecords.size})") }
                         )
                         FilterChip(
                             selected = libraryFilter == "downloaded",
                             onClick = { libraryFilter = "downloaded" },
-                            label = { Text("المحمّلة دون إنترنت") }
+                            label = { Text("المحمّلة دون إنترنت ($matchingDownloadedCount)") }
                         )
                     }
                 }
