@@ -45,4 +45,18 @@ class CompanionDialogueTest {
         assertTrue(reply.contains("استراحة قصيرة"))
         assertTrue(reply.contains("ليست تقصيراً"))
     }
+    @Test
+    fun studentNameIsTrimmedBoundedAndControlCharactersAreRemoved() {
+        val reply = CompanionDialogue.reply(
+            CompanionDialogueTopic.MOTIVATION,
+            "  طالب\\nممتاز  ",
+            0,
+            0
+        )
+        assertTrue(reply.startsWith("يا طالبممتاز،"))
+        val longName = "أ".repeat(100)
+        val boundedReply = CompanionDialogue.reply(CompanionDialogueTopic.FOCUS, longName, 0, 0)
+        assertTrue(boundedReply.contains("أ".repeat(40)))
+        assertTrue(!boundedReply.contains("أ".repeat(41)))
+    }
 }
