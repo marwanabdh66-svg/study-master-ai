@@ -297,36 +297,21 @@ private fun StudyMasterApp(
                             )
                         }
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                            TextButton(onClick = onOpenProfile) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                        Text(
-                                            profile.studentName.ifBlank { "حسابي" }.take(16),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                        )
-                                        Text(
-                                            "حساب الطالب والإعدادات",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontSize = 10.sp
-                                        )
-                                    }
-                                    Spacer(Modifier.width(8.dp))
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-                                        )
-                                    ) {
-                                        Icon(
-                                            Icons.Filled.Person,
-                                            contentDescription = "حسابي",
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(9.dp).size(21.dp)
-                                        )
-                                    }
+                            IconButton(onClick = onOpenProfile) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                                    ),
+                                    shadowElevation = 2.dp
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Person,
+                                        contentDescription = "فتح حسابي وإعدادات الطالب",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(10.dp).size(24.dp)
+                                    )
                                 }
                             }
                         }
