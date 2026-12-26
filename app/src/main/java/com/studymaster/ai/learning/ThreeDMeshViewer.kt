@@ -91,6 +91,15 @@ data class ThreeDMesh(
 
 data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
 
+private fun pointInsideTriangle(point: Offset, a: Offset, b: Offset, c: Offset): Boolean {
+    val denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+    if (!denominator.isFinite() || abs(denominator) < 0.0001f) return false
+    val alpha = ((b.y - c.y) * (point.x - c.x) + (c.x - b.x) * (point.y - c.y)) / denominator
+    val beta = ((c.y - a.y) * (point.x - c.x) + (a.x - c.x) * (point.y - c.y)) / denominator
+    val gamma = 1f - alpha - beta
+    return alpha >= -0.015f && beta >= -0.015f && gamma >= -0.015f
+}
+
 object ThreeDMeshProjection {
     fun project(
         vertex: MeshVertex,
@@ -133,7 +142,8 @@ fun ThreeDMeshViewer(
     modifier: Modifier = Modifier,
     lineColor: Color = Color(0xFF68D8FF),
     backgroundColor: Color = Color(0xFF101A2B),
-    highlightedTriangleIndices: Set<Int> = emptySet()
+    highlightedTriangleIndices: Set<Int> = emptySet(),
+    onTriangleTap: (Int) -> Unit = {}
 ) {
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
     var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
@@ -150,12 +160,33 @@ fun ThreeDMeshViewer(
                     zoom = (zoom * zoomChange).coerceIn(0.5f, 5f)
                 }
             }
-            .pointerInput(mesh) {
-                detectTapGestures(onDoubleTap = {
-                    rotationX = -0.35f
-                    rotationY = 0.55f
-                    zoom = 1f
-                })
+            .pointerInput(mesh, rotationX, rotationY, zoom) {
+                detectTapGestures(
+                    onTap = { tap ->
+                        val renderMesh = displayMesh
+                        if (renderMesh != null) {
+                            val points = renderMesh.vertices.map {
+                                ThreeDMeshProjection.project(
+                                    it, rotationX, rotationY, size.width, size.height, zoom
+                                )
+                            }
+                            val hit = renderMesh.triangles.mapIndexedNotNull { index, triangle ->
+                                val a = points[triangle.a] ?: return@mapIndexedNotNull null
+                                val b = points[triangle.b] ?: return@mapIndexedNotNull null
+                                val c = points[triangle.c] ?: return@mapIndexedNotNull null
+                                if (pointInsideTriangle(tap, Offset(a.x, a.y), Offset(b.x, b.y), Offset(c.x, c.y))) {
+                                    index to (a.depth + b.depth + c.depth) / 3f
+                                } else null
+                            }.maxByOrNull { it.second }?.first
+                            hit?.let(onTriangleTap)
+                        }
+                    },
+                    onDoubleTap = {
+                        rotationX = -0.35f
+                        rotationY = 0.55f
+                        zoom = 1f
+                    }
+                )
             }
     ) {
         drawRect(backgroundColor)
