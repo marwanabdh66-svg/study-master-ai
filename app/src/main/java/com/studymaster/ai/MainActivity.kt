@@ -1549,9 +1549,9 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         if (selected) listOf(
-                                            androidx.compose.ui.graphics.Color(0xFFFFF7DE),
-                                            androidx.compose.ui.graphics.Color(0xFFE5F2FF),
-                                            androidx.compose.ui.graphics.Color(0xFFF0EAFE)
+                                            androidx.compose.ui.graphics.Color(0xFFFFF0C2),
+                                            androidx.compose.ui.graphics.Color(0xFFE2F1FF),
+                                            androidx.compose.ui.graphics.Color(0xFFE8E8FF)
                                         ) else listOf(
                                             androidx.compose.ui.graphics.Color.White,
                                             androidx.compose.ui.graphics.Color(0xFFF0F6FF)
