@@ -894,7 +894,7 @@ private fun HomeScreen(
                                 Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
                                 Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
                             }
-                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 10.sp else 15.sp, lineHeight = if (compact) 13.sp else 20.sp)
+                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
                         }
                     }
                     Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
