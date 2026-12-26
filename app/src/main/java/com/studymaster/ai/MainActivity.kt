@@ -926,9 +926,9 @@ private fun HomeScreen(
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("المعلم الذكي", Icons.Filled.SmartToy, onOpenTeacher),
-                        Triple("المكتبة", Icons.Filled.AutoStories, onOpenCourses),
+                        Triple("المكتبة", Icons.Filled.LibraryBooks, onOpenCourses),
                         Triple("تقدمي", Icons.Filled.BarChart, onOpenProfile),
-                        Triple("حسابي", Icons.Filled.AccountCircle, onOpenProfile)
+                        Triple("حسابي", Icons.Filled.Settings, onOpenProfile)
                     )
                     tiles.chunked(3).forEach { rowItems ->
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
@@ -977,7 +977,7 @@ private fun HomeScreen(
                                                             listOf(
                                                                 androidx.compose.ui.graphics.Color.White,
                                                                 tileTint.copy(alpha = 0.22f),
-                                                                androidx.compose.ui.graphics.Color(0xFFFFF3D2)
+                                                                androidx.compose.ui.graphics.Color(0xFFEAF5FF)
                                                             )
                                                         )
                                                     )
