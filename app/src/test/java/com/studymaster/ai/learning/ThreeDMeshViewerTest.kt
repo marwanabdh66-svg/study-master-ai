@@ -109,6 +109,24 @@ class ThreeDMeshViewerTest {
         assertEquals(1, selected)
     }
 
+    @Test fun hitTestingUsesDepthAtTapInsteadOfTriangleAverageDepth() {
+        val points = listOf(
+            ProjectedMeshPoint(0f, 0f, 0f),
+            ProjectedMeshPoint(10f, 0f, 10f),
+            ProjectedMeshPoint(0f, 10f, 10f),
+            ProjectedMeshPoint(0f, 0f, 3f),
+            ProjectedMeshPoint(10f, 0f, 3f),
+            ProjectedMeshPoint(0f, 10f, 3f)
+        )
+        val selected = ThreeDMeshHitTesting.findFrontmostTriangleAt(
+            projectedPoints = points,
+            triangles = listOf(MeshTriangle(0, 1, 2), MeshTriangle(3, 4, 5)),
+            tap = Offset(1f, 1f)
+        )
+        // The first triangle averages to depth 6.67, but is nearer at this tap (depth 2).
+        assertEquals(0, selected)
+    }
+
     @Test fun projectionRejectsInvalidViewportAndNonFiniteRotation() {
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), 0f, 0f, 0f, 300f))
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), Float.NaN, 0f, 300f, 300f))
