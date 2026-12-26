@@ -871,11 +871,25 @@ private fun HomeScreen(
                     Surface(
                         Modifier.weight(1.12f).padding(start = 14.dp, end = 4.dp),
                         shape = RoundedCornerShape(34.dp),
-                        color = androidx.compose.ui.graphics.Color(0xAA647FE9),
+                        color = androidx.compose.ui.graphics.Color.Transparent,
                         border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
                         shadowElevation = 8.dp
                     ) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = if (compact) 9.dp else 15.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(
+                                            androidx.compose.ui.graphics.Color(0xDD3D78D8),
+                                            androidx.compose.ui.graphics.Color(0xCC6D7DEB),
+                                            androidx.compose.ui.graphics.Color(0xBB4BA9D8)
+                                        )
+                                    )
+                                )
+                                .padding(horizontal = 12.dp, vertical = if (compact) 9.dp else 15.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                 Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
                                 Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
@@ -981,7 +995,20 @@ private fun HomeScreen(
                 shadowElevation = 7.dp
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxSize()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFF3E43B7),
+                                        androidx.compose.ui.graphics.Color(0xFF6250D2),
+                                        androidx.compose.ui.graphics.Color(0xFF8B59D8)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
