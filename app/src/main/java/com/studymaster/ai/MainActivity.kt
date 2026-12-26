@@ -1838,13 +1838,24 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         StudyScreenTitle("المواد والمكتبة")
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF1FF)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF142D59),
+                                androidx.compose.ui.graphics.Color(0xFF245B9B),
+                                androidx.compose.ui.graphics.Color(0xFF62B9E8)
+                            )
+                        )
+                    )
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
@@ -1852,10 +1863,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Icon(Icons.Filled.AutoStories, contentDescription = "مكتبتك الدراسية", tint = androidx.compose.ui.graphics.Color(0xFF356FE0), modifier = Modifier.padding(11.dp).size(27.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("مكتبتك الدراسية", color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text("كتبك ومقرراتك في مكان واحد", color = androidx.compose.ui.graphics.Color(0xFF52617E), fontSize = 11.sp)
+                    Text("مكتبتك الدراسية", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("كتبك ومقرراتك في مكان واحد", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
                 }
-                Text(recordsCount.toString(), color = androidx.compose.ui.graphics.Color(0xFF356FE0), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                Text(recordsCount.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
             }
         }
         Card(
