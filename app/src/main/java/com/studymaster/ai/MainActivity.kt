@@ -3416,30 +3416,20 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 val snapshot = activeDownloadSnapshot
                                 if (snapshot != null) {
                                     val fraction = snapshot.progress
-                                    if (fraction != null) {
-                                        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-                                        Text(
-                                            if (fraction >= 1f) "اكتمل تنزيل الكتاب بنسبة 100٪" else "تقدم التنزيل: ${(fraction * 100f).toInt().coerceIn(0, 99)}٪",
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                        )
-                                    } else {
-                                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                                        Text(
-                                            "جارٍ حساب نسبة التنزيل…",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
-                                        )
-                                    }
-                                    Text(
-                                        if (snapshot.totalBytes > 0L) {
+                                    StudyMasterLoadingCard(
+                                        message = if (fraction != null) {
+                                            if (fraction >= 1f) "اكتمل تنزيل الكتاب بنسبة 100٪"
+                                            else "جارٍ تنزيل الكتاب: ${(fraction * 100f).toInt().coerceIn(0, 99)}٪"
+                                        } else {
+                                            "جارٍ تنزيل الكتاب..."
+                                        },
+                                        detail = if (snapshot.totalBytes > 0L) {
                                             "تم تنزيل " + (snapshot.bytesDownloaded / 1024) + " من " + (snapshot.totalBytes / 1024) + " كيلوبايت"
                                         } else {
                                             "تم تنزيل " + (snapshot.bytesDownloaded / 1024) + " كيلوبايت"
                                         },
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
+                                        progress = fraction,
+                                        modifier = Modifier.padding(vertical = 6.dp)
                                     )
                                 }
                                 OutlinedButton(
