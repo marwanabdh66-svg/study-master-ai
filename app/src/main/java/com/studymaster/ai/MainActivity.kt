@@ -2927,8 +2927,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         accountActions.forEachIndexed { index, (label, icon, key) ->
             val iconTint = accountIconTints[index]
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
-                shape = RoundedCornerShape(17.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp),
+                shape = RoundedCornerShape(21.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (accountDialog == key)
                         androidx.compose.ui.graphics.Color(0xFFE5EEFF)
@@ -2943,12 +2943,23 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 onClick = { accountDialog = key }
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                                    androidx.compose.ui.graphics.Color(0xFFF3F7FF),
+                                    androidx.compose.ui.graphics.Color(0xFFEAF2FF)
+                                )
+                            )
+                        )
+                        .padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(13.dp),
+                        shape = RoundedCornerShape(15.dp),
                         color = iconTint.copy(alpha = 0.15f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, iconTint.copy(alpha = 0.20f))
                     ) {
