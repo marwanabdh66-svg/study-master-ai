@@ -1597,6 +1597,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         StudyScreenTitle("المواد والمكتبة")
         Card(
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF1FF)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(shape = RoundedCornerShape(14.dp), color = androidx.compose.ui.graphics.Color.White) {
+                    Icon(Icons.Filled.AutoStories, contentDescription = "مكتبتك الدراسية", tint = androidx.compose.ui.graphics.Color(0xFF356FE0), modifier = Modifier.padding(11.dp).size(27.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("مكتبتك الدراسية", color = androidx.compose.ui.graphics.Color(0xFF172A50), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("كتبك ومقرراتك في مكان واحد", color = androidx.compose.ui.graphics.Color(0xFF52617E), fontSize = 11.sp)
+                }
+                Text(recordsCount.toString(), color = androidx.compose.ui.graphics.Color(0xFF356FE0), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF102B63)),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)),
