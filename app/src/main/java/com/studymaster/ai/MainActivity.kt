@@ -1001,7 +1001,7 @@ private fun HomeScreen(
                     }
                 }
             }
-            // Purple-blue encouragement ribbon with the girl character and adjacent star.
+            // Purple-blue encouragement ribbon with the girl character; the star is part of the supplied artwork.
             Surface(
                 Modifier.fillMaxWidth().padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 5.dp).height(bannerHeight),
                 shape = RoundedCornerShape(if (compact) 26.dp else 32.dp),
