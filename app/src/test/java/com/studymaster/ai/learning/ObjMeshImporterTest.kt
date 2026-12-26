@@ -182,6 +182,31 @@ class ObjMeshImporterTest {
     }
 
     @Test
+    fun keepsLongObjNamesDistinctWhenTheirFirst120CharactersMatch() {
+        val prefix = "P".repeat(120)
+        val firstName = prefix + "-front"
+        val secondName = prefix + "-back"
+        val source = """
+            v 0 0 0
+            v 1 0 0
+            v 1 1 0
+            v 0 1 0
+            v 0 0 1
+            o $firstName
+            f 1 2 3
+            o $secondName
+            f 1 3 4
+        """.trimIndent()
+        val mesh = ObjMeshImporter.parse(source)
+        assertNotNull(mesh)
+        assertEquals(2, mesh!!.parts.size)
+        assertEquals(listOf(0), mesh.parts[0].triangleIndices)
+        assertEquals(listOf(1), mesh.parts[1].triangleIndices)
+        assertTrue(mesh.parts[0].displayName != mesh.parts[1].displayName)
+        assertTrue(mesh.parts.all { it.displayName.length <= 120 })
+    }
+
+    @Test
     fun rejectsGroupDeclarationsWithTooManyDistinctNames() {
         val groupNames = (1..501).joinToString(" ") { "group-$it" }
         val source = """
