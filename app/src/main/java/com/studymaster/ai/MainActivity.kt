@@ -1679,9 +1679,9 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     "ما الفرق بين الخلية النباتية والحيوانية؟"
                 ).forEachIndexed { index, prompt ->
                     val suggestionTint = listOf(
-                        androidx.compose.ui.graphics.Color(0xFF3978E8),
-                        androidx.compose.ui.graphics.Color(0xFF159B83),
-                        androidx.compose.ui.graphics.Color(0xFF8763D8)
+                        androidx.compose.ui.graphics.Color(0xFF2467B5),
+                        androidx.compose.ui.graphics.Color(0xFF36A9D6),
+                        androidx.compose.ui.graphics.Color(0xFFD1A13C)
                     )[index]
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { draft = prompt },
@@ -1723,18 +1723,23 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     ) {
                         if (!isStudent) {
                             Surface(
+                                modifier = Modifier.size(34.dp),
                                 shape = CircleShape,
-                                color = androidx.compose.ui.graphics.Color(0xFFEAF1FF),
+                                color = androidx.compose.ui.graphics.Color(0xFFEAF4FF),
                                 border = androidx.compose.foundation.BorderStroke(
-                                    1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                                )
+                                    1.dp, androidx.compose.ui.graphics.Color(0xFFD8B45C).copy(alpha = 0.72f)
+                                ),
+                                shadowElevation = 2.dp
                             ) {
-                                Icon(
-                                    Icons.Filled.AutoAwesome,
-                                    contentDescription = "المعلم الذكي",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(8.dp).size(17.dp)
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    CompanionAvatar(
+                                        stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                        gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                        size = 31.dp,
+                                        motionEnabled = false,
+                                        mood = CompanionMood.FRIENDLY
+                                    )
+                                }
                             }
                             Spacer(Modifier.width(7.dp))
                         }
