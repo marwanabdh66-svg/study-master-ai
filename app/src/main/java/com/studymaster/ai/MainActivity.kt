@@ -880,26 +880,28 @@ private fun HomeScreen(
                         border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
                         shadowElevation = 8.dp
                     ) {
-                        Column(
-                            Modifier.fillMaxWidth()
-                                .background(
-                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                        listOf(
-                                            androidx.compose.ui.graphics.Color(0xDD3D78D8),
-                                            androidx.compose.ui.graphics.Color(0xCC6D7DEB),
-                                            androidx.compose.ui.graphics.Color(0xBB4BA9D8)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.linearGradient(
+                                            listOf(
+                                                androidx.compose.ui.graphics.Color(0xDD3D78D8),
+                                                androidx.compose.ui.graphics.Color(0xCC6D7DEB),
+                                                androidx.compose.ui.graphics.Color(0xBB4BA9D8)
+                                            )
                                         )
                                     )
-                                )
-                                .padding(horizontal = if (compact) 9.dp else 12.dp, vertical = if (compact) 8.dp else 15.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
-                                Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
+                                    .padding(horizontal = if (compact) 9.dp else 12.dp, vertical = if (compact) 8.dp else 15.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
+                                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
+                                }
+                                Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
                             }
-                            Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
                         }
                     }
                     Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
