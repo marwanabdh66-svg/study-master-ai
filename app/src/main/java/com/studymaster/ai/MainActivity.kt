@@ -2954,24 +2954,24 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("اكتمال ملفك الدراسي", fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface)
+                            color = androidx.compose.ui.graphics.Color.White)
                         Text(
                             if (profileCompletion >= 1f) "ملفك جاهز لتخصيص المحتوى الدراسي."
                             else "أكمل البيانات الأساسية لتحصل على محتوى أدق لمسارك.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = androidx.compose.ui.graphics.Color(0xFFE5F1FF),
                             fontSize = 11.sp
                         )
                     }
                     Text("${(profileCompletion * 100).toInt()}%",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
                         fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleLarge)
                 }
                 LinearProgressIndicator(
                     progress = { profileCompletion },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                    color = androidx.compose.ui.graphics.Color(0xFF3479D8),
-                    trackColor = androidx.compose.ui.graphics.Color(0xFFD9E7F8)
+                    color = androidx.compose.ui.graphics.Color(0xFFFFD98A),
+                    trackColor = androidx.compose.ui.graphics.Color(0x66FFFFFF)
                 )
                 Text("${completedProfileFields} من ${profileRequiredFields.size} بيانات مكتملة",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
