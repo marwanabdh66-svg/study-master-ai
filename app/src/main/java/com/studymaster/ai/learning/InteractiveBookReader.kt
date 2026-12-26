@@ -245,26 +245,65 @@ fun InteractiveBookReader(
                 ) { Text("إخفاء المجسم") }
             }
         }
-        Row(
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            shape = MaterialTheme.shapes.large
         ) {
-            Button(
-                enabled = session.currentPageIndex > 0 && !flipAngle.isRunning,
-                onClick = { turnPage(forward = false) }
-            ) { Text("السابق") }
-            Button(
-                enabled = session.currentPageIndex < pages.lastIndex && !flipAngle.isRunning,
-                onClick = { turnPage(forward = true) }
-            ) { Text("التالي") }
-            Button(
-                enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
-                onClick = { session = session.zoomOut(); onProgressChanged(session.currentPageIndex, session.zoom) }
-            ) { Text("−") }
-            Button(
-                enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
-                onClick = { session = session.zoomIn(); onProgressChanged(session.currentPageIndex, session.zoom) }
-            ) { Text("+") }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        enabled = session.currentPageIndex > 0 && !flipAngle.isRunning,
+                        onClick = { turnPage(forward = false) }
+                    ) { Text("السابق") }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        enabled = session.currentPageIndex < pages.lastIndex && !flipAngle.isRunning,
+                        onClick = { turnPage(forward = true) }
+                    ) { Text("التالي") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("حجم عرض الصفحة", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "${(session.zoom * 100).toInt()}٪",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Button(
+                        enabled = session.zoom > InteractiveBookSession.MIN_ZOOM,
+                        onClick = {
+                            session = session.zoomOut()
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("−") }
+                    Button(
+                        enabled = session.zoom < InteractiveBookSession.MAX_ZOOM,
+                        onClick = {
+                            session = session.zoomIn()
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("+") }
+                    Button(
+                        enabled = session.zoom != 1f,
+                        onClick = {
+                            session = session.copy(zoom = 1f)
+                            onProgressChanged(session.currentPageIndex, session.zoom)
+                        }
+                    ) { Text("إعادة") }
+                }
+            }
         }
     }
 }
