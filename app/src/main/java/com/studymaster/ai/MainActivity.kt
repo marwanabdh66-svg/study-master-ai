@@ -2481,23 +2481,28 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 horizontalArrangement = Arrangement.spacedBy(11.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(
+                                        topStart = 8.dp, topEnd = 18.dp,
+                                        bottomStart = 8.dp, bottomEnd = 18.dp
+                                    ),
                                     color = bookAccent.copy(alpha = 0.13f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, bookAccent.copy(alpha = 0.28f)),
-                                    shadowElevation = 3.dp
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.4.dp, androidx.compose.ui.graphics.Color(0xFFD9BC72).copy(alpha = 0.88f)
+                                    ),
+                                    shadowElevation = 5.dp
                                 ) {
                                     Box(
                                         modifier = Modifier
                                             .background(
                                                 androidx.compose.ui.graphics.Brush.linearGradient(
                                                     listOf(
-                                                        bookAccent,
+                                                        bookAccent.copy(alpha = 0.96f),
                                                         bookAccent.copy(alpha = 0.82f),
                                                         androidx.compose.ui.graphics.Color(0xFF173B70)
                                                     )
                                                 )
                                             )
-                                            .padding(horizontal = 14.dp, vertical = 15.dp),
+                                            .padding(horizontal = 15.dp, vertical = 16.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
