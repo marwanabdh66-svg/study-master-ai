@@ -258,7 +258,7 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (experiencePolicy.isConfigured) Surface(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration) Surface(
                 color = MaterialTheme.colorScheme.primary,
                 shadowElevation = 4.dp
             ) {
@@ -325,7 +325,7 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            if (experiencePolicy.isConfigured) NavigationBar(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration) NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 tonalElevation = 10.dp
             ) {
