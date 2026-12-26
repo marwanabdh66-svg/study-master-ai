@@ -40,7 +40,9 @@ object BookPageManifestPolicy {
 
         // A learning object may only reference a model declared on its own PDF page.
         if (objectList.any { (pageIndex, item) ->
-                item.modelId != null && item.modelId !in pageModels[pageIndex].orEmpty()
+                item.modelId != null &&
+                    item.modelId !in pageModels[pageIndex].orEmpty() &&
+                    item.modelId !in pageAssets[pageIndex].orEmpty().map { it.assetId }
             }
         ) return false
 
