@@ -113,12 +113,22 @@ private fun triangleHasArea(vertices: List<MeshVertex>, triangle: MeshTriangle):
 data class ProjectedMeshPoint(val x: Float, val y: Float, val depth: Float)
 
 private fun pointInsideTriangle(point: Offset, a: Offset, b: Offset, c: Offset): Boolean {
-    val denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
-    if (!denominator.isFinite() || abs(denominator) < 0.0001f) return false
-    val alpha = ((b.y - c.y) * (point.x - c.x) + (c.x - b.x) * (point.y - c.y)) / denominator
-    val beta = ((c.y - a.y) * (point.x - c.x) + (a.x - c.x) * (point.y - c.y)) / denominator
-    val gamma = 1f - alpha - beta
-    return alpha >= -0.015f && beta >= -0.015f && gamma >= -0.015f
+    // Use Double precision and reject only truly degenerate projected faces.
+    // A fixed Float-area threshold made small but visible faces unselectable when zoomed out.
+    val px = point.x.toDouble()
+    val py = point.y.toDouble()
+    val ax = a.x.toDouble()
+    val ay = a.y.toDouble()
+    val bx = b.x.toDouble()
+    val by = b.y.toDouble()
+    val cx = c.x.toDouble()
+    val cy = c.y.toDouble()
+    val denominator = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+    if (!denominator.isFinite() || denominator == 0.0) return false
+    val alpha = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / denominator
+    val beta = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denominator
+    val gamma = 1.0 - alpha - beta
+    return alpha >= -0.015 && beta >= -0.015 && gamma >= -0.015
 }
 
 
