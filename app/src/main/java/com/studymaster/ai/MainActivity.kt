@@ -1883,14 +1883,26 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF3F8FF)),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp, androidx.compose.ui.graphics.Color(0xFFD8E7F8)
-            )
+                1.2.dp, androidx.compose.ui.graphics.Color(0xFFBDD8F4)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(14.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                                androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                                androidx.compose.ui.graphics.Color(0xFFF5F1FF)
+                            )
+                        )
+                    )
+                    .padding(15.dp),
                 verticalArrangement = Arrangement.spacedBy(11.dp)
             ) {
                 Text("نظرة سريعة على مكتبتك", fontWeight = FontWeight.Bold,
