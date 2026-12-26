@@ -2001,7 +2001,59 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                 style = MaterialTheme.typography.bodySmall
             )
             val bestAttempt = savedAttempts.maxByOrNull { it.percentage }
+            val latestAttempt = savedAttempts.maxByOrNull { it.submittedAtEpochMillis }
             val averagePercentage = savedAttempts.map { it.percentage }.average().toInt()
+            if (latestAttempt != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFBFD8F2)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFFE8F5FF),
+                                        androidx.compose.ui.graphics.Color.White
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.History,
+                            contentDescription = "آخر محاولة",
+                            tint = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                            modifier = Modifier.size(25.dp)
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "آخر محاولة مكتملة",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                java.text.SimpleDateFormat("yyyy-MM-dd • HH:mm", java.util.Locale.US)
+                                    .format(java.util.Date(latestAttempt.submittedAtEpochMillis)),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        Text(
+                            "${latestAttempt.percentage}٪",
+                            color = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                }
+            }
             if (bestAttempt != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
