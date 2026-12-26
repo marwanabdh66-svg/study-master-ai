@@ -1,6 +1,5 @@
 package com.studymaster.ai.learning
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +121,6 @@ fun InteractiveBookReader(
     var seekPage by remember(bookId, pages.size) {
         mutableFloatStateOf(initialPageIndex.coerceIn(pages.indices).toFloat())
     }
-    var modelHidden by remember(bookId, pages.size) { mutableStateOf(false) }
     var showArabic by remember(bookId, pages.size) { mutableStateOf(false) }
     var session by remember(bookId, pages.size, models.keys, initialPageIndex, initialZoom) {
         mutableStateOf(
@@ -158,7 +155,6 @@ fun InteractiveBookReader(
             flipAngle.snapTo(0f)
         }
     }
-    val selectedModelId = if (modelHidden) null else session.selectedModelId ?: page.modelId
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             if (showArabic) BookTranslationEngine.translateLines(page.title, page.lineTranslations) else page.title,
@@ -290,23 +286,6 @@ fun InteractiveBookReader(
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
-        }
-        if (models.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                models.keys.forEach { modelId ->
-                    Button(
-                        enabled = selectedModelId != modelId,
-                        onClick = { modelHidden = false; session = session.selectModel(modelId) }
-                    ) { Text(modelId) }
-                }
-                Button(
-                    enabled = selectedModelId != null,
-                    onClick = { modelHidden = true; session = session.selectModel(null) }
-                ) { Text("إخفاء المجسم") }
-            }
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
