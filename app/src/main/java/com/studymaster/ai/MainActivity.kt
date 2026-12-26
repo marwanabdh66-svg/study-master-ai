@@ -2849,11 +2849,25 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFB9D4F1)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(16.dp),
+                Modifier.fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFFEAF4FF),
+                                androidx.compose.ui.graphics.Color(0xFFF2F0FF),
+                                androidx.compose.ui.graphics.Color.White
+                            )
+                        )
+                    )
+                    .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -2899,15 +2913,25 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile) {
         cards.forEachIndexed { index, item ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)
+                    1.dp, androidx.compose.ui.graphics.Color(0xFFC8DCF3)
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                    Modifier.fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color.White,
+                                    androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                                    androidx.compose.ui.graphics.Color(0xFFF4F0FF)
+                                )
+                            )
+                        )
+                        .padding(horizontal = 15.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
