@@ -1495,6 +1495,14 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                         else androidx.compose.ui.graphics.Color.White,
                         fontSize = 17.sp
                     )
+                    if (remainingSeconds <= 60 && !submitted) {
+                        Text(
+                            "اقترب انتهاء الوقت؛ راجع إجاباتك قبل التسليم.",
+                            color = androidx.compose.ui.graphics.Color(0xFFFFE3E3),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 10.sp
+                        )
+                    }
                     Box(
                         Modifier.fillMaxWidth().height(4.dp)
                             .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f), RoundedCornerShape(50))
