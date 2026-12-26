@@ -599,7 +599,34 @@ private fun HomeScreen(
                 }
             }
         }
-        StudyReminderCard()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF4FF)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD5E7FF))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(13.dp),
+                    color = androidx.compose.ui.graphics.Color.White
+                ) {
+                    Icon(
+                        Icons.Filled.NotificationsActive,
+                        contentDescription = "تذكير دراسي",
+                        tint = androidx.compose.ui.graphics.Color(0xFF3479D8),
+                        modifier = Modifier.padding(10.dp).size(23.dp)
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("موعدك مع التعلّم", color = androidx.compose.ui.graphics.Color(0xFF18345F), fontWeight = FontWeight.Bold)
+                    Text("خصص وقتاً قصيراً اليوم لمراجعة أحد دروسك.", color = androidx.compose.ui.graphics.Color(0xFF526B8C), fontSize = 11.sp)
+                }
+            }
+        }
         val pathSummary = when (profile.educationTrack) {
             "مدرسي" -> listOf(profile.schoolName, profile.region, profile.schoolSystem, profile.grade)
                 .filter { it.isNotBlank() }.joinToString(" • ")
