@@ -540,12 +540,12 @@ private fun HomeScreen(
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.96f)),
             border = androidx.compose.foundation.BorderStroke(
-                1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+                1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
