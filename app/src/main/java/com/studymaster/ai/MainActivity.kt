@@ -1782,7 +1782,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             Spacer(Modifier.width(7.dp))
                         }
                         Surface(
-                            modifier = Modifier.widthIn(max = 310.dp),
+                            modifier = Modifier.widthIn(max = 320.dp),
                             shape = RoundedCornerShape(
                                 topStart = 21.dp, topEnd = 21.dp,
                                 bottomStart = if (isStudent) 7.dp else 21.dp,
@@ -1794,7 +1794,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 if (isStudent) androidx.compose.ui.graphics.Color(0xFF7EA9F2).copy(alpha = 0.40f)
                                 else androidx.compose.ui.graphics.Color(0xFFD8E3F4)
                             ),
-                            shadowElevation = 2.dp
+                            shadowElevation = 3.dp
                         ) {
                             Column(
                                 Modifier
@@ -1811,8 +1811,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                             )
                                         )
                                     )
-                                    .padding(horizontal = 15.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(50),
