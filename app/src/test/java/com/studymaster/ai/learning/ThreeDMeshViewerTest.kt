@@ -114,6 +114,18 @@ class ThreeDMeshViewerTest {
         assertNull(ThreeDMeshProjection.project(MeshVertex(0f, 0f, 0f), Float.NaN, 0f, 300f, 300f))
     }
 
+    @Test fun projectionRejectsFiniteInputsThatOverflowScreenCoordinates() {
+        assertNull(
+            ThreeDMeshProjection.project(
+                MeshVertex(Float.MAX_VALUE, 0f, 0f),
+                rotationX = 0f,
+                rotationY = 0f,
+                viewportWidth = 400f,
+                viewportHeight = 300f
+            )
+        )
+    }
+
     @Test fun tappingSharedTriangleCyclesThroughAllAssignedParts() {
         val parts = listOf(
             MeshPart("object", "المجسم", "وصف", listOf(2, 3)),
