@@ -1605,6 +1605,12 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
                             RadioButton(
                                 selected = selected,
                                 enabled = !submitted && remainingSeconds > 0,
+                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                    selectedColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
+                                    unselectedColor = androidx.compose.ui.graphics.Color(0xFF8BAACB),
+                                    disabledSelectedColor = androidx.compose.ui.graphics.Color(0xFF286FC1).copy(alpha = 0.55f),
+                                    disabledUnselectedColor = androidx.compose.ui.graphics.Color(0xFFB7C9DC)
+                                ),
                                 onClick = {
                                     if (!submitted && remainingSeconds > 0) {
                                         answers[question.id] = optionIndex
