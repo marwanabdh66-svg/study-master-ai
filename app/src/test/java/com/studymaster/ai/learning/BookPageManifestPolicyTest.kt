@@ -122,4 +122,28 @@ class BookPageManifestPolicyTest {
         assertFalse(BookPageManifestPolicy.isValid("", 10, emptyMap(), emptyMap(), emptyMap()))
         assertFalse(BookPageManifestPolicy.isValid("book-01", 0, emptyMap(), emptyMap(), emptyMap()))
     }
+
+    @Test
+    fun rejectsModelAndAssetCountsAboveManifestLimitsAcrossPages() {
+        val tooManyModels = (0..BookPageManifestPolicy.MAX_PAGE_MODELS).associateWith { page ->
+            mapOf("model-$page" to mesh())
+        }
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", BookPageManifestPolicy.MAX_PAGE_MODELS + 1,
+                emptyMap(), tooManyModels, emptyMap()
+            )
+        )
+
+        val tooManyAssets = (0..BookPageManifestPolicy.MAX_PAGE_ASSETS).associate { page ->
+            page to listOf(asset("asset-$page"))
+        }
+        assertFalse(
+            BookPageManifestPolicy.isValid(
+                "book-01", BookPageManifestPolicy.MAX_PAGE_ASSETS + 1,
+                emptyMap(), emptyMap(), tooManyAssets
+            )
+        )
+    }
+
 }
