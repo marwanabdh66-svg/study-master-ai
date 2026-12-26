@@ -2531,15 +2531,14 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                         )
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 5.dp),
-                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 7.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
                             FilterChip(
                                 selected = libraryFilter == "all",
                                 onClick = { libraryFilter = "all" },
                                 label = { Text("كل الملفات (${visibleRecords.size})") },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp),
+                                                                shape = RoundedCornerShape(15.dp),
                                 colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF245A9B),
                                     selectedLabelColor = androidx.compose.ui.graphics.Color.White,
@@ -2551,8 +2550,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 selected = libraryFilter == "downloaded",
                                 onClick = { libraryFilter = "downloaded" },
                                 label = { Text("المحمّلة دون إنترنت ($matchingDownloadedCount)") },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp),
+                                                                shape = RoundedCornerShape(15.dp),
                                 colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF245A9B),
                                     selectedLabelColor = androidx.compose.ui.graphics.Color.White,
