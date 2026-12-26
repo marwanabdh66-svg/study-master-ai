@@ -12,16 +12,20 @@ object ObjMeshImporter {
         val edges = linkedSetOf<Pair<Int, Int>>()
         val triangles = mutableListOf<MeshTriangle>()
         val namedParts = linkedMapOf<String, MutableList<Int>>()
-        var activePartName: String? = null
+        var activePartNames: List<String> = emptyList()
 
         for (rawLine in source.lineSequence()) {
             val line = rawLine.substringBefore('#').trim()
             if (line.isEmpty()) continue
             val parts = line.split(Regex("\\s+"))
             when (parts.firstOrNull()) {
-                "o", "g" -> {
+                "o" -> {
                     val name = parts.drop(1).joinToString(" ").trim()
-                    activePartName = name.takeIf { it.isNotBlank() }
+                    activePartNames = name.takeIf { it.isNotBlank() }?.let(::listOf).orEmpty()
+                }
+                "g" -> {
+                    // OBJ group records may assign one face to several named groups.
+                    activePartNames = parts.drop(1).filter { it.isNotBlank() }.distinct()
                 }
                 "v" -> {
                     if (parts.size < 4 || vertices.size >= MAX_VERTICES) return null
@@ -51,7 +55,7 @@ object ObjMeshImporter {
                     val faceTriangles = triangulateFace(indices, vertices) ?: return null
                     val firstTriangleIndex = triangles.size
                     triangles += faceTriangles
-                    activePartName?.let { name ->
+                    activePartNames.forEach { name ->
                         val partTriangles = namedParts.getOrPut(name) { mutableListOf() }
                         partTriangles.addAll(firstTriangleIndex until triangles.size)
                     }
