@@ -925,8 +925,8 @@ private fun HomeScreen(
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
                             rowItems.forEach { tile ->
                                 Card(
-                                    Modifier.weight(1f).fillMaxHeight(),
                                     onClick = tile.third,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                     shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xE6FFFFFF)),
