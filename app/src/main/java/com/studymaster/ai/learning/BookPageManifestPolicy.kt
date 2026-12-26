@@ -25,30 +25,43 @@ object BookPageManifestPolicy {
             pageAssets.keys.any { !validPage(it) }
         ) return false
 
-        val objects = pageObjects.values.sumOf { it.size }
-        if (objects > MAX_PAGE_OBJECTS) return false
+        // Count before flattening: a hostile manifest must not force a large
+        // temporary collection to be allocated just to discover it exceeds limits.
+        var objectCount = 0L
+        for (items in pageObjects.values) {
+            objectCount += items.size.toLong()
+            if (objectCount > MAX_PAGE_OBJECTS) return false
+        }
         val objectList = pageObjects.flatMap { (pageIndex, items) ->
             items.map { pageIndex to it }
         }
         if (objectList.any { (_, item) -> !item.isValid() || item.bookId != bookId }) return false
         if (objectList.map { it.second.objectId }.distinct().size != objectList.size) return false
+
         // A learning object may only reference a model declared on its own PDF page.
         if (objectList.any { (pageIndex, item) ->
                 item.modelId != null && item.modelId !in pageModels[pageIndex].orEmpty()
             }
         ) return false
 
-        val models = pageModels.values.flatMap { it.entries }
-        if (models.size > MAX_PAGE_MODELS ||
-            models.any { it.key.isBlank() || it.key.length > 120 || !it.value.isValid() }
-        ) return false
+        var modelCount = 0L
+        for (modelsOnPage in pageModels.values) {
+            modelCount += modelsOnPage.size.toLong()
+            if (modelCount > MAX_PAGE_MODELS) return false
+            if (modelsOnPage.any { (id, mesh) ->
+                    id.isBlank() || id.length > 120 || !mesh.isValid()
+                }
+            ) return false
+        }
 
-        val assets = pageAssets.values.flatten()
-        if (assets.size > MAX_PAGE_ASSETS || assets.any { !it.isWellFormed() }) return false
-        if (pageAssets.values.any { page ->
-                page.map { it.assetId }.distinct().size != page.size
-            }
-        ) return false
+        var assetCount = 0L
+        for (assetsOnPage in pageAssets.values) {
+            assetCount += assetsOnPage.size.toLong()
+            if (assetCount > MAX_PAGE_ASSETS) return false
+            if (assetsOnPage.any { !it.isWellFormed() } ||
+                assetsOnPage.map { it.assetId }.distinct().size != assetsOnPage.size
+            ) return false
+        }
 
         return true
     }
