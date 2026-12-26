@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 /**
  * Imports only a file already downloaded into the app's private resource store.
@@ -50,7 +51,16 @@ fun VerifiedObjModelImportControl(
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         require(previewable) { "المصدر أو حقوق الاستخدام غير معتمدة." }
-                        val bytes = context.contentResolver.openInputStream(localUri)?.use {
+                        require(localUri.scheme == "file") { "يجب أن يكون المجسم محفوظاً في مساحة التطبيق الداخلية." }
+                        val localFile = File(localUri.path ?: error("مسار الملف المحلي غير صالح.")).canonicalFile
+                        val privateRoots = listOfNotNull(
+                            context.filesDir.canonicalFile,
+                            context.getExternalFilesDir(null)?.canonicalFile
+                        )
+                        require(privateRoots.any { root ->
+                            localFile.path.startsWith(root.path + File.separator)
+                        }) { "لا يمكن فتح مجسم من خارج مساحة التطبيق الخاصة." }
+                        val bytes = localFile.inputStream().use {
                             it.readBounded(ThreeDAssetPolicy.MAX_ASSET_BYTES)
                         } ?: error("تعذر قراءة الملف المحلي أو تجاوز حد الحجم.")
                         require(bytes.size.toLong() == asset.fileSizeBytes) {
