@@ -4012,85 +4012,82 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         if (!showRegistrationFlow) {
         var accountDialog by remember { mutableStateOf("") }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Box(
+            modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
-            IconButton(onClick = { accountDialog = "settings" }) {
-                Icon(
-                    Icons.Filled.Settings,
-                    contentDescription = "الإعدادات",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.study_master_logo),
+                contentDescription = "شعار التطبيق",
+                modifier = Modifier.align(Alignment.CenterStart).size(42.dp)
+            )
             Text(
                 "حسابي",
+                modifier = Modifier.align(Alignment.Center),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 21.sp
             )
+            IconButton(
+                onClick = { accountDialog = "settings" },
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = "الإعدادات",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(25.dp)
+                )
+            }
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.88f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD7E4F7)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color(0xFF102B63),
-                                androidx.compose.ui.graphics.Color(0xFF24549B),
-                                androidx.compose.ui.graphics.Color(0xFF3C83B8)
+                                androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                                androidx.compose.ui.graphics.Color(0xFFF1F5FF),
+                                androidx.compose.ui.graphics.Color(0xFFE8F0FF)
                             )
                         )
                     )
-                    .padding(16.dp),
+                    .padding(horizontal = 13.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Surface(
-                    modifier = Modifier.size(62.dp),
+                    modifier = Modifier.size(58.dp),
                     shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
-                    border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.78f)),
-                    shadowElevation = 4.dp
+                    color = androidx.compose.ui.graphics.Color(0xFFE2EEFF),
+                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFFB8D4F7)),
+                    shadowElevation = 3.dp
                 ) {
-                    Box(
-                        modifier = Modifier.background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(
-                                    androidx.compose.ui.graphics.Color(0xFF4D8FE8),
-                                    androidx.compose.ui.graphics.Color(0xFF1B4C91),
-                                    androidx.compose.ui.graphics.Color(0xFF142F68)
-                                )
-                            )
-                        ),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Filled.Person,
                             contentDescription = "صورة ملف الطالب",
-                            tint = androidx.compose.ui.graphics.Color.White,
-                            modifier = Modifier.size(39.dp)
+                            tint = androidx.compose.ui.graphics.Color(0xFF2864B4),
+                            modifier = Modifier.size(37.dp)
                         )
                     }
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         name.ifBlank { "ملف الطالب" },
-                        color = androidx.compose.ui.graphics.Color.White,
+                        color = androidx.compose.ui.graphics.Color(0xFF142B58),
                         fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
                         "طالب متميز",
-                        color = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
+                        color = androidx.compose.ui.graphics.Color(0xFF526B94),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -4098,8 +4095,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Icon(
                     Icons.Filled.Star,
                     contentDescription = "طالب متميز",
-                    tint = androidx.compose.ui.graphics.Color(0xFFFFD166),
-                    modifier = Modifier.size(25.dp)
+                    tint = androidx.compose.ui.graphics.Color(0xFFE6A928),
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -4139,7 +4136,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         accountActions.forEachIndexed { index, (label, icon, key) ->
             val iconTint = accountIconTints[index]
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 49.dp),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (accountDialog == key)
@@ -4170,7 +4167,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 )
                             )
                         )
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -4183,7 +4180,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.padding(9.dp).size(23.dp)
+                            modifier = Modifier.padding(7.dp).size(21.dp)
                         )
                     }
                     Text(
