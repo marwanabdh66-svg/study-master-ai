@@ -67,7 +67,7 @@ object AutoInteractiveBookBuilder {
                         "نموذج تعليمي افتراضي للتفاعل والتدوير. راجع شرح الدرس للتأكد من مطابقة النموذج للمعلومة العلمية."
                     }
                 )
-                if (updated.isValid() && modelId !in pageAssets && modelId !in models[page].orEmpty()) {
+                if (updated.isValid() && modelId !in models[page].orEmpty()) {
                     models[page] = (models[page] ?: mutableMapOf()) + (modelId to createFallbackMesh())
                 }
                 updated
