@@ -85,10 +85,6 @@ import com.studymaster.ai.data.local.DownloadSnapshot
 import com.studymaster.ai.data.local.ResourceDownloadUrlPolicy
 import com.studymaster.ai.data.local.StudentStudyProfile
 import com.studymaster.ai.data.local.BookReadingProgressRepository
-import com.studymaster.ai.learning.CompanionProgression
-import com.studymaster.ai.learning.CompanionDialogue
-import com.studymaster.ai.learning.CompanionDialogueTopic
-import com.studymaster.ai.learning.StudyAchievementCatalog
 import com.studymaster.ai.learning.StudentAgePresentationResolver
 import com.studymaster.ai.learning.MathLabCalculator
 import com.studymaster.ai.learning.ScienceLabCalculations
@@ -156,6 +152,7 @@ class MainActivity : ComponentActivity() {
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
         lifecycleScope.launch {
+            preferences.clearLegacyCompanionData()
             val savedProfile = preferences.profile.first()
             val policy = StudentExperiencePolicy.resolve(savedProfile)
             withContext(Dispatchers.IO) {
@@ -199,8 +196,7 @@ class MainActivity : ComponentActivity() {
                                     resourceDownloadManager.cancelAllOwnedDownloads()
                                 }
                             }
-                        } },
-                        onGainExperience = { studentId -> lifecycleScope.launch { preferences.claimDailyCompanionExperience(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), studentId) } }
+                        } }
                     )
                 }
             }
@@ -238,8 +234,7 @@ private fun StudyMasterApp(
     resourceDownloadManager: ResourceDownloadManager,
     speechController: ArabicSpeechController,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
-    onSaveProfile: (StudentStudyProfile) -> Unit,
-    onGainExperience: (String) -> Unit
+    onSaveProfile: (StudentStudyProfile) -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
     val contextForReview = LocalContext.current
@@ -276,7 +271,6 @@ private fun StudyMasterApp(
             }
         }
     }
-    var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
     var showAddStudentRegistration by remember { mutableStateOf(false) }
@@ -286,7 +280,6 @@ private fun StudyMasterApp(
     }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
-            showCompanionIntroduction = preferences.shouldShowCompanionIntroduction(profile.studentId)
             showAppReviewPrompt = preferences.shouldShowAppReviewPrompt()
         }
     }
@@ -629,15 +622,7 @@ private fun StudyMasterApp(
         if (showSplash) {
             StudyMasterSplashOverlay()
         }
-        if (showCompanionIntroduction) {
-            CompanionIntroductionDialog(profile) {
-                profileScope.launch {
-                    preferences.markCompanionIntroductionShown(profile.studentId)
-                    showCompanionIntroduction = false
-                }
-            }
-        }
-        if (showAppReviewPrompt && !showCompanionIntroduction) {
+        if (showAppReviewPrompt) {
             AppReviewPromptDialog(
                 onLater = {
                     profileScope.launch {
@@ -708,15 +693,11 @@ private fun MainNavigationDrawer(
                         border = androidx.compose.foundation.BorderStroke(3.dp, androidx.compose.ui.graphics.Color(0xFF8DDCFA)),
                         modifier = Modifier.size(92.dp)
                     ) {
-                        Image(
-                            painter = painterResource(
-                                if (profile.companionGender == "male") R.drawable.companion_boy
-                                else R.drawable.companion_girl
-                            ),
-                            contentDescription = "شخصية الطالب",
-                            modifier = Modifier.fillMaxSize().clip(CircleShape),
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter
+                        Icon(
+                            Icons.Filled.Person,
+                            contentDescription = "الملف الشخصي",
+                            tint = androidx.compose.ui.graphics.Color(0xFF0754B8),
+                            modifier = Modifier.fillMaxSize().padding(20.dp)
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -1270,15 +1251,11 @@ private fun HomeScreen(
                     border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White),
                     modifier = Modifier.size(44.dp).clickable(onClick = onOpenProfile)
                 ) {
-                    Image(
-                        painter = painterResource(
-                            if (profile.companionGender == "male") R.drawable.companion_boy
-                            else R.drawable.companion_girl
-                        ),
+                    Icon(
+                        Icons.Filled.Person,
                         contentDescription = "الملف الشخصي",
-                        modifier = Modifier.fillMaxSize().clip(CircleShape),
-                        contentScale = ContentScale.Crop,
-                        alignment = Alignment.TopCenter
+                        tint = androidx.compose.ui.graphics.Color(0xFF0754B8),
+                        modifier = Modifier.fillMaxSize().padding(10.dp)
                     )
                 }
             }
@@ -4923,7 +4900,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
     }
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
-    var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
     var track by remember(profile.educationTrack) { mutableStateOf(profile.educationTrack) }
     var region by remember(profile.region) { mutableStateOf(profile.region) }
@@ -4990,9 +4966,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         return StudentStudyProfile(
             name.trim(), age.trim(), track, region.trim(), system.trim(), schoolScopeId,
             institution.trim().ifBlank { school.trim() }, school.trim(), college.trim(), department.trim(),
-            program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(),
-            if (stableStudentId == profile.studentId) profile.companionExperience else 0, stableStudentId
-        ).copy(companionGender = companionGender)
+            program.trim(), grade.trim(), level.trim(), semester.trim(), year.trim(), stableStudentId
+        )
     }
 
     fun pathError(candidate: StudentStudyProfile): String {
@@ -5760,7 +5735,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     stableStudentId = UUID.randomUUID().toString()
                     name = ""; age = ""; track = ""; region = ""; system = ""; institutionId = ""; institution = ""
                     school = ""; college = ""; department = ""; program = ""; grade = ""; level = ""; semester = ""; year = ""
-                    validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; companionGender = "female"; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
+                    validationMessage = ""; backupText = ""; backupMessage = ""; backupPassphrase = ""; institutionSearchQuery = ""; instituteSearchQuery = ""; schoolSearchQuery = ""
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("إضافة ملف طالب جديد") }
@@ -5855,7 +5830,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         val currentQuestion = questionKeys[questionIndex]
         val questionNumber = questionIndex + 1
         val questionTitle = when (currentQuestion) {
-            "companion" -> "اختر شخصيتك"
             "name" -> "ما اسمك؟"
             "age" -> "كم عمرك؟"
             "track" -> "ما نوع تعليمك؟"
@@ -5876,7 +5850,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             else -> "راجع بياناتك الدراسية"
         }
         val questionSubtitle = when (currentQuestion) {
-            "companion" -> "اختر الرفيق الذي سيرافقك في رحلتك الدراسية."
             "name" -> "نريد أن نناديك باسمك ونرحب بك."
             "age" -> "سنضبط شكل الواجهة وطريقة الشرح بما يناسب عمرك."
             "track" -> "اختر المسار الذي تدرسه حتى نعرض لك المحتوى المناسب."
@@ -5897,7 +5870,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             else -> "تأكد من صحة البيانات قبل حفظ ملفك."
         }
         val questionIcon = when (currentQuestion) {
-            "companion" -> Icons.Filled.AutoAwesome
             "name" -> Icons.Filled.Person
             "age" -> Icons.Filled.Cake
             "track", "college" -> Icons.Filled.School
@@ -5962,74 +5934,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             ) { key ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (key) {
-                        "companion" -> {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                listOf(
-                                    Triple("female", "فتاة", R.drawable.companion_girl),
-                                    Triple("male", "صبي", R.drawable.companion_boy)
-                                ).forEach { (gender, label, portrait) ->
-                                    val selected = companionGender == gender
-                                    Card(
-                                        modifier = Modifier.weight(1f).height(268.dp).clickable { companionGender = gender },
-                                        shape = RoundedCornerShape(25.dp),
-                                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            if (selected) 2.dp else 1.dp,
-                                            if (selected) androidx.compose.ui.graphics.Color(0xFFD7B95F)
-                                            else androidx.compose.ui.graphics.Color(0xFFB8DDF5)
-                                        ),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 5.dp else 2.dp)
-                                    ) {
-                                        Column(
-                                            Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Box(
-                                                Modifier.fillMaxWidth().weight(1f)
-                                                    .background(androidx.compose.ui.graphics.Color(0xFFEAF5FF)),
-                                                contentAlignment = Alignment.BottomCenter
-                                            ) {
-                                                Image(
-                                                    painter = painterResource(id = portrait),
-                                                    contentDescription = label,
-                                                    modifier = Modifier.fillMaxSize().padding(top = 8.dp),
-                                                    contentScale = ContentScale.Fit,
-                                                    alignment = Alignment.BottomCenter
-                                                )
-                                            }
-                                            Text(
-                                                label,
-                                                modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(vertical = 13.dp),
-                                                color = androidx.compose.ui.graphics.Color(0xFF173F78),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 17.sp,
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        "name" -> {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                CompanionAvatar(
-                                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                                    gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                                    size = 104.dp,
-                                    motionEnabled = true,
-                                    mood = CompanionMood.FRIENDLY
-                                )
-                                ProfileField("اسم الطالب", name) { name = it }
-                            }
-                        }
+                        "name" -> ProfileField("اسم الطالب", name) { name = it }
                         "age" -> ProfileField("العمر بالأرقام", age, keyboardType = KeyboardType.Number) { age = normalizeStudentAgeInput(it) }
                         "track" -> ProfileChoiceField("نوع التعليم", track, listOf("مدرسي", "جامعي", "معهد")) {
                             if (it != track) {
@@ -6114,8 +6019,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 studentName = candidate.studentName,
                                 studentAge = candidate.studentAge,
                                 stage = stageValue,
-                                subject = subjectValue,
-                                companionGender = candidate.companionGender
+                                subject = subjectValue
                             )
                         }
                     }
@@ -6482,12 +6386,10 @@ private fun ProfileConfirmationCard(
     studentName: String,
     studentAge: String,
     stage: String,
-    subject: String,
-    companionGender: String
+    subject: String
 ) {
     val primaryBlue = androidx.compose.ui.graphics.Color(0xFF0754B8)
     val darkBlue = androidx.compose.ui.graphics.Color(0xFF173F78)
-    val girlSelected = companionGender != "male"
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
@@ -6500,41 +6402,18 @@ private fun ProfileConfirmationCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            Box(
-                modifier = Modifier.size(126.dp),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.size(92.dp),
+                shape = CircleShape,
+                color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                border = androidx.compose.foundation.BorderStroke(3.dp, primaryBlue)
             ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    shape = RoundedCornerShape(100.dp),
-                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
-                    border = androidx.compose.foundation.BorderStroke(3.dp, primaryBlue)
-                ) {
-                    Image(
-                        painter = painterResource(
-                            id = if (girlSelected) R.drawable.companion_girl else R.drawable.companion_boy
-                        ),
-                        contentDescription = if (girlSelected) "شخصية الفتاة المختارة" else "شخصية الصبي المختارة",
-                        modifier = Modifier.fillMaxSize().padding(5.dp),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Surface(
-                    modifier = Modifier.align(Alignment.BottomEnd).size(34.dp),
-                    shape = RoundedCornerShape(100.dp),
-                    color = androidx.compose.ui.graphics.Color(0xFF20A66A),
-                    border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White),
-                    shadowElevation = 2.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = "تم التحقق",
-                            tint = androidx.compose.ui.graphics.Color.White,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                }
+                Icon(
+                    Icons.Filled.Person,
+                    contentDescription = "الملف الشخصي",
+                    tint = primaryBlue,
+                    modifier = Modifier.fillMaxSize().padding(20.dp)
+                )
             }
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -6717,53 +6596,6 @@ private fun SettingsOptionCard(
         }
     }
 }
-
-@Composable
-private fun CompanionIntroductionDialog(
-    profile: StudentStudyProfile,
-    onDismiss: () -> Unit
-) {
-    val companionName = if (profile.companionGender == "male") "ساحر النجوم" else "ساحرة القمر"
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                CompanionAvatar(
-                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                    gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                    size = 112.dp,
-                    motionEnabled = true
-                )
-                Text(
-                    "مرحباً " + profile.studentName.ifBlank { "يا صديقي" } + "!",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    "أنا " + companionName + "، رفيقك الخيالي في STUDY MASTER AI. سأرافقك في رحلتك، وأساعدك على تنظيم مذاكرتك، وأشجعك عندما تتعب، وأحتفل معك بكل تقدم تحققه.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    "لا نحتاج إلى الكمال؛ نحتاج إلى خطوة صغيرة كل يوم. هيا نصنع مستقبلاً رائعاً بالمثابرة!",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                    Text("لنبدأ رحلتنا!")
-                }
-            }
-        }
-    }
-}
-
 
 @Composable
 private fun AppReviewPromptDialog(

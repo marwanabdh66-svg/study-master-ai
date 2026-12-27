@@ -13,95 +13,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import java.security.MessageDigest
-import java.text.ParsePosition
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import java.util.UUID
 
 private val Context.studentDataStore by preferencesDataStore(name = "student_preferences")
-
-/** Applies one task reward atomically to a mutable DataStore snapshot. */
-internal fun applyTaskCompanionReward(
-    preferences: MutablePreferences,
-    taskId: String,
-    studentId: String,
-    points: Int = 5
-): Boolean {
-    require(taskId.isNotBlank()) { "taskId is required" }
-    require(studentId.isNotBlank()) { "studentId is required" }
-    require(points > 0) { "points must be positive" }
-
-    fun token(value: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
-    }
-
-    val experienceKey = stringPreferencesKey("companion_experience_" + token(studentId))
-    val claimedKey = stringPreferencesKey("companion_task_reward_" + token(taskId) + "_" + token(studentId))
-    if (preferences[claimedKey] == "claimed") return false
-
-    val current = preferences[experienceKey]?.toIntOrNull() ?: 0
-    preferences[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
-    preferences[claimedKey] = "claimed"
-    return true
-}
-
-
-/** Applies one daily companion reward per student and day to a mutable DataStore snapshot. */
-internal fun applyDailyCompanionReward(
-    preferences: MutablePreferences,
-    dayKey: String,
-    studentId: String,
-    points: Int = 10
-): Boolean {
-    require(dayKey.isNotBlank() && parseDayKey(dayKey) != null) { "dayKey must use yyyy-MM-dd" }
-    require(studentId.isNotBlank()) { "studentId is required" }
-    require(points > 0) { "points must be positive" }
-
-    fun token(value: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
-    }
-
-    val experienceKey = stringPreferencesKey("companion_experience_" + token(studentId))
-    val rewardDayKey = stringPreferencesKey("last_companion_reward_day_" + token(studentId))
-    val streakKey = stringPreferencesKey("companion_streak_" + token(studentId))
-    val bestStreakKey = stringPreferencesKey("companion_best_streak_" + token(studentId))
-    val previousDay = preferences[rewardDayKey]
-    if (previousDay == dayKey) return false
-
-    val currentStreak = preferences[streakKey]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-    val nextStreak = if (previousDay != null && isPreviousCalendarDay(previousDay, dayKey)) {
-        (currentStreak + 1).coerceAtMost(100_000)
-    } else {
-        1
-    }
-    val current = preferences[experienceKey]?.toIntOrNull() ?: 0
-    preferences[experienceKey] = (current + points).coerceAtMost(1_000_000).toString()
-    preferences[rewardDayKey] = dayKey
-    preferences[streakKey] = nextStreak.toString()
-    val bestStreak = preferences[bestStreakKey]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-    preferences[bestStreakKey] = maxOf(bestStreak, nextStreak).toString()
-    return true
-}
-
-private fun parseDayKey(value: String): Date? {
-    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-        isLenient = false
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
-    val position = ParsePosition(0)
-    val parsed = formatter.parse(value, position) ?: return null
-    return parsed.takeIf { position.index == value.length && formatter.format(it) == value }
-}
-
-private fun isPreviousCalendarDay(previousDay: String, currentDay: String): Boolean {
-    val previous = parseDayKey(previousDay) ?: return false
-    val current = parseDayKey(currentDay) ?: return false
-    return current.time - previous.time == 86_400_000L
-}
 
 data class StudentStudyProfile(
     val studentName: String = "",
@@ -119,10 +33,8 @@ data class StudentStudyProfile(
     val level: String = "",
     val semester: String = "",
     val academicYear: String = "",
-    val companionExperience: Int = 0,
     val studentId: String = "",
-    val profileUpdatedAtEpochMillis: Long = 0L,
-    val companionGender: String = "female"
+    val profileUpdatedAtEpochMillis: Long = 0L
 )
 
 class StudentPreferences(private val context: Context) {
@@ -144,10 +56,7 @@ class StudentPreferences(private val context: Context) {
         val academicYear = stringPreferencesKey("academic_year")
         val studentId = stringPreferencesKey("student_id")
         val profileUpdatedAt = longPreferencesKey("profile_updated_at")
-        val companionGender = stringPreferencesKey("companion_gender")
         val savedProfileIds = stringPreferencesKey("saved_profile_ids")
-        val legacyCompanionExperience = stringPreferencesKey("companion_experience")
-        val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
         val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
         val soundEffectsEnabled = booleanPreferencesKey("sound_effects_enabled")
         val notificationsEnabled = booleanPreferencesKey("notifications_enabled")
@@ -180,6 +89,20 @@ class StudentPreferences(private val context: Context) {
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
         context.studentDataStore.edit { p -> p[Keys.notificationsEnabled] = enabled }
+    }
+
+    /** Removes persisted data belonging only to the retired companion and reward system. */
+    suspend fun clearLegacyCompanionData() {
+        context.studentDataStore.edit { p ->
+            val obsoleteKeys = p.asMap().keys.filter { key ->
+                key.name.contains("companion", ignoreCase = true) ||
+                    key.name.contains("reward_day", ignoreCase = true)
+            }
+            obsoleteKeys.forEach { key ->
+                @Suppress("UNCHECKED_CAST")
+                p.remove(key as Preferences.Key<Any>)
+            }
+        }
     }
 
     /** Returns whether notifications are globally enabled for the currently active student. */
@@ -253,22 +176,6 @@ class StudentPreferences(private val context: Context) {
     }
 
     /** Locally saved student profiles on this device; never mixes their learning progress. */
-    /** Current consecutive daily-reward streak for one locally stored student profile. */
-    fun companionStreak(studentId: String): Flow<Int> {
-        require(studentId.isNotBlank()) { "studentId is required" }
-        return context.studentDataStore.data.map { p ->
-            p[scopedKey("companion_streak", studentId)]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-        }
-    }
-
-    /** Best consecutive daily-reward streak for one locally stored student profile. */
-    fun bestCompanionStreak(studentId: String): Flow<Int> {
-        require(studentId.isNotBlank()) { "studentId is required" }
-        return context.studentDataStore.data.map { p ->
-            p[scopedKey("companion_best_streak", studentId)]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-        }
-    }
-
     /** Custom subjects are persisted separately for each student profile on this device. */
     fun customSubjects(studentId: String): Flow<List<String>> {
         if (studentId.isBlank()) return kotlinx.coroutines.flow.flowOf(emptyList())
@@ -317,21 +224,8 @@ class StudentPreferences(private val context: Context) {
             val previousId = p[Keys.studentId].orEmpty()
             val previousProfile = if (previousId.isNotBlank()) readActiveProfile(p) else null
             val persistedStudentId = profile.studentId.ifBlank { UUID.randomUUID().toString() }
-            val experienceKey = scopedKey("companion_experience", persistedStudentId)
-            val rewardDayKey = scopedKey("last_companion_reward_day", persistedStudentId)
-            if (p[experienceKey] == null) {
-                val canMigrateLegacy = previousId.isBlank() || previousId == persistedStudentId
-                val initialExperience = if (canMigrateLegacy) {
-                    p[Keys.legacyCompanionExperience]?.toIntOrNull()
-                } else null
-                p[experienceKey] = (initialExperience ?: profile.companionExperience.coerceIn(0, 1_000_000)).toString()
-            }
-            if (p[rewardDayKey] == null && (previousId.isBlank() || previousId == persistedStudentId)) {
-                p[Keys.legacyLastRewardDay]?.let { p[rewardDayKey] = it }
-            }
             val updated = profile.copy(
                 studentId = persistedStudentId,
-                companionExperience = p[experienceKey]?.toIntOrNull() ?: 0,
                 profileUpdatedAtEpochMillis = System.currentTimeMillis()
             )
             if (previousId.isNotBlank() && previousId != persistedStudentId) {
@@ -346,8 +240,6 @@ class StudentPreferences(private val context: Context) {
             val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).toMutableList()
             if (persistedStudentId !in ids) ids.add(persistedStudentId)
             p[Keys.savedProfileIds] = ids.distinct().joinToString("|")
-            p.remove(Keys.legacyCompanionExperience)
-            p.remove(Keys.legacyLastRewardDay)
         }
     }
 
@@ -376,54 +268,8 @@ class StudentPreferences(private val context: Context) {
         return switched
     }
 
-    suspend fun claimDailyCompanionExperience(
-        dayKey: String,
-        studentId: String,
-        points: Int = 10
-    ): Boolean {
-        require(dayKey.isNotBlank()) { "dayKey is required" }
-        require(studentId.isNotBlank()) { "studentId is required" }
-        require(points > 0) { "points must be positive" }
-        var awarded = false
-        context.studentDataStore.edit { p ->
-            awarded = applyDailyCompanionReward(p, dayKey, studentId, points)
-        }
-        return awarded
-    }
-
-    /** Awards task-completion experience once per task and student, even after repeated taps. */
-    suspend fun claimTaskCompanionExperience(
-        taskId: String,
-        studentId: String,
-        points: Int = 5
-    ): Boolean {
-        require(taskId.isNotBlank()) { "taskId is required" }
-        require(studentId.isNotBlank()) { "studentId is required" }
-        require(points > 0) { "points must be positive" }
-        var awarded = false
-        context.studentDataStore.edit { p ->
-            awarded = applyTaskCompanionReward(p, taskId, studentId, points)
-        }
-        return awarded
-    }
-
-    /** Checks whether the first-use companion introduction has been acknowledged. */
-    suspend fun shouldShowCompanionIntroduction(studentId: String): Boolean {
-        require(studentId.isNotBlank()) { "studentId is required" }
-        val key = scopedKey("companion_introduction_shown", studentId)
-        return context.studentDataStore.data.first()[key] != "shown"
-    }
-
-    /** Persists the introduction only after the student closes it. */
-    suspend fun markCompanionIntroductionShown(studentId: String) {
-        require(studentId.isNotBlank()) { "studentId is required" }
-        context.studentDataStore.edit { p ->
-            p[scopedKey("companion_introduction_shown", studentId)] = "shown"
-        }
-    }
-
-    private fun readActiveProfile(p: Preferences): StudentStudyProfile {
-        val base = StudentStudyProfile(
+    private fun readActiveProfile(p: Preferences): StudentStudyProfile =
+        StudentStudyProfile(
             studentName = p[Keys.studentName].orEmpty(),
             studentAge = p[Keys.studentAge].orEmpty(),
             educationTrack = p[Keys.educationTrack].orEmpty(),
@@ -440,14 +286,8 @@ class StudentPreferences(private val context: Context) {
             semester = p[Keys.semester].orEmpty(),
             academicYear = p[Keys.academicYear].orEmpty(),
             studentId = p[Keys.studentId].orEmpty(),
-            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L,
-            companionGender = p[Keys.companionGender]?.takeIf { it in setOf("female", "male") } ?: "female"
+            profileUpdatedAtEpochMillis = p[Keys.profileUpdatedAt] ?: 0L
         )
-        return base.copy(
-            companionExperience = if (base.studentId.isBlank()) 0
-            else p[scopedKey("companion_experience", base.studentId)]?.toIntOrNull() ?: 0
-        )
-    }
 
     private fun writeActiveProfile(p: MutablePreferences, profile: StudentStudyProfile) {
         p[Keys.studentName] = profile.studentName
@@ -466,7 +306,6 @@ class StudentPreferences(private val context: Context) {
         p[Keys.semester] = profile.semester
         p[Keys.academicYear] = profile.academicYear
         p[Keys.profileUpdatedAt] = profile.profileUpdatedAtEpochMillis
-        p[Keys.companionGender] = profile.companionGender.takeIf { it in setOf("female", "male") } ?: "female"
         p[Keys.studentId] = profile.studentId
     }
 
@@ -489,7 +328,6 @@ class StudentPreferences(private val context: Context) {
         put("semester", profile.semester)
         put("academic_year", profile.academicYear)
         put("profile_updated_at", profile.profileUpdatedAtEpochMillis.toString())
-        put("companion_gender", profile.companionGender)
         put("student_id", id)
     }
 
@@ -504,10 +342,8 @@ class StudentPreferences(private val context: Context) {
             college = get("college"), department = get("department"), program = get("program"),
             grade = get("grade"), level = get("level"), semester = get("semester"),
             academicYear = get("academic_year"),
-            companionExperience = p[scopedKey("companion_experience", id)]?.toIntOrNull() ?: 0,
             studentId = id,
             profileUpdatedAtEpochMillis = get("profile_updated_at").toLongOrNull() ?: 0L,
-            companionGender = get("companion_gender").takeIf { it == "female" || it == "male" } ?: "female"
         )
     }
 

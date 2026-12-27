@@ -8,9 +8,11 @@ import java.security.SecureRandom
 
 /** Password-encrypted, versioned profile export. No profile fields are stored in clear text. */
 object StudentProfileBackupCodec {
-    private const val HEADER = "STUDY_MASTER_AI_ENCRYPTED_PROFILE_V2"
-    private const val PLAIN_HEADER = "STUDY_MASTER_AI_PROFILE_V1"
-    private const val FIELD_COUNT = 19
+    private const val HEADER = "STUDY_MASTER_AI_ENCRYPTED_PROFILE_V3"
+    private const val LEGACY_HEADER = "STUDY_MASTER_AI_ENCRYPTED_PROFILE_V2"
+    private const val PLAIN_HEADER = "STUDY_MASTER_AI_PROFILE_V2"
+    private const val LEGACY_PLAIN_HEADER = "STUDY_MASTER_AI_PROFILE_V1"
+    private const val FIELD_COUNT = 17
     private const val MAX_BACKUP_LENGTH = 32_768
     private const val ITERATIONS = 120_000
     private const val KEY_BYTES = 32
@@ -21,7 +23,7 @@ object StudentProfileBackupCodec {
 
     fun encode(profile: StudentStudyProfile, passphrase: CharArray): String {
         if (passphrase.size < 10) {
-            passphrase.fill('\u0000')
+            passphrase.fill('\\u0000')
             throw IllegalArgumentException("Passphrase must contain at least 10 characters")
         }
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
@@ -32,37 +34,38 @@ object StudentProfileBackupCodec {
             cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
             cipher.updateAAD(HEADER.toByteArray(Charsets.UTF_8))
             val encrypted = cipher.doFinal(serialize(profile).toByteArray(Charsets.UTF_8))
-            listOf(HEADER, base64(salt), base64(nonce), base64(encrypted)).joinToString("\n")
+            listOf(HEADER, base64(salt), base64(nonce), base64(encrypted)).joinToString("\\n")
         } finally {
             key.fill(0)
-            passphrase.fill('\u0000')
+            passphrase.fill('\\u0000')
         }
     }
 
     fun decode(value: String, passphrase: CharArray): StudentStudyProfile? {
         if (value.length !in 1..MAX_BACKUP_LENGTH) {
-            passphrase.fill('\u0000')
+            passphrase.fill('\\u0000')
             return null
         }
-        val lines = value.trimEnd('\n', '\r').split('\n')
-        if (lines.size != 4 || lines[0] != HEADER) {
-            passphrase.fill('\u0000')
+        val lines = value.trimEnd('\\n', '\\r').split('\\n')
+        val header = lines.firstOrNull()
+        if (lines.size != 4 || (header != HEADER && header != LEGACY_HEADER)) {
+            passphrase.fill('\\u0000')
             return null
         }
-        val salt = unbase64(lines[1])?.takeIf { it.size == SALT_BYTES } ?: run { passphrase.fill('\u0000'); return null }
-        val nonce = unbase64(lines[2])?.takeIf { it.size == NONCE_BYTES } ?: run { passphrase.fill('\u0000'); return null }
-        val encrypted = unbase64(lines[3])?.takeIf { it.size in 17..MAX_BACKUP_LENGTH } ?: run { passphrase.fill('\u0000'); return null }
+        val salt = unbase64(lines[1])?.takeIf { it.size == SALT_BYTES } ?: run { passphrase.fill('\\u0000'); return null }
+        val nonce = unbase64(lines[2])?.takeIf { it.size == NONCE_BYTES } ?: run { passphrase.fill('\\u0000'); return null }
+        val encrypted = unbase64(lines[3])?.takeIf { it.size in 17..MAX_BACKUP_LENGTH } ?: run { passphrase.fill('\\u0000'); return null }
         val key = deriveKey(passphrase, salt)
         return try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
-            cipher.updateAAD(HEADER.toByteArray(Charsets.UTF_8))
-            parse(cipher.doFinal(encrypted).toString(Charsets.UTF_8))
+            cipher.updateAAD(header!!.toByteArray(Charsets.UTF_8))
+            parse(cipher.doFinal(encrypted).toString(Charsets.UTF_8), header == LEGACY_HEADER)
         } catch (_: Exception) {
             null
         } finally {
             key.fill(0)
-            passphrase.fill('\u0000')
+            passphrase.fill('\\u0000')
         }
     }
 
@@ -72,29 +75,33 @@ object StudentProfileBackupCodec {
             profile.region, profile.schoolSystem, profile.institutionId,
             profile.institutionName, profile.schoolName, profile.college,
             profile.department, profile.program, profile.grade, profile.level,
-            profile.semester, profile.academicYear, profile.companionExperience.toString(),
-            profile.studentId, profile.profileUpdatedAtEpochMillis.toString(), profile.companionGender
+            profile.semester, profile.academicYear, profile.studentId,
+            profile.profileUpdatedAtEpochMillis.toString()
         )
-        return PLAIN_HEADER + "\n" + fields.joinToString("\t") { escape(it) }
+        return PLAIN_HEADER + "\\n" + fields.joinToString("\\t") { escape(it) }
     }
 
-    private fun parse(value: String): StudentStudyProfile? {
-        val lines = value.trimEnd('\n', '\r').split('\n')
-        if (lines.size != 2 || lines[0] != PLAIN_HEADER) return null
-        val fields = lines[1].split('\t').map { unescape(it) ?: return null }
-        if (fields.size !in 18..FIELD_COUNT || fields.any { it.length > 2_000 }) return null
-        val experience = fields[15].toIntOrNull()?.takeIf { it in 0..1_000_000 } ?: return null
-        val updatedAt = fields[17].toLongOrNull()?.takeIf { it >= 0L } ?: return null
-        if (fields[16].isBlank()) return null
+    private fun parse(value: String, legacy: Boolean): StudentStudyProfile? {
+        val lines = value.trimEnd('\\n', '\\r').split('\\n')
+        val expectedHeader = if (legacy) LEGACY_PLAIN_HEADER else PLAIN_HEADER
+        if (lines.size != 2 || lines[0] != expectedHeader) return null
+        val fields = lines[1].split('\\t').map { unescape(it) ?: return null }
+        if (fields.any { it.length > 2_000 }) return null
+        val studentIdIndex = if (legacy) 16 else 15
+        val updatedAtIndex = if (legacy) 17 else 16
+        val maxFields = if (legacy) 19 else FIELD_COUNT
+        if (fields.size !in (updatedAtIndex + 1)..maxFields) return null
+        val updatedAt = fields[updatedAtIndex].toLongOrNull()?.takeIf { it >= 0L } ?: return null
+        if (fields[studentIdIndex].isBlank()) return null
+        if (legacy && fields[15].toIntOrNull()?.let { it in 0..1_000_000 } != true) return null
         return StudentStudyProfile(
             studentName = fields[0], studentAge = fields[1], educationTrack = fields[2],
             region = fields[3], schoolSystem = fields[4], institutionId = fields[5],
             institutionName = fields[6], schoolName = fields[7], college = fields[8],
             department = fields[9], program = fields[10], grade = fields[11],
             level = fields[12], semester = fields[13], academicYear = fields[14],
-            companionExperience = experience, studentId = fields[16],
-            profileUpdatedAtEpochMillis = updatedAt,
-            companionGender = fields.getOrNull(18)?.takeIf { it == "female" || it == "male" } ?: "female"
+            studentId = fields[studentIdIndex],
+            profileUpdatedAtEpochMillis = updatedAt
         )
     }
 
