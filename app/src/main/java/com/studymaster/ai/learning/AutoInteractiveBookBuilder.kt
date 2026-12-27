@@ -27,9 +27,9 @@ object AutoInteractiveBookBuilder {
         for (page in 0 until pageCount) {
             val existing = objects[page].orEmpty()
             if (existing.isEmpty()) {
-                val modelId = "auto-card-$page"
+                val modelId = "auto-${Integer.toHexString(bookId.hashCode())}-$page"
                 val item = BookLearningObject(
-                    objectId = "auto-object-$page",
+                    objectId = "auto-${Integer.toHexString(bookId.hashCode())}-$page",
                     bookId = bookId,
                     pageId = "page-${page + 1}",
                     domain = LabDomain.GENERAL_SCIENCE,
@@ -49,7 +49,7 @@ object AutoInteractiveBookBuilder {
                 continue
             }
 
-                val enriched = existing.mapIndexed { index, original ->
+            val enriched = existing.mapIndexed { index, original ->
                 val modelId = original.modelId ?: "auto-card-$page-$index"
                 val left = if (original.hasTapRegion) original.hotspotLeft!! else 0.06f + (index % 3) * 0.31f
                 val top = if (original.hasTapRegion) original.hotspotTop!! else 0.78f
