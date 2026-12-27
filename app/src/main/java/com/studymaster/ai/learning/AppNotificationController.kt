@@ -99,14 +99,14 @@ object AppNotificationController {
         context: Context,
         studentId: String,
         notificationId: Int,
+        channelId: String,
         notification: NotificationCompat.Builder
     ): Boolean {
         ensureChannels(context)
         if (!canPost(context, studentId)) return false
-        val builtNotification = notification.build()
-        if (!isChannelAllowed(context, builtNotification.channelId.orEmpty())) return false
+        if (!isChannelAllowed(context, channelId)) return false
         return runCatching {
-            NotificationManagerCompat.from(context).notify(notificationId, builtNotification)
+            NotificationManagerCompat.from(context).notify(notificationId, notification.build())
         }.isSuccess
     }
 }
