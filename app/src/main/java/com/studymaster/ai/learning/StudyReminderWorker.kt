@@ -1,8 +1,6 @@
 package com.studymaster.ai.learning
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.TimePickerDialog
 import android.content.Context
@@ -73,6 +71,14 @@ object StudyReminderScheduler {
     fun onStudentProfileChanged(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
         CoroutineScope(Dispatchers.IO).launch {
+            val activeStudentId = StudentPreferences(context).profile.first().studentId
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val previousStudentId = prefs.getString("last_active_notification_student", null)
+            if (previousStudentId != null && previousStudentId != activeStudentId) {
+                NotificationManagerCompat.from(context).cancelAll()
+            }
+            prefs.edit().putString("last_active_notification_student", activeStudentId).apply()
+
             val globallyEnabled = StudentPreferences(context).notificationsEnabled.first()
             if (!globallyEnabled) {
                 NotificationManagerCompat.from(context).cancelAll()
