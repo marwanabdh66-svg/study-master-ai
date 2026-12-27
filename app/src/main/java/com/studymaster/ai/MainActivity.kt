@@ -5006,7 +5006,8 @@ private fun StudentProfileSummaryScreen(
 @Composable
 private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
-    val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
+    var isEditingProfile by remember(profile.studentId) { mutableStateOf(false) }
+    val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile || isEditingProfile
     val registrationWindow = LocalActivity.current?.window
     DisposableEffect(showRegistrationFlow) {
         if (showRegistrationFlow) {
@@ -5243,6 +5244,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     modifier = Modifier.size(24.dp)
                 )
             }
+        }
+
+        OutlinedButton(
+            onClick = { isEditingProfile = true; questionIndex = 0; validationMessage = "" },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(20.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
+        ) {
+            Icon(Icons.Filled.Edit, contentDescription = null, tint = Color(0xFF0754B8))
+            Spacer(Modifier.width(7.dp))
+            Text("تعديل الملف الشخصي", color = Color(0xFF0754B8), fontWeight = FontWeight.Bold)
         }
 
         val soundEnabled by preferences.soundEffectsEnabled.collectAsState(initial = true)
@@ -6186,8 +6198,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             else -> ""
                         }
                         if (validationMessage.isBlank()) {
-                            if (currentQuestion == "review") onSave(buildCandidate())
-                            else { questionDirection = 1; questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size) }
+                            if (currentQuestion == "review") {
+                                onSave(buildCandidate())
+                                isEditingProfile = false
+                                isAddingStudentProfile = false
+                            } else {
+                                questionDirection = 1
+                                questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size)
+                            }
                         }
                     },
                     modifier = (if (currentQuestion == "review" || questionIndex == 0) Modifier.fillMaxWidth() else Modifier.weight(1f).padding(start = 6.dp)).heightIn(min = 54.dp),
