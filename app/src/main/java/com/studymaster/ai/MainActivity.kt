@@ -3159,6 +3159,7 @@ private fun BooksScreen(
                 pageObjects = interactiveManifest?.pageObjects.orEmpty(),
                 pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
                 pageAssets = interactiveManifest?.pageAssets.orEmpty(),
+                pageTranslations = interactiveManifest?.pageTranslations.orEmpty(),
                 pageAssetUris = interactivePageAssetUris,
                 onClose = {
                     openedPdfUri = null
@@ -4465,6 +4466,7 @@ private fun CoursesScreen(
                         pageObjects = interactiveManifest?.pageObjects.orEmpty(),
                         pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
                         pageAssets = interactiveManifest?.pageAssets.orEmpty(),
+                pageTranslations = interactiveManifest?.pageTranslations.orEmpty(),
                         pageAssetUris = interactivePageAssetUris,
                         onClose = {
                             openedPdfUri = null
