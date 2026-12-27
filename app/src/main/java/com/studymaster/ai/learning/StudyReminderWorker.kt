@@ -72,8 +72,13 @@ object StudyReminderScheduler {
     /** Rebinds the reminder to the newly active student without carrying work across profiles. */
     fun onStudentProfileChanged(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
-        if (isEnabled(context)) {
-            CoroutineScope(Dispatchers.IO).launch { scheduleNext(context) }
+        CoroutineScope(Dispatchers.IO).launch {
+            val globallyEnabled = StudentPreferences(context).notificationsEnabled.first()
+            if (!globallyEnabled) {
+                NotificationManagerCompat.from(context).cancelAll()
+            } else if (isEnabled(context)) {
+                scheduleNext(context)
+            }
         }
     }
 
