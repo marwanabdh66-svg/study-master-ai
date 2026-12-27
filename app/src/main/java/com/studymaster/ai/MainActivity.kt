@@ -5549,14 +5549,40 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "year" -> ProfileField("السنة الأكاديمية", year) { year = it }
                         "review" -> {
                             val candidate = buildCandidate()
-                            val details = (listOf("${candidate.studentAge} سنة") + when (candidate.educationTrack) {
-                                "مدرسي" -> listOf(candidate.region, candidate.schoolSystem, candidate.schoolName, candidate.grade)
-                                "جامعي" -> listOf(candidate.institutionName, candidate.college, candidate.department, candidate.program, candidate.level, candidate.semester, candidate.academicYear)
-                                "معهد" -> listOf(candidate.institutionName, candidate.program, candidate.level, candidate.semester, candidate.academicYear)
-                                else -> emptyList()
-                            }).filter { it.isNotBlank() }.joinToString(" • ")
-                            InfoCard(candidate.studentName, candidate.educationTrack + " • " + details)
-                            Text("يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val details = buildList {
+                                add("العمر" to "${candidate.studentAge} سنة")
+                                add("نوع التعليم" to candidate.educationTrack)
+                                when (candidate.educationTrack) {
+                                    "مدرسي" -> {
+                                        add("المحافظة" to candidate.region)
+                                        add("النظام الدراسي" to candidate.schoolSystem)
+                                        add("المدرسة" to candidate.schoolName)
+                                        add("الصف" to candidate.grade)
+                                    }
+                                    "جامعي" -> {
+                                        add("الجامعة" to candidate.institutionName)
+                                        add("الكلية" to candidate.college)
+                                        add("القسم" to candidate.department)
+                                        add("التخصص" to candidate.program)
+                                        add("المستوى" to candidate.level)
+                                        add("الفصل" to candidate.semester)
+                                        add("السنة الأكاديمية" to candidate.academicYear)
+                                    }
+                                    "معهد" -> {
+                                        add("المعهد" to candidate.institutionName)
+                                        add("البرنامج التدريبي" to candidate.program)
+                                        add("المستوى" to candidate.level)
+                                        add("الفصل" to candidate.semester)
+                                        add("السنة الأكاديمية" to candidate.academicYear)
+                                    }
+                                }
+                            }.filter { it.second.isNotBlank() }
+                            RegistrationReviewCard(candidate.studentName, details)
+                            Text(
+                                "يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.",
+                                color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                     }
                 }
@@ -5899,6 +5925,85 @@ private fun ProfileQuestionPanel(
                 }
             }
             content()
+        }
+    }
+}
+
+@Composable
+private fun RegistrationReviewCard(
+    studentName: String,
+    details: List<Pair<String, String>>
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF5FF)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB8DDF5)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(15.dp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.Person,
+                            contentDescription = null,
+                            tint = androidx.compose.ui.graphics.Color(0xFF0754B8),
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "ملفك الدراسي",
+                        color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Text(
+                        studentName,
+                        color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+            }
+            HorizontalDivider(color = androidx.compose.ui.graphics.Color(0xFFB8DDF5))
+            details.forEachIndexed { index, item ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        item.first,
+                        modifier = Modifier.weight(0.9f),
+                        color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        item.second,
+                        modifier = Modifier.weight(1.3f),
+                        color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                if (index != details.lastIndex) {
+                    HorizontalDivider(color = androidx.compose.ui.graphics.Color(0xFFD6EAF8))
+                }
+            }
         }
     }
 }
