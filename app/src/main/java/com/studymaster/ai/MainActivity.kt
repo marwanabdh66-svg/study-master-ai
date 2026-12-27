@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
@@ -5377,7 +5378,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         Box(
                             modifier = Modifier.fillMaxWidth().height(66.dp).clip(
                                 GenericShape { size, _ -> moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .78f); quadraticTo(size.width * .65f, size.height * 1.08f, size.width * .42f, size.height * .78f); quadraticTo(size.width * .2f, size.height * .52f, 0f, size.height * .82f); close() }
-                            ).background(Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
+                            ).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
                         ) {
                             IconButton(onClick = { accountDialog = "" }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
                             Text("الإعدادات", modifier = Modifier.align(Alignment.Center), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
