@@ -17,8 +17,7 @@ object AutoInteractiveBookBuilder {
         bookId: String,
         pageCount: Int,
         existingObjects: Map<Int, List<BookLearningObject>>,
-        existingModels: Map<Int, Map<String, ThreeDMesh>>,
-        existingAssets: Map<Int, List<ThreeDAssetDescriptor>> = emptyMap()
+        existingModels: Map<Int, Map<String, ThreeDMesh>>
     ): AutoInteractiveBookContent {
         if (bookId.isBlank() || pageCount !in 1..MAX_AUTOMATIC_PAGES) {
             return AutoInteractiveBookContent(existingObjects, existingModels)
