@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +61,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
@@ -464,7 +466,8 @@ fun PdfInteractiveBookReader(
                                     modifier = Modifier
                                         .offset(x = maxWidth * region.left, y = maxHeight * region.top)
                                         .width(maxWidth * region.width)
-                                        .heightIn(min = 12.dp)
+                                        .height(maxHeight * region.height)
+                                        .clip(RoundedCornerShape(3.dp))
                                         .background(
                                             when {
                                                 isTranslated && singleLineMode && !showArabic -> Color(0xFFF0F7FF)
@@ -480,7 +483,9 @@ fun PdfInteractiveBookReader(
                                         .padding(horizontal = 2.dp, vertical = 1.dp),
                                     color = if (isTranslated) Color(0xFF173F78) else Color.Transparent,
                                     fontSize = 10.sp,
-                                    lineHeight = 12.sp
+                                    lineHeight = 12.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Clip
                                 )
                             }
                         }
@@ -585,6 +590,12 @@ fun PdfInteractiveBookReader(
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
                 ) {
                     Text("عرض 3D", color = Color(0xFF0754B8), maxLines = 1)
+                }
+                androidx.compose.material3.IconButton(
+                    enabled = zoom < 3f,
+                    onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                ) {
+                    Text("+", color = Color(0xFF0754B8), style = MaterialTheme.typography.titleLarge)
                 }
             }
         }
