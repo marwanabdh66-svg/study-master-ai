@@ -7,7 +7,6 @@ import android.os.SystemClock
 import android.os.Build
 import android.os.StrictMode
 import android.net.Uri
-import android.content.Intent
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -64,7 +63,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
@@ -2443,7 +2441,6 @@ private fun CoursesScreen(
         }
         activeDownloadSnapshot = null
     }
-    val uriHandler = LocalUriHandler.current
     val recordsFlow = remember(profile, query) { repository.searchForStudent(profile, query) }
     val visibleRecords by recordsFlow.collectAsState(initial = emptyList())
     val recordsCount by remember(profile) {
