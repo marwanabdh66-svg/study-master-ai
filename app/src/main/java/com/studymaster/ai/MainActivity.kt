@@ -3537,7 +3537,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     }
     val completedProfileFields = profileRequiredFields.count { it.isNotBlank() }
     val profileCompletion = completedProfileFields.toFloat() / profileRequiredFields.size.coerceAtLeast(1)
-    val curriculumUriHandler = LocalUriHandler.current
     val schoolMatches = remember(school, region) {
         if (school.trim().length < 2) emptyList()
         else YemenEducationCatalog.searchInstitutions(school, InstitutionType.SCHOOL, region)
