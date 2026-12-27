@@ -479,7 +479,7 @@ private fun StudyMasterApp(
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
-                    2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager)
+                    2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 5 })
                     5 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                         else HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
@@ -2642,7 +2642,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 private fun BooksScreen(
     profile: StudentStudyProfile,
     repository: StudyLibraryRepository,
-    downloader: ResourceDownloadManager
+    downloader: ResourceDownloadManager,
+    onOpenLibrary: () -> Unit
 ) {
     val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val downloadedFlow = remember(profile) { repository.observeDownloaded(policy) }
