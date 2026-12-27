@@ -1,5 +1,6 @@
 package com.studymaster.ai.learning
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -106,6 +107,81 @@ class BookInteractiveManifestDecoderTest {
         assertNull(
             VerifiedBookInteractiveManifestDecoder.decode(source, "book-01", "not-a-digest")
         )
+    }
+
+    private fun manifestV2(
+        id: String = "book-02",
+        bbox: String = """{"x":0.12,"y":0.24,"width":0.30,"height":0.20}"""
+    ) = """
+        {
+          "schemaVersion": 2,
+          "book": {
+            "id": "$id",
+            "title": "كتاب العلوم",
+            "stage": "ثانوي",
+            "grade": "الأول الثانوي",
+            "specialization": "",
+            "version": "1.0.0"
+          },
+          "source_reference": "https://publisher.example/science",
+          "pages": [{
+            "page_number": 3,
+            "hotspots": [{
+              "id": "microscope_01",
+              "label_ar": "المجهر الضوئي",
+              "description_ar": "أداة تستخدم لتكبير العينات الدقيقة.",
+              "domain": "BIOLOGY",
+              "bbox": $bbox,
+              "default_transform": {
+                "rotation": {"x": -20, "y": 32, "z": 0},
+                "zoom": 1.2
+              }
+            }]
+          }]
+        }
+    """.trimIndent()
+
+    @Test
+    fun decodesVersionTwoBookMetadataAndOneBasedHotspotCoordinates() {
+        val decoded = BookInteractiveManifestDecoder.decode(manifestV2(), "book-02")
+        assertNotNull(decoded)
+        decoded!!
+        assertEquals("كتاب العلوم", decoded.title)
+        assertEquals("ثانوي", decoded.academicStage)
+        assertEquals("الأول الثانوي", decoded.grade)
+        val hotspot = decoded.pageObjects[2].orEmpty().single()
+        assertEquals("microscope_01", hotspot.objectId)
+        assertEquals("المجهر الضوئي", hotspot.displayName)
+        assertEquals("أداة تستخدم لتكبير العينات الدقيقة.", hotspot.descriptionAr)
+        assertEquals(0.12f, hotspot.hotspotLeft!!, 0.0001f)
+        assertEquals(0.24f, hotspot.hotspotTop!!, 0.0001f)
+        assertEquals(0.30f, hotspot.hotspotWidth!!, 0.0001f)
+        assertEquals(0.20f, hotspot.hotspotHeight!!, 0.0001f)
+        assertEquals(1.2f, hotspot.initialZoom, 0.0001f)
+        assertTrue(decoded.isValidFor(3))
+        assertFalse(decoded.isValidFor(2))
+    }
+
+    @Test
+    fun rejectsVersionTwoManifestForDifferentBookAndInvalidBoundingBox() {
+        assertNull(BookInteractiveManifestDecoder.decode(manifestV2(), "another-book"))
+        val invalid = manifestV2(bbox = """{"x":0.8,"y":0.2,"width":0.4,"height":0.3}""")
+        assertNull(BookInteractiveManifestDecoder.decode(invalid, "book-02"))
+    }
+
+    @Test
+    fun rejectsDuplicatePageNumbersAndDuplicateHotspotIds() {
+        val source = manifestV2()
+        val duplicatePages = source.replace(
+            """"pages": [{""",
+            """"pages": [{ "page_number": 3, "hotspots": [] }, {"""
+        )
+        assertNull(BookInteractiveManifestDecoder.decode(duplicatePages, "book-02"))
+        val duplicateHotspots = source.replace(
+            """"hotspots": [{""",
+            """"hotspots": [{ "id": "microscope_01", "label_ar": "مكرر", "description_ar": "", "domain": "BIOLOGY", "source_reference": "https://publisher.example/science", "bbox": {"x":0.1,"y":0.1,"width":0.2,"height":0.2} }, {"""
+        )
+        assertNull(BookInteractiveManifestDecoder.decode(duplicateHotspots, "book-02"))
     }
 
 }
