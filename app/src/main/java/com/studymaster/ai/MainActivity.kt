@@ -2441,6 +2441,12 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     DropdownMenuItem(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            .background(
+                                if (selected) androidx.compose.ui.graphics.Color(0xFFEAF5FF)
+                                else androidx.compose.ui.graphics.Color.White,
+                                RoundedCornerShape(12.dp)
+                            ),
                         text = { Text("محادثة جديدة", fontWeight = FontWeight.SemiBold) },
                         leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                         onClick = {
@@ -5595,11 +5601,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 OutlinedButton(
                     onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex = StudentRegistrationFlowPolicy.previousIndex(questionIndex, questionKeys.size); validationMessage = "" } },
                     enabled = questionIndex > 0,
-                    modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFF78BCEB)),
+                    modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.3.dp, androidx.compose.ui.graphics.Color(0xFFB8DDF5)),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = androidx.compose.ui.graphics.Color(0xFF174A91),
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF173F78),
                         disabledContentColor = androidx.compose.ui.graphics.Color(0xFF9DB5CA)
                     )
                 ) { Text("السابق", fontWeight = FontWeight.ExtraBold) }
@@ -5615,11 +5621,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             else { questionDirection = 1; questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size) }
                         }
                     },
-                    modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp),
+                    modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = androidx.compose.ui.graphics.Color(0xFF0878DB),
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
                         contentColor = androidx.compose.ui.graphics.Color.White
                     )
                 ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.ExtraBold) }
@@ -5808,15 +5814,7 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color(0xFFF1F9FF),
-                            androidx.compose.ui.graphics.Color.White,
-                            androidx.compose.ui.graphics.Color(0xFFFFFCF2)
-                        )
-                    )
-                )
+                modifier = Modifier.background(androidx.compose.ui.graphics.Color.White)
             ) {
                 options.forEach { option ->
                     val selected = option == value
