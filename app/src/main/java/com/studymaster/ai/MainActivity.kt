@@ -94,6 +94,8 @@ import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.FunctionGraphLab
 import com.studymaster.ai.learning.PdfInteractiveBookReader
+import com.studymaster.ai.learning.BookInteractiveManifest
+import com.studymaster.ai.learning.BookInteractiveManifestDecoder
 import com.studymaster.ai.learning.StudyMasterLoadingCard
 import com.studymaster.ai.learning.AnimatedStudyMasterLoadingLogo
 import com.studymaster.ai.learning.ChemistryBiologyLab
@@ -2660,6 +2662,8 @@ private fun BooksScreen(
     val downloadedIds = remember(downloadedBooks) { downloadedBooks.map { it.id }.toSet() }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
+    var openedRecordId by remember { mutableStateOf(0L) }
+    var interactiveManifest by remember { mutableStateOf<BookInteractiveManifest?>(null) }
     var openMessage by remember { mutableStateOf("") }
     val context = LocalContext.current
     LaunchedEffect(policy.studentScopeId, allBooks) {
@@ -2671,6 +2675,30 @@ private fun BooksScreen(
     }
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
+    }
+    LaunchedEffect(openedRecordId, allBooks, policy.studentScopeId) {
+        interactiveManifest = null
+        val record = allBooks.firstOrNull { it.id == openedRecordId }
+        val manifestUrl = record?.interactiveManifestUrl
+        val manifestDigest = record?.interactiveManifestSha256
+        if (record != null && manifestUrl != null && manifestDigest != null &&
+            openedBookId.isNotBlank() && policy.isConfigured
+        ) {
+            interactiveManifest = withContext(Dispatchers.IO) {
+                val manifestUri = downloader.downloadVerifiedInteractiveManifest(
+                    url = manifestUrl,
+                    expectedSha256 = manifestDigest,
+                    bookId = openedBookId,
+                    policy = policy
+                )
+                val source = manifestUri?.let { uri ->
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    }.getOrNull()
+                }
+                source?.let { BookInteractiveManifestDecoder.decode(it, openedBookId) }
+            }
+        }
     }
     var query by remember { mutableStateOf("") }
     val visibleBooks = allBooks.filter {
@@ -2886,6 +2914,7 @@ private fun BooksScreen(
                                         openMessage = "تعذر العثور على نسخة PDF مكتملة على الجهاز. افتح المكتبة وأعد تنزيل الكتاب."
                                     } else {
                                         openedPdfUri = localUri
+                                        openedRecordId = book.id
                                         openedBookId = UUID.nameUUIDFromBytes(
                                             listOf(profile.institutionId, profile.college, profile.department,
                                                 profile.program, book.courseCode, book.academicYear,
@@ -2922,6 +2951,9 @@ private fun BooksScreen(
                 bookId = openedBookId,
                 documentUri = openedPdfUri!!,
                 repository = readingProgressRepository,
+                pageObjects = interactiveManifest?.pageObjects.orEmpty(),
+                pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
+                pageAssets = interactiveManifest?.pageAssets.orEmpty(),
                 modifier = Modifier.fillMaxWidth()
             )
         }
