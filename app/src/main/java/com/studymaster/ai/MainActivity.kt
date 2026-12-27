@@ -739,7 +739,7 @@ private fun PastExamDrawerGroup(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f),
         border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFF8CC8F0)),
         shadowElevation = 3.dp
     ) {
@@ -952,16 +952,16 @@ private fun HomeScreen(
                                     modifier = Modifier.weight(1f).fillMaxHeight(0.88f),
                                     shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xE6FFFFFF)),
+                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xBFFFFFFF)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
                                 ) {
                                     Column(
                                         Modifier.fillMaxSize().background(
                                             androidx.compose.ui.graphics.Brush.linearGradient(
                                                 listOf(
-                                                    androidx.compose.ui.graphics.Color(0xD9FFFFFF),
+                                                    androidx.compose.ui.graphics.Color(0xBFFFFFFF),
                                                     tileTint.copy(alpha = 0.16f),
-                                                    androidx.compose.ui.graphics.Color(0xC7F5FAFF)
+                                                    androidx.compose.ui.graphics.Color(0xB7F5FAFF)
                                                 )
                                             )
                                         ).padding(horizontal = 5.dp, vertical = if (compact) 6.dp else 9.dp),
@@ -981,9 +981,9 @@ private fun HomeScreen(
                                                     .background(
                                                         androidx.compose.ui.graphics.Brush.linearGradient(
                                                             listOf(
-                                                                androidx.compose.ui.graphics.Color.White,
-                                                                tileTint.copy(alpha = 0.22f),
-                                                                androidx.compose.ui.graphics.Color(0xFFEAF5FF)
+                                                                androidx.compose.ui.graphics.Color(0xFFF8FCFF),
+                                                                tileTint.copy(alpha = 0.30f),
+                                                                androidx.compose.ui.graphics.Color(0xFFDCEEFF)
                                                             )
                                                         )
                                                     )
