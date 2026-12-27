@@ -88,14 +88,22 @@ object AppNotificationController {
         return hasSystemPermission(context)
     }
 
+    private fun isChannelAllowed(context: Context, channelId: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = manager.getNotificationChannel(channelId) ?: return true
+        return channel.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     suspend fun post(
         context: Context,
         studentId: String,
         notificationId: Int,
         notification: NotificationCompat.Builder
     ): Boolean {
-        if (!canPost(context, studentId)) return false
         ensureChannels(context)
+        if (!canPost(context, studentId)) return false
+        if (!isChannelAllowed(context, notification.build().channelId.orEmpty())) return false
         return runCatching {
             NotificationManagerCompat.from(context).notify(notificationId, notification.build())
         }.isSuccess
