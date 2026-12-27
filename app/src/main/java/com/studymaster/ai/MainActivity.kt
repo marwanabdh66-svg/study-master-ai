@@ -4073,8 +4073,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         }
                         Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFD7B95F)))
                         Spacer(Modifier.weight(1f))
-                        Surface(modifier = Modifier.size(166.dp), shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFD7B95F)), shadowElevation = 5.dp) {
-                            Box(contentAlignment = Alignment.Center) { Image(painter = painterResource(R.drawable.study_master_logo), contentDescription = "شعار Study Master AI", modifier = Modifier.size(140.dp), contentScale = ContentScale.Fit) }
+                        Surface(modifier = Modifier.size(236.dp), shape = CircleShape, color = Color.White, shadowElevation = 8.dp) {
+                            Box(contentAlignment = Alignment.Center) { Image(painter = painterResource(R.drawable.study_master_logo), contentDescription = "شعار Study Master AI", modifier = Modifier.size(232.dp), contentScale = ContentScale.Fit) }
                         }
                         Spacer(Modifier.height(24.dp))
                         Text("Study Master AI", color = Color(0xFF0754B8), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
@@ -4097,9 +4097,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 title = { Text("مشاركة التطبيق", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Image(painterResource(R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(64.dp))
-                        Text("Study Master AI", color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
-                        Text("لا يتوفر رابط تنزيل عام موثق أو رمز QR حاليًا. يمكنك مشاركة بطاقة تعريف التطبيق عبر قائمة Android عند اختيار المشاركة.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Image(painterResource(R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(68.dp))
+                            Column(horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Study Master AI", color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
+                                Text("تعلم بذكاء .. حقق المزيد", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Text("لا يتوفر رابط تنزيل عام موثق لإنشاء رمز QR صالح بعد. ستبقى المشاركة داخل التطبيق دون عرض رمز غير صالح.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 confirmButton = {
