@@ -5270,6 +5270,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "level" -> "حدد مستواك الحالي."
             "semester" -> "حدد الفصل الدراسي الحالي."
             "year" -> "اكتب السنة الأكاديمية الحالية."
+            "review" -> ""
             else -> "تأكد من صحة البيانات قبل حفظ ملفك."
         }
         val questionIcon = when (currentQuestion) {
@@ -5387,12 +5388,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             fontSize = 24.sp,
                             style = MaterialTheme.typography.headlineSmall
                         )
-                        Text(
-                            questionSubtitle,
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
-                            fontSize = 14.sp,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        if (questionSubtitle.isNotBlank()) {
+                            Text(
+                                questionSubtitle,
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
+                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                         LinearProgressIndicator(
                             progress = { progress },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
@@ -5578,7 +5581,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedButton(
+                if (currentQuestion != "review") OutlinedButton(
                     onClick = { if (questionIndex > 0) { questionDirection = -1; questionIndex = StudentRegistrationFlowPolicy.previousIndex(questionIndex, questionKeys.size); validationMessage = "" } },
                     enabled = questionIndex > 0,
                     modifier = Modifier.weight(1f).padding(end = 6.dp).heightIn(min = 52.dp),
@@ -5601,7 +5604,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             else { questionDirection = 1; questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size) }
                         }
                     },
-                    modifier = Modifier.weight(1f).padding(start = 6.dp).heightIn(min = 52.dp),
+                    modifier = (if (currentQuestion == "review") Modifier.fillMaxWidth() else Modifier.weight(1f).padding(start = 6.dp)).heightIn(min = 52.dp),
                     shape = RoundedCornerShape(26.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
                     colors = ButtonDefaults.buttonColors(
