@@ -5598,26 +5598,22 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "privacy" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
-                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
-                tonalElevation = 12.dp,
-                title = { Text("مركز الخصوصية", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
+                containerColor = Color(0xFFF5F8FF),
+                title = { Text("مركز الخصوصية", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("ملفات الطلاب والنسخ الاحتياطية تُدار من هذا الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
-                        Text("لا تشارك رمز النسخة الاحتياطية أو كلمة مرورها مع أي شخص.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
-                        Text("يمكنك مراجعة أذونات التطبيق والتحكم بها من إعدادات الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                    Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("بيانات الملف الحالي", color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
+                        Text("الاسم: " + profile.studentName, color = Color(0xFF607B9C))
+                        Text("المسار: " + profile.educationTrack, color = Color(0xFF607B9C))
+                        Text("الصف / المستوى: " + profile.grade.ifBlank { profile.level }, color = Color(0xFF607B9C))
+                        Text("التخصص: " + profile.program.ifBlank { profile.department }, color = Color(0xFF607B9C))
+                        Divider(color = Color(0xFFDCE8F6))
+                        Text("يُستخدم نطاق ملف الطالب لعزل الكتب والاختبارات المحفوظة على الجهاز. لا تُرسل ملفات الكتب من مركز الخصوصية.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("يمكنك مراجعة أذونات التطبيق من إعدادات Android يدويًا. لا ينتقل التطبيق إلى شاشة خارجية تلقائيًا.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("تصدير بيانات الخصوصية ومسح ذاكرة الترجمة المنفصلة غير متاحين بعد، وسيُضافان بعد تنفيذ واختبار آمن.", color = Color(0xFF8A6A22), style = MaterialTheme.typography.bodySmall)
                     }
                 },
-                confirmButton = {
-                    TextButton(onClick = {
-                        accountDialog = ""
-                        val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.parse("package:" + accountContext.packageName)
-                        }
-                        accountContext.startActivity(intent)
-                    }) { Text("إعدادات الأذونات") }
-                },
-                dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
             )
             "about" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
