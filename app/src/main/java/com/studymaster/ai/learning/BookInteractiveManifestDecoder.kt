@@ -124,7 +124,7 @@ object BookInteractiveManifestDecoder {
     }.getOrNull()
 
     private fun JSONArray.toStringSet(): Set<String> {
-        require(length() in 1..BookLabInteractionMode.entries.size)
+        require(length() in 1..BookLabInteractionMode.values().size)
         return (0 until length()).map { getString(it) }.toSet().also {
             require(it.size == length())
         }
