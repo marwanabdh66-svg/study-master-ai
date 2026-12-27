@@ -1,6 +1,8 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.app.Activity
+import android.view.WindowManager
 import android.os.SystemClock
 import android.os.Build
 import android.os.StrictMode
@@ -4908,6 +4910,17 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStude
 
 @Composable
 private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
+    val registrationWindow = (LocalContext.current as? Activity)?.window
+    DisposableEffect(showRegistrationFlow) {
+        if (showRegistrationFlow) {
+            registrationWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        } else {
+            registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        }
+        onDispose {
+            registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        }
+    }
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
@@ -5769,8 +5782,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         val progress = (questionNumber.toFloat() / questionKeys.size.toFloat()).coerceIn(0f, 1f)
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 0.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth()
@@ -5796,38 +5809,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     .padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            questionTitle,
-                            color = androidx.compose.ui.graphics.Color.White,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 24.sp,
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                        Text(
-                            "$questionNumber / ${questionKeys.size}",
-                            color = androidx.compose.ui.graphics.Color(0xFFFFE18A),
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 13.sp
-                        )
-                    }
-                    if (questionSubtitle.isNotBlank()) {
-                        Text(
-                            questionSubtitle,
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
-                            fontSize = 14.sp,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth().height(5.dp),
-                        color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
-                        trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.34f)
+                    Text(
+                        questionTitle,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        color = androidx.compose.ui.graphics.Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 25.sp,
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }
