@@ -142,6 +142,9 @@ class MainActivity : ComponentActivity() {
                 if (policy.isConfigured) {
                     ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                    ResourceDownloadWork.enqueueAvailableForStudent(
+                        applicationContext, savedProfile, libraryRepository
+                    )
                 } else {
                     ResourceDownloadWork.cancelAll(applicationContext)
                     resourceDownloadManager.cancelAllOwnedDownloads()
@@ -160,11 +163,15 @@ class MainActivity : ComponentActivity() {
                         quizAttemptRepository = quizAttemptRepository,
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
-                            val policy = StudentExperiencePolicy.resolve(profile)
+                            val savedProfile = preferences.profile.first()
+                            val policy = StudentExperiencePolicy.resolve(savedProfile)
                             withContext(Dispatchers.IO) {
                                 if (policy.isConfigured) {
                                     ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
                                     resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                                    ResourceDownloadWork.enqueueAvailableForStudent(
+                                        applicationContext, savedProfile, libraryRepository
+                                    )
                                 } else {
                                     ResourceDownloadWork.cancelAll(applicationContext)
                                     resourceDownloadManager.cancelAllOwnedDownloads()
