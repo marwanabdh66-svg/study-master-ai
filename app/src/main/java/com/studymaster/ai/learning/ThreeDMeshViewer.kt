@@ -208,21 +208,26 @@ object ThreeDMeshProjection {
         rotationY: Float,
         viewportWidth: Float,
         viewportHeight: Float,
-        zoom: Float = 1f
+        zoom: Float = 1f,
+        rotationZ: Float = 0f
     ): ProjectedMeshPoint? {
-        if (!rotationX.isFinite() || !rotationY.isFinite() || !zoom.isFinite() || zoom !in 0.25f..6f ||
+        if (!rotationX.isFinite() || !rotationY.isFinite() || !rotationZ.isFinite() || !zoom.isFinite() || zoom !in 0.25f..6f ||
             !viewportWidth.isFinite() || !viewportHeight.isFinite() ||
             viewportWidth <= 0f || viewportHeight <= 0f ||
             !vertex.x.isFinite() || !vertex.y.isFinite() || !vertex.z.isFinite()
         ) return null
 
+        val cosZ = cos(rotationZ)
+        val sinZ = sin(rotationZ)
+        val x0 = vertex.x * cosZ - vertex.y * sinZ
+        val y0 = vertex.x * sinZ + vertex.y * cosZ
         val cosX = cos(rotationX)
         val sinX = sin(rotationX)
         val cosY = cos(rotationY)
         val sinY = sin(rotationY)
-        val y1 = vertex.y * cosX - vertex.z * sinX
-        val z1 = vertex.y * sinX + vertex.z * cosX
-        val x2 = vertex.x * cosY + z1 * sinY
+        val y1 = y0 * cosX - vertex.z * sinX
+        val z1 = y0 * sinX + vertex.z * cosX
+        val x2 = x0 * cosY + z1 * sinY
         val z2 = -vertex.x * sinY + z1 * cosY
         val cameraDistance = 4.5f
         val denominator = cameraDistance + z2
@@ -249,15 +254,18 @@ fun ThreeDMeshViewer(
     hiddenTriangleIndices: Set<Int> = emptySet(),
     initialRotationX: Float = -0.35f,
     initialRotationY: Float = 0.55f,
+    initialRotationZ: Float = 0f,
     initialZoom: Float = 1f,
     onTriangleTap: (Int) -> Unit = {}
 ) {
     val safeInitialX = initialRotationX.takeIf { it.isFinite() }?.coerceIn(-1.5f, 1.5f) ?: -0.35f
     val safeInitialY = initialRotationY.takeIf { it.isFinite() }?.coerceIn(-6.3f, 6.3f) ?: 0.55f
+    val safeInitialZ = initialRotationZ.takeIf { it.isFinite() }?.coerceIn(-6.3f, 6.3f) ?: 0f
     val safeInitialZoom = initialZoom.takeIf { it.isFinite() }?.coerceIn(0.5f, 5f) ?: 1f
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
     var rotationX by remember(mesh, safeInitialX) { mutableFloatStateOf(safeInitialX) }
     var rotationY by remember(mesh, safeInitialY) { mutableFloatStateOf(safeInitialY) }
+    var rotationZ by remember(mesh, safeInitialZ) { mutableFloatStateOf(safeInitialZ) }
     var zoom by remember(mesh, safeInitialZoom) { mutableFloatStateOf(safeInitialZoom) }
 
     Box(modifier = modifier) {
@@ -277,7 +285,7 @@ fun ThreeDMeshViewer(
                         if (renderMesh != null) {
                             val points = renderMesh.vertices.map {
                                 ThreeDMeshProjection.project(
-                                    it, rotationX, rotationY, size.width.toFloat(), size.height.toFloat(), zoom
+                                    it, rotationX, rotationY, size.width.toFloat(), size.height.toFloat(), zoom, rotationZ
                                 )
                             }
                             val visibleIndices = ThreeDMeshVisibility.visibleTriangleIndices(
@@ -294,6 +302,7 @@ fun ThreeDMeshViewer(
                     onDoubleTap = {
                         rotationX = safeInitialX
                         rotationY = safeInitialY
+                        rotationZ = safeInitialZ
                         zoom = safeInitialZoom
                     }
                 )
@@ -303,7 +312,7 @@ fun ThreeDMeshViewer(
         val renderMesh = displayMesh ?: return@Canvas
         if (!renderMesh.isValid()) return@Canvas
         val points = renderMesh.vertices.map {
-            ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height, zoom)
+            ThreeDMeshProjection.project(it, rotationX, rotationY, size.width, size.height, zoom, rotationZ)
         }
 
         val visibleIndices = ThreeDMeshVisibility.visibleTriangleIndices(
