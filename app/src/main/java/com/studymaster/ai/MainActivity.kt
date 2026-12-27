@@ -559,9 +559,14 @@ private fun StudyMasterApp(
                             preferences = preferences,
                             isInitialRegistration = true
                         )
-                    } else StudentProfileSummaryScreen(profile, onAddStudent = {
-                        showAddStudentRegistration = true
-                    })
+                    } else StudentProfileSummaryScreen(
+                        profile,
+                        onAddStudent = { showAddStudentRegistration = true },
+                        onOpenDownloads = {
+                            selectedSubjectName = ""
+                            selectedDestination = 6
+                        }
+                    )
                 }
             }
             }
@@ -574,6 +579,10 @@ private fun StudyMasterApp(
                         when (destination) {
                             "courses" -> selectedDestination = 5
                             "books" -> selectedDestination = 2
+                            "downloads" -> {
+                                selectedSubjectName = ""
+                                selectedDestination = 6
+                            }
                             "exams" -> selectedDestination = 3
                             "teacher" -> selectedDestination = 1
                             "progress" -> selectedDestination = 3
@@ -726,6 +735,7 @@ private fun MainNavigationDrawer(
                     }
                     DrawerEntry("المواد الدراسية", Icons.Filled.LibraryBooks, "courses")
                     DrawerEntry("كتبي", Icons.Filled.MenuBook, "books")
+                    DrawerEntry("إدارة التنزيلات", Icons.Filled.Download, "downloads")
                     DrawerEntry("نماذج الاختبارات", Icons.Filled.Assignment, "exams")
                     DrawerEntry("المعلم الذكي", Icons.Filled.SmartToy, "teacher")
                     DrawerEntry("تقدمي", Icons.Filled.EmojiEvents, "progress")
@@ -4715,7 +4725,11 @@ private fun SectionScreen(title: String, cardTitle: String, description: String,
 }
 
 @Composable
-private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStudent: () -> Unit) {
+private fun StudentProfileSummaryScreen(
+    profile: StudentStudyProfile,
+    onAddStudent: () -> Unit,
+    onOpenDownloads: () -> Unit
+) {
     val cards = listOf(
         "الطالب" to profile.studentName,
         "العمر" to profile.studentAge,
@@ -4958,6 +4972,19 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStude
                     )
                 }
             }
+        }
+        Button(
+            onClick = onOpenDownloads,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = androidx.compose.ui.graphics.Color(0xFF1688E8),
+                contentColor = androidx.compose.ui.graphics.Color.White
+            )
+        ) {
+            Icon(Icons.Filled.Download, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("إدارة التنزيلات وكتبي", fontWeight = FontWeight.Bold)
         }
         Button(
             onClick = onAddStudent,
