@@ -5627,14 +5627,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             if (validationMessage.isNotBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(17.dp),
-                    color = androidx.compose.ui.graphics.Color(0xFFFFF1F0),
+                    shape = RoundedCornerShape(16.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFFFF5F3),
                     border = androidx.compose.foundation.BorderStroke(
-                        1.dp, androidx.compose.ui.graphics.Color(0xFFE8A7A2).copy(alpha = 0.78f)
+                        1.dp, androidx.compose.ui.graphics.Color(0xFFE8B8B2)
                     )
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
