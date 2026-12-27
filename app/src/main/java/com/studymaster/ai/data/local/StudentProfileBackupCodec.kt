@@ -23,7 +23,7 @@ object StudentProfileBackupCodec {
 
     fun encode(profile: StudentStudyProfile, passphrase: CharArray): String {
         if (passphrase.size < 10) {
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
             throw IllegalArgumentException("Passphrase must contain at least 10 characters")
         }
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
@@ -34,27 +34,27 @@ object StudentProfileBackupCodec {
             cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
             cipher.updateAAD(HEADER.toByteArray(Charsets.UTF_8))
             val encrypted = cipher.doFinal(serialize(profile).toByteArray(Charsets.UTF_8))
-            listOf(HEADER, base64(salt), base64(nonce), base64(encrypted)).joinToString("\\n")
+            listOf(HEADER, base64(salt), base64(nonce), base64(encrypted)).joinToString("\n")
         } finally {
             key.fill(0)
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
         }
     }
 
     fun decode(value: String, passphrase: CharArray): StudentStudyProfile? {
         if (value.length !in 1..MAX_BACKUP_LENGTH) {
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
             return null
         }
-        val lines = value.trimEnd('\\n', '\\r').split('\\n')
+        val lines = value.trimEnd('\n', '\r').split('\n')
         val header = lines.firstOrNull()
         if (lines.size != 4 || (header != HEADER && header != LEGACY_HEADER)) {
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
             return null
         }
-        val salt = unbase64(lines[1])?.takeIf { it.size == SALT_BYTES } ?: run { passphrase.fill('\\u0000'); return null }
-        val nonce = unbase64(lines[2])?.takeIf { it.size == NONCE_BYTES } ?: run { passphrase.fill('\\u0000'); return null }
-        val encrypted = unbase64(lines[3])?.takeIf { it.size in 17..MAX_BACKUP_LENGTH } ?: run { passphrase.fill('\\u0000'); return null }
+        val salt = unbase64(lines[1])?.takeIf { it.size == SALT_BYTES } ?: run { passphrase.fill('\u0000'); return null }
+        val nonce = unbase64(lines[2])?.takeIf { it.size == NONCE_BYTES } ?: run { passphrase.fill('\u0000'); return null }
+        val encrypted = unbase64(lines[3])?.takeIf { it.size in 17..MAX_BACKUP_LENGTH } ?: run { passphrase.fill('\u0000'); return null }
         val key = deriveKey(passphrase, salt)
         return try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -65,7 +65,7 @@ object StudentProfileBackupCodec {
             null
         } finally {
             key.fill(0)
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
         }
     }
 
@@ -78,14 +78,14 @@ object StudentProfileBackupCodec {
             profile.semester, profile.academicYear, profile.studentId,
             profile.profileUpdatedAtEpochMillis.toString()
         )
-        return PLAIN_HEADER + "\\n" + fields.joinToString("\\t") { escape(it) }
+        return PLAIN_HEADER + "\n" + fields.joinToString("\t") { escape(it) }
     }
 
     private fun parse(value: String, legacy: Boolean): StudentStudyProfile? {
-        val lines = value.trimEnd('\\n', '\\r').split('\\n')
+        val lines = value.trimEnd('\n', '\r').split('\n')
         val expectedHeader = if (legacy) LEGACY_PLAIN_HEADER else PLAIN_HEADER
         if (lines.size != 2 || lines[0] != expectedHeader) return null
-        val fields = lines[1].split('\\t').map { unescape(it) ?: return null }
+        val fields = lines[1].split('\t').map { unescape(it) ?: return null }
         if (fields.any { it.length > 2_000 }) return null
         val studentIdIndex = if (legacy) 16 else 15
         val updatedAtIndex = if (legacy) 17 else 16
