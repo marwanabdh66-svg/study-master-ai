@@ -2855,27 +2855,27 @@ private data class SubjectBookStyle(
 private fun resolveSubjectBookStyle(name: String, code: String): SubjectBookStyle {
     val subject = (name + " " + code).lowercase(Locale.ROOT)
     return when {
-        listOf("رياضيات", "math", "algebra", "geometry", "حساب").any(subject::contains) ->
+        listOf("رياضيات", "math", "algebra", "geometry", "حساب").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF2877C7), androidx.compose.ui.graphics.Color(0xFF153A78), Icons.Filled.Calculate, "الرياضيات")
-        listOf("فيزياء", "physics", "كهرباء", "electric").any(subject::contains) ->
+        listOf("فيزياء", "physics", "كهرباء", "electric").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF20A8C7), androidx.compose.ui.graphics.Color(0xFF14536F), Icons.Filled.Bolt, "الفيزياء")
-        listOf("كيمياء", "chemistry").any(subject::contains) ->
+        listOf("كيمياء", "chemistry").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF9A6AD4), androidx.compose.ui.graphics.Color(0xFF4B327C), Icons.Filled.Science, "الكيمياء")
-        listOf("أحياء", "احياء", "biology", "biological").any(subject::contains) ->
+        listOf("أحياء", "احياء", "biology", "biological").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF35A879), androidx.compose.ui.graphics.Color(0xFF155D49), Icons.Filled.Eco, "الأحياء")
-        listOf("إنجليزي", "انجليزي", "english").any(subject::contains) ->
+        listOf("إنجليزي", "انجليزي", "english").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFDAA743), androidx.compose.ui.graphics.Color(0xFF76501D), Icons.Filled.Translate, "اللغة الإنجليزية")
-        listOf("عربي", "اللغة العربية", "arabic", "نحو", "بلاغة").any(subject::contains) ->
+        listOf("عربي", "اللغة العربية", "arabic", "نحو", "بلاغة").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFB66C48), androidx.compose.ui.graphics.Color(0xFF663A35), Icons.Filled.AutoStories, "اللغة العربية")
-        listOf("تاريخ", "history").any(subject::contains) ->
+        listOf("تاريخ", "history").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFB78B45), androidx.compose.ui.graphics.Color(0xFF684A25), Icons.Filled.HistoryEdu, "التاريخ")
-        listOf("جغرافيا", "geography").any(subject::contains) ->
+        listOf("جغرافيا", "geography").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF36A7A1), androidx.compose.ui.graphics.Color(0xFF185B66), Icons.Filled.Public, "الجغرافيا")
-        listOf("حاسوب", "كمبيوتر", "computer", "برمجة", "cyber").any(subject::contains) ->
+        listOf("حاسوب", "كمبيوتر", "computer", "برمجة", "cyber").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF5577C8), androidx.compose.ui.graphics.Color(0xFF293D78), Icons.Filled.Computer, "الحاسوب")
-        listOf("طب", "تمريض", "medicine", "nursing", "تشريح").any(subject::contains) ->
+        listOf("طب", "تمريض", "medicine", "nursing", "تشريح").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD66D7D), androidx.compose.ui.graphics.Color(0xFF773B65), Icons.Filled.MedicalServices, "العلوم الطبية")
-        listOf("فنون", "رسم", "art").any(subject::contains) ->
+        listOf("فنون", "رسم", "art").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD17DAA), androidx.compose.ui.graphics.Color(0xFF75446D), Icons.Filled.Palette, "الفنون")
         else ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF477FC1), androidx.compose.ui.graphics.Color(0xFF203E72), Icons.Filled.MenuBook, "المادة الدراسية")
