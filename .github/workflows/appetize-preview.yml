@@ -17,6 +17,8 @@ jobs:
   build-and-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,7 +57,7 @@ jobs:
           retention-days: 7
 
       - name: Upload or update Appetize preview
-        if: ${{ success() && secrets.APPETIZE_API_TOKEN != '' }}
+        if: ${{ success() && env.APPETIZE_API_TOKEN != '' }}
         id: appetize
         uses: appetizeio/github-action-appetize@v1.1.0
         with:
@@ -75,6 +77,6 @@ jobs:
           echo "https://appetize.io/app/${APPETIZE_PUBLIC_KEY}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Explain missing Appetize credentials
-        if: ${{ success() && secrets.APPETIZE_API_TOKEN == '' }}
+        if: ${{ success() && env.APPETIZE_API_TOKEN == '' }}
         run: |
           echo "Build completed. Add APPETIZE_API_TOKEN in repository Actions secrets to publish the browser preview." >> "$GITHUB_STEP_SUMMARY"
