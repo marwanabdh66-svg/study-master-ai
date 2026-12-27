@@ -2646,7 +2646,11 @@ private fun BooksScreen(
     onOpenLibrary: () -> Unit
 ) {
     val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val allBooksFlow = remember(profile) { repository.observeCoursesForStudent(profile) }
     val downloadedFlow = remember(profile) { repository.observeDownloaded(policy) }
+    val allBooks by allBooksFlow.collectAsState(initial = emptyList())
+    val downloadedBooks by downloadedFlow.collectAsState(initial = emptyList())
+    val downloadedIds = remember(downloadedBooks) { downloadedBooks.map { it.id }.toSet() }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
     var openMessage by remember { mutableStateOf("") }
@@ -2654,9 +2658,8 @@ private fun BooksScreen(
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
     }
-    val books by downloadedFlow.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
-    val visibleBooks = books.filter {
+    val visibleBooks = allBooks.filter {
         query.isBlank() || it.courseName.contains(query, ignoreCase = true) ||
             it.courseCode.contains(query, ignoreCase = true)
     }
@@ -2666,9 +2669,14 @@ private fun BooksScreen(
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         StudyScreenTitle("كتبي")
-        Text("كتبك التي تم تنزيلها وجاهزة للقراءة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Text(
+            "مواد وكتب صفك الدراسي",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
+        )
         Card(
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(25.dp),
             colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -2689,15 +2697,18 @@ private fun BooksScreen(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("رف كتبي", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text("كتب محفوظة على جهازك", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
+                    Text("كتب صفك الدراسي", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
                 }
-                Text(books.size.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(allBooks.size.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                    Text("مادة", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 10.sp)
+                }
             }
         }
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(20.dp),
-            placeholder = { Text("ابحث في كتبي") },
+            placeholder = { Text("ابحث باسم المادة") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") }
         )
         OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp)) {
@@ -2716,9 +2727,16 @@ private fun BooksScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(Icons.Filled.MenuBook, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-                    Text(if (books.isEmpty()) "لا توجد كتب محمّلة بعد" else "لا توجد كتب تطابق بحثك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                    if (books.isEmpty()) {
-                        Text("انتقل إلى المكتبة لاختيار كتبك ومقرراتك وتنزيلها.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        if (allBooks.isEmpty()) "لم تُضف مواد لهذا الصف بعد" else "لا توجد مادة بهذا الاسم",
+                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold
+                    )
+                    if (allBooks.isEmpty()) {
+                        Text(
+                            "ستظهر هنا مواد المرحلة والصف المحددين في ملف الطالب بعد توفرها في المكتبة.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                         Button(onClick = onOpenLibrary, shape = RoundedCornerShape(16.dp)) {
                             Icon(Icons.Filled.LibraryBooks, null)
                             Spacer(Modifier.width(7.dp))
@@ -2728,38 +2746,57 @@ private fun BooksScreen(
                 }
             }
         } else {
-            visibleBooks.forEachIndexed { index, book ->
-                val accent = listOf(
-                    androidx.compose.ui.graphics.Color(0xFF2869C8),
-                    androidx.compose.ui.graphics.Color(0xFF35A9D6),
-                    androidx.compose.ui.graphics.Color(0xFFD6AD4D),
-                    androidx.compose.ui.graphics.Color(0xFF173F78),
-                    androidx.compose.ui.graphics.Color(0xFF63BFE2)
-                )[index % 5]
+            visibleBooks.forEach { book ->
+                val downloadedBook = downloadedBooks.firstOrNull { it.id == book.id }
+                val isDownloaded = book.id in downloadedIds
+                val savedDownloadId = downloadedBook?.downloadId
+                    ?.takeIf { downloadedBook.downloadStudentScopeId == policy.studentScopeId }
+                val isPdf = book.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
+                val subjectStyle = remember(book.courseName, book.courseCode) {
+                    resolveSubjectBookStyle(book.courseName, book.courseCode)
+                }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, subjectStyle.accent.copy(alpha = 0.42f)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(
-                            shape = RoundedCornerShape(topStart = 7.dp, topEnd = 16.dp, bottomStart = 7.dp, bottomEnd = 16.dp),
-                            color = accent, shadowElevation = 4.dp
+                    Row(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        SubjectBookCover(
+                            title = book.courseName,
+                            code = book.courseCode,
+                            style = subjectStyle,
+                            modifier = Modifier.width(91.dp).height(126.dp)
+                        )
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Icon(Icons.Filled.MenuBook, "كتاب " + book.courseName, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.padding(horizontal = 15.dp, vertical = 17.dp).size(30.dp))
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(book.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                            Text(listOf(book.courseCode, book.levelName, book.semesterName).filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Text(book.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Text(
+                                listOf(book.courseCode, book.levelName, book.semesterName).filter { it.isNotBlank() }.joinToString(" • "),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Icon(Icons.Filled.CheckCircle, null, tint = androidx.compose.ui.graphics.Color(0xFF23966B), modifier = Modifier.size(15.dp))
-                                Text("تم التنزيل", color = androidx.compose.ui.graphics.Color(0xFF23966B), style = MaterialTheme.typography.labelSmall)
+                                Icon(
+                                    if (isDownloaded) Icons.Filled.CheckCircle else Icons.Filled.Download,
+                                    contentDescription = null,
+                                    tint = if (isDownloaded) androidx.compose.ui.graphics.Color(0xFF23966B) else MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    if (isDownloaded) "تم التنزيل" else "متاح في المكتبة",
+                                    color = if (isDownloaded) androidx.compose.ui.graphics.Color(0xFF23966B) else MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
                             }
-                            val savedDownloadId = book.downloadId.takeIf { book.downloadStudentScopeId == policy.studentScopeId }
-                            val isPdf = book.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
-                            if (savedDownloadId != null && isPdf) {
+                            if (isDownloaded && isPdf && savedDownloadId != null) {
                                 TextButton(onClick = {
                                     val localUri = downloader.completedUri(savedDownloadId, policy)
                                     if (localUri == null) {
@@ -2777,6 +2814,12 @@ private fun BooksScreen(
                                     Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(5.dp))
                                     Text("افتح الكتاب")
+                                }
+                            } else if (!isDownloaded) {
+                                TextButton(onClick = onOpenLibrary) {
+                                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("تنزيل من المكتبة")
                                 }
                             } else {
                                 Text("القارئ الداخلي متاح لملفات PDF المحمّلة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
@@ -2798,6 +2841,87 @@ private fun BooksScreen(
                 repository = readingProgressRepository,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+}
+
+private data class SubjectBookStyle(
+    val accent: androidx.compose.ui.graphics.Color,
+    val deep: androidx.compose.ui.graphics.Color,
+    val icon: ImageVector,
+    val label: String
+)
+
+private fun resolveSubjectBookStyle(name: String, code: String): SubjectBookStyle {
+    val subject = (name + " " + code).lowercase(Locale.ROOT)
+    return when {
+        listOf("رياضيات", "math", "algebra", "geometry", "حساب").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF2877C7), androidx.compose.ui.graphics.Color(0xFF153A78), Icons.Filled.Calculate, "الرياضيات")
+        listOf("فيزياء", "physics", "كهرباء", "electric").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF20A8C7), androidx.compose.ui.graphics.Color(0xFF14536F), Icons.Filled.Bolt, "الفيزياء")
+        listOf("كيمياء", "chemistry").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF9A6AD4), androidx.compose.ui.graphics.Color(0xFF4B327C), Icons.Filled.Science, "الكيمياء")
+        listOf("أحياء", "احياء", "biology", "biological").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF35A879), androidx.compose.ui.graphics.Color(0xFF155D49), Icons.Filled.Eco, "الأحياء")
+        listOf("إنجليزي", "انجليزي", "english").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFDAA743), androidx.compose.ui.graphics.Color(0xFF76501D), Icons.Filled.Translate, "اللغة الإنجليزية")
+        listOf("عربي", "اللغة العربية", "arabic", "نحو", "بلاغة").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFB66C48), androidx.compose.ui.graphics.Color(0xFF663A35), Icons.Filled.AutoStories, "اللغة العربية")
+        listOf("تاريخ", "history").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFB78B45), androidx.compose.ui.graphics.Color(0xFF684A25), Icons.Filled.HistoryEdu, "التاريخ")
+        listOf("جغرافيا", "geography").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF36A7A1), androidx.compose.ui.graphics.Color(0xFF185B66), Icons.Filled.Public, "الجغرافيا")
+        listOf("حاسوب", "كمبيوتر", "computer", "برمجة", "cyber").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF5577C8), androidx.compose.ui.graphics.Color(0xFF293D78), Icons.Filled.Computer, "الحاسوب")
+        listOf("طب", "تمريض", "medicine", "nursing", "تشريح").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD66D7D), androidx.compose.ui.graphics.Color(0xFF773B65), Icons.Filled.MedicalServices, "العلوم الطبية")
+        listOf("فنون", "رسم", "art").any(subject::contains) ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD17DAA), androidx.compose.ui.graphics.Color(0xFF75446D), Icons.Filled.Palette, "الفنون")
+        else ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF477FC1), androidx.compose.ui.graphics.Color(0xFF203E72), Icons.Filled.MenuBook, "المادة الدراسية")
+    }
+}
+
+@Composable
+private fun SubjectBookCover(
+    title: String,
+    code: String,
+    style: SubjectBookStyle,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 17.dp, bottomStart = 8.dp, bottomEnd = 17.dp))
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(style.deep, style.accent, style.deep)
+                )
+            )
+            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f), RoundedCornerShape(topStart = 8.dp, topEnd = 17.dp, bottomStart = 8.dp, bottomEnd = 17.dp))
+            .padding(7.dp)
+    ) {
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("STUDY MASTER", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f), fontSize = 6.sp, fontWeight = FontWeight.Bold)
+            Box(
+                Modifier.size(47.dp).clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(style.icon, contentDescription = style.label, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(29.dp))
+            }
+            Text(
+                title,
+                color = androidx.compose.ui.graphics.Color.White,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(code, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.84f), fontSize = 7.sp, maxLines = 1)
         }
     }
 }
