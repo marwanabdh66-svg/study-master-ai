@@ -22,7 +22,7 @@ class AutoInteractiveBookBuilderTest {
             assertTrue(item.hasTapRegion)
             assertNotNull(item.modelId)
             assertTrue(item.isValid())
-            assertTrue(result.pageModels[page]?.get(item.modelId)?.isValid() == true)
+            assertTrue(result.pageModels[page]?.get(item.modelId!!)?.isValid() == true)
         }
     }
 
