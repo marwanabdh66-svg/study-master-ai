@@ -259,6 +259,9 @@ private fun StudyMasterApp(
     LaunchedEffect(experiencePolicy.isConfigured) {
         selectedDestination = if (experiencePolicy.isConfigured) 0 else 4
     }
+    LaunchedEffect(selectedDestination) {
+        if (selectedDestination == 4) accountBottomSelection = 3
+    }
     LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
         if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
