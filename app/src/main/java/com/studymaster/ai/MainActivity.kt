@@ -361,7 +361,7 @@ private fun StudyMasterApp(
                                 },
                                 icon = {
                                     Surface(
-                                        modifier = Modifier.size(if (selected) 44.dp else 40.dp)
+                                        modifier = Modifier.size(if (selected) 40.dp else 36.dp)
                                             .animateContentSize(tween(220)),
                                         shape = RoundedCornerShape(15.dp),
                                         color = if (selected) MaterialTheme.colorScheme.primary
@@ -379,7 +379,7 @@ private fun StudyMasterApp(
                                                 contentDescription = item.first,
                                                 tint = if (selected) androidx.compose.ui.graphics.Color.White
                                                     else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(if (selected) 24.dp else 22.dp)
+                                                modifier = Modifier.size(if (selected) 22.dp else 20.dp)
                                             )
                                         }
                                     }
