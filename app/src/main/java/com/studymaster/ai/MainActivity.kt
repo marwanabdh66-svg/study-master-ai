@@ -5646,24 +5646,39 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
             )
-            "about" -> AlertDialog(
+            "about" -> Dialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(29.dp),
-                containerColor = Color(0xFFF5F8FF),
-                title = { Text("حول Study Master AI", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
-                text = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(modifier = Modifier.size(84.dp), shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFD7B95F))) {
-                            Box(contentAlignment = Alignment.Center) { Image(painterResource(R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(66.dp)) }
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+                    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(66.dp).clip(
+                                GenericShape { size, _ -> moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .78f); quadraticTo(size.width * .65f, size.height * 1.08f, size.width * .42f, size.height * .78f); quadraticTo(size.width * .2f, size.height * .52f, 0f, size.height * .82f); close() }
+                            ).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
+                        ) {
+                            IconButton(onClick = { accountDialog = "" }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
+                            Text("حول التطبيق", modifier = Modifier.align(Alignment.Center), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         }
-                        Text("Study Master AI", color = Color(0xFF173F78), fontWeight = FontWeight.ExtraBold)
-                        Text("الإصدار: " + runCatching { accountContext.packageManager.getPackageInfo(accountContext.packageName, 0).versionName }.getOrNull().orEmpty().ifBlank { "غير متاح" }, color = Color(0xFF607B9C))
-                        Text("الصيغ المدعومة حاليًا: GLB وOBJ وSTL. دعم GLTF المستقل مؤجل حتى اكتمال اختباره.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
-                        Text("تعمل ميزات الترجمة والمجسمات عند توفر بياناتها الموثقة داخل حزمة الكتاب.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFD7B95F)))
+                        Spacer(Modifier.weight(1f))
+                        Surface(modifier = Modifier.size(166.dp), shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFD7B95F)), shadowElevation = 5.dp) {
+                            Box(contentAlignment = Alignment.Center) { Image(painter = painterResource(R.drawable.study_master_logo), contentDescription = "شعار Study Master AI", modifier = Modifier.size(140.dp), contentScale = ContentScale.Fit) }
+                        }
+                        Spacer(Modifier.height(24.dp))
+                        Text("Study Master AI", color = Color(0xFF0754B8), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(8.dp))
+                        Text("تعلم بذكاء .. حقق المزيد", color = Color(0xFF173F78), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(8.dp))
+                        Text("تطبيق تعليمي متطور لجميع طلاب اليمن", color = Color(0xFF7187A2), fontSize = 14.sp)
+                        Spacer(Modifier.weight(1f))
+                        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color(0xFFEAF5FF), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))) {
+                            Text("الإصدار v1.0.0", modifier = Modifier.padding(vertical = 16.dp), color = Color(0xFF0754B8), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                        Spacer(Modifier.height(18.dp))
                     }
-                },
-                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
-            )
+                }
+            }
             "share" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
