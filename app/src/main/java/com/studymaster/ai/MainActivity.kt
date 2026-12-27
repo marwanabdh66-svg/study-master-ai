@@ -66,7 +66,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
@@ -6745,7 +6744,6 @@ private fun InfoCard(title: String, subtitle: String) {
     }
 }
 
-@Composable
 @Composable
 private fun SettingsOptionCard(
     icon: ImageVector,
