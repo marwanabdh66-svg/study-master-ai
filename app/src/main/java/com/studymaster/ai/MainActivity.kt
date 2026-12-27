@@ -825,8 +825,8 @@ private fun HomeScreen(
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 680.dp || maxWidth < 380.dp
         val headerHeight = if (compact) (maxHeight * 0.13f).coerceIn(42.dp, 48.dp) else 58.dp
-        val heroHeight = if (compact) (maxHeight * 0.27f).coerceIn(92.dp, 128.dp) else 182.dp
-        val bannerHeight = if (compact) (maxHeight * 0.17f).coerceIn(58.dp, 74.dp) else 100.dp
+        val heroHeight = if (compact) (maxHeight * 0.30f).coerceIn(104.dp, 140.dp) else 194.dp
+        val bannerHeight = if (compact) (maxHeight * 0.19f).coerceIn(66.dp, 84.dp) else 110.dp
         val navigationHeight = if (compact) (maxHeight * 0.15f).coerceIn(48.dp, 58.dp) else 68.dp
         Image(
             painter = painterResource(R.drawable.home_background),
@@ -1043,7 +1043,7 @@ private fun HomeScreen(
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
-                        modifier = Modifier.size(if (compact) 72.dp else 96.dp),
+                        modifier = Modifier.size(if (compact) 82.dp else 108.dp),
                         contentScale = ContentScale.Fit
                     )
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
