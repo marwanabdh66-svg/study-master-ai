@@ -12,9 +12,17 @@ data class BookInteractiveManifest(
     val bookId: String,
     val pageObjects: Map<Int, List<BookLearningObject>>,
     val pageLabBindings: Map<Int, Map<String, BookLabBinding>>,
-    val pageAssets: Map<Int, List<ThreeDAssetDescriptor>>
+    val pageAssets: Map<Int, List<ThreeDAssetDescriptor>>,
+    val title: String = "",
+    val academicStage: String = "",
+    val grade: String = "",
+    val specialization: String = "",
+    val version: String = "1"
 ) {
     fun isValidFor(pageCount: Int): Boolean {
+        if (title.length > 240 || academicStage.length > 120 || grade.length > 120 ||
+            specialization.length > 160 || version.isBlank() || version.length > 80
+        ) return false
         if (!BookPageManifestPolicy.isValid(
                 bookId = bookId,
                 pageCount = pageCount,
@@ -43,7 +51,9 @@ object BookInteractiveManifestDecoder {
     fun decode(source: String, expectedBookId: String): BookInteractiveManifest? = runCatching {
         require(source.length in 2..MAX_MANIFEST_CHARS)
         val root = JSONObject(source)
-        require(root.optInt("schemaVersion", -1) == 1)
+        val schemaVersion = root.optInt("schemaVersion", -1)
+        if (schemaVersion == 2) return BookInteractiveManifestV2Decoder.decode(source, expectedBookId)
+        require(schemaVersion == 1)
         val bookId = root.getString("bookId")
         require(bookId == expectedBookId && bookId.isNotBlank() && bookId.length <= 160)
 
