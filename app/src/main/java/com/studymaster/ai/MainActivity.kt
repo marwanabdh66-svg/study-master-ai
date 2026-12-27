@@ -5010,12 +5010,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var isEditingProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile || isEditingProfile
     val registrationWindow = LocalActivity.current?.window
-    DisposableEffect(showRegistrationFlow) {
-        if (showRegistrationFlow) {
-            registrationWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        } else {
-            registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+    DisposableEffect(Unit) {
+        registrationWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         onDispose {
             registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
