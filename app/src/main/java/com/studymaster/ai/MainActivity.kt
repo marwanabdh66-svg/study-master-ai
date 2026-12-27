@@ -2441,12 +2441,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     DropdownMenuItem(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            .background(
-                                if (selected) androidx.compose.ui.graphics.Color(0xFFEAF5FF)
-                                else androidx.compose.ui.graphics.Color.White,
-                                RoundedCornerShape(12.dp)
-                            ),
                         text = { Text("محادثة جديدة", fontWeight = FontWeight.SemiBold) },
                         leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                         onClick = {
@@ -5819,6 +5813,12 @@ private fun ProfileChoiceField(label: String, value: String, options: List<Strin
                 options.forEach { option ->
                     val selected = option == value
                     DropdownMenuItem(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            .background(
+                                if (selected) androidx.compose.ui.graphics.Color(0xFFEAF5FF)
+                                else androidx.compose.ui.graphics.Color.White,
+                                RoundedCornerShape(12.dp)
+                            ),
                         text = {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
