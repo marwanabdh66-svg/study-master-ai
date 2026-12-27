@@ -105,8 +105,26 @@ object AppNotificationController {
         ensureChannels(context)
         if (!canPost(context, studentId)) return false
         if (!isChannelAllowed(context, channelId)) return false
-        return runCatching {
+
+        // Re-check the revocable runtime permission immediately before notify().
+        // The user may revoke it after the earlier policy check.
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+
+        return try {
             NotificationManagerCompat.from(context).notify(notificationId, notification.build())
-        }.isSuccess
+            true
+        } catch (_: SecurityException) {
+            // Permission or app-level notification access may change between check and delivery.
+            false
+        }
     }
 }
