@@ -523,6 +523,17 @@ class ResourceDownloadManager(context: Context) {
         val bookToken = ResourceDownloadUrlPolicy.safeFileToken(bookId, "book")
         val assetToken = ResourceDownloadUrlPolicy.safeFileToken(asset.assetId, "asset")
         val extension = asset.format.name.lowercase()
+        asset.localAssetPath?.let { relativePath ->
+            val packageRoot = File(File(downloadDirectory, "interactive_packages"), "${scopeToken}_${bookToken}").canonicalFile
+            val packagedFile = File(packageRoot, relativePath).canonicalFile
+            if (packagedFile.path.startsWith(packageRoot.path + File.separator) &&
+                packagedFile.isFile && packagedFile.length() == asset.fileSizeBytes
+            ) {
+                val digest = runCatching { ThreeDAssetPolicy.sha256Hex(packagedFile.readBytes()) }.getOrNull()
+                if (digest.equals(asset.sha256, ignoreCase = true)) return Uri.fromFile(packagedFile)
+            }
+            if (asset.sourceUrl.isBlank()) return null
+        }
         val folder = File(downloadDirectory, "interactive_assets")
         if (!folder.exists() && !folder.mkdirs()) return null
         val target = File(folder, "${scopeToken}_${bookToken}_${assetToken}.${extension}")
