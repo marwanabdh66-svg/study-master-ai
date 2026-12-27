@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -79,8 +80,21 @@ internal fun paletteForAge(ageText: String): AgePalette {
     }
 }
 
-private fun colorSchemeFor(ageText: String) = paletteForAge(ageText).let { p ->
-    lightColorScheme(
+private fun colorSchemeFor(ageText: String, darkMode: Boolean = false) = paletteForAge(ageText).let { p ->
+    if (darkMode) darkColorScheme(
+        primary = Color(0xFF8AB9FF), onPrimary = Color(0xFF062B5E),
+        primaryContainer = Color(0xFF174B86), onPrimaryContainer = Color(0xFFDCEBFF),
+        secondary = Color(0xFFE7C66D), onSecondary = Color(0xFF382A05),
+        secondaryContainer = Color(0xFF5B4717), onSecondaryContainer = Color(0xFFFFF1C9),
+        tertiary = Color(0xFF75D6F2), onTertiary = Color(0xFF06384B),
+        background = Color(0xFF101B2C), onBackground = Color(0xFFE8F1FF),
+        surface = Color(0xFF17263B), onSurface = Color(0xFFE8F1FF),
+        surfaceVariant = Color(0xFF263A55), onSurfaceVariant = Color(0xFFB8C9DF),
+        outline = Color(0xFF536C8A), outlineVariant = Color(0xFF354B66),
+        inverseSurface = Color(0xFFE8F1FF), inverseOnSurface = Color(0xFF17263B),
+        inversePrimary = Color(0xFF315B96), scrim = Color(0x99000000),
+        error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
+    ) else lightColorScheme(
         primary = p.primary, onPrimary = p.onPrimary,
         primaryContainer = p.primaryContainer, onPrimaryContainer = p.onPrimaryContainer,
         secondary = p.secondary, onSecondary = p.onSecondary,
@@ -152,9 +166,9 @@ private fun typographyForAge(ageText: String): Typography {
 }
 
 @Composable
-fun StudyMasterTheme(studentAge: String = "", content: @Composable () -> Unit) {
+fun StudyMasterTheme(studentAge: String = "", darkMode: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorSchemeFor(studentAge),
+        colorScheme = colorSchemeFor(studentAge, darkMode),
         typography = typographyForAge(studentAge),
         shapes = StudyShapes
     ) {
