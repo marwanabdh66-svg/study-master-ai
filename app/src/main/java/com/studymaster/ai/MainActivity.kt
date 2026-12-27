@@ -2234,6 +2234,7 @@ private fun TeacherRobotAvatar() {
 @Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
     var draft by remember(profile.studentId) { mutableStateOf("") }
+    var conversationMenuExpanded by remember(profile.studentId) { mutableStateOf(false) }
     var chatMessages by remember(profile.studentId) {
         mutableStateOf(
             listOf(
@@ -2304,12 +2305,30 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     )
                 }
             }
-            IconButton(onClick = { chatMessages = emptyList(); homeworkImageUri = null; draft = "" }) {
-                Icon(
-                    Icons.Filled.MoreVert,
-                    contentDescription = "خيارات المحادثة",
-                    tint = androidx.compose.ui.graphics.Color.White
-                )
+            Box {
+                IconButton(onClick = { conversationMenuExpanded = true }) {
+                    Icon(
+                        Icons.Filled.MoreVert,
+                        contentDescription = "خيارات المحادثة",
+                        tint = androidx.compose.ui.graphics.Color.White
+                    )
+                }
+                DropdownMenu(
+                    expanded = conversationMenuExpanded,
+                    onDismissRequest = { conversationMenuExpanded = false },
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("محادثة جديدة", fontWeight = FontWeight.SemiBold) },
+                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        onClick = {
+                            chatMessages = emptyList()
+                            homeworkImageUri = null
+                            draft = ""
+                            conversationMenuExpanded = false
+                        }
+                    )
+                }
             }
         }
         }
