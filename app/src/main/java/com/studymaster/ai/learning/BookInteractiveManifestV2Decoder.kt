@@ -84,9 +84,8 @@ object BookInteractiveManifestV2Decoder {
                     val modelUrl = model.optString("model_url").takeIf { it.isNotBlank() }.orEmpty()
                     val localAsset = model.optString("local_asset").takeIf { it.isNotBlank() }
                     require(modelUrl.isNotBlank() || localAsset != null)
-                    // A local_asset value is a safe relative package path. The first
-                    // downloader integration uses model_url; packaged-only assets are
-                    // kept as metadata until the package extractor is enabled.
+                    // local_asset is resolved only inside the current student's private
+                    // package directory; the downloader verifies its size and digest.
                     if (localAsset != null) {
                         require(!localAsset.startsWith("/") && !localAsset.contains('\\') &&
                             localAsset.split('/').none { it == ".." || it.isBlank() })
