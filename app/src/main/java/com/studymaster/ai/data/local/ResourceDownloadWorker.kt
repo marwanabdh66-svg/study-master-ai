@@ -1,6 +1,8 @@
 package com.studymaster.ai.data.local
 
 import android.graphics.pdf.PdfRenderer
+import androidx.core.app.NotificationCompat
+import com.studymaster.ai.learning.AppNotificationController
 import com.studymaster.ai.learning.VerifiedBookInteractiveManifestDecoder
 import java.io.File
 import java.util.UUID
@@ -136,10 +138,16 @@ class ResourceDownloadWorker(
                     policy.allows(latestRecord) &&
                     ResourceDownloadUrlPolicy.canDownload(latestRecord)
             ) { "تغير مصدر المورد أو نطاقه أثناء التنزيل؛ لن يُعتمد الملف القديم." }
-            withContext(Dispatchers.IO) {
+            val interactiveBundleVerified = withContext(Dispatchers.IO) {
                 prefetchInteractiveBookBundle(latestRecord, profile, policy, id, downloader)
             }
             repository.markDownloaded(latestRecord, policy, true)
+            notifyDownloadResult(
+                profile.studentId,
+                latestRecord.courseName,
+                succeeded = true,
+                interactiveBundleVerified = interactiveBundleVerified
+            )
             setProgress(
                 Data.Builder()
                     .putLong(KEY_DOWNLOAD_ID, id)
@@ -179,10 +187,12 @@ class ResourceDownloadWorker(
                 Result.retry()
             } else {
                 cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                notifyDownloadResult(profile.studentId, record.courseName, succeeded = false)
                 Result.failure()
             }
         } catch (_: Exception) {
             cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+            notifyDownloadResult(profile.studentId, record.courseName, succeeded = false)
             Result.failure()
         } finally {
             activeDownloadId = null
@@ -201,9 +211,11 @@ class ResourceDownloadWorker(
         policy: StudentExperiencePolicy,
         downloadId: Long,
         downloader: ResourceDownloadManager
-    ) {
-        val manifestUrl = record.interactiveManifestUrl ?: return
-        val manifestSha256 = record.interactiveManifestSha256 ?: return
+    ): Boolean {
+        val manifestUrl = record.interactiveManifestUrl
+        val manifestSha256 = record.interactiveManifestSha256
+        if (manifestUrl == null && manifestSha256 == null) return true
+        if (manifestUrl.isNullOrBlank() || manifestSha256.isNullOrBlank()) return false
         val bookId = UUID.nameUUIDFromBytes(
             listOf(
                 profile.institutionId,
@@ -216,35 +228,73 @@ class ResourceDownloadWorker(
             ).joinToString("|").toByteArray(Charsets.UTF_8)
         ).toString()
 
-        runCatching {
+        return runCatching {
             val manifestUri = downloader.downloadVerifiedInteractiveManifest(
                 url = manifestUrl,
                 expectedSha256 = manifestSha256,
                 bookId = bookId,
                 policy = policy
-            ) ?: return
-            val manifestFile = File(manifestUri.path ?: return)
-            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return
+            ) ?: return@runCatching false
+            val manifestFile = File(manifestUri.path ?: return@runCatching false)
+            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return@runCatching false
             val source = manifestFile.readText(Charsets.UTF_8)
             val manifest = VerifiedBookInteractiveManifestDecoder.decode(
                 source = source,
                 expectedBookId = bookId,
                 trustedSha256 = manifestSha256
-            ) ?: return
+            ) ?: return@runCatching false
 
-            val pdfUri = downloader.completedUri(downloadId, policy) ?: return
+            val pdfUri = downloader.completedUri(downloadId, policy) ?: return@runCatching false
             val pageCount = applicationContext.contentResolver
                 .openFileDescriptor(pdfUri, "r")
                 ?.use { descriptor -> PdfRenderer(descriptor).use { renderer -> renderer.pageCount } }
-                ?: return
-            if (!manifest.isValidFor(pageCount)) return
+                ?: return@runCatching false
+            if (!manifest.isValidFor(pageCount)) return@runCatching false
 
             manifest.pageAssets.values.flatten()
                 .distinctBy { it.assetId }
                 .forEach { asset ->
                     downloader.downloadVerifiedThreeDAsset(asset, bookId, policy)
                 }
+            true
+        }.getOrDefault(false)
+    }
+
+    private suspend fun notifyDownloadResult(
+        studentId: String,
+        courseName: String,
+        succeeded: Boolean,
+        interactiveBundleVerified: Boolean = true
+    ) {
+        val title = if (succeeded) "اكتمل تنزيل الكتاب" else "تعذر إكمال تنزيل الكتاب"
+        val message = when {
+            !succeeded -> "لم يكتمل تنزيل «$courseName». يمكنك إعادة المحاولة من إدارة التنزيلات."
+            !interactiveBundleVerified -> "تم تنزيل «$courseName»، لكن تعذر التحقق من حزمة المجسمات المرتبطة."
+            else -> "أصبح «$courseName» جاهزًا للقراءة دون اتصال."
         }
+        val notification = NotificationCompat.Builder(applicationContext, AppNotificationController.CHANNEL_DOWNLOADS)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        AppNotificationController.post(
+            applicationContext,
+            studentId,
+            (recordNotificationId(studentId, courseName)),
+            notification
+        )
+    }
+
+    private fun recordNotificationId(studentId: String, courseName: String): Int {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest("$studentId|$courseName".toByteArray(Charsets.UTF_8))
+        val value = ((digest[0].toInt() and 0xff) shl 24) or
+            ((digest[1].toInt() and 0xff) shl 16) or
+            ((digest[2].toInt() and 0xff) shl 8) or
+            (digest[3].toInt() and 0xff)
+        return if (value == Int.MIN_VALUE) 1 else kotlin.math.abs(value).coerceAtLeast(1)
     }
 
     private suspend fun cleanup(
