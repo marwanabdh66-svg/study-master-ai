@@ -2664,20 +2664,27 @@ private fun BooksScreen(
             it.courseCode.contains(query, ignoreCase = true)
     }
     val indexedSubjects = remember(profile) {
-        if (profile.educationTrack != "مدرسي") emptyList()
-        else {
-            val currentSystem = when (profile.schoolSystem) {
-                "صنعاء" -> SchoolSystem.SANAA
-                "عدن" -> SchoolSystem.ADEN
-                else -> SchoolSystem.OTHER
+        when (profile.educationTrack) {
+            "مدرسي" -> {
+                val normalizedSystem = YemenEducationCatalog.normalizeArabic(profile.schoolSystem)
+                val currentSystem = when {
+                    normalizedSystem.contains("صنعاء") -> SchoolSystem.SANAA
+                    normalizedSystem.contains("عدن") -> SchoolSystem.ADEN
+                    else -> SchoolSystem.OTHER
+                }
+                val sanaaSubjects = if (currentSystem == SchoolSystem.SANAA) {
+                    YemenSchoolCurriculumCatalog.currentBookReferencesFor(currentSystem, profile.grade)
+                        .map { it.subject }
+                } else emptyList()
+                val regionalSubjects = YemenSchoolCurriculumCatalog
+                    .regionalSubjectsFor(profile.region, profile.grade)?.subjects.orEmpty()
+                (sanaaSubjects + regionalSubjects).distinct()
             }
-            val sanaaSubjects = if (currentSystem == SchoolSystem.SANAA) {
-                YemenSchoolCurriculumCatalog.currentBookReferencesFor(currentSystem, profile.grade)
-                    .map { it.subject }
-            } else emptyList()
-            val regionalSubjects = YemenSchoolCurriculumCatalog
-                .regionalSubjectsFor(profile.region, profile.grade)?.subjects.orEmpty()
-            (sanaaSubjects + regionalSubjects).distinct()
+            "جامعي" -> AcademicCourseCatalog.coursesFor(
+                profile.institutionId, profile.college, profile.department,
+                profile.program, profile.level, profile.semester
+            ).map { it.courseNameAr }.distinct()
+            else -> emptyList()
         }
     }
     val catalogOnlySubjects = indexedSubjects.filter { subject ->
