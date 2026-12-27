@@ -5252,7 +5252,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             Triple("مدة الاستخدام", Icons.Filled.Timer, "usage"),
             Triple("تبديل الحساب", Icons.Filled.SwitchAccount, "switch"),
             Triple("ترقية الخطة", Icons.Filled.Star, "upgrade"),
-            Triple("مركز الخصوصية", Icons.Filled.Security, "privacy")
+            Triple("مركز الخصوصية", Icons.Filled.Security, "privacy"),
+            Triple("حول التطبيق", Icons.Filled.Info, "about"),
+            Triple("مشاركة التطبيق", Icons.Filled.Share, "share")
         )
         val accountIconTints = listOf(
             androidx.compose.ui.graphics.Color(0xFF1769E0),
@@ -5260,7 +5262,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             androidx.compose.ui.graphics.Color(0xFFE6A11A),
             androidx.compose.ui.graphics.Color(0xFF19A66A),
             androidx.compose.ui.graphics.Color(0xFFD49A16),
-            androidx.compose.ui.graphics.Color(0xFF2465C7)
+            androidx.compose.ui.graphics.Color(0xFF2465C7),
+            androidx.compose.ui.graphics.Color(0xFF1688E8),
+            androidx.compose.ui.graphics.Color(0xFF0754B8)
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         accountActions.forEachIndexed { index, (label, icon, key) ->
