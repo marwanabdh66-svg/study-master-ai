@@ -146,7 +146,10 @@ class ResourceDownloadWorker(
                 profile.studentId,
                 latestRecord.courseName,
                 succeeded = true,
-                interactiveBundleVerified = interactiveBundleVerified
+                interactiveBundleVerified = interactiveBundleVerified,
+                offlineReadingReady = latestRecord.interactiveManifestUrl != null &&
+                    latestRecord.interactiveManifestSha256 != null &&
+                    interactiveBundleVerified
             )
             setProgress(
                 Data.Builder()
@@ -264,15 +267,29 @@ class ResourceDownloadWorker(
         studentId: String,
         courseName: String,
         succeeded: Boolean,
-        interactiveBundleVerified: Boolean = true
+        interactiveBundleVerified: Boolean = true,
+        offlineReadingReady: Boolean = false
     ) {
-        val title = if (succeeded) "اكتمل تنزيل الكتاب" else "تعذر إكمال تنزيل الكتاب"
+        // A verified manifest + its page assets is a real offline-reading readiness event.
+        // Route it to the reading channel instead of emitting a second download alert.
+        val channelId = if (succeeded && offlineReadingReady) {
+            AppNotificationController.CHANNEL_READING
+        } else {
+            AppNotificationController.CHANNEL_DOWNLOADS
+        }
+        val title = when {
+            !succeeded -> "تعذر إكمال تنزيل الكتاب"
+            offlineReadingReady -> "الكتاب جاهز للقراءة دون اتصال"
+            else -> "اكتمل تنزيل الكتاب"
+        }
         val message = when {
             !succeeded -> "لم يكتمل تنزيل «$courseName». يمكنك إعادة المحاولة من إدارة التنزيلات."
-            !interactiveBundleVerified -> "تم تنزيل «$courseName»، لكن تعذر التحقق من حزمة المجسمات المرتبطة."
+            succeeded && !interactiveBundleVerified ->
+                "تم تنزيل «$courseName»، لكن تعذر التحقق من حزمة المجسمات المرتبطة."
+            offlineReadingReady -> "اكتملت حزمة الكتاب التفاعلية والتحقق من مواردها لملفك الدراسي."
             else -> "أصبح «$courseName» جاهزًا للقراءة دون اتصال."
         }
-        val notification = NotificationCompat.Builder(applicationContext, AppNotificationController.CHANNEL_DOWNLOADS)
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(title)
             .setContentText(message)
@@ -283,7 +300,7 @@ class ResourceDownloadWorker(
             applicationContext,
             studentId,
             (recordNotificationId(studentId, courseName)),
-            AppNotificationController.CHANNEL_DOWNLOADS,
+            channelId,
             notification
         )
     }
