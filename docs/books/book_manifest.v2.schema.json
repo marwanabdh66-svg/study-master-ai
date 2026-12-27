@@ -31,6 +31,30 @@
         "required": ["page_number", "hotspots"],
         "properties": {
           "page_number": { "type": "integer", "minimum": 1 },
+          "translations": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_text", "translated_text", "bbox"],
+              "properties": {
+                "source_text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+                "translated_text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                "bbox": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["x", "y", "width", "height"],
+                  "properties": {
+                    "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "y": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                    "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                  }
+                }
+              }
+            }
+          },
           "hotspots": {
             "type": "array",
             "maxItems": 2000,
