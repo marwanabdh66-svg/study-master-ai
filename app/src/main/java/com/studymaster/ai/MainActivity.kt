@@ -50,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -2250,6 +2252,13 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
     }
+    val sendDraft = {
+        val message = draft.trim()
+        if (message.isNotEmpty()) {
+            chatMessages = chatMessages + (true to message)
+            draft = ""
+        }
+    }
 
     LaunchedEffect(chatMessages.size, homeworkImageUri) {
         scrollState.animateScrollTo(scrollState.maxValue)
@@ -2515,6 +2524,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             value = draft,
                             onValueChange = { draft = it },
                             modifier = Modifier.weight(1f),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { sendDraft() }),
                             placeholder = {
                                 Text("اسأل أي شيء", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color(0xFF77839A))
                             },
@@ -2532,13 +2543,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     }
                     IconButton(
                         enabled = draft.isNotBlank(),
-                        onClick = {
-                            val message = draft.trim()
-                            if (message.isNotEmpty()) {
-                                chatMessages = chatMessages + (true to message)
-                                draft = ""
-                            }
-                        },
+                        onClick = { sendDraft() },
                         modifier = Modifier.size(42.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = androidx.compose.ui.graphics.Color(0xFF1768E8),
