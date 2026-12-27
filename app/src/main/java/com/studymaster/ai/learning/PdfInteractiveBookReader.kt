@@ -660,7 +660,6 @@ fun PdfInteractiveBookReader(
                 }
             }
         }
-    }
     val selectedObject = pageObjects[pageIndex].orEmpty().firstOrNull {
         it.bookId == bookId && it.objectId == selectedObjectId
     }
