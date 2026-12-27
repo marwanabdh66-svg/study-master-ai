@@ -326,7 +326,7 @@ private fun StudyMasterApp(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            val activeTabTitle = if (selectedDestination == 5) "المكتبة" else allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
+                            val activeTabTitle = if (selectedDestination == 5) "موادي الدراسية" else allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
                             Text(
                                 activeTabTitle,
                                 color = androidx.compose.ui.graphics.Color.White,
@@ -340,7 +340,7 @@ private fun StudyMasterApp(
                                     1 -> "مساعدك الذكي في التعلم"
                                     2 -> "كتبك وموادك الدراسية"
                                     3 -> "اختبر تقدمك ومستواك"
-                                    5 -> "المقررات والمصادر الدراسية"
+                                    5 -> "موادك المقررة حسب ملفك الدراسي"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
                                 color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
