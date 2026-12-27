@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.NonCancellable
@@ -219,6 +220,27 @@ object ResourceDownloadWork {
             .digest(studentScopeId.toByteArray(Charsets.UTF_8))
         val scopeToken = digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return "resource-download|$scopeToken|$recordId"
+    }
+
+    /**
+     * Automatically queues every approved resource matching the active student's
+     * exact academic profile. Unique work keys make repeated startup/profile checks idempotent.
+     */
+    suspend fun enqueueAvailableForStudent(
+        context: Context,
+        profile: StudentStudyProfile,
+        repository: StudyLibraryRepository
+    ): Int {
+        val policy = StudentExperiencePolicy.resolve(profile)
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return 0
+        val records = repository.observeCoursesForStudent(profile).first()
+        val eligible = records.filter { record ->
+            policy.allows(record) &&
+                ResourceDownloadUrlPolicy.canDownload(record) &&
+                !(record.isDownloaded && record.downloadStudentScopeId == policy.studentScopeId)
+        }
+        eligible.forEach { record -> enqueue(context, record, policy) }
+        return eligible.size
     }
 
     fun enqueue(context: Context, record: StudyRecord, policy: StudentExperiencePolicy): String {
