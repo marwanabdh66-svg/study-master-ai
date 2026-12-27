@@ -5249,6 +5249,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "level" -> "ما مستواك الدراسي؟"
             "semester" -> "في أي فصل دراسي أنت؟"
             "year" -> "ما سنتك الأكاديمية؟"
+            "review" -> "ملفي الشخصي"
             else -> "راجع بياناتك الدراسية"
         }
         val questionSubtitle = when (currentQuestion) {
@@ -5549,39 +5550,24 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         "year" -> ProfileField("السنة الأكاديمية", year) { year = it }
                         "review" -> {
                             val candidate = buildCandidate()
-                            val details = buildList {
-                                add("العمر" to "${candidate.studentAge} سنة")
-                                add("نوع التعليم" to candidate.educationTrack)
-                                when (candidate.educationTrack) {
-                                    "مدرسي" -> {
-                                        add("المحافظة" to candidate.region)
-                                        add("النظام الدراسي" to candidate.schoolSystem)
-                                        add("المدرسة" to candidate.schoolName)
-                                        add("الصف" to candidate.grade)
-                                    }
-                                    "جامعي" -> {
-                                        add("الجامعة" to candidate.institutionName)
-                                        add("الكلية" to candidate.college)
-                                        add("القسم" to candidate.department)
-                                        add("التخصص" to candidate.program)
-                                        add("المستوى" to candidate.level)
-                                        add("الفصل" to candidate.semester)
-                                        add("السنة الأكاديمية" to candidate.academicYear)
-                                    }
-                                    "معهد" -> {
-                                        add("المعهد" to candidate.institutionName)
-                                        add("البرنامج التدريبي" to candidate.program)
-                                        add("المستوى" to candidate.level)
-                                        add("الفصل" to candidate.semester)
-                                        add("السنة الأكاديمية" to candidate.academicYear)
-                                    }
-                                }
-                            }.filter { it.second.isNotBlank() }
-                            RegistrationReviewCard(candidate.studentName, details)
-                            Text(
-                                "يمكنك الرجوع إلى أي سؤال وتعديل إجابتك قبل الحفظ.",
-                                color = androidx.compose.ui.graphics.Color(0xFF6483A5),
-                                style = MaterialTheme.typography.bodySmall
+                            val stageValue = when (candidate.educationTrack) {
+                                "مدرسي" -> candidate.grade.ifBlank { candidate.educationTrack }
+                                "جامعي" -> listOf(candidate.college, candidate.program, candidate.level)
+                                    .filter { it.isNotBlank() }.joinToString(" • ").ifBlank { candidate.educationTrack }
+                                "معهد" -> listOf(candidate.program, candidate.level)
+                                    .filter { it.isNotBlank() }.joinToString(" • ").ifBlank { candidate.educationTrack }
+                                else -> candidate.educationTrack
+                            }
+                            val subjectValue = when (candidate.educationTrack) {
+                                "جامعي", "معهد" -> candidate.program.ifBlank { candidate.department }.ifBlank { "تُحدد لاحقًا" }
+                                else -> "تُحدد حسب المنهج"
+                            }
+                            ProfileConfirmationCard(
+                                studentName = candidate.studentName,
+                                studentAge = candidate.studentAge,
+                                stage = stageValue,
+                                subject = subjectValue,
+                                companionGender = candidate.companionGender
                             )
                         }
                     }
@@ -5622,7 +5608,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         containerColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
                         contentColor = androidx.compose.ui.graphics.Color.White
                     )
-                ) { Text(if (currentQuestion == "review") "حفظ الملف" else "التالي", fontWeight = FontWeight.ExtraBold) }
+                ) {
+                    if (currentQuestion == "review") {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                            Text("تم التأكيد", fontWeight = FontWeight.ExtraBold)
+                        }
+                    } else {
+                        Text("التالي", fontWeight = FontWeight.ExtraBold)
+                    }
+                }
             }
             if (validationMessage.isNotBlank()) {
                 Surface(
@@ -5923,6 +5918,113 @@ private fun ProfileQuestionPanel(
                 }
             }
             content()
+        }
+    }
+}
+
+@Composable
+private fun ProfileConfirmationCard(
+    studentName: String,
+    studentAge: String,
+    stage: String,
+    subject: String,
+    companionGender: String
+) {
+    val primaryBlue = androidx.compose.ui.graphics.Color(0xFF0754B8)
+    val darkBlue = androidx.compose.ui.graphics.Color(0xFF173F78)
+    val girlSelected = companionGender != "male"
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7FBFF)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7EAF8)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(126.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    shape = RoundedCornerShape(100.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                    border = androidx.compose.foundation.BorderStroke(3.dp, primaryBlue)
+                ) {
+                    Image(
+                        painter = painterResource(
+                            id = if (girlSelected) R.drawable.companion_girl else R.drawable.companion_boy
+                        ),
+                        contentDescription = if (girlSelected) "شخصية الفتاة المختارة" else "شخصية الصبي المختارة",
+                        modifier = Modifier.fillMaxSize().padding(5.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomEnd).size(34.dp),
+                    shape = RoundedCornerShape(100.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFF20A66A),
+                    border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White),
+                    shadowElevation = 2.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = "تم التحقق",
+                            tint = androidx.compose.ui.graphics.Color.White,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                val rows = listOf(
+                    "الاسم" to studentName.ifBlank { "—" },
+                    "العمر" to studentAge.takeIf { it.isNotBlank() }?.let { "$it سنة" }.orEmpty().ifBlank { "—" },
+                    "المرحلة" to stage.ifBlank { "—" },
+                    "المادة" to subject.ifBlank { "—" }
+                )
+                rows.forEach { (label, value) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            label,
+                            modifier = Modifier.weight(0.78f),
+                            color = darkBlue,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Surface(
+                            modifier = Modifier.weight(1.55f).heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = androidx.compose.ui.graphics.Color.White,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD9EAF7))
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    value,
+                                    color = darkBlue,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
