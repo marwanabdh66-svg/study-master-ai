@@ -2405,7 +2405,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             Image(
                 painter = painterResource(id = R.drawable.study_master_logo),
                 contentDescription = "شعار STUDY MASTER AI",
-                modifier = Modifier.size(46.dp)
+                modifier = Modifier.size(46.dp).clip(CircleShape),
+                contentScale = ContentScale.Crop
             )
             Column(
                 modifier = Modifier.weight(1f),
