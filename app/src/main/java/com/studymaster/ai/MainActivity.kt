@@ -949,7 +949,7 @@ private fun HomeScreen(
                                 }
                                 Card(
                                     onClick = tile.third,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(0.88f),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(0.78f),
                                     shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xBFFFFFFF)),
