@@ -937,7 +937,7 @@ private fun HomeScreen(
                         Triple("حسابي", Icons.Filled.Settings, onOpenProfile)
                     )
                     tiles.chunked(3).forEach { rowItems ->
-                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
+                        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
                             rowItems.forEach { tile ->
                                 val tileTint = when (tile.first) {
                                     "المعلم الذكي" -> androidx.compose.ui.graphics.Color(0xFF2879D8)
@@ -949,7 +949,7 @@ private fun HomeScreen(
                                 }
                                 Card(
                                     onClick = tile.third,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(0.88f),
                                     shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xE6FFFFFF)),
