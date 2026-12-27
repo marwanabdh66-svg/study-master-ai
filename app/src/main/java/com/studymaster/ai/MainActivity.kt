@@ -1131,11 +1131,11 @@ private fun HomeScreen(
                             ),
                             contentDescription = "الشخصية التعليمية",
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).graphicsLayer {
-                                scaleX = 1.38f
-                                scaleY = 1.38f
+                                scaleX = if (profile.companionGender == "male") 1.16f else 1.38f
+                                scaleY = if (profile.companionGender == "male") 1.16f else 1.38f
                                 transformOrigin = TransformOrigin(0.5f, 1f)
                             },
-                            contentScale = ContentScale.Crop,
+                            contentScale = if (profile.companionGender == "male") ContentScale.Fit else ContentScale.Crop,
                             alignment = Alignment.BottomCenter
                         )
                     }
@@ -1230,10 +1230,10 @@ private fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                     Image(
-                        painter = painterResource(R.drawable.companion_girl),
-                        contentDescription = "الطالبة",
+                        painter = painterResource(if (profile.companionGender == "male") R.drawable.companion_boy else R.drawable.companion_girl),
+                        contentDescription = "الشخصية التعليمية",
                         modifier = Modifier.size(if (compact) 116.dp else 150.dp),
-                        contentScale = ContentScale.Crop
+                        contentScale = if (profile.companionGender == "male") ContentScale.Fit else ContentScale.Crop
                     )
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
