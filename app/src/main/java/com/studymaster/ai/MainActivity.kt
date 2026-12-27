@@ -5139,17 +5139,34 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         var accountDialog by remember { mutableStateOf("") }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
-                modifier = Modifier.fillMaxWidth().height(48.dp)
+                modifier = Modifier.fillMaxWidth()
+                    .height(58.dp)
+                    .clip(
+                        GenericShape { size, _ ->
+                            moveTo(0f, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(size.width, size.height * 0.72f)
+                            quadraticTo(size.width * 0.72f, size.height * 1.12f, size.width * 0.48f, size.height * 0.78f)
+                            quadraticTo(size.width * 0.22f, size.height * 0.48f, 0f, size.height * 0.82f)
+                            close()
+                        }
+                    )
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))
+                        )
+                    )
+                    .border(1.dp, Color(0xFFD7B95F), RoundedCornerShape(15.dp))
             ) {
                 Image(
                     painter = painterResource(R.drawable.study_master_logo),
                     contentDescription = "شعار التطبيق",
-                    modifier = Modifier.align(Alignment.CenterStart).size(42.dp)
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 10.dp).size(36.dp)
                 )
                 Text(
                     "حسابي",
                     modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 21.sp
@@ -5161,7 +5178,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     Icon(
                         Icons.Filled.Settings,
                         contentDescription = "الإعدادات",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = Color.White,
                         modifier = Modifier.size(25.dp)
                     )
                 }
