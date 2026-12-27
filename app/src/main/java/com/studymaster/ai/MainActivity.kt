@@ -4011,6 +4011,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         if (!showRegistrationFlow) {
+        var accountDialog by remember { mutableStateOf("") }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -4104,7 +4105,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
         }
 
-        var accountDialog by remember { mutableStateOf("") }
         var soundEnabled by remember { mutableStateOf(true) }
         var availableArabicVoices by remember { mutableStateOf<List<com.studymaster.ai.learning.ArabicVoiceOption>>(emptyList()) }
         var selectedArabicVoice by remember { mutableStateOf(speechController.selectedArabicVoiceName().orEmpty()) }
