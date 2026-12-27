@@ -11,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.work.WorkManager
 import com.studymaster.ai.data.local.StudentPreferences
+import kotlinx.coroutines.flow.first
 
 /** Pure delivery rule shared by app notifications and unit tests. */
 internal object NotificationDeliveryPolicy {
@@ -48,10 +49,9 @@ object AppNotificationController {
     }
 
     suspend fun canPost(context: Context, studentId: String): Boolean {
-        val globallyEnabled = com.studymaster.ai.data.local.StudentPreferences(context)
-            .notificationsAllowedFor(studentId)
-        val activeId = com.studymaster.ai.data.local.StudentPreferences(context).profile
-            .kotlinx.coroutines.flow.first().studentId
+        val preferences = StudentPreferences(context)
+        val globallyEnabled = preferences.notificationsAllowedFor(studentId)
+        val activeId = preferences.profile.first().studentId
         return NotificationDeliveryPolicy.canDeliver(
             globallyEnabled = globallyEnabled,
             systemPermissionGranted = hasSystemPermission(context),
