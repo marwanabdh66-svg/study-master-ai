@@ -228,7 +228,7 @@ object ThreeDMeshProjection {
         val y1 = y0 * cosX - vertex.z * sinX
         val z1 = y0 * sinX + vertex.z * cosX
         val x2 = x0 * cosY + z1 * sinY
-        val z2 = -vertex.x * sinY + z1 * cosY
+        val z2 = -x0 * sinY + z1 * cosY
         val cameraDistance = 4.5f
         val denominator = cameraDistance + z2
         if (denominator <= 0.1f) return null
