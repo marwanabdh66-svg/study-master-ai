@@ -158,6 +158,9 @@ class BookInteractiveManifestDecoderTest {
         assertEquals(0.30f, hotspot.hotspotWidth!!, 0.0001f)
         assertEquals(0.20f, hotspot.hotspotHeight!!, 0.0001f)
         assertEquals(1.2f, hotspot.initialZoom, 0.0001f)
+        assertEquals(Math.toRadians(-20.0).toFloat(), hotspot.initialRotationX, 0.0001f)
+        assertEquals(Math.toRadians(32.0).toFloat(), hotspot.initialRotationY, 0.0001f)
+        assertEquals(0f, hotspot.initialRotationZ, 0.0001f)
         assertTrue(decoded.isValidFor(3))
         assertFalse(decoded.isValidFor(2))
     }
