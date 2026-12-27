@@ -5719,18 +5719,18 @@ private fun StudyTextField(
         label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
         modifier = Modifier.fillMaxWidth().heightIn(min = LocalStudentAgeUiProfile.current.minimumControlHeightDp.dp),
         singleLine = true,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(19.dp),
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedLabelColor = MaterialTheme.colorScheme.primary,
-            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            cursorColor = MaterialTheme.colorScheme.primary,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
-            unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
+            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
+            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFB8DDF5),
+            focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
+            unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF6483A5),
+            cursorColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
+            focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+            focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+            unfocusedContainerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f)
         )
     )
 }
@@ -5881,8 +5881,8 @@ private fun ProfileQuestionPanel(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
