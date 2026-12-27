@@ -97,7 +97,7 @@ import com.studymaster.ai.learning.educationalCubeMesh
 import com.studymaster.ai.learning.CircuitLessonLab
 import com.studymaster.ai.learning.CoordinatePlaneLab
 import com.studymaster.ai.learning.FunctionGraphLab
-import com.studymaster.ai.learning.PdfInteractiveBookReader
+import com.studymaster.ai.learning.FullScreenPdfBookViewer
 import com.studymaster.ai.learning.BookInteractiveManifest
 import com.studymaster.ai.learning.BookInteractiveManifestDecoder
 import com.studymaster.ai.learning.StudyMasterLoadingCard
@@ -3139,8 +3139,8 @@ private fun BooksScreen(
             Text(openMessage, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         }
         if (openedPdfUri != null && openedBookId.isNotBlank()) {
-            StudySectionTitle("قارئ الكتاب")
-            PdfInteractiveBookReader(
+            FullScreenPdfBookViewer(
+                title = allBooks.firstOrNull { it.id == openedRecordId }?.courseName ?: "كتابي التفاعلي",
                 studentScopeId = policy.studentScopeId,
                 bookId = openedBookId,
                 documentUri = openedPdfUri!!,
@@ -3149,7 +3149,13 @@ private fun BooksScreen(
                 pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
                 pageAssets = interactiveManifest?.pageAssets.orEmpty(),
                 pageAssetUris = interactivePageAssetUris,
-                modifier = Modifier.fillMaxWidth()
+                onClose = {
+                    openedPdfUri = null
+                    openedBookId = ""
+                    openedRecordId = 0L
+                    interactiveManifest = null
+                    interactivePageAssetUris = emptyMap()
+                }
             )
         }
     }
@@ -4393,13 +4399,16 @@ private fun CoursesScreen(
                 }
                 if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 if (openedPdfUri != null && openedBookId.isNotBlank()) {
-                    StudySectionTitle("قارئ الكتاب دون إنترنت")
-                    PdfInteractiveBookReader(
+                    FullScreenPdfBookViewer(
+                        title = activeDownloadBookId.ifBlank { "الكتاب الدراسي" },
                         studentScopeId = experiencePolicy.studentScopeId,
                         bookId = openedBookId,
                         documentUri = openedPdfUri!!,
                         repository = readingProgressRepository,
-                        modifier = Modifier.fillMaxWidth()
+                        onClose = {
+                            openedPdfUri = null
+                            openedBookId = ""
+                        }
                     )
                 }
             }
