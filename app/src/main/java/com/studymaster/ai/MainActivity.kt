@@ -248,7 +248,6 @@ private fun StudyMasterApp(
     val switchStudentProfile: (String) -> Unit = { id ->
         profileScope.launch {
             if (preferences.switchProfile(id)) {
-                StudyReminderScheduler.onStudentProfileChanged(contextForReview)
                 val activeProfile = preferences.profile.first()
                 val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
                 withContext(Dispatchers.IO) {
@@ -266,6 +265,7 @@ private fun StudyMasterApp(
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     LaunchedEffect(profile, experiencePolicy.studentScopeId) {
+        StudyReminderScheduler.onStudentProfileChanged(contextForReview)
         if (experiencePolicy.isConfigured) {
             libraryRepository.observeCoursesForStudent(profile).collect {
                 withContext(Dispatchers.IO) {
