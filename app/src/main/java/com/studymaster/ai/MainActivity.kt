@@ -305,6 +305,7 @@ private fun StudyMasterApp(
     var showPastExamsDrawer by remember { mutableStateOf(false) }
     var showMainNavigationDrawer by remember { mutableStateOf(false) }
     var requestedAccountDialog by remember { mutableStateOf("") }
+    var accountShortcutReturnDestination by remember { mutableIntStateOf(0) }
     var showPastExamsPage by remember { mutableStateOf(false) }
     var selectedPastExamCategory by remember { mutableStateOf("") }
     var selectedSubjectName by remember { mutableStateOf("") }
@@ -531,7 +532,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { requestedAccountDialog = "settings"; selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "settings"; selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
@@ -574,7 +575,8 @@ private fun StudyMasterApp(
                         preferences = preferences,
                         isInitialRegistration = false,
                         openAccountDialogRequest = requestedAccountDialog,
-                        onAccountDialogRequestHandled = { requestedAccountDialog = "" }
+                        onAccountDialogRequestHandled = { requestedAccountDialog = "" },
+                        onAccountShortcutBack = { selectedDestination = accountShortcutReturnDestination }
                     )
                 }
             }
@@ -595,8 +597,8 @@ private fun StudyMasterApp(
                             "exams" -> selectedDestination = 3
                             "teacher" -> selectedDestination = 1
                             "progress" -> selectedDestination = 3
-                            "settings" -> { requestedAccountDialog = "settings"; selectedDestination = 4 }
-                            "about" -> { requestedAccountDialog = "about"; selectedDestination = 4 }
+                            "settings" -> { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "settings"; selectedDestination = 4 }
+                            "about" -> { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "about"; selectedDestination = 4 }
                             "account" -> selectedDestination = 4
                         }
                     }
@@ -5008,7 +5010,7 @@ private fun StudentProfileSummaryScreen(
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean, openAccountDialogRequest: String = "", onAccountDialogRequestHandled: () -> Unit = {}) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean, openAccountDialogRequest: String = "", onAccountDialogRequestHandled: () -> Unit = {}, onAccountShortcutBack: () -> Unit = {}) {
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     var isEditingProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile || isEditingProfile
@@ -5138,8 +5140,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         if (!showRegistrationFlow) {
         var accountDialog by remember { mutableStateOf("") }
+        var accountShortcutReturn by remember { mutableStateOf(false) }
+        val closeAccountDialog = {
+            accountDialog = ""
+            if (accountShortcutReturn) {
+                accountShortcutReturn = false
+                onAccountShortcutBack()
+            }
+        }
         LaunchedEffect(openAccountDialogRequest) {
             if (openAccountDialogRequest.isNotBlank()) {
+                accountShortcutReturn = true
                 accountDialog = openAccountDialogRequest
                 onAccountDialogRequestHandled()
             }
@@ -5375,7 +5386,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         when (accountDialog) {
             "settings" -> Dialog(
-                onDismissRequest = { accountDialog = "" },
+                onDismissRequest = { closeAccountDialog() },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -5385,7 +5396,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 GenericShape { size, _ -> moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .78f); quadraticTo(size.width * .65f, size.height * 1.08f, size.width * .42f, size.height * .78f); quadraticTo(size.width * .2f, size.height * .52f, 0f, size.height * .82f); close() }
                             ).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
                         ) {
-                            IconButton(onClick = { accountDialog = "" }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
+                            IconButton(onClick = { closeAccountDialog() }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
                             Text("الإعدادات", modifier = Modifier.align(Alignment.Center), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFD7B95F)))
@@ -5644,7 +5655,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
             )
             "about" -> Dialog(
-                onDismissRequest = { accountDialog = "" },
+                onDismissRequest = { closeAccountDialog() },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
@@ -5654,7 +5665,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                 GenericShape { size, _ -> moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .78f); quadraticTo(size.width * .65f, size.height * 1.08f, size.width * .42f, size.height * .78f); quadraticTo(size.width * .2f, size.height * .52f, 0f, size.height * .82f); close() }
                             ).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
                         ) {
-                            IconButton(onClick = { accountDialog = "" }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
+                            IconButton(onClick = { closeAccountDialog() }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
                             Text("حول التطبيق", modifier = Modifier.align(Alignment.Center), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFD7B95F)))
