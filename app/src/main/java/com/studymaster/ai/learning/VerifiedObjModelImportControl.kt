@@ -71,7 +71,6 @@ fun VerifiedObjModelImportControl(
             Text(if (downloadedUri == null) "نزّل المجسم من داخل التطبيق أولاً" else "إعادة محاولة استيراد $formatLabel")
         }
     }
-    if (status.isNotBlank()) Text(status)
     if (!previewable) {
         Text("المجسم غير متاح: يلزم مصدر متحقق وحقوق استخدام واضحة وبصمة صحيحة وصيغة OBJ أو STL أو GLB.")
     }
