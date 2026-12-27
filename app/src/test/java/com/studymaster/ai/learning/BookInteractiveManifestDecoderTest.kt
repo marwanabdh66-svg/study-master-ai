@@ -227,4 +227,45 @@ class BookInteractiveManifestDecoderTest {
         assertFalse(decoded!!.isValidFor(3))
     }
 
+    @Test
+    fun acceptsSafeLocalPackageAssetWithoutRemoteUrl() {
+        val source = manifestV2().replace(
+            """"domain": "BIOLOGY",""",
+            """"domain": "BIOLOGY",
+              "model": {
+                "asset_id": "microscope_local_01",
+                "local_asset": "models/microscope.glb",
+                "publisher": "ناشر تعليمي",
+                "format": "GLB",
+                "file_size_bytes": 128,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "rights": "CC_BY",
+                "verification": "SOURCE_CHECKED"
+              },"""
+        )
+        val decoded = BookInteractiveManifestDecoder.decode(source, "book-02")
+        assertNotNull(decoded)
+        assertEquals("models/microscope.glb", decoded!!.pageAssets[2].orEmpty().single().localAssetPath)
+        assertTrue(decoded.isValidFor(3))
+    }
+
+    @Test
+    fun rejectsTraversalInLocalPackageAssetPath() {
+        val source = manifestV2().replace(
+            """"domain": "BIOLOGY",""",
+            """"domain": "BIOLOGY",
+              "model": {
+                "asset_id": "microscope_local_01",
+                "local_asset": "../outside.glb",
+                "publisher": "ناشر تعليمي",
+                "format": "GLB",
+                "file_size_bytes": 128,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "rights": "CC_BY",
+                "verification": "SOURCE_CHECKED"
+              },"""
+        )
+        assertNull(BookInteractiveManifestDecoder.decode(source, "book-02"))
+    }
+
 }
