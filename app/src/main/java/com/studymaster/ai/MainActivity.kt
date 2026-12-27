@@ -553,7 +553,7 @@ private fun StudyMasterApp(
                             "exams" -> selectedDestination = 3
                             "teacher" -> selectedDestination = 1
                             "progress" -> selectedDestination = 3
-                            "settings", "account", "about" -> selectedDestination = 4
+                            "settings", "account" -> selectedDestination = 4
                         }
                     }
                 )
@@ -623,6 +623,7 @@ private fun MainNavigationDrawer(
     onDismiss: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
+    var showAboutDialog by remember { mutableStateOf(false) }
     val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
     val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
     val paleBlue = androidx.compose.ui.graphics.Color(0xFFEAF5FF)
@@ -690,7 +691,7 @@ private fun MainNavigationDrawer(
                         Row(
                             modifier = Modifier.fillMaxWidth().height(47.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .clickable { onNavigate(route) }
+                                .clickable { if (route == "about") showAboutDialog = true else onNavigate(route) }
                                 .padding(horizontal = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(13.dp)
@@ -725,6 +726,19 @@ private fun MainNavigationDrawer(
                     Icon(Icons.Filled.Close, contentDescription = "إغلاق القائمة", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(21.dp))
                 }
             }
+        }
+        if (showAboutDialog) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showAboutDialog = false },
+                title = { Text("حول STUDY MASTER AI", color = navy, fontWeight = FontWeight.Bold) },
+                text = { Text("تطبيق تعليمي يساعدك على تنظيم دراستك والوصول إلى كتبك وموادك ونماذج الاختبارات.") },
+                confirmButton = {
+                    TextButton(onClick = { showAboutDialog = false }) {
+                        Text("حسناً", color = blue)
+                    }
+                },
+                containerColor = androidx.compose.ui.graphics.Color.White
+            )
         }
     }
 }
