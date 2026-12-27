@@ -505,6 +505,71 @@ class ResourceDownloadManager(context: Context) {
         }
     }
 
+    /** Downloads a manifest-approved 3D asset into the active student's private store. */
+    fun downloadVerifiedThreeDAsset(
+        asset: ThreeDAssetDescriptor,
+        bookId: String,
+        policy: StudentExperiencePolicy
+    ): Uri? {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId) ||
+            bookId.isBlank() || !ThreeDAssetPolicy.canPreviewLocally(asset)
+        ) return null
+
+        val scopeToken = ResourceDownloadUrlPolicy.safeFileToken(policy.studentScopeId, "student")
+        val bookToken = ResourceDownloadUrlPolicy.safeFileToken(bookId, "book")
+        val assetToken = ResourceDownloadUrlPolicy.safeFileToken(asset.assetId, "asset")
+        val extension = asset.format.name.lowercase()
+        val folder = File(downloadDirectory, "interactive_assets")
+        if (!folder.exists() && !folder.mkdirs()) return null
+        val target = File(folder, "${scopeToken}_${bookToken}_${assetToken}.${extension}")
+        val temporary = File(folder, "${scopeToken}_${bookToken}_${assetToken}.part")
+        return runCatching {
+            if (target.isFile && target.length() == asset.fileSizeBytes) {
+                val existingDigest = ThreeDAssetPolicy.sha256Hex(target.readBytes())
+                if (existingDigest.equals(asset.sha256, ignoreCase = true)) return@runCatching Uri.fromFile(target)
+                require(target.delete())
+            }
+            val request = Request.Builder().url(asset.sourceUrl).get().build()
+            client.newCall(request).execute().use { response ->
+                require(response.isSuccessful && response.code !in 300..399)
+                val body = response.body ?: error("empty 3D asset response")
+                require(body.contentLength() == asset.fileSizeBytes)
+                body.byteStream().use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= ThreeDAssetPolicy.MAX_ASSET_BYTES && total <= asset.fileSizeBytes)
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                        require(total == asset.fileSizeBytes)
+                    }
+                }
+            }
+            val digest = temporary.inputStream().use { input ->
+                val md = java.security.MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    md.update(buffer, 0, count)
+                }
+                md.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+            }
+            require(digest.equals(asset.sha256, ignoreCase = true))
+            if (target.exists()) require(target.delete())
+            require(temporary.renameTo(target))
+            Uri.fromFile(target)
+        }.getOrElse {
+            temporary.delete()
+            null
+        }
+    }
+
     fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {
         if (query(downloadId, policy)?.isComplete != true) return null
         val path = records.getString(downloadId.toString() + ".path", null) ?: return null
