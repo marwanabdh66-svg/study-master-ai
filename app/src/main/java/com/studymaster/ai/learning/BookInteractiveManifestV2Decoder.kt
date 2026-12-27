@@ -141,7 +141,8 @@ object BookInteractiveManifestV2Decoder {
             academicStage = stage,
             grade = grade,
             specialization = specialization,
-            version = version
+            version = version,
+            declaredPageNumbers = seenPageNumbers.toSet()
         )
     }.getOrNull()
 
