@@ -2097,10 +2097,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     }
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
     }
-    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(chatMessages.size, homeworkImageUri) {
         scrollState.animateScrollTo(scrollState.maxValue)
