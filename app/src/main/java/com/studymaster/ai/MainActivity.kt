@@ -4910,6 +4910,8 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStude
 
 @Composable
 private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
+    var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
+    val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
     val registrationWindow = (LocalContext.current as? Activity)?.window
     DisposableEffect(showRegistrationFlow) {
         if (showRegistrationFlow) {
@@ -4921,8 +4923,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
     }
-    var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
-    val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var companionGender by remember(profile.companionGender) { mutableStateOf(profile.companionGender) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
@@ -6649,11 +6649,3 @@ private fun AppReviewPromptDialog(
             }
         },
         dismissButton = { TextButton(onClick = onLater) { Text("لاحقاً") } }
-    )
-}
-
-
-@Composable
-private fun StudyMasterSplashOverlay() {
-    StudyMasterSplashDesign()
-}
