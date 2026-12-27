@@ -125,6 +125,7 @@ import kotlinx.coroutines.flow.collect
 class MainActivity : ComponentActivity() {
     private var usagePreferences: StudentPreferences? = null
     private var foregroundStartedAtElapsed: Long = 0L
+    private var startupReady by mutableStateOf(false)
     private val speechControllerDelegate = lazy(LazyThreadSafetyMode.NONE) {
         ArabicSpeechController(applicationContext)
     }
@@ -167,6 +168,7 @@ class MainActivity : ComponentActivity() {
                     resourceDownloadManager.cancelAllOwnedDownloads()
                 }
             }
+            startupReady = true
         }
         setContent {
             val themeProfile by preferences.profile.collectAsState(initial = StudentStudyProfile())
@@ -179,6 +181,7 @@ class MainActivity : ComponentActivity() {
                         resourceDownloadManager = resourceDownloadManager,
                         speechController = speechController,
                         quizAttemptRepository = quizAttemptRepository,
+                        startupReady = startupReady,
                         onSaveProfile = { profile -> lifecycleScope.launch {
                             preferences.saveProfile(profile)
                             val savedProfile = preferences.profile.first()
@@ -233,6 +236,7 @@ private fun StudyMasterApp(
     resourceDownloadManager: ResourceDownloadManager,
     speechController: ArabicSpeechController,
     quizAttemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository,
+    startupReady: Boolean,
     onSaveProfile: (StudentStudyProfile) -> Unit
 ) {
     val profile by preferences.profile.collectAsState(initial = StudentStudyProfile())
@@ -273,9 +277,8 @@ private fun StudyMasterApp(
     var showAppReviewPrompt by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
     var showAddStudentRegistration by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        preferences.profile.first()
-        showSplash = false
+    LaunchedEffect(startupReady) {
+        if (startupReady) showSplash = false
     }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
         if (experiencePolicy.isConfigured && profile.studentId.isNotBlank()) {
@@ -546,6 +549,12 @@ private fun StudyMasterApp(
                         downloader = resourceDownloadManager,
                         initialQuery = selectedSubjectName
                     )
+                    7 -> DownloadsManagementScreen(
+                        profile = profile,
+                        repository = libraryRepository,
+                        downloader = resourceDownloadManager,
+                        onBack = { selectedDestination = 0 }
+                    )
                     3 -> PastExamsArchiveScreen(profile, selectedPastExamCategory, onBack = { selectedDestination = 0 })
                     else -> if (showAddStudentRegistration) {
                         ProfileScreen(
@@ -585,10 +594,7 @@ private fun StudyMasterApp(
                         when (destination) {
                             "courses" -> selectedDestination = 5
                             "books" -> selectedDestination = 2
-                            "downloads" -> {
-                                selectedSubjectName = ""
-                                selectedDestination = 6
-                            }
+                            "downloads" -> selectedDestination = 7
                             "exams" -> selectedDestination = 3
                             "teacher" -> selectedDestination = 1
                             "progress" -> selectedDestination = 3
@@ -2380,6 +2386,93 @@ private fun SubjectsScreen(
             shape = RoundedCornerShape(22.dp),
             containerColor = androidx.compose.ui.graphics.Color.White
         )
+    }
+}
+
+
+@Composable
+private fun DownloadsManagementScreen(
+    profile: StudentStudyProfile,
+    repository: StudyLibraryRepository,
+    downloader: ResourceDownloadManager,
+    onBack: () -> Unit
+) {
+    val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val downloaded by remember(policy.studentScopeId) {
+        repository.observeDownloaded(policy)
+    }.collectAsState(initial = emptyList())
+    var message by remember { mutableStateOf("") }
+    var removingId by remember { mutableStateOf<Long?>(null) }
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع") }
+            Column(Modifier.weight(1f)) {
+                Text("إدارة التنزيلات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("الملفات المحفوظة ضمن ملف الطالب الحالي", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                Text(downloaded.size.toString(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
+            }
+        }
+        if (!policy.isConfigured) {
+            InfoCard("ملف الطالب غير مكتمل", "أكمل إعداد الملف الدراسي لعرض تنزيلاته.")
+        } else if (downloaded.isEmpty()) {
+            InfoCard("لا توجد تنزيلات محفوظة", "ستظهر هنا الكتب والملفات التي اكتمل تنزيلها لهذا الطالب.")
+        } else {
+            downloaded.forEach { record ->
+                val ownedDownloadId = record.downloadId.takeIf {
+                    record.downloadStudentScopeId == policy.studentScopeId
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(Icons.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(record.courseName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(listOf(record.courseCode, record.levelName, record.academicYear).filter { it.isNotBlank() }.joinToString(" • "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (ownedDownloadId != null) "محفوظ على هذا الجهاز" else "سجل تنزيل محفوظ؛ الملف المحلي يحتاج تحققًا", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        }
+                        IconButton(
+                            enabled = ownedDownloadId != null && removingId != record.id,
+                            onClick = {
+                                val id = ownedDownloadId ?: return@IconButton
+                                removingId = record.id
+                                scope.launch {
+                                    val removed = withContext(Dispatchers.IO) { downloader.cancel(id, policy) }
+                                    if (removed) {
+                                        val updated = runCatching { repository.markDownloaded(record, policy, false) }.isSuccess
+                                        message = if (updated) "أُزيل الملف من الجهاز." else "أُزيل الملف، لكن تعذر تحديث سجل المكتبة."
+                                    } else {
+                                        message = "تعذرت إزالة الملف. لم يتغير سجل التنزيل."
+                                    }
+                                    removingId = null
+                                }
+                            }
+                        ) {
+                            if (removingId == record.id) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            else Icon(Icons.Filled.DeleteOutline, contentDescription = "إزالة التنزيل", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+        if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
     }
 }
 
