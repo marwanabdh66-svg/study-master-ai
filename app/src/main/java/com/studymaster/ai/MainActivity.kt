@@ -3258,7 +3258,7 @@ private fun SubjectsScreen(
         }
     }
 
-    val subjects = remember(profile, studentBooks) {
+    val subjects = remember(profile, studentBooks, customSubjects) {
         val librarySubjects = studentBooks.map { it.courseName.trim() }.filter { it.isNotBlank() }
         val indexedSubjects = when (activeTrack) {
             "مدرسي" -> {
