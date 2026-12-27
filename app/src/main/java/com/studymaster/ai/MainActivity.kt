@@ -3228,8 +3228,6 @@ private fun SubjectBookCover(
 }
 
 @Composable
-
-@Composable
 private fun SubjectsScreen(
     profile: StudentStudyProfile,
     repository: StudyLibraryRepository,
