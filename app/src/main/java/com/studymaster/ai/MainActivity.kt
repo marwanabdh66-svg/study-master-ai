@@ -668,7 +668,6 @@ private fun MainNavigationDrawer(
     onDismiss: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
-    var showAboutDialog by remember { mutableStateOf(false) }
     val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
     val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
     val paleBlue = androidx.compose.ui.graphics.Color(0xFFEAF5FF)
@@ -736,7 +735,7 @@ private fun MainNavigationDrawer(
                         Row(
                             modifier = Modifier.fillMaxWidth().height(47.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .clickable { if (route == "about") showAboutDialog = true else onNavigate(route) }
+                                .clickable { onNavigate(route) }
                                 .padding(horizontal = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(13.dp)
@@ -773,19 +772,7 @@ private fun MainNavigationDrawer(
                 }
             }
         }
-        if (showAboutDialog) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { showAboutDialog = false },
-                title = { Text("حول STUDY MASTER AI", color = navy, fontWeight = FontWeight.Bold) },
-                text = { Text("تطبيق تعليمي يساعدك على تنظيم دراستك والوصول إلى كتبك وموادك ونماذج الاختبارات.") },
-                confirmButton = {
-                    TextButton(onClick = { showAboutDialog = false }) {
-                        Text("حسناً", color = blue)
-                    }
-                },
-                containerColor = androidx.compose.ui.graphics.Color.White
-            )
-        }
+
     }
 }
 
@@ -1225,7 +1212,8 @@ private fun HomeScreen(
     onOpenQuiz: () -> Unit,
     showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit,
-    onOpenDrawer: () -> Unit
+    onOpenDrawer: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
     val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
@@ -1252,6 +1240,12 @@ private fun HomeScreen(
                         contentDescription = "فتح القائمة الجانبية",
                         tint = androidx.compose.ui.graphics.Color.White,
                         modifier = Modifier.size(27.dp).clickable(onClick = onOpenDrawer)
+                    )
+                    Icon(
+                        Icons.Filled.Settings,
+                        contentDescription = "الإعدادات",
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(25.dp).clickable(onClick = onOpenSettings)
                     )
                     Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -5015,7 +5009,7 @@ private fun StudentProfileSummaryScreen(
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean, openAccountDialogRequest: String = "", onAccountDialogRequestHandled: () -> Unit = {}) {
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     var isEditingProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile || isEditingProfile
@@ -5145,6 +5139,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         if (!showRegistrationFlow) {
         var accountDialog by remember { mutableStateOf("") }
+        LaunchedEffect(openAccountDialogRequest) {
+            if (openAccountDialogRequest.isNotBlank()) {
+                accountDialog = openAccountDialogRequest
+                onAccountDialogRequestHandled()
+            }
+        }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
                 modifier = Modifier.fillMaxWidth()
