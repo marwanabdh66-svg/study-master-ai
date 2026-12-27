@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -148,6 +149,8 @@ class StudentPreferences(private val context: Context) {
         val legacyCompanionExperience = stringPreferencesKey("companion_experience")
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
         val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
+        val soundEffectsEnabled = booleanPreferencesKey("sound_effects_enabled")
+        val totalUsageMillis = longPreferencesKey("total_usage_millis")
         val reviewNextPromptAt = longPreferencesKey("review_next_prompt_at")
         val reviewCompleted = stringPreferencesKey("app_review_completed")
         val appReviewRating = intPreferencesKey("app_review_rating")
@@ -156,6 +159,29 @@ class StudentPreferences(private val context: Context) {
 
     val profile: Flow<StudentStudyProfile> = context.studentDataStore.data.map { p ->
         readActiveProfile(p)
+    }
+
+    /** Persistent account preference for non-speech interface sound effects. */
+    val soundEffectsEnabled: Flow<Boolean> = context.studentDataStore.data.map { p ->
+        p[Keys.soundEffectsEnabled] ?: true
+    }
+
+    /** Total foreground time accumulated while the app process was active. */
+    val totalUsageMillis: Flow<Long> = context.studentDataStore.data.map { p ->
+        (p[Keys.totalUsageMillis] ?: 0L).coerceAtLeast(0L)
+    }
+
+    suspend fun setSoundEffectsEnabled(enabled: Boolean) {
+        context.studentDataStore.edit { p -> p[Keys.soundEffectsEnabled] = enabled }
+    }
+
+    /** Adds measured foreground time; callers must supply monotonic elapsed time deltas. */
+    suspend fun recordForegroundUsage(durationMillis: Long) {
+        if (durationMillis <= 0L) return
+        context.studentDataStore.edit { p ->
+            val current = (p[Keys.totalUsageMillis] ?: 0L).coerceAtLeast(0L)
+            p[Keys.totalUsageMillis] = (current + durationMillis).coerceAtMost(315_576_000_000L)
+        }
     }
 
     /** Shows the review prompt seven days after first app use, then at most every seven days. */
