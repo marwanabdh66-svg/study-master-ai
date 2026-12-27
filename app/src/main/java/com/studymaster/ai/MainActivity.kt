@@ -809,6 +809,105 @@ private fun PastExamDrawerGroup(
     }
 }
 
+
+@Composable
+private fun HomeTileArtwork(
+    title: String,
+    tint: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    val deep = androidx.compose.ui.graphics.Color(0xFF17365F)
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val unit = w / 100f
+        fun p(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x * unit, y * unit)
+        fun rounded(x: Float, y: Float, width: Float, height: Float, color: androidx.compose.ui.graphics.Color, radius: Float = 9f) {
+            drawRoundRect(
+                brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(color.copy(alpha = 0.98f), color.copy(alpha = 0.72f), deep.copy(alpha = 0.30f)),
+                    start = p(x, y), end = p(x + width, y + height)
+                ),
+                topLeft = p(x, y),
+                size = androidx.compose.ui.geometry.Size(width * unit, height * unit),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius * unit)
+            )
+            drawRoundRect(
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.58f),
+                topLeft = p(x + 2f, y + 2f),
+                size = androidx.compose.ui.geometry.Size((width - 4f) * unit, 2.2f * unit),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * unit)
+            )
+        }
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: androidx.compose.ui.graphics.Color, stroke: Float = 3f) {
+            drawLine(color, p(x1, y1), p(x2, y2), strokeWidth = stroke * unit, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+        when (title) {
+            "كتبي", "المكتبة" -> {
+                rounded(15f, 23f, 27f, 58f, androidx.compose.ui.graphics.Color(0xFF1E8CCB), 5f)
+                rounded(42f, 14f, 27f, 67f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                rounded(66f, 25f, 22f, 56f, androidx.compose.ui.graphics.Color(0xFF7865D8), 5f)
+                line(22f, 34f, 35f, 34f, androidx.compose.ui.graphics.Color.White, 2f)
+                line(49f, 26f, 62f, 26f, androidx.compose.ui.graphics.Color.White, 2f)
+                line(73f, 36f, 83f, 36f, androidx.compose.ui.graphics.Color.White, 2f)
+                line(48f, 75f, 62f, 75f, deep.copy(alpha = 0.55f), 2f)
+            }
+            "المعلم الذكي" -> {
+                line(50f, 9f, 50f, 20f, tint, 5f)
+                drawCircle(androidx.compose.ui.graphics.Color(0xFFFFD45C), 5f * unit, p(50f, 8f))
+                rounded(18f, 22f, 64f, 57f, androidx.compose.ui.graphics.Color(0xFF3B9CE0), 15f)
+                rounded(25f, 30f, 50f, 35f, androidx.compose.ui.graphics.Color(0xFFDBF5FF), 10f)
+                drawCircle(androidx.compose.ui.graphics.Color(0xFF176ED0), 5.5f * unit, p(39f, 46f))
+                drawCircle(androidx.compose.ui.graphics.Color(0xFF176ED0), 5.5f * unit, p(61f, 46f))
+                line(42f, 58f, 58f, 58f, androidx.compose.ui.graphics.Color(0xFF3B9CE0), 3f)
+                rounded(8f, 39f, 10f, 24f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                rounded(82f, 39f, 10f, 24f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                rounded(34f, 78f, 13f, 10f, deep, 4f)
+                rounded(53f, 78f, 13f, 10f, deep, 4f)
+            }
+            "تقدمي" -> {
+                rounded(14f, 62f, 22f, 25f, androidx.compose.ui.graphics.Color(0xFF37B99C), 5f)
+                rounded(40f, 42f, 22f, 45f, androidx.compose.ui.graphics.Color(0xFF3298DE), 5f)
+                rounded(66f, 19f, 22f, 68f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                line(10f, 89f, 91f, 89f, deep, 3f)
+                line(25f, 53f, 50f, 28f, androidx.compose.ui.graphics.Color(0xFF2C78CE), 4f)
+                line(50f, 28f, 75f, 11f, androidx.compose.ui.graphics.Color(0xFF2C78CE), 4f)
+                drawCircle(androidx.compose.ui.graphics.Color.White, 4f * unit, p(25f, 53f))
+                drawCircle(androidx.compose.ui.graphics.Color.White, 4f * unit, p(50f, 28f))
+                drawCircle(androidx.compose.ui.graphics.Color.White, 4f * unit, p(75f, 11f))
+            }
+            "الاختبارات" -> {
+                rounded(23f, 12f, 55f, 78f, androidx.compose.ui.graphics.Color(0xFF3A8FD4), 9f)
+                rounded(31f, 20f, 39f, 62f, androidx.compose.ui.graphics.Color(0xFFF9FCFF), 5f)
+                rounded(42f, 10f, 17f, 14f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                for (row in 0..2) {
+                    val yy = 37f + row * 14f
+                    drawRoundRect(color = androidx.compose.ui.graphics.Color(0xFF39B99B), topLeft = p(37f, yy), size = androidx.compose.ui.geometry.Size(7f * unit, 7f * unit), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * unit))
+                    line(49f, yy + 3f, 65f, yy + 3f, androidx.compose.ui.graphics.Color(0xFF7B9AB8), 2.5f)
+                }
+            }
+            else -> {
+                // Layered metallic gear with a raised hub.
+                drawCircle(deep.copy(alpha = 0.28f), 37f * unit, p(52f, 55f))
+                for (angle in 0 until 8) {
+                    val rad = angle * Math.PI / 4.0
+                    val cx = 50f + kotlin.math.cos(rad).toFloat() * 34f
+                    val cy = 49f + kotlin.math.sin(rad).toFloat() * 34f
+                    drawRoundRect(
+                        brush = androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFFFFD76A), tint, deep.copy(alpha = 0.55f))),
+                        topLeft = p(cx - 8f, cy - 8f),
+                        size = androidx.compose.ui.geometry.Size(16f * unit, 16f * unit),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * unit)
+                    )
+                }
+                drawCircle(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFFFFE79A), tint, deep)), 29f * unit, p(50f, 49f))
+                drawCircle(androidx.compose.ui.graphics.Color(0xFFEAF6FF), 15f * unit, p(50f, 49f))
+                drawCircle(deep.copy(alpha = 0.22f), 9f * unit, p(50f, 49f))
+            }
+        }
+    }
+}
+
 @Composable
 private fun HomeScreen(
     preferences: StudentPreferences,
@@ -949,90 +1048,34 @@ private fun HomeScreen(
                                 }
                                 Card(
                                     onClick = tile.third,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(0.78f),
-                                    shape = RoundedCornerShape(if (compact) 23.dp else 27.dp),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(0.86f),
+                                    shape = RoundedCornerShape(if (compact) 27.dp else 31.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xBFFFFFFF)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                                    border = androidx.compose.foundation.BorderStroke(1.6.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
                                 ) {
                                     Column(
                                         Modifier.fillMaxSize().background(
                                             androidx.compose.ui.graphics.Brush.linearGradient(
                                                 listOf(
-                                                    androidx.compose.ui.graphics.Color(0xBFFFFFFF),
-                                                    tileTint.copy(alpha = 0.16f),
-                                                    androidx.compose.ui.graphics.Color(0xB7F5FAFF)
+                                                    androidx.compose.ui.graphics.Color(0xEFFFFFFF),
+                                                    tileTint.copy(alpha = 0.22f),
+                                                    androidx.compose.ui.graphics.Color(0xDDF5FAFF)
                                                 )
                                             )
-                                        ).padding(horizontal = 5.dp, vertical = if (compact) 6.dp else 9.dp),
+                                        ).padding(horizontal = 4.dp, vertical = if (compact) 5.dp else 7.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(if (compact) 15.dp else 18.dp),
-                                            color = androidx.compose.ui.graphics.Color.Transparent,
-                                            border = androidx.compose.foundation.BorderStroke(
-                                                1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.76f)
-                                            ),
-                                            shadowElevation = if (compact) 3.dp else 6.dp
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .background(
-                                                        androidx.compose.ui.graphics.Brush.linearGradient(
-                                                            listOf(
-                                                                androidx.compose.ui.graphics.Color(0xFFF8FCFF),
-                                                                tileTint.copy(alpha = 0.30f),
-                                                                androidx.compose.ui.graphics.Color(0xFFDCEEFF)
-                                                            )
-                                                        )
-                                                    )
-                                                    .padding(if (compact) 8.dp else 11.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier.size(if (compact) 42.dp else 50.dp),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    // Deep colored edge and soft cast shadow add a raised, dimensional finish.
-                                                    Icon(
-                                                        tile.second,
-                                                        null,
-                                                        tint = androidx.compose.ui.graphics.Color(0xFF17365F).copy(alpha = 0.22f),
-                                                        modifier = Modifier
-                                                            .offset(x = 2.dp, y = 3.dp)
-                                                            .size(if (compact) 30.dp else 39.dp)
-                                                    )
-                                                    Icon(
-                                                        tile.second,
-                                                        null,
-                                                        tint = tileTint.copy(alpha = 0.42f),
-                                                        modifier = Modifier
-                                                            .offset(x = 1.dp, y = 1.dp)
-                                                            .size(if (compact) 29.dp else 38.dp)
-                                                    )
-                                                    Icon(
-                                                        tile.second,
-                                                        tile.first,
-                                                        tint = tileTint,
-                                                        modifier = Modifier.size(if (compact) 27.dp else 36.dp)
-                                                    )
-                                                    Box(
-                                                        Modifier.align(Alignment.TopEnd)
-                                                            .padding(top = 3.dp, end = 3.dp)
-                                                            .size(if (compact) 5.dp else 7.dp)
-                                                            .background(
-                                                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
-                                                                CircleShape
-                                                            )
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
+                                        HomeTileArtwork(
+                                            title = tile.first,
+                                            tint = tileTint,
+                                            modifier = Modifier.size(if (compact) 57.dp else 68.dp)
+                                        )
+                                        Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
                                         Text(
                                             tile.first,
-                                            color = androidx.compose.ui.graphics.Color(0xFF111B38),
+                                            color = androidx.compose.ui.graphics.Color(0xFF102D5C),
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = if (compact) 11.sp else 13.sp,
                                             maxLines = 1
