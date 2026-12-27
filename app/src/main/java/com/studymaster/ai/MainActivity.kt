@@ -5412,20 +5412,17 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         LaunchedEffect(accountDialog, profile.studentId, notificationsEnabled) {
                             if (accountDialog == "settings") {
                                 notificationSystemAllowed = AppNotificationController.hasSystemPermission(accountContext)
-                                StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, notificationsEnabled)
                             }
                         }
                         SettingsOptionCard(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة لجميع تنبيهات التطبيق" else "متوقفة لجميع تنبيهات التطبيق", onClick = {
                             accountScope.launch {
                                 val enabled = !notificationsEnabled
                                 notificationSystemAllowed = AppNotificationController.setGlobalEnabled(accountContext, preferences, enabled)
-                                StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, enabled)
                             }
                         }) {
                             Switch(checked = notificationsEnabled, onCheckedChange = { enabled ->
                                 accountScope.launch {
                                     notificationSystemAllowed = AppNotificationController.setGlobalEnabled(accountContext, preferences, enabled)
-                                    StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, enabled)
                                 }
                             })
                         }
