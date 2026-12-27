@@ -2,6 +2,7 @@ package com.studymaster.ai.learning
 
 import android.view.WindowManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -70,7 +78,7 @@ fun FullScreenPdfBookViewer(
             shape = RoundedCornerShape(0.dp)
         ) {
             Column(Modifier.fillMaxSize()) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
@@ -78,21 +86,42 @@ fun FullScreenPdfBookViewer(
                                 listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))
                             )
                         )
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    IconButton(onClick = onClose) {
-                        Icon(Icons.Filled.Close, contentDescription = "إغلاق الكتاب", tint = Color.White)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            IconButton(onClick = onClose) {
+                                Icon(Icons.Filled.ArrowBack, contentDescription = "العودة", tint = Color.White)
+                            }
+                            Text(
+                                title.ifBlank { "كتاب اللغة الإنجليزية" },
+                                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center
+                            )
+                            Icon(
+                                Icons.Filled.MenuBook,
+                                contentDescription = "كتاب Study Master AI",
+                                tint = Color.White,
+                                modifier = Modifier.padding(horizontal = 10.dp)
+                            )
+                        }
                     }
-                    Text(
-                        title.ifBlank { "كتابي التفاعلي" },
-                        modifier = Modifier.weight(1f),
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1
-                    )
-                    Text("3D", color = Color(0xFFFFE39A), style = MaterialTheme.typography.labelLarge)
+                    Canvas(
+                        modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(top = 48.dp).height(12.dp)
+                    ) {
+                        val wave = Path().apply {
+                            moveTo(0f, size.height * 0.35f)
+                            quadraticTo(size.width * 0.24f, size.height * 1.2f, size.width * 0.5f, size.height * 0.42f)
+                            quadraticTo(size.width * 0.76f, -size.height * 0.25f, size.width, size.height * 0.55f)
+                        }
+                        drawPath(wave, Color(0xFFD7B95F), style = Stroke(width = 2.dp.toPx()))
+                    }
                 }
                 Column(
                     modifier = Modifier
