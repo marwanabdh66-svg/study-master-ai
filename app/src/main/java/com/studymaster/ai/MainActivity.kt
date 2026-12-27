@@ -5289,87 +5289,119 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFFD9B85F).copy(alpha = 0.88f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
-            ) {
-                Column(
-                    Modifier.fillMaxWidth()
-                        .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(
-                                    androidx.compose.ui.graphics.Color(0xFF0754B8),
-                                    androidx.compose.ui.graphics.Color(0xFF1688E8),
-                                    androidx.compose.ui.graphics.Color(0xFF75D6F2)
+            if (currentQuestion == "companion") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 42.dp, bottomEnd = 42.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFF0754B8),
+                                        androidx.compose.ui.graphics.Color(0xFF1688E8),
+                                        androidx.compose.ui.graphics.Color(0xFF75D6F2)
+                                    )
                                 )
                             )
+                            .padding(horizontal = 20.dp, vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "اختر شخصيتك",
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 25.sp,
+                            style = MaterialTheme.typography.headlineSmall
                         )
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Surface(
-                                modifier = Modifier.size(38.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                color = androidx.compose.ui.graphics.Color.White
-                            ) {
-                                Image(
-                                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.study_master_logo),
-                                    contentDescription = "شعار STUDY MASTER AI",
-                                    modifier = Modifier.padding(4.dp)
-                                )
-                            }
-                            Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
-                        }
-                        Text("$questionNumber / ${questionKeys.size}", color = androidx.compose.ui.graphics.Color(0xFFFFE18A), fontWeight = FontWeight.Bold)
                     }
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth().height(8.dp),
-                        color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
-                        trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.38f)
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Surface(
-                            modifier = Modifier.size(82.dp),
-                            shape = CircleShape,
-                            color = androidx.compose.ui.graphics.Color(0xFFE8F4FF),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
-                            ),
-                            shadowElevation = 4.dp
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                CompanionAvatar(
-                                    stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                                    gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                                    size = 78.dp,
-                                    motionEnabled = true,
-                                    mood = CompanionMood.FRIENDLY
+                }
+            } else {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFFD9B85F).copy(alpha = 0.88f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color(0xFF0754B8),
+                                        androidx.compose.ui.graphics.Color(0xFF1688E8),
+                                        androidx.compose.ui.graphics.Color(0xFF75D6F2)
+                                    )
                                 )
+                            )
+                            .padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Surface(
+                                    modifier = Modifier.size(38.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = androidx.compose.ui.graphics.Color.White
+                                ) {
+                                    Image(
+                                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.study_master_logo),
+                                        contentDescription = "شعار STUDY MASTER AI",
+                                        modifier = Modifier.padding(4.dp)
+                                    )
+                                }
+                                Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
                             }
+                            Text("$questionNumber / ${questionKeys.size}", color = androidx.compose.ui.graphics.Color(0xFFFFE18A), fontWeight = FontWeight.Bold)
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                            color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
+                            trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.38f)
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                                modifier = Modifier.size(82.dp),
+                                shape = CircleShape,
+                                color = androidx.compose.ui.graphics.Color(0xFFE8F4FF),
                                 border = androidx.compose.foundation.BorderStroke(
-                                    1.dp, androidx.compose.ui.graphics.Color(0xFFFFE3A1).copy(alpha = 0.72f)
-                                )
+                                    1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
+                                ),
+                                shadowElevation = 4.dp
                             ) {
-                                Icon(
-                                    questionIcon,
-                                    contentDescription = null,
-                                    tint = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
-                                    modifier = Modifier.padding(7.dp).size(19.dp)
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    CompanionAvatar(
+                                        stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
+                                        gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
+                                        size = 78.dp,
+                                        motionEnabled = true,
+                                        mood = CompanionMood.FRIENDLY
+                                    )
+                                }
                             }
-                            Text(questionTitle, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                            Text(questionSubtitle, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp, androidx.compose.ui.graphics.Color(0xFFFFE3A1).copy(alpha = 0.72f)
+                                    )
+                                ) {
+                                    Icon(
+                                        questionIcon,
+                                        contentDescription = null,
+                                        tint = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
+                                        modifier = Modifier.padding(7.dp).size(19.dp)
+                                    )
+                                }
+                                Text(questionTitle, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                                Text(questionSubtitle, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                 }
@@ -5387,77 +5419,52 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (key) {
                         "companion" -> {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                listOf("female" to "فتاة", "male" to "صبي").forEach { (gender, label) ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                listOf(
+                                    Triple("female", "فتاة", R.drawable.companion_girl),
+                                    Triple("male", "صبي", R.drawable.companion_boy)
+                                ).forEach { (gender, label, portrait) ->
                                     val selected = companionGender == gender
                                     Card(
-                                        modifier = Modifier.weight(1f).clickable { companionGender = gender },
-                                        shape = RoundedCornerShape(24.dp),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = androidx.compose.ui.graphics.Color.Transparent
-                                        ),
+                                        modifier = Modifier.weight(1f).height(268.dp).clickable { companionGender = gender },
+                                        shape = RoundedCornerShape(25.dp),
+                                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
                                         border = androidx.compose.foundation.BorderStroke(
                                             if (selected) 2.dp else 1.dp,
                                             if (selected) androidx.compose.ui.graphics.Color(0xFFD7B95F)
-                                            else androidx.compose.ui.graphics.Color(0xFF79BCEB)
+                                            else androidx.compose.ui.graphics.Color(0xFFB8DDF5)
                                         ),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 6.dp else 2.dp)
+                                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 5.dp else 2.dp)
                                     ) {
                                         Column(
-                                            Modifier.fillMaxWidth()
-                                                .background(
-                                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                                        if (selected) listOf(
-                                                            androidx.compose.ui.graphics.Color(0xFFE9E2FF),
-                                                            androidx.compose.ui.graphics.Color.White,
-                                                            androidx.compose.ui.graphics.Color(0xFFE2F5FF)
-                                                        ) else listOf(
-                                                            androidx.compose.ui.graphics.Color(0xFFF5FBFF),
-                                                            androidx.compose.ui.graphics.Color.White,
-                                                            androidx.compose.ui.graphics.Color(0xFFEAF4FF)
-                                                        )
-                                                    )
-                                                )
-                                                .padding(vertical = 20.dp, horizontal = 8.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                            Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White),
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            CompanionAvatar(
-                                                stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                                                gender = if (gender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                                                size = 92.dp,
-                                                motionEnabled = false,
-                                                mood = CompanionMood.FRIENDLY
-                                            )
+                                            Box(
+                                                Modifier.fillMaxWidth().weight(1f)
+                                                    .background(androidx.compose.ui.graphics.Color(0xFFEAF5FF)),
+                                                contentAlignment = Alignment.BottomCenter
+                                            ) {
+                                                Image(
+                                                    painter = painterResource(id = portrait),
+                                                    contentDescription = label,
+                                                    modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+                                                    contentScale = ContentScale.Fit,
+                                                    alignment = Alignment.BottomCenter
+                                                )
+                                            }
                                             Text(
                                                 label,
+                                                modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(vertical = 13.dp),
                                                 color = androidx.compose.ui.graphics.Color(0xFF173F78),
-                                                fontWeight = FontWeight.ExtraBold,
-                                                style = MaterialTheme.typography.titleLarge
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 17.sp,
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                             )
-                                            if (selected) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(50),
-                                                    color = androidx.compose.ui.graphics.Color(0xFFFFF5D8),
-                                                    border = androidx.compose.foundation.BorderStroke(
-                                                        1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)
-                                                    )
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                                    ) {
-                                                        Icon(
-                                                            Icons.Filled.CheckCircle,
-                                                            contentDescription = null,
-                                                            tint = androidx.compose.ui.graphics.Color(0xFF9A7927),
-                                                            modifier = Modifier.size(15.dp)
-                                                        )
-                                                        Text("تم الاختيار", color = androidx.compose.ui.graphics.Color(0xFF9A7927), fontWeight = FontWeight.Bold)
-                                                    }
-                                                }
-                                            }
                                         }
                                     }
                                 }
