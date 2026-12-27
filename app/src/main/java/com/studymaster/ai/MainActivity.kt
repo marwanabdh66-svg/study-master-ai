@@ -5231,10 +5231,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        "طالب متميز",
-                        color = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
+                        listOf(profile.educationTrack, profile.grade.ifBlank { profile.level }, profile.program.ifBlank { profile.department })
+                            .filter(String::isNotBlank).joinToString(" • ").ifBlank { "ملف الطالب الدراسي" },
+                        color = Color(0xFFFFE3A1),
                         style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
                 Icon(
