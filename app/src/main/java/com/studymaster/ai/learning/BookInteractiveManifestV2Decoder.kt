@@ -81,8 +81,9 @@ object BookInteractiveManifestV2Decoder {
 
                 val assetId = model?.optString("asset_id")?.takeIf { it.isNotBlank() }
                 if (model != null) {
-                    val modelUrl = model.getString("model_url")
+                    val modelUrl = model.optString("model_url").takeIf { it.isNotBlank() }.orEmpty()
                     val localAsset = model.optString("local_asset").takeIf { it.isNotBlank() }
+                    require(modelUrl.isNotBlank() || localAsset != null)
                     // A local_asset value is a safe relative package path. The first
                     // downloader integration uses model_url; packaged-only assets are
                     // kept as metadata until the package extractor is enabled.
@@ -100,9 +101,10 @@ object BookInteractiveManifestV2Decoder {
                         sha256 = model.getString("sha256"),
                         rights = ThreeDAssetRights.valueOf(model.getString("rights").uppercase()),
                         verification = ThreeDAssetVerification.valueOf(model.getString("verification").uppercase()),
-                        attribution = model.optString("attribution").takeIf { it.isNotBlank() }
+                        attribution = model.optString("attribution").takeIf { it.isNotBlank() },
+                        localAssetPath = localAsset
                     )
-                    require(ThreeDAssetPolicy.canDownload(descriptor))
+                    require(descriptor.isWellFormed() && ThreeDAssetPolicy.canDownload(descriptor))
                     require(seenAssetIds.add(descriptor.assetId))
                     val assets = pageAssets.getOrPut(pageIndex) { mutableListOf() }
                     require(assets.none { it.assetId == descriptor.assetId })
