@@ -2473,24 +2473,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 }
             }
 
-            if (homeworkImageUri != null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)
-                ) {
-                    Row(
-                        Modifier.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("تم إرفاق الصورة", modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFF193A78))
-                        IconButton(onClick = { homeworkImageUri = null }) {
-                            Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
-                        }
-                    }
-                    HomeworkImagePreview(homeworkImageUri!!)
-                }
-            }
         }
 
         Surface(
@@ -2502,7 +2484,34 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             ),
             shadowElevation = 4.dp
         ) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (homeworkImageUri != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF4F8FF))
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "تم إرفاق الصورة",
+                                modifier = Modifier.weight(1f),
+                                color = androidx.compose.ui.graphics.Color(0xFF193A78),
+                                fontSize = 12.sp
+                            )
+                            IconButton(onClick = { homeworkImageUri = null }) {
+                                Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
+                            }
+                        }
+                        HomeworkImagePreview(homeworkImageUri!!)
+                    }
+                }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2553,6 +2562,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     ) {
                         Icon(Icons.Filled.ArrowUpward, contentDescription = "إرسال الرسالة")
                     }
+                }
                 }
             }
         }
