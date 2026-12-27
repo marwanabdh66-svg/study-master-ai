@@ -14,6 +14,7 @@ import java.util.Locale
 import java.util.UUID
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -5004,7 +5005,7 @@ private fun StudentProfileSummaryScreen(
 private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
-    val registrationWindow = (LocalContext.current as? Activity)?.window
+    val registrationWindow = LocalActivity.current?.window
     DisposableEffect(showRegistrationFlow) {
         if (showRegistrationFlow) {
             registrationWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
