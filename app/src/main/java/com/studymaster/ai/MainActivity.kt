@@ -520,7 +520,7 @@ private fun StudyMasterApp(
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true })
                     1 -> TeacherScreen(profile, speechController)
-                    2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 5 })
+                    2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
                         profile = profile,
                         repository = libraryRepository,
