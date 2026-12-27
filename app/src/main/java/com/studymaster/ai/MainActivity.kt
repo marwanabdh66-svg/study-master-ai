@@ -2336,7 +2336,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
+                    horizontalArrangement = if (isStudent) Arrangement.End else Arrangement.Start,
                     verticalAlignment = Alignment.Top
                 ) {
                     if (!isStudent) {
@@ -2391,8 +2391,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             )
                         }
                         Text(
-                            listOf("09:41", "09:42", "09:43").getOrElse(index) { "الآن" } +
-                                if (isStudent) "  ✓✓" else "",
+                            if (isStudent) "الآن  ✓✓" else "الآن",
                             color = androidx.compose.ui.graphics.Color(0xFF52658D),
                             fontSize = 10.sp
                         )
@@ -2492,24 +2491,26 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = "إضافة مرفق")
                     }
-                    OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = {
-                            Text("اسأل أي شيء", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color(0xFF77839A))
-                        },
-                        shape = RoundedCornerShape(24.dp),
-                        maxLines = 5,
-                        minLines = 1,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                            focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                            cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = { draft = it },
+                            modifier = Modifier.weight(1f),
+                            placeholder = {
+                                Text("اسأل أي شيء", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color(0xFF77839A))
+                            },
+                            shape = RoundedCornerShape(24.dp),
+                            maxLines = 5,
+                            minLines = 1,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                                focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                                cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
+                            )
                         )
-                    )
+                    }
                     IconButton(
                         enabled = draft.isNotBlank(),
                         onClick = {
