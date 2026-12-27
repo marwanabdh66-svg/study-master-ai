@@ -217,7 +217,7 @@ fun PdfInteractiveBookReader(
     LaunchedEffect(pageIndex) { seekPage = pageIndex.toFloat() }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
-    var singleLineMode by remember(bookId, documentUri) { mutableStateOf(false) }
+    var singleLineMode by remember(bookId, documentUri, pageTranslations.keys) { mutableStateOf(pageTranslations.isNotEmpty()) }
     var selectedTranslationIndex by remember(bookId, documentUri) { mutableIntStateOf(-1) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
@@ -246,7 +246,10 @@ fun PdfInteractiveBookReader(
         }
     }
     var selectedObjectId by remember(studentScopeId, bookId, documentUri) { mutableStateOf<String?>(null) }
-    LaunchedEffect(pageIndex) { selectedObjectId = null }
+    LaunchedEffect(pageIndex) {
+        selectedObjectId = null
+        selectedTranslationIndex = -1
+    }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
@@ -571,6 +574,18 @@ fun PdfInteractiveBookReader(
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1
                 )
+                androidx.compose.material3.OutlinedButton(
+                    modifier = Modifier.weight(0.95f),
+                    shape = RoundedCornerShape(13.dp),
+                    enabled = effectivePageObjects[pageIndex].orEmpty().any { it.bookId == bookId },
+                    onClick = {
+                        selectedObjectId = effectivePageObjects[pageIndex].orEmpty()
+                            .firstOrNull { it.bookId == bookId }?.objectId
+                    },
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
+                ) {
+                    Text("عرض 3D", color = Color(0xFF0754B8), maxLines = 1)
+                }
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
