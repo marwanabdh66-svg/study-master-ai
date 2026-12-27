@@ -951,6 +951,14 @@ private fun HomeTileArtwork(
             drawLine(color, p(x1, y1), p(x2, y2), strokeWidth = stroke * unit, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         }
         when (title) {
+            "المواد الدراسية" -> {
+                rounded(12f, 30f, 24f, 53f, androidx.compose.ui.graphics.Color(0xFF287FC2), 5f)
+                rounded(38f, 18f, 24f, 65f, androidx.compose.ui.graphics.Color(0xFFB58B62), 5f)
+                rounded(64f, 27f, 24f, 56f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
+                line(18f, 42f, 30f, 42f, androidx.compose.ui.graphics.Color.White, 2f)
+                line(44f, 31f, 56f, 31f, androidx.compose.ui.graphics.Color.White, 2f)
+                line(70f, 40f, 82f, 40f, androidx.compose.ui.graphics.Color.White, 2f)
+            }
             "كتبي" -> {
                 rounded(15f, 23f, 27f, 58f, androidx.compose.ui.graphics.Color(0xFF1E8CCB), 5f)
                 rounded(42f, 14f, 27f, 67f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
@@ -1028,232 +1036,179 @@ private fun HomeScreen(
     showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit
 ) {
-    val navy = androidx.compose.ui.graphics.Color(0xFF123B86)
-    val blue = androidx.compose.ui.graphics.Color(0xFF176ED0)
+    val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
+    val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
+    val sky = androidx.compose.ui.graphics.Color(0xFF1688E8)
     val gold = androidx.compose.ui.graphics.Color(0xFFFFD34F)
+    val darkText = androidx.compose.ui.graphics.Color(0xFF173F78)
     var selectedBottom by remember { mutableIntStateOf(0) }
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 680.dp || maxWidth < 380.dp
-        val headerHeight = if (compact) (maxHeight * 0.13f).coerceIn(42.dp, 48.dp) else 58.dp
-        val heroHeight = if (compact) (maxHeight * 0.30f).coerceIn(104.dp, 140.dp) else 194.dp
-        val bannerHeight = if (compact) (maxHeight * 0.19f).coerceIn(66.dp, 84.dp) else 110.dp
-        val navigationHeight = if (compact) (maxHeight * 0.15f).coerceIn(48.dp, 58.dp) else 68.dp
-        Image(
-            painter = painterResource(R.drawable.home_background),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Column(Modifier.fillMaxSize()) {
-            // Reference header: app mark, notification bell, and student profile only.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    Modifier.fillMaxWidth().height(headerHeight).padding(horizontal = if (compact) 12.dp else 15.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+
+    Column(
+        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFF4F8FD))
+    ) {
+        // The Android system status bar remains native; this is the app's blue header.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(62.dp)
+                    .background(blue)
+                    .padding(horizontal = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Filled.Notifications,
+                        contentDescription = "الإشعارات",
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Box(
+                        Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 1.dp)
+                            .size(7.dp).background(gold, CircleShape)
+                    )
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                    border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White),
+                    modifier = Modifier.size(44.dp).clickable(onClick = onOpenProfile)
                 ) {
-                Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color.White, shadowElevation = 4.dp) {
-                    Image(painterResource(R.drawable.study_master_logo), "شعار التطبيق", Modifier.size(if (compact) 40.dp else 48.dp).padding(3.dp))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 22.dp)) {
-                    Box {
-                        Icon(Icons.Filled.Notifications, "الإشعارات", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(if (compact) 27.dp else 31.dp))
-                        Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(androidx.compose.ui.graphics.Color(0xFFFF5A68), CircleShape))
-                    }
-                    Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE9F5FF), border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White), shadowElevation = 4.dp,
-                        modifier = Modifier.size(if (compact) 44.dp else 54.dp).clickable(onClick = onOpenProfile)) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Image(
-                                painter = painterResource(
-                                    if (profile.companionGender == "male") R.drawable.companion_boy
-                                    else R.drawable.companion_girl
-                                ),
-                                contentDescription = "صورة الطالب",
-                                modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                contentScale = ContentScale.Crop,
-                                alignment = Alignment.TopCenter
-                            )
-                        }
-                    }
-                }
+                    Image(
+                        painter = painterResource(
+                            if (profile.companionGender == "male") R.drawable.companion_boy
+                            else R.drawable.companion_girl
+                        ),
+                        contentDescription = "الملف الشخصي",
+                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter
+                    )
                 }
             }
-            // Hero and school backdrop are kept inside the fixed screen height.
-            Box(Modifier.fillMaxWidth().height(heroHeight)) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    // Glass encouragement bubble on the left.
-                    Surface(
-                        Modifier.weight(1.12f).padding(start = if (compact) 10.dp else 14.dp, end = 4.dp),
-                        shape = RoundedCornerShape(if (compact) 27.dp else 34.dp),
-                        color = androidx.compose.ui.graphics.Color.Transparent,
-                        border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
-                        shadowElevation = 8.dp
-                    ) {
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
+            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFDCEAF7)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 17.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text(
+                        "مرحباً بك",
+                        color = darkText,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "طالبة متميزة",
+                            color = androidx.compose.ui.graphics.Color(0xFF42658E),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Icon(Icons.Filled.Star, contentDescription = null, tint = gold, modifier = Modifier.size(21.dp))
+                    }
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val tiles = listOf(
+                Triple("المواد الدراسية", androidx.compose.ui.graphics.Color(0xFF3989C9), onOpenCourses),
+                Triple("كتبي", androidx.compose.ui.graphics.Color(0xFF1688E8), onOpenBooks),
+                Triple("المعلم الذكي", androidx.compose.ui.graphics.Color(0xFF2879D8), onOpenTeacher),
+                Triple("نماذج الاختبارات", androidx.compose.ui.graphics.Color(0xFF337FC0), onOpenQuiz)
+            )
+            tiles.chunked(2).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    rowItems.forEach { tile ->
+                        Card(
+                            onClick = tile.third,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFDCEAF7)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
                             Column(
-                                Modifier.fillMaxWidth()
-                                    .background(
-                                        androidx.compose.ui.graphics.Brush.linearGradient(
-                                            listOf(
-                                                androidx.compose.ui.graphics.Color(0xDD3D78D8),
-                                                androidx.compose.ui.graphics.Color(0xCC6D7DEB),
-                                                androidx.compose.ui.graphics.Color(0xBB4BA9D8)
-                                            )
-                                        )
-                                    )
-                                    .padding(horizontal = if (compact) 9.dp else 12.dp, vertical = if (compact) 8.dp else 15.dp),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Text("أنت رائع!", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 21.sp)
-                                    Icon(Icons.Filled.Star, null, tint = gold, modifier = Modifier.padding(start = 7.dp).size(if (compact) 19.dp else 25.dp))
-                                }
-                                Text("استمر في التعلم لتحقيق أحلامك الكبيرة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 15.sp, lineHeight = if (compact) 14.sp else 20.sp)
-                            }
-                        }
-                    }
-                    Box(Modifier.weight(0.88f).fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                        Image(
-                            painter = painterResource(
-                                if (profile.companionGender == "male") R.drawable.companion_boy
-                                else R.drawable.companion_girl
-                            ),
-                            contentDescription = "الشخصية التعليمية",
-                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).graphicsLayer {
-                                scaleX = if (profile.companionGender == "male") 1.16f else 1.38f
-                                scaleY = if (profile.companionGender == "male") 1.16f else 1.38f
-                                transformOrigin = TransformOrigin(0.5f, 1f)
-                            },
-                            contentScale = if (profile.companionGender == "male") ContentScale.Fit else ContentScale.Crop,
-                            alignment = Alignment.BottomCenter
-                        )
-                    }
-                    }
-                }
-            }
-            // Shortcut tiles sit directly over the supplied background image.
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
-                    val tiles = listOf(
-                        Triple("كتبي", Icons.Filled.MenuBook, onOpenBooks),
-                        Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
-                        Triple("المعلم الذكي", Icons.Filled.SmartToy, onOpenTeacher),
-                        Triple("المكتبة", Icons.Filled.LibraryBooks, onOpenCourses),
-                        Triple("تقدمي", Icons.Filled.BarChart, onOpenProfile),
-                        Triple("حسابي", Icons.Filled.Settings, onOpenProfile)
-                    )
-                    tiles.chunked(3).forEach { rowItems ->
-                        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 9.dp)) {
-                            rowItems.forEach { tile ->
-                                val tileTint = when (tile.first) {
-                                    "المعلم الذكي" -> androidx.compose.ui.graphics.Color(0xFF2879D8)
-                                    "الاختبارات" -> androidx.compose.ui.graphics.Color(0xFFE2A83B)
-                                    "كتبي" -> androidx.compose.ui.graphics.Color(0xFF28A7C7)
-                                    "حسابي" -> androidx.compose.ui.graphics.Color(0xFF6B70D8)
-                                    "تقدمي" -> androidx.compose.ui.graphics.Color(0xFF28A58D)
-                                    else -> androidx.compose.ui.graphics.Color(0xFF765BC7)
-                                }
-                                Card(
-                                    onClick = tile.third,
-                                    modifier = Modifier.weight(1f).aspectRatio(if (compact) 0.88f else 0.94f),
-                                    shape = RoundedCornerShape(if (compact) 27.dp else 31.dp),
-                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                    border = androidx.compose.foundation.BorderStroke(1.6.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
-                                ) {
-                                    Column(
-                                        Modifier.fillMaxSize().background(
-                                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                                listOf(
-                                                    androidx.compose.ui.graphics.Color(0xEFFFFFFF),
-                                                    tileTint.copy(alpha = 0.22f),
-                                                    androidx.compose.ui.graphics.Color(0xDDF5FAFF)
-                                                )
-                                            )
-                                        ).padding(horizontal = 4.dp, vertical = if (compact) 5.dp else 7.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        HomeTileArtwork(
-                                            title = tile.first,
-                                            tint = tileTint,
-                                            modifier = Modifier.size(if (compact) 64.dp else 76.dp)
-                                        )
-                                        Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
-                                        Text(
-                                            tile.first,
-                                            color = androidx.compose.ui.graphics.Color(0xFF102D5C),
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = if (compact) 12.sp else 15.sp,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            // Purple-blue encouragement ribbon with the girl character; the star is part of the supplied artwork.
-            Surface(
-                Modifier.fillMaxWidth().padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 5.dp).height(bannerHeight),
-                shape = RoundedCornerShape(if (compact) 26.dp else 32.dp),
-                color = androidx.compose.ui.graphics.Color(0xFF5146C7),
-                border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color(0xCCFFFFFF)),
-                shadowElevation = 7.dp
-            ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(
-                        Modifier.fillMaxSize()
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(
-                                        androidx.compose.ui.graphics.Color(0xFF3E43B7),
-                                        androidx.compose.ui.graphics.Color(0xFF6250D2),
-                                        androidx.compose.ui.graphics.Color(0xFF8B59D8)
-                                    )
+                                HomeTileArtwork(
+                                    title = tile.first,
+                                    tint = tile.second,
+                                    modifier = Modifier.size(78.dp)
                                 )
-                            )
-                            .padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                    Image(
-                        painter = painterResource(if (profile.companionGender == "male") R.drawable.companion_boy else R.drawable.companion_girl),
-                        contentDescription = "الشخصية التعليمية",
-                        modifier = Modifier.size(if (compact) 116.dp else 150.dp),
-                        contentScale = if (profile.companionGender == "male") ContentScale.Fit else ContentScale.Crop
-                    )
-                    Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
-                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.ChevronRight, null, tint = navy, modifier = Modifier.size(if (compact) 22.dp else 27.dp)) }
-                    }
+                                Spacer(Modifier.height(9.dp))
+                                Text(
+                                    tile.first,
+                                    color = darkText,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }
-            // Reference bottom navigation: enforce the reference RTL order explicitly.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Row(
-                    Modifier.fillMaxWidth().height(navigationHeight)
-                        .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF), RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
-                        .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    val navItems = listOf(
-                        Triple("الرئيسية", Icons.Filled.Home, 0),
-                        Triple("بحث", Icons.Filled.Search, 1),
-                        Triple("المزيد", Icons.Filled.MenuBook, 2)
-                    )
-                    navItems.forEach { item ->
-                        Column(Modifier.weight(1f).fillMaxHeight().clickable {
+        }
+
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(66.dp).background(navy)
+                    .padding(horizontal = 22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                val navItems = listOf(
+                    Triple(Icons.Filled.Home, "الرئيسية", 0),
+                    Triple(Icons.Filled.EmojiEvents, "الإنجازات والاختبارات", 1),
+                    Triple(Icons.Filled.Settings, "الإعدادات", 2)
+                )
+                navItems.forEach { item ->
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxHeight().clickable {
                             selectedBottom = item.third
-                            when (item.third) { 1 -> onOpenCourses(); 2 -> onOpenProfile() }
-                        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Icon(item.second, item.first, tint = if (selectedBottom == item.third) blue else navy, modifier = Modifier.size(if (compact) 23.dp else 27.dp))
-                            Text(item.first, color = if (selectedBottom == item.third) blue else navy, fontWeight = if (selectedBottom == item.third) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 10.sp)
+                            when (item.third) {
+                                1 -> onOpenQuiz()
+                                2 -> onOpenProfile()
+                            }
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                item.first,
+                                contentDescription = item.second,
+                                tint = if (selectedBottom == item.third) gold else androidx.compose.ui.graphics.Color.White,
+                                modifier = Modifier.size(if (selectedBottom == item.third) 29.dp else 26.dp)
+                            )
+                            if (selectedBottom == item.third) {
+                                Spacer(Modifier.height(3.dp))
+                                Box(Modifier.width(23.dp).height(3.dp).background(gold, RoundedCornerShape(4.dp)))
+                            }
                         }
                     }
                 }
