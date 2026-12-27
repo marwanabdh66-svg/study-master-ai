@@ -97,6 +97,7 @@ fun BookObject3DOverlay(
                             modifier = Modifier.fillMaxWidth().weight(1f).height(300.dp),
                             initialRotationX = item.initialRotationX,
                             initialRotationY = item.initialRotationY,
+                            initialRotationZ = item.initialRotationZ,
                             initialZoom = item.initialZoom,
                             highlightedTriangleIndices = mesh.parts.firstOrNull { it.partId == selectedPartId }?.triangleIndices?.toSet().orEmpty(),
                             onTriangleTap = { triangleIndex ->
