@@ -116,6 +116,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collect
 
 class MainActivity : ComponentActivity() {
     private val speechControllerDelegate = lazy(LazyThreadSafetyMode.NONE) {
@@ -228,6 +229,17 @@ private fun StudyMasterApp(
     }
     val ageUiProfile = remember(profile.studentAge) { StudentAgeUiProfileResolver.resolve(profile.studentAge) }
     val experiencePolicy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    LaunchedEffect(profile, experiencePolicy.studentScopeId) {
+        if (experiencePolicy.isConfigured) {
+            libraryRepository.observeCoursesForStudent(profile).collect {
+                withContext(Dispatchers.IO) {
+                    ResourceDownloadWork.enqueueAvailableForStudent(
+                        contextForReview, profile, libraryRepository
+                    )
+                }
+            }
+        }
+    }
     var showCompanionIntroduction by remember { mutableStateOf(false) }
     var showAppReviewPrompt by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
