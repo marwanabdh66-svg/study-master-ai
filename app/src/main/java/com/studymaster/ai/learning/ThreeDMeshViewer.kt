@@ -247,12 +247,18 @@ fun ThreeDMeshViewer(
     backgroundColor: Color = Color(0xFF101A2B),
     highlightedTriangleIndices: Set<Int> = emptySet(),
     hiddenTriangleIndices: Set<Int> = emptySet(),
+    initialRotationX: Float = -0.35f,
+    initialRotationY: Float = 0.55f,
+    initialZoom: Float = 1f,
     onTriangleTap: (Int) -> Unit = {}
 ) {
+    val safeInitialX = initialRotationX.takeIf { it.isFinite() }?.coerceIn(-1.5f, 1.5f) ?: -0.35f
+    val safeInitialY = initialRotationY.takeIf { it.isFinite() }?.coerceIn(-6.3f, 6.3f) ?: 0.55f
+    val safeInitialZoom = initialZoom.takeIf { it.isFinite() }?.coerceIn(0.5f, 5f) ?: 1f
     val displayMesh = remember(mesh) { mesh.normalizedForDisplay() }
-    var rotationX by remember(mesh) { mutableFloatStateOf(-0.35f) }
-    var rotationY by remember(mesh) { mutableFloatStateOf(0.55f) }
-    var zoom by remember(mesh) { mutableFloatStateOf(1f) }
+    var rotationX by remember(mesh, safeInitialX) { mutableFloatStateOf(safeInitialX) }
+    var rotationY by remember(mesh, safeInitialY) { mutableFloatStateOf(safeInitialY) }
+    var zoom by remember(mesh, safeInitialZoom) { mutableFloatStateOf(safeInitialZoom) }
 
     Box(modifier = modifier) {
         Canvas(
@@ -286,9 +292,9 @@ fun ThreeDMeshViewer(
                         }
                     },
                     onDoubleTap = {
-                        rotationX = -0.35f
-                        rotationY = 0.55f
-                        zoom = 1f
+                        rotationX = safeInitialX
+                        rotationY = safeInitialY
+                        zoom = safeInitialZoom
                     }
                 )
             }
