@@ -2663,6 +2663,27 @@ private fun BooksScreen(
         query.isBlank() || it.courseName.contains(query, ignoreCase = true) ||
             it.courseCode.contains(query, ignoreCase = true)
     }
+    val indexedSubjects = remember(profile) {
+        if (profile.educationTrack != "مدرسي") emptyList()
+        else {
+            val currentSystem = when (profile.schoolSystem) {
+                "صنعاء" -> SchoolSystem.SANAA
+                "عدن" -> SchoolSystem.ADEN
+                else -> SchoolSystem.OTHER
+            }
+            val sanaaSubjects = if (currentSystem == SchoolSystem.SANAA) {
+                YemenSchoolCurriculumCatalog.currentBookReferencesFor(currentSystem, profile.grade)
+                    .map { it.subject }
+            } else emptyList()
+            val regionalSubjects = YemenSchoolCurriculumCatalog
+                .regionalSubjectsFor(profile.region, profile.grade)?.subjects.orEmpty()
+            (sanaaSubjects + regionalSubjects).distinct()
+        }
+    }
+    val catalogOnlySubjects = indexedSubjects.filter { subject ->
+        allBooks.none { it.courseName.contains(subject, ignoreCase = true) || subject.contains(it.courseName, ignoreCase = true) } &&
+            (query.isBlank() || subject.contains(query, ignoreCase = true))
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
@@ -2716,7 +2737,7 @@ private fun BooksScreen(
             Spacer(Modifier.width(7.dp))
             Text("فتح المكتبة")
         }
-        if (visibleBooks.isEmpty()) {
+        if (visibleBooks.isEmpty() && catalogOnlySubjects.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -2746,6 +2767,43 @@ private fun BooksScreen(
                 }
             }
         } else {
+            catalogOnlySubjects.forEach { subject ->
+                val subjectStyle = remember(subject) { resolveSubjectBookStyle(subject, "") }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, subjectStyle.accent.copy(alpha = 0.42f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        SubjectBookCover(
+                            title = subject,
+                            code = profile.grade,
+                            style = subjectStyle,
+                            modifier = Modifier.width(91.dp).height(126.dp)
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(subject, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Text(profile.grade, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "مادة مدرجة في فهرس صفك — ملف الكتاب لم يُربط بعد",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                            TextButton(onClick = onOpenLibrary) {
+                                Icon(Icons.Filled.LibraryBooks, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text("البحث عن الكتاب في المكتبة")
+                            }
+                        }
+                    }
+                }
+            }
             visibleBooks.forEach { book ->
                 val downloadedBook = downloadedBooks.firstOrNull { it.id == book.id }
                 val isDownloaded = book.id in downloadedIds
