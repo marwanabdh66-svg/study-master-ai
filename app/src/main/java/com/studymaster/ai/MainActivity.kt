@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN)
         if (BuildConfig.DEBUG) {
             StrictMode.setThreadPolicy(
                 StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
@@ -275,7 +276,7 @@ private fun StudyMasterApp(
     var showSplash by remember { mutableStateOf(true) }
     var showAddStudentRegistration by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(1650)
+        preferences.profile.first()
         showSplash = false
     }
     LaunchedEffect(experiencePolicy.isConfigured, profile.studentId) {
@@ -1396,15 +1397,6 @@ private fun TeacherScreen(
         mutableStateOf(listOf(false to "مرحبًا بك! كيف يمكنني مساعدتك؟"))
     }
     val scrollState = rememberScrollState()
-    val teacherWindow = LocalActivity.current?.window
-
-    DisposableEffect(teacherWindow) {
-        teacherWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        onDispose {
-            teacherWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
-    }
-
     val sendDraft = {
         val message = draft.trim()
         if (message.isNotEmpty()) {
@@ -3365,13 +3357,6 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     var isEditingProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile || isEditingProfile
-    val registrationWindow = LocalActivity.current?.window
-    DisposableEffect(Unit) {
-        registrationWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        onDispose {
-            registrationWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
-    }
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
     var age by remember(profile.studentAge) { mutableStateOf(profile.studentAge) }
     var track by remember(profile.educationTrack) { mutableStateOf(profile.educationTrack) }
