@@ -2662,6 +2662,13 @@ private fun BooksScreen(
     var openedBookId by remember { mutableStateOf("") }
     var openMessage by remember { mutableStateOf("") }
     val context = LocalContext.current
+    LaunchedEffect(policy.studentScopeId, allBooks) {
+        if (policy.isConfigured && allBooks.isNotEmpty()) {
+            withContext(Dispatchers.IO) {
+                ResourceDownloadWork.enqueueAvailableForStudent(context, profile, repository)
+            }
+        }
+    }
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
     }
@@ -2863,7 +2870,11 @@ private fun BooksScreen(
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    if (isDownloaded) "تم التنزيل" else "متاح في المكتبة",
+                                    when {
+                                        isDownloaded -> "تم التنزيل"
+                                        ResourceDownloadUrlPolicy.canDownload(book) -> "ضمن التنزيل التلقائي لملفك"
+                                        else -> "متاح في المكتبة"
+                                    },
                                     color = if (isDownloaded) androidx.compose.ui.graphics.Color(0xFF23966B) else MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -2891,7 +2902,7 @@ private fun BooksScreen(
                                 TextButton(onClick = onOpenLibrary) {
                                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(5.dp))
-                                    Text("تنزيل من المكتبة")
+                                    Text(if (ResourceDownloadUrlPolicy.canDownload(book)) "إدارة الكتاب في المكتبة" else "البحث عن الكتاب في المكتبة")
                                 }
                             } else {
                                 Text("القارئ الداخلي متاح لملفات PDF المحمّلة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
