@@ -237,7 +237,7 @@ private fun StudyMasterApp(
         listOf(
             0 to MainTab("الرئيسية", Icons.Filled.Home),
             1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
-            2 to MainTab("المواد", Icons.Filled.Book),
+            2 to MainTab("كتبي", Icons.Filled.Book),
             3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
             4 to MainTab("حسابي", Icons.Filled.Person)
         )
@@ -300,7 +300,7 @@ private fun StudyMasterApp(
                                 when (selectedDestination) {
                                     0 -> "خطوتك اليومية نحو التفوق"
                                     1 -> "مساعدك الذكي في التعلم"
-                                    2 -> "مكتبتك وموادك الدراسية"
+                                    2 -> "كتبك وموادك الدراسية"
                                     3 -> "اختبر تقدمك ومستواك"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
@@ -340,7 +340,7 @@ private fun StudyMasterApp(
                 val accountNavItems = listOf(
                     Triple("الرئيسية", Icons.Filled.Home, 0),
                     Triple("بحث", Icons.Filled.Search, 2),
-                    Triple("المكتبة", Icons.Filled.AutoStories, 2),
+                    Triple("كتبي", Icons.Filled.AutoStories, 2),
                     Triple("المزيد", Icons.Filled.MenuBook, 4)
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -911,7 +911,7 @@ private fun HomeTileArtwork(
             drawLine(color, p(x1, y1), p(x2, y2), strokeWidth = stroke * unit, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         }
         when (title) {
-            "كتبي", "المكتبة" -> {
+            "كتبي" -> {
                 rounded(15f, 23f, 27f, 58f, androidx.compose.ui.graphics.Color(0xFF1E8CCB), 5f)
                 rounded(42f, 14f, 27f, 67f, androidx.compose.ui.graphics.Color(0xFFFFC34D), 5f)
                 rounded(66f, 25f, 22f, 56f, androidx.compose.ui.graphics.Color(0xFF7865D8), 5f)
@@ -1099,7 +1099,7 @@ private fun HomeScreen(
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("المعلم الذكي", Icons.Filled.SmartToy, onOpenTeacher),
-                        Triple("المكتبة", Icons.Filled.LibraryBooks, onOpenCourses),
+                        Triple("كتبي", Icons.Filled.LibraryBooks, onOpenCourses),
                         Triple("تقدمي", Icons.Filled.BarChart, onOpenProfile),
                         Triple("حسابي", Icons.Filled.Settings, onOpenProfile)
                     )
@@ -2701,7 +2701,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         }
     } else visibleRecords
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("المواد والمكتبة")
+        StudyScreenTitle("كتبي")
         Text(
             "مقرراتك مرتبة حسب مرحلتك ومؤسستك الدراسية",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2735,10 +2735,10 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     color = androidx.compose.ui.graphics.Color(0xFFE8F6FF),
                     border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB9DFF2))
                 ) {
-                    Icon(Icons.Filled.AutoStories, contentDescription = "مكتبتك الدراسية", tint = androidx.compose.ui.graphics.Color(0xFF286FC1), modifier = Modifier.padding(11.dp).size(27.dp))
+                    Icon(Icons.Filled.AutoStories, contentDescription = "كتبي", tint = androidx.compose.ui.graphics.Color(0xFF286FC1), modifier = Modifier.padding(11.dp).size(27.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("مكتبتك الدراسية", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("كتبي", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text("كتبك ومقرراتك في مكان واحد", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
                 }
                 Text(recordsCount.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
@@ -2768,7 +2768,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     .padding(15.dp),
                 verticalArrangement = Arrangement.spacedBy(11.dp)
             ) {
-                Text("نظرة سريعة على مكتبتك", fontWeight = FontWeight.Bold,
+                Text("نظرة سريعة على كتبك", fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
@@ -2803,7 +2803,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     }
                 }
                 Text(
-                    "تتحدث الأعداد تلقائياً حسب بيانات مكتبتك وملف الطالب الحالي.",
+                    "تتحدث الأعداد تلقائياً حسب كتبك وملف الطالب الحالي.",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -3355,7 +3355,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                             }
                                             if (finished) {
                                                 downloadMessage = when {
-                                                    succeeded -> "اكتمل تنزيل المورد وحُفظ في مكتبتك دون إنترنت: " + record.courseName
+                                                    succeeded -> "اكتمل تنزيل المورد وحُفظ في كتبي دون إنترنت: " + record.courseName
                                                     cancelled -> "تم إلغاء مهمة التنزيل وحذف الملف الجزئي."
                                                     else -> "تعذر إكمال التنزيل. تحقق من اتصال الإنترنت ومصدر الملف ثم أعد المحاولة."
                                                 }
@@ -3397,7 +3397,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                 } else {
                                     StudyMasterLoadingCard(
                                         message = "جارٍ تجهيز مهمة التنزيل...",
-                                        detail = downloadMessage.ifBlank { "نجهز الكتاب لبدء تنزيله إلى مكتبتك." },
+                                        detail = downloadMessage.ifBlank { "نجهز الكتاب لبدء تنزيله إلى كتبي." },
                                         modifier = Modifier.padding(vertical = 6.dp)
                                     )
                                 }
@@ -3463,7 +3463,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
             StudySectionTitle("كتبي وملفاتي المحمّلة")
             if (downloadedRecords.isEmpty()) {
                 InfoCard(
-                    "مكتبتك المحمّلة فارغة",
+                    "كتبي فارغة",
                     "عند اكتمال تنزيل كتاب مسموح به سيظهر هنا، ويمكنك فتح ملفات PDF لاحقاً دون اتصال."
                 )
             } else {
@@ -3532,7 +3532,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                                                 }.onSuccess {
                                                     downloadMessage = "أُزيل الملف من هذا الجهاز."
                                                 }.onFailure {
-                                                    downloadMessage = "أُزيل الملف، لكن تعذر تحديث سجل المكتبة."
+                                                    downloadMessage = "أُزيل الملف، لكن تعذر تحديث سجل كتبي."
                                                 }
                                             } else {
                                                 downloadMessage = "تعذر إزالة الملف؛ تحقق من وجوده وصلاحية نطاق الطالب."
