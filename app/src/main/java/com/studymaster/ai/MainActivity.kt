@@ -528,7 +528,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "settings"; selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenHome = { selectedDestination = 0 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "settings"; selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController, onBack = { selectedDestination = 0 })
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
@@ -633,14 +633,6 @@ private fun StudyMasterApp(
                 onSubmit = { rating, feedback ->
                     profileScope.launch {
                         preferences.saveAppReviewFeedback(rating, feedback)
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "ملاحظات تطبيق STUDY MASTER AI")
-                            putExtra(Intent.EXTRA_TEXT, "تقييم الطالب: $rating/5 نجوم\\nالملاحظات: $feedback")
-                        }
-                        runCatching {
-                            contextForReview.startActivity(Intent.createChooser(shareIntent, "إرسال ملاحظاتك"))
-                        }
                         showAppReviewPrompt = false
                     }
                 }
@@ -1197,6 +1189,7 @@ private fun HomeScreen(
     onOpenQuiz: () -> Unit,
     showQuizShortcut: Boolean,
     onOpenProfile: () -> Unit,
+    onOpenHome: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -1363,8 +1356,9 @@ private fun HomeScreen(
                         modifier = Modifier.weight(1f).fillMaxHeight().clickable {
                             selectedBottom = item.third
                             when (item.third) {
+                                0 -> onOpenHome()
                                 1 -> onOpenQuiz()
-                                2 -> onOpenProfile()
+                                2 -> onOpenSettings()
                             }
                         },
                         contentAlignment = Alignment.Center
@@ -2686,9 +2680,7 @@ private fun CoursesScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = (10f * LocalStudentAgeUiProfile.current.bodyTextScale).sp
                                     )
-                                    TextButton(onClick = { uriHandler.openUri(book.sourceUrl) }) {
-                                        Text("فتح مرجع الكتاب")
-                                    }
+                                    Text("مرجع الكتاب الخارجي غير متاح للفتح من داخل التطبيق.")
                                 }
                             }
                         }
@@ -2699,22 +2691,16 @@ private fun CoursesScreen(
                             notice.noteAr
                         )
                     }
-                    TextButton(onClick = { uriHandler.openUri(YemenSchoolCurriculumCatalog.sanaaCurrentSubjectPlan1448) }) {
-                        Text("فتح خطة المقررات الرسمية 1448")
-                    }
+                    Text("مرجع خطة المقررات الرسمية 1448 محفوظ، وفتح الروابط الخارجية معطّل.")
                 } else {
                     InfoCard(
                         "تنبيه بشأن نظام عدن",
                         "المتاح داخل الفهرس حالياً خطة 2023–2024 تاريخية فقط. أخبار العام 2026–2027 لا تكفي لإثبات قائمة كتب ومقررات حديثة، لذلك لن نعرض كتب صنعاء بدلاً عنها."
                     )
                     schoolMatch.edition.sourceUrl?.let { source ->
-                        TextButton(onClick = { uriHandler.openUri(source) }) {
-                            Text("فتح الخطة التاريخية مع توضيح عامها")
-                        }
+                        Text("مرجع الخطة التاريخية محفوظ، وفتح الروابط الخارجية معطّل.")
                     }
-                    TextButton(onClick = { uriHandler.openUri(YemenSchoolCurriculumCatalog.adenReadiness2026_2027) }) {
-                        Text("فتح مصدر الاستعداد للعام 2026–2027")
-                    }
+                    Text("مرجع الاستعداد للعام 2026–2027 محفوظ، وفتح الروابط الخارجية معطّل.")
                 }
             }
         }
@@ -2729,9 +2715,7 @@ private fun CoursesScreen(
                     "\nروابط PDF الظاهرة في البوابة: " + regionalSchoolIndex.listedPdfCount +
                     " • الفهرس الإقليمي لا يعني اكتمال الكتب أو حقوق تنزيلها."
             )
-            TextButton(onClick = { uriHandler.openUri(regionalSchoolIndex.sourceUrl) }) {
-                Text("فتح بوابة مكتب التربية بالمحافظة")
-            }
+            Text("مرجع بوابة مكتب التربية محفوظ، وفتح الروابط الخارجية معطّل.")
         }
         val officialPlanCourses = AcademicCourseCatalog.coursesFor(
             profile.institutionId, profile.college, profile.department, profile.program,
@@ -2762,9 +2746,7 @@ private fun CoursesScreen(
                     }
                 }
             }
-            TextButton(onClick = { uriHandler.openUri(AcademicCourseCatalog.hadhramoutBusinessAdministrationSource) }) {
-                Text("فتح الخطة الأصلية من جامعة حضرموت")
-            }
+            Text("مرجع الخطة الأصلية من جامعة حضرموت محفوظ، وفتح الروابط الخارجية معطّل.")
         }
         if (experiencePolicy.isConfigured && profile.institutionId.isNotBlank()) {
             Card(
@@ -3111,9 +3093,7 @@ private fun CoursesScreen(
                                 fontSize = (11f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                             record.sourceUrl?.let { sourceUrl ->
                                 if (ResourceDownloadUrlPolicy.isAllowed(sourceUrl)) {
-                                    TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
-                                        Text("فتح المصدر الأصلي")
-                                    }
+                                    Text("مرجع المصدر الأصلي محفوظ، وفتح الروابط الخارجية معطّل.")
                                 }
                             }
                             val canDownload = ResourceDownloadUrlPolicy.canDownload(record)
@@ -3808,7 +3788,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             }
                         }
                         SettingsOptionCard(Icons.Filled.DarkMode, "الوضع الليلي", if (darkModeEnabled) "المظهر الداكن مفعّل" else "المظهر الفاتح مفعّل", onClick = { accountScope.launch { preferences.setDarkModeEnabled(!darkModeEnabled) } }) { Switch(checked = darkModeEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setDarkModeEnabled(enabled) } }) }
-                        SettingsOptionCard(Icons.Filled.Language, "اللغة", "العربية", onClick = {}) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
+                        SettingsOptionCard(Icons.Filled.Language, "اللغة", "العربية", onClick = { accountDialog = "language" }) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
                         SettingsOptionCard(Icons.Filled.Info, "حول التطبيق", "معلومات التطبيق والإصدار", onClick = { accountDialog = "about" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
                         SettingsOptionCard(Icons.Filled.Security, "مركز الخصوصية", "البيانات والأذونات المحلية", onClick = { accountDialog = "privacy" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
                         Spacer(Modifier.weight(1f))
@@ -4057,6 +4037,12 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
             )
+            "language" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                title = { Text("لغة التطبيق") },
+                text = { Text("اللغة العربية هي اللغة المتاحة حاليًا في هذا الإصدار.") },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسنًا") } }
+            )
             "about" -> Dialog(
                 onDismissRequest = { closeAccountDialog() },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -4109,9 +4095,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Study Master AI"); putExtra(Intent.EXTRA_TEXT, "Study Master AI - رفيقك الذكي للتعلّم") }
+                        val clipboard = accountContext.getSystemService(android.content.ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Study Master AI", "Study Master AI - تعلم بذكاء .. حقق المزيد"))
                         accountDialog = ""
-                        accountContext.startActivity(Intent.createChooser(shareIntent, "مشاركة Study Master AI"))
                     }) { Text("مشاركة") }
                 },
                 dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
