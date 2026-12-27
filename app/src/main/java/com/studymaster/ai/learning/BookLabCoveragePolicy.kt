@@ -27,16 +27,17 @@ data class BookLearningObject(
         get() = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it != null }
 
     fun isValid(): Boolean {
-        val hotspotValues = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight)
+        val left = hotspotLeft
+        val top = hotspotTop
+        val width = hotspotWidth
+        val height = hotspotHeight
+        val hotspotValues = listOf(left, top, width, height)
         val hotspotCount = hotspotValues.count { it != null }
-        val hotspotValid = hotspotCount == 0 || (
-            hotspotCount == 4 &&
-                listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it!!.isFinite() } &&
-                hotspotLeft!! >= 0f && hotspotTop!! >= 0f &&
-                hotspotWidth!! > 0f && hotspotHeight!! > 0f &&
-                hotspotLeft + hotspotWidth <= 1f &&
-                hotspotTop + hotspotHeight <= 1f
-        )
+        val hotspotValid = if (hotspotCount == 0) true else
+            left != null && top != null && width != null && height != null &&
+                left.isFinite() && top.isFinite() && width.isFinite() && height.isFinite() &&
+                left >= 0f && top >= 0f && width > 0f && height > 0f &&
+                left + width <= 1f && top + height <= 1f
         return objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
             bookId.isNotBlank() && bookId.length <= 160 &&
             pageId.isNotBlank() && pageId.length <= 160 &&
