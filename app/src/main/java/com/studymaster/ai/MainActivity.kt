@@ -288,7 +288,7 @@ private fun StudyMasterApp(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            val activeTabTitle = allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
+                            val activeTabTitle = if (selectedDestination == 5) "المكتبة" else allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
                             Text(
                                 activeTabTitle,
                                 color = androidx.compose.ui.graphics.Color.White,
@@ -302,6 +302,7 @@ private fun StudyMasterApp(
                                     1 -> "مساعدك الذكي في التعلم"
                                     2 -> "كتبك وموادك الدراسية"
                                     3 -> "اختبر تقدمك ومستواك"
+                                    5 -> "المقررات والمصادر الدراسية"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
                                 color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
@@ -476,11 +477,12 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
-                    2 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
+                    2 -> BooksScreen(profile, libraryRepository, onOpenLibrary = { selectedDestination = 5 })
+                    5 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                        else HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenCourses = { selectedDestination = 2 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
+                        else HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     else -> if (showAddStudentRegistration) {
                         ProfileScreen(
                             profile = StudentStudyProfile(),
@@ -982,6 +984,7 @@ private fun HomeScreen(
     profile: StudentStudyProfile,
     speechController: ArabicSpeechController,
     onOpenTeacher: () -> Unit,
+    onOpenBooks: () -> Unit,
     onOpenCourses: () -> Unit,
     onOpenQuiz: () -> Unit,
     showQuizShortcut: Boolean,
@@ -1096,10 +1099,10 @@ private fun HomeScreen(
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
                     val tiles = listOf(
-                        Triple("كتبي", Icons.Filled.MenuBook, onOpenCourses),
+                        Triple("كتبي", Icons.Filled.MenuBook, onOpenBooks),
                         Triple("الاختبارات", Icons.Filled.Quiz, onOpenQuiz),
                         Triple("المعلم الذكي", Icons.Filled.SmartToy, onOpenTeacher),
-                        Triple("كتبي", Icons.Filled.LibraryBooks, onOpenCourses),
+                        Triple("المكتبة", Icons.Filled.LibraryBooks, onOpenCourses),
                         Triple("تقدمي", Icons.Filled.BarChart, onOpenProfile),
                         Triple("حسابي", Icons.Filled.Settings, onOpenProfile)
                     )
@@ -2634,6 +2637,122 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
     }
 }
+
+@Composable
+private fun BooksScreen(
+    profile: StudentStudyProfile,
+    repository: StudyLibraryRepository,
+    onOpenLibrary: () -> Unit
+) {
+    val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
+    val downloadedFlow = remember(profile) { repository.observeDownloaded(policy) }
+    val books by downloadedFlow.collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    val visibleBooks = books.filter {
+        query.isBlank() || it.courseName.contains(query, ignoreCase = true) ||
+            it.courseCode.contains(query, ignoreCase = true)
+    }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
+    ) {
+        StudyScreenTitle("كتبي")
+        Text("كتبك التي تم تنزيلها وجاهزة للقراءة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Card(
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(listOf(
+                        androidx.compose.ui.graphics.Color(0xFF142D59),
+                        androidx.compose.ui.graphics.Color(0xFF245B9B),
+                        androidx.compose.ui.graphics.Color(0xFF62B9E8)
+                    ))
+                ).padding(horizontal = 16.dp, vertical = 17.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(shape = RoundedCornerShape(15.dp), color = androidx.compose.ui.graphics.Color(0xFFE8F6FF)) {
+                    Icon(Icons.Filled.AutoStories, "رف كتبك", tint = androidx.compose.ui.graphics.Color(0xFF286FC1), modifier = Modifier.padding(12.dp).size(29.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("رف كتبي", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text("كتب محفوظة على جهازك", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
+                }
+                Text(books.size.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+            }
+        }
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true, shape = RoundedCornerShape(20.dp),
+            placeholder = { Text("ابحث في كتبي") },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") }
+        )
+        if (visibleBooks.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(Icons.Filled.MenuBook, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+                    Text(if (books.isEmpty()) "لا توجد كتب محمّلة بعد" else "لا توجد كتب تطابق بحثك", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    if (books.isEmpty()) {
+                        Text("انتقل إلى المكتبة لاختيار كتبك ومقرراتك وتنزيلها.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onOpenLibrary, shape = RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Filled.LibraryBooks, null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("فتح المكتبة")
+                        }
+                    }
+                }
+            }
+        } else {
+            visibleBooks.forEachIndexed { index, book ->
+                val accent = listOf(
+                    androidx.compose.ui.graphics.Color(0xFF2869C8),
+                    androidx.compose.ui.graphics.Color(0xFF35A9D6),
+                    androidx.compose.ui.graphics.Color(0xFFD6AD4D),
+                    androidx.compose.ui.graphics.Color(0xFF173F78),
+                    androidx.compose.ui.graphics.Color(0xFF63BFE2)
+                )[index % 5]
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenLibrary),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(topStart = 7.dp, topEnd = 16.dp, bottomStart = 7.dp, bottomEnd = 16.dp),
+                            color = accent, shadowElevation = 4.dp
+                        ) {
+                            Icon(Icons.Filled.MenuBook, "كتاب " + book.courseName, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.padding(horizontal = 15.dp, vertical = 17.dp).size(30.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(book.courseName, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                            Text(listOf(book.courseCode, book.levelName, book.semesterName).filter { it.isNotBlank() }.joinToString(" • "), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Filled.CheckCircle, null, tint = androidx.compose.ui.graphics.Color(0xFF23966B), modifier = Modifier.size(15.dp))
+                                Text("تم التنزيل", color = androidx.compose.ui.graphics.Color(0xFF23966B), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        Icon(Icons.Filled.ChevronLeft, "عرض الكتاب في المكتبة", tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibraryRepository, downloader: ResourceDownloadManager) {
     var query by remember { mutableStateOf("") }
