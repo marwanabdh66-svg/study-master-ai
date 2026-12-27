@@ -2084,6 +2084,115 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 }
 
 @Composable
+private fun TeacherRobotAvatar() {
+    val deepBlue = androidx.compose.ui.graphics.Color(0xFF1456A8)
+    val skyBlue = androidx.compose.ui.graphics.Color(0xFF63B8F5)
+    val paleBlue = androidx.compose.ui.graphics.Color(0xFFEAF6FF)
+    Column(
+        modifier = Modifier.fillMaxSize().padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier.width(42.dp).height(15.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.align(Alignment.BottomCenter).width(4.dp).height(11.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(skyBlue, deepBlue)),
+                        RoundedCornerShape(50)
+                    )
+            )
+            Surface(
+                modifier = Modifier.align(Alignment.TopCenter).size(10.dp),
+                shape = CircleShape,
+                color = androidx.compose.ui.graphics.Color(0xFFFFD56A),
+                shadowElevation = 3.dp
+            ) {}
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy((-3).dp)
+        ) {
+            Surface(
+                modifier = Modifier.size(9.dp),
+                shape = CircleShape,
+                color = skyBlue,
+                shadowElevation = 2.dp
+            ) {}
+            Surface(
+                modifier = Modifier.width(43.dp).height(37.dp),
+                shape = RoundedCornerShape(15.dp),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF9CCCF4)),
+                shadowElevation = 5.dp
+            ) {
+                Box(
+                    modifier = Modifier.background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(androidx.compose.ui.graphics.Color.White, paleBlue, androidx.compose.ui.graphics.Color(0xFFB8D9F8))
+                        )
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Surface(
+                                modifier = Modifier.size(6.dp),
+                                shape = CircleShape,
+                                color = deepBlue,
+                                shadowElevation = 1.dp
+                            ) {}
+                            Surface(
+                                modifier = Modifier.size(6.dp),
+                                shape = CircleShape,
+                                color = deepBlue,
+                                shadowElevation = 1.dp
+                            ) {}
+                        }
+                        Spacer(Modifier.height(5.dp))
+                        Box(
+                            Modifier.width(13.dp).height(3.dp)
+                                .background(androidx.compose.ui.graphics.Color(0xFF48A4E8), RoundedCornerShape(50))
+                        )
+                    }
+                }
+            }
+            Surface(
+                modifier = Modifier.size(9.dp),
+                shape = CircleShape,
+                color = skyBlue,
+                shadowElevation = 2.dp
+            ) {}
+        }
+        Spacer(Modifier.height(3.dp))
+        Surface(
+            modifier = Modifier.width(32.dp).height(22.dp),
+            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF9CCCF4)),
+            shadowElevation = 4.dp
+        ) {
+            Box(
+                Modifier.background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(androidx.compose.ui.graphics.Color(0xFFB9DDFB), androidx.compose.ui.graphics.Color.White, skyBlue)
+                    )
+                ),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier.size(8.dp),
+                    shape = CircleShape,
+                    color = androidx.compose.ui.graphics.Color(0xFFFFD56A)
+                ) {}
+            }
+        }
+    }
+}
+
+@Composable
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
     var draft by remember(profile.studentId) { mutableStateOf("") }
     var chatMessages by remember(profile.studentId) {
@@ -2213,12 +2322,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    Icons.Filled.SmartToy,
-                                    contentDescription = "المعلم الذكي",
-                                    tint = androidx.compose.ui.graphics.Color(0xFF1263C7),
-                                    modifier = Modifier.size(54.dp)
-                                )
+                                TeacherRobotAvatar()
                             }
                         }
                         Spacer(Modifier.width(8.dp))
