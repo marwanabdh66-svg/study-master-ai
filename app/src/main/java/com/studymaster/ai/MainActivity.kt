@@ -115,6 +115,8 @@ import com.studymaster.ai.learning.HomeworkImageDescriptor
 import com.studymaster.ai.learning.HomeworkImageIntakePolicy
 import com.studymaster.ai.learning.ArabicSpeechController
 import com.studymaster.ai.learning.StudyReminderCard
+import com.studymaster.ai.learning.StudyReminderScheduler
+import com.studymaster.ai.learning.AppNotificationController
 import com.studymaster.ai.learning.QuizQuestion
 import com.studymaster.ai.learning.QuizAnswer
 import com.studymaster.ai.learning.QuizScoring
@@ -246,6 +248,7 @@ private fun StudyMasterApp(
     val switchStudentProfile: (String) -> Unit = { id ->
         profileScope.launch {
             if (preferences.switchProfile(id)) {
+                StudyReminderScheduler.onStudentProfileChanged(contextForReview)
                 val activeProfile = preferences.profile.first()
                 val activePolicy = StudentExperiencePolicy.resolve(activeProfile)
                 withContext(Dispatchers.IO) {
@@ -5403,7 +5406,44 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         Text("إدارة تفضيلات تجربتك التعليمية", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
                         val notificationsEnabled by preferences.notificationsEnabled.collectAsState(initial = true)
                         val darkModeEnabled by preferences.darkModeEnabled.collectAsState(initial = false)
-                        SettingsOptionCard(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة كتفضيل للتطبيق" else "متوقفة كتفضيل للتطبيق", onClick = { accountScope.launch { preferences.setNotificationsEnabled(!notificationsEnabled) } }) { Switch(checked = notificationsEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setNotificationsEnabled(enabled) } }) }
+                        var notificationSystemAllowed by remember(accountContext) {
+                            mutableStateOf(AppNotificationController.hasSystemPermission(accountContext))
+                        }
+                        LaunchedEffect(accountDialog, profile.studentId, notificationsEnabled) {
+                            if (accountDialog == "settings") {
+                                notificationSystemAllowed = AppNotificationController.hasSystemPermission(accountContext)
+                                StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, notificationsEnabled)
+                            }
+                        }
+                        SettingsOptionCard(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة لجميع تنبيهات التطبيق" else "متوقفة لجميع تنبيهات التطبيق", onClick = {
+                            accountScope.launch {
+                                val enabled = !notificationsEnabled
+                                notificationSystemAllowed = AppNotificationController.setGlobalEnabled(accountContext, preferences, enabled)
+                                StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, enabled)
+                            }
+                        }) {
+                            Switch(checked = notificationsEnabled, onCheckedChange = { enabled ->
+                                accountScope.launch {
+                                    notificationSystemAllowed = AppNotificationController.setGlobalEnabled(accountContext, preferences, enabled)
+                                    StudyReminderScheduler.onGlobalNotificationsChanged(accountContext, enabled)
+                                }
+                            })
+                        }
+                        if (notificationsEnabled && !notificationSystemAllowed) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E5)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F)),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text(
+                                    "مفتاح الإشعارات مفعّل، لكن إذن إشعارات الجهاز غير متاح. لن تظهر إشعارات النظام حتى تسمح بها من إعدادات Android. يمكنك متابعة استخدام التطبيق؛ لن ننقلك إلى أي شاشة خارجية.",
+                                    modifier = Modifier.padding(13.dp),
+                                    color = Color(0xFF76591C),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
                         SettingsOptionCard(Icons.Filled.DarkMode, "الوضع الليلي", if (darkModeEnabled) "المظهر الداكن مفعّل" else "المظهر الفاتح مفعّل", onClick = { accountScope.launch { preferences.setDarkModeEnabled(!darkModeEnabled) } }) { Switch(checked = darkModeEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setDarkModeEnabled(enabled) } }) }
                         SettingsOptionCard(Icons.Filled.Language, "اللغة", "العربية", onClick = {}) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
                         SettingsOptionCard(Icons.Filled.Info, "حول التطبيق", "معلومات التطبيق والإصدار", onClick = { accountDialog = "about" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
