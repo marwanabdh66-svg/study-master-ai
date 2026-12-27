@@ -6741,3 +6741,14 @@ private fun AppReviewPromptDialog(
             }
         },
         dismissButton = { TextButton(onClick = onLater) { Text("لاحقاً") } }
+            }
+        },
+        dismissButton = { TextButton(onClick = onLater) { Text("لاحقاً") } }
+    )
+}
+
+
+@Composable
+private fun StudyMasterSplashOverlay() {
+    StudyMasterSplashDesign()
+}
