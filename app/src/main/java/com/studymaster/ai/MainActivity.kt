@@ -5624,20 +5624,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "storage" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
-                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
-                tonalElevation = 12.dp,
-                title = { Text("التخزين", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
-                text = { Text("لإدارة مساحة التطبيق والملفات المؤقتة، افتح إعدادات التخزين الخاصة بالتطبيق في جهازك.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        accountDialog = ""
-                        val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.parse("package:" + accountContext.packageName)
-                        }
-                        accountContext.startActivity(intent)
-                    }) { Text("إدارة التخزين") }
+                containerColor = Color(0xFFF5F8FF),
+                title = { Text("إدارة التخزين والبيانات", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تُدار حزم الكتب والملفات التفاعلية من قسم إدارة التنزيلات داخل التطبيق.", color = Color(0xFF607B9C))
+                        Text("عرض إجمالي المساحة والتحقق الجماعي من سلامة الحزم وحذف حزمة بعينها من صفحة حسابي لم يُربط بعد بواجهة إدارة التخزين.", color = Color(0xFF8A6A22), style = MaterialTheme.typography.bodySmall)
+                        Text("لن نعرض رقم مساحة تقديريًا أو ندّعي فحص بصمات لم يُنفّذ.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                    }
                 },
-                dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("تم") } }
             )
             "privacy" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
