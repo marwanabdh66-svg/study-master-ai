@@ -284,18 +284,13 @@ private fun StudyMasterApp(
             0 to MainTab("الرئيسية", Icons.Filled.Home),
             1 to MainTab("المعلم", Icons.Filled.AutoAwesome),
             2 to MainTab("كتبي", Icons.Filled.Book),
-            3 to MainTab("الاختبارات", Icons.Filled.CheckCircle),
+            3 to MainTab("نماذج الاختبارات", Icons.Filled.Description),
             4 to MainTab("حسابي", Icons.Filled.Person)
         )
     }
-    val canShowPracticeQuiz = remember(experiencePolicy.showSchoolFields, profile.grade) {
-        experiencePolicy.showSchoolFields && profile.grade in YemenEducationCatalog.primaryGrades
+    val visibleTabs = remember(experiencePolicy.isConfigured, allTabs) {
+        if (experiencePolicy.isConfigured) allTabs else listOf(allTabs[4])
     }
-    val visibleTabs = remember(experiencePolicy.isConfigured, canShowPracticeQuiz, allTabs) { when {
-        !experiencePolicy.isConfigured -> listOf(allTabs[4])
-        canShowPracticeQuiz -> allTabs
-        else -> allTabs.filter { it.first != 3 }
-    } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
     var accountBottomSelection by remember { mutableIntStateOf(3) }
     var navigationDirection by remember { mutableIntStateOf(1) }
@@ -307,9 +302,6 @@ private fun StudyMasterApp(
     }
     LaunchedEffect(selectedDestination) {
         if (selectedDestination == 4) accountBottomSelection = 3
-    }
-    LaunchedEffect(experiencePolicy.studentScopeId, canShowPracticeQuiz) {
-        if (selectedDestination == 3 && !canShowPracticeQuiz) selectedDestination = 0
     }
     CompositionLocalProvider(LocalStudentAgeUiProfile provides ageUiProfile) {
     Scaffold(
@@ -523,12 +515,11 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 5 })
                     5 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
-                    3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
-                        else HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
+                    3 -> PastExamsArchiveScreen(profile, selectedPastExamCategory, onBack = { selectedDestination = 0 })
                     else -> if (showAddStudentRegistration) {
                         ProfileScreen(
                             profile = StudentStudyProfile(),
