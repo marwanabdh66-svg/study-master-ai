@@ -75,6 +75,7 @@ object BookInteractiveManifestV2Decoder {
                 val rotation = transform?.optJSONObject("rotation")
                 val rotationX = rotation?.optDouble("x", -20.0)?.toFloat()?.let { Math.toRadians(it.toDouble()).toFloat() } ?: -0.35f
                 val rotationY = rotation?.optDouble("y", 32.0)?.toFloat()?.let { Math.toRadians(it.toDouble()).toFloat() } ?: 0.55f
+                val rotationZ = rotation?.optDouble("z", 0.0)?.toFloat()?.let { Math.toRadians(it.toDouble()).toFloat() } ?: 0f
                 val zoom = transform?.optDouble("zoom", 1.0)?.toFloat() ?: 1f
 
                 val assetId = model?.optString("asset_id")?.takeIf { it.isNotBlank() }
@@ -123,6 +124,7 @@ object BookInteractiveManifestV2Decoder {
                     descriptionAr = description,
                     initialRotationX = rotationX,
                     initialRotationY = rotationY,
+                    initialRotationZ = rotationZ,
                     initialZoom = zoom
                 )
                 require(item.isValid())
