@@ -170,8 +170,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val themeProfile by preferences.profile.collectAsState(initial = StudentStudyProfile())
+            val darkModeEnabled by preferences.darkModeEnabled.collectAsState(initial = false)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                StudyMasterTheme(studentAge = themeProfile.studentAge) {
+                StudyMasterTheme(studentAge = themeProfile.studentAge, darkMode = darkModeEnabled) {
                     StudyMasterApp(
                         preferences = preferences,
                         libraryRepository = libraryRepository,
