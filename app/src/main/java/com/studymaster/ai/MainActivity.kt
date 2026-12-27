@@ -4011,8 +4011,26 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         if (!showRegistrationFlow) {
-        StudyScreenTitle("حسابي")
-        Text("ملفك الدراسي وإعدادات تجربتك التعليمية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                "حسابي",
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 21.sp
+            )
+            IconButton(onClick = { accountDialog = "settings" }) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = "الإعدادات",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(25.dp),
@@ -4071,62 +4089,18 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        listOf(track, institution.ifBlank { school }, grade.ifBlank { level }).filter(String::isNotBlank).joinToString(" • ").ifBlank { "أكمل بياناتك لتخصيص رحلتك التعليمية" },
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Icon(Icons.Filled.VerifiedUser, contentDescription = "الملف الحالي", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(23.dp))
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(
-                1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color(0xFF142D59),
-                                androidx.compose.ui.graphics.Color(0xFF285F9E),
-                                androidx.compose.ui.graphics.Color(0xFF63B9E8)
-                            )
-                        )
-                    )
-                    .padding(15.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("اكتمال ملفك الدراسي", fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White)
-                        Text(
-                            if (profileCompletion >= 1f) "ملفك جاهز لتخصيص المحتوى الدراسي."
-                            else "أكمل البيانات الأساسية لتحصل على محتوى أدق لمسارك.",
-                            color = androidx.compose.ui.graphics.Color(0xFFE5F1FF),
-                            fontSize = 11.sp
-                        )
-                    }
-                    Text("${(profileCompletion * 100).toInt()}%",
+                        "طالب متميز",
                         color = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
-                        fontWeight = FontWeight.ExtraBold,
-                        style = MaterialTheme.typography.titleLarge)
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
-                LinearProgressIndicator(
-                    progress = { profileCompletion },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                    color = androidx.compose.ui.graphics.Color(0xFFFFD98A),
-                    trackColor = androidx.compose.ui.graphics.Color(0x66FFFFFF)
+                Icon(
+                    Icons.Filled.Star,
+                    contentDescription = "طالب متميز",
+                    tint = androidx.compose.ui.graphics.Color(0xFFFFD166),
+                    modifier = Modifier.size(25.dp)
                 )
-                Text("${completedProfileFields} من ${profileRequiredFields.size} بيانات مكتملة",
-                    color = androidx.compose.ui.graphics.Color(0xFFE5F1FF), fontSize = 10.sp)
             }
         }
 
@@ -4147,33 +4121,20 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 }
             }
         }
-        StudySectionTitle("إدارة الحساب")
-        Text("إعدادات حسابك وخطتك وخصوصيتك في مكان واحد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         val accountActions = listOf(
             Triple("الإعدادات", Icons.Filled.Settings, "settings"),
+            Triple("الصوت", Icons.Filled.VolumeUp, "sound"),
             Triple("مدة الاستخدام", Icons.Filled.Timer, "usage"),
             Triple("تبديل الحساب", Icons.Filled.SwitchAccount, "switch"),
             Triple("ترقية الخطة", Icons.Filled.Star, "upgrade"),
-            Triple("الصوت", Icons.Filled.VolumeUp, "sound"),
-            Triple("التخزين", Icons.Filled.Storage, "storage"),
             Triple("مركز الخصوصية", Icons.Filled.Security, "privacy")
-        )
-        val accountDescriptions = mapOf(
-            "settings" to "تفضيلات التطبيق",
-            "usage" to "المدة والوقت المتاح",
-            "switch" to "ملفات الطلاب",
-            "upgrade" to "الخطط والمزايا",
-            "sound" to "أصوات المساعد",
-            "storage" to "مساحة الملفات",
-            "privacy" to "البيانات والحماية"
         )
         val accountIconTints = listOf(
             androidx.compose.ui.graphics.Color(0xFF1769E0),
+            androidx.compose.ui.graphics.Color(0xFF8B4DCE),
             androidx.compose.ui.graphics.Color(0xFFE6A11A),
             androidx.compose.ui.graphics.Color(0xFF19A66A),
             androidx.compose.ui.graphics.Color(0xFFD49A16),
-            androidx.compose.ui.graphics.Color(0xFF8B4DCE),
-            androidx.compose.ui.graphics.Color(0xFF1597B5),
             androidx.compose.ui.graphics.Color(0xFF2465C7)
         )
         accountActions.forEachIndexed { index, (label, icon, key) ->
@@ -4226,13 +4187,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             modifier = Modifier.padding(9.dp).size(23.dp)
                         )
                     }
-                    Column(
+                    Text(
+                        label,
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(accountDescriptions[key].orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 1)
-                    }
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
                     Icon(
                         Icons.Filled.ChevronLeft,
                         contentDescription = "فتح $label",
