@@ -152,23 +152,26 @@ class MainActivity : ComponentActivity() {
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
         val quizAttemptRepository = com.studymaster.ai.data.local.QuizAttemptRepository(database.quizAttemptDao(), database)
         lifecycleScope.launch {
-            preferences.clearLegacyCompanionData()
-            val savedProfile = preferences.profile.first()
-            val policy = StudentExperiencePolicy.resolve(savedProfile)
-            withContext(Dispatchers.IO) {
-                resourceDownloadManager.recoverInterruptedDownloads()
-                if (policy.isConfigured) {
-                    ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
-                    resourceDownloadManager.cancelDownloadsOutsideScope(policy)
-                    ResourceDownloadWork.enqueueAvailableForStudent(
-                        applicationContext, savedProfile, libraryRepository
-                    )
-                } else {
-                    ResourceDownloadWork.cancelAll(applicationContext)
-                    resourceDownloadManager.cancelAllOwnedDownloads()
+            try {
+                preferences.clearLegacyCompanionData()
+                val savedProfile = preferences.profile.first()
+                val policy = StudentExperiencePolicy.resolve(savedProfile)
+                withContext(Dispatchers.IO) {
+                    resourceDownloadManager.recoverInterruptedDownloads()
+                    if (policy.isConfigured) {
+                        ResourceDownloadWork.cancelOutsideScope(applicationContext, policy.studentScopeId)
+                        resourceDownloadManager.cancelDownloadsOutsideScope(policy)
+                        ResourceDownloadWork.enqueueAvailableForStudent(
+                            applicationContext, savedProfile, libraryRepository
+                        )
+                    } else {
+                        ResourceDownloadWork.cancelAll(applicationContext)
+                        resourceDownloadManager.cancelAllOwnedDownloads()
+                    }
                 }
+            } finally {
+                startupReady = true
             }
-            startupReady = true
         }
         setContent {
             val themeProfile by preferences.profile.collectAsState(initial = StudentStudyProfile())
@@ -2398,7 +2401,6 @@ private fun DownloadsManagementScreen(
     onBack: () -> Unit
 ) {
     val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val downloaded by remember(policy.studentScopeId) {
         repository.observeDownloaded(policy)
