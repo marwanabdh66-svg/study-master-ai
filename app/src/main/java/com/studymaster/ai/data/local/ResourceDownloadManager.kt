@@ -448,6 +448,16 @@ class ResourceDownloadManager(context: Context) {
         )
     }
 
+    /** Returns only currently active downloads owned by the selected student. */
+    fun activeDownloads(policy: StudentExperiencePolicy): List<DownloadSnapshot> {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return emptyList()
+        return ownership.all.entries.mapNotNull { (rawId, rawScope) ->
+            val id = rawId.toLongOrNull() ?: return@mapNotNull null
+            if (rawScope != policy.studentScopeId) return@mapNotNull null
+            query(id, policy)?.takeIf { it.isActive }
+        }.sortedBy { it.downloadId }
+    }
+
     /**
      * Fetches a small interactive-book manifest into app-private storage.
      * The expected digest must originate from trusted catalogue metadata.
