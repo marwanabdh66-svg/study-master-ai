@@ -5772,96 +5772,35 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (currentQuestion == "companion") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 42.dp, bottomEnd = 42.dp),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(
-                                        androidx.compose.ui.graphics.Color(0xFF0754B8),
-                                        androidx.compose.ui.graphics.Color(0xFF1688E8),
-                                        androidx.compose.ui.graphics.Color(0xFF75D6F2)
-                                    )
-                                )
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .background(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xFF0754B8),
+                                androidx.compose.ui.graphics.Color(0xFF1688E8),
+                                androidx.compose.ui.graphics.Color(0xFF75D6F2)
                             )
-                            .padding(horizontal = 20.dp, vertical = 24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "اختر شخصيتك",
-                            color = androidx.compose.ui.graphics.Color.White,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 25.sp,
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                    }
-                }
-            } else {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(
-                        topStart = 28.dp,
-                        topEnd = 28.dp,
-                        bottomStart = 38.dp,
-                        bottomEnd = 38.dp
-                    ),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(
-                                        androidx.compose.ui.graphics.Color(0xFF0754B8),
-                                        androidx.compose.ui.graphics.Color(0xFF1688E8),
-                                        androidx.compose.ui.graphics.Color(0xFF75D6F2)
-                                    )
-                                )
-                            )
-                            .padding(horizontal = 20.dp, vertical = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier.size(38.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.study_master_logo),
-                                        contentDescription = "شعار STUDY MASTER AI",
-                                        modifier = Modifier.padding(4.dp)
-                                    )
-                                }
-                                Text(
-                                    "رحلتك إلى التفوق",
-                                    color = androidx.compose.ui.graphics.Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
+                        ),
+                        shape = GenericShape { size, _ ->
+                            androidx.compose.ui.graphics.Path().apply {
+                                moveTo(0f, 0f)
+                                lineTo(size.width, 0f)
+                                lineTo(size.width, size.height * 0.78f)
+                                quadraticTo(size.width * 0.73f, size.height * 1.08f, size.width * 0.5f, size.height * 0.88f)
+                                quadraticTo(size.width * 0.27f, size.height * 0.68f, 0f, size.height * 0.86f)
+                                close()
                             }
-                            Text(
-                                "$questionNumber / ${questionKeys.size}",
-                                color = androidx.compose.ui.graphics.Color(0xFFFFE18A),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 13.sp
-                            )
                         }
+                    )
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
                             questionTitle,
                             color = androidx.compose.ui.graphics.Color.White,
@@ -5869,21 +5808,27 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             fontSize = 24.sp,
                             style = MaterialTheme.typography.headlineSmall
                         )
-                        if (questionSubtitle.isNotBlank()) {
-                            Text(
-                                questionSubtitle,
-                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
-                                fontSize = 14.sp,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier.fillMaxWidth().height(6.dp),
-                            color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
-                            trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.34f)
+                        Text(
+                            "$questionNumber / ${questionKeys.size}",
+                            color = androidx.compose.ui.graphics.Color(0xFFFFE18A),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp
                         )
                     }
+                    if (questionSubtitle.isNotBlank()) {
+                        Text(
+                            questionSubtitle,
+                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
+                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
+                        trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.34f)
+                    )
                 }
             }
             AnimatedContent(
@@ -6354,10 +6299,10 @@ private fun ProfileQuestionPanel(
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF5FF)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFB8DDF5)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(25.dp),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
+        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7EAF8)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
@@ -6371,7 +6316,7 @@ private fun ProfileQuestionPanel(
                 Surface(
                     modifier = Modifier.size(54.dp),
                     shape = RoundedCornerShape(17.dp),
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
                     border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)),
                     shadowElevation = 1.dp
                 ) {
