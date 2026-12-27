@@ -446,6 +446,64 @@ class ResourceDownloadManager(context: Context) {
         )
     }
 
+    /**
+     * Fetches a small interactive-book manifest into app-private storage.
+     * The expected digest must originate from trusted catalogue metadata.
+     * Redirects are intentionally not followed; the manifest must be hosted
+     * at the exact allow-listed HTTPS URL stored with the book record.
+     */
+    fun downloadVerifiedInteractiveManifest(
+        url: String,
+        expectedSha256: String,
+        bookId: String,
+        policy: StudentExperiencePolicy
+    ): Uri? {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId) ||
+            bookId.isBlank() || bookId.length > 160 ||
+            !expectedSha256.matches(Regex("[A-Fa-f0-9]{64}")) ||
+            !ResourceDownloadUrlPolicy.isAllowed(url)
+        ) return null
+
+        val scopeToken = ResourceDownloadUrlPolicy.safeFileToken(policy.studentScopeId, "student")
+        val bookToken = ResourceDownloadUrlPolicy.safeFileToken(bookId, "book")
+        val folder = File(downloadDirectory, "interactive_manifests")
+        if (!folder.exists() && !folder.mkdirs()) return null
+        val target = File(folder, "${scopeToken}_${bookToken}.json")
+        val temporary = File(folder, "${scopeToken}_${bookToken}.part")
+        return runCatching {
+            val request = Request.Builder().url(url).get().build()
+            client.newCall(request).execute().use { response ->
+                require(response.isSuccessful && response.code !in 300..399)
+                val body = response.body ?: error("empty manifest response")
+                require(body.contentLength() in 1..2_000_000L)
+                body.byteStream().use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 2_000_000L)
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                        require(total > 0L)
+                    }
+                }
+            }
+            val bytes = temporary.readBytes()
+            require(ThreeDAssetPolicy.sha256Hex(bytes).equals(expectedSha256, ignoreCase = true))
+            require(bytes.toString(Charsets.UTF_8).isNotBlank())
+            if (target.exists()) require(target.delete())
+            require(temporary.renameTo(target))
+            Uri.fromFile(target)
+        }.getOrElse {
+            temporary.delete()
+            null
+        }
+    }
+
     fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {
         if (query(downloadId, policy)?.isComplete != true) return null
         val path = records.getString(downloadId.toString() + ".path", null) ?: return null
