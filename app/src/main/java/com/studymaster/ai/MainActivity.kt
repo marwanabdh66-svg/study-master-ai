@@ -2664,6 +2664,7 @@ private fun BooksScreen(
     var openedBookId by remember { mutableStateOf("") }
     var openedRecordId by remember { mutableStateOf(0L) }
     var interactiveManifest by remember { mutableStateOf<BookInteractiveManifest?>(null) }
+    var interactivePageAssetUris by remember { mutableStateOf<Map<Int, Map<String, Uri>>>(emptyMap()) }
     var openMessage by remember { mutableStateOf("") }
     val context = LocalContext.current
     LaunchedEffect(policy.studentScopeId, allBooks) {
@@ -2676,15 +2677,16 @@ private fun BooksScreen(
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
     }
-    LaunchedEffect(openedRecordId, allBooks, policy.studentScopeId) {
+    LaunchedEffect(openedRecordId, openedBookId, allBooks, policy.studentScopeId) {
         interactiveManifest = null
+        interactivePageAssetUris = emptyMap()
         val record = allBooks.firstOrNull { it.id == openedRecordId }
         val manifestUrl = record?.interactiveManifestUrl
         val manifestDigest = record?.interactiveManifestSha256
         if (record != null && manifestUrl != null && manifestDigest != null &&
             openedBookId.isNotBlank() && policy.isConfigured
         ) {
-            interactiveManifest = withContext(Dispatchers.IO) {
+            val loaded = withContext(Dispatchers.IO) {
                 val manifestUri = downloader.downloadVerifiedInteractiveManifest(
                     url = manifestUrl,
                     expectedSha256 = manifestDigest,
@@ -2696,8 +2698,19 @@ private fun BooksScreen(
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     }.getOrNull()
                 }
-                source?.let { BookInteractiveManifestDecoder.decode(it, openedBookId) }
+                val decoded = source?.let { BookInteractiveManifestDecoder.decode(it, openedBookId) }
+                if (decoded == null) null else {
+                    val localAssets = decoded.pageAssets.mapValues { (_, assets) ->
+                        assets.mapNotNull { asset ->
+                            downloader.downloadVerifiedThreeDAsset(asset, openedBookId, policy)
+                                ?.let { asset.assetId to it }
+                        }.toMap()
+                    }
+                    decoded to localAssets
+                }
             }
+            interactiveManifest = loaded?.first
+            interactivePageAssetUris = loaded?.second.orEmpty()
         }
     }
     var query by remember { mutableStateOf("") }
@@ -2954,6 +2967,7 @@ private fun BooksScreen(
                 pageObjects = interactiveManifest?.pageObjects.orEmpty(),
                 pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
                 pageAssets = interactiveManifest?.pageAssets.orEmpty(),
+                pageAssetUris = interactivePageAssetUris,
                 modifier = Modifier.fillMaxWidth()
             )
         }
