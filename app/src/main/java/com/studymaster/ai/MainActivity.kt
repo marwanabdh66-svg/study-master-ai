@@ -479,7 +479,7 @@ private fun StudyMasterApp(
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
-                    2 -> BooksScreen(profile, libraryRepository, onOpenLibrary = { selectedDestination = 5 })
+                    2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager)
                     5 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
                     3 -> if (canShowPracticeQuiz) QuizScreen(experiencePolicy, quizAttemptRepository)
                         else HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
@@ -2642,10 +2642,17 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 private fun BooksScreen(
     profile: StudentStudyProfile,
     repository: StudyLibraryRepository,
-    onOpenLibrary: () -> Unit
+    downloader: ResourceDownloadManager
 ) {
     val policy = remember(profile) { StudentExperiencePolicy.resolve(profile) }
     val downloadedFlow = remember(profile) { repository.observeDownloaded(policy) }
+    var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
+    var openedBookId by remember { mutableStateOf("") }
+    var openMessage by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val readingProgressRepository = remember(context) {
+        BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
+    }
     val books by downloadedFlow.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     val visibleBooks = books.filter {
@@ -2744,11 +2751,47 @@ private fun BooksScreen(
                                 Icon(Icons.Filled.CheckCircle, null, tint = androidx.compose.ui.graphics.Color(0xFF23966B), modifier = Modifier.size(15.dp))
                                 Text("تم التنزيل", color = androidx.compose.ui.graphics.Color(0xFF23966B), style = MaterialTheme.typography.labelSmall)
                             }
+                            val savedDownloadId = book.downloadId.takeIf { book.downloadStudentScopeId == policy.studentScopeId }
+                            val isPdf = book.sourceUrl?.substringBefore('?')?.substringAfterLast('.', "")?.equals("pdf", true) == true
+                            if (savedDownloadId != null && isPdf) {
+                                TextButton(onClick = {
+                                    val localUri = downloader.completedUri(savedDownloadId, policy)
+                                    if (localUri == null) {
+                                        openMessage = "تعذر العثور على نسخة PDF مكتملة على الجهاز. افتح المكتبة وأعد تنزيل الكتاب."
+                                    } else {
+                                        openedPdfUri = localUri
+                                        openedBookId = UUID.nameUUIDFromBytes(
+                                            listOf(profile.institutionId, profile.college, profile.department,
+                                                profile.program, book.courseCode, book.academicYear,
+                                                book.edition.orEmpty()).joinToString("|").toByteArray()
+                                        ).toString()
+                                        openMessage = "تم فتح " + book.courseName + " داخل القارئ."
+                                    }
+                                }) {
+                                    Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("افتح الكتاب")
+                                }
+                            } else {
+                                Text("القارئ الداخلي متاح لملفات PDF المحمّلة.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                            }
                         }
-                        Icon(Icons.Filled.ChevronLeft, "عرض الكتاب في المكتبة", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
+        }
+        if (openMessage.isNotBlank()) {
+            Text(openMessage, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+        }
+        if (openedPdfUri != null && openedBookId.isNotBlank()) {
+            StudySectionTitle("قارئ الكتاب")
+            PdfInteractiveBookReader(
+                studentScopeId = policy.studentScopeId,
+                bookId = openedBookId,
+                documentUri = openedPdfUri!!,
+                repository = readingProgressRepository,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -2820,7 +2863,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
         }
     } else visibleRecords
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp), verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)) {
-        StudyScreenTitle("كتبي")
+        StudyScreenTitle("المكتبة")
         Text(
             "مقرراتك مرتبة حسب مرحلتك ومؤسستك الدراسية",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2857,7 +2900,7 @@ private fun CoursesScreen(profile: StudentStudyProfile, repository: StudyLibrary
                     Icon(Icons.Filled.AutoStories, contentDescription = "كتبي", tint = androidx.compose.ui.graphics.Color(0xFF286FC1), modifier = Modifier.padding(11.dp).size(27.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("كتبي", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("المكتبة", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text("كتبك ومقرراتك في مكان واحد", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
                 }
                 Text(recordsCount.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
