@@ -210,6 +210,28 @@ fun PdfInteractiveBookReader(
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
     var importedModels by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
+    var autoImportingAssetIds by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(studentScopeId, bookId, pageIndex, pageAssets, pageAssetUris) {
+        val assetsOnPage = pageAssets[pageIndex].orEmpty()
+        val localUris = pageAssetUris[pageIndex].orEmpty()
+        val pendingIds = assetsOnPage.filter { asset ->
+            localUris.containsKey(asset.assetId) && importedModels[pageIndex]?.containsKey(asset.assetId) != true
+        }.map { it.assetId }.toSet()
+        autoImportingAssetIds = pendingIds
+        val pageMeshes = linkedMapOf<String, ThreeDMesh>()
+        try {
+            assetsOnPage.forEach { asset ->
+                val localUri = localUris[asset.assetId] ?: return@forEach
+                val mesh = importedModels[pageIndex]?.get(asset.assetId) ?: withContext(Dispatchers.IO) {
+                    runCatching { importVerifiedThreeDAsset(context, asset, localUri) }.getOrNull()
+                }
+                if (mesh != null) pageMeshes[asset.assetId] = mesh
+            }
+            importedModels = if (pageMeshes.isEmpty()) emptyMap() else mapOf(pageIndex to pageMeshes)
+        } finally {
+            autoImportingAssetIds = emptySet()
+        }
+    }
     var selectedObjectId by remember(studentScopeId, bookId, documentUri) { mutableStateOf<String?>(null) }
     LaunchedEffect(pageIndex) { selectedObjectId = null }
     val flipAngle = remember(documentUri) { Animatable(0f) }
@@ -530,9 +552,11 @@ fun PdfInteractiveBookReader(
             VerifiedObjModelImportControl(
                 asset = asset,
                 downloadedUri = pageAssetUris[pageIndex]?.get(asset.assetId),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                alreadyImported = importedModels[pageIndex]?.containsKey(asset.assetId) == true,
+                isImporting = asset.assetId in autoImportingAssetIds
             ) { mesh ->
-                importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
+                importedModels = mapOf(pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
         val currentPageObjects = pageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }
