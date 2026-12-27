@@ -80,6 +80,9 @@ fun BookObject3DOverlay(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("العنصر محدد داخل صفحة الكتاب", style = MaterialTheme.typography.titleLarge)
+                        if (item.descriptionAr.isNotBlank()) {
+                            Text(item.descriptionAr, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Text(
                             "لا يتوفر ملف مجسم موثّق لهذا العنصر حالياً. ستبقى الصفحة والقراءة متاحتين دون تعطيل.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant
