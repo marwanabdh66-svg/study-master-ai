@@ -60,7 +60,11 @@
                 "model": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["asset_id", "model_url", "publisher", "format", "file_size_bytes", "sha256", "rights", "verification"],
+                  "required": ["asset_id", "publisher", "format", "file_size_bytes", "sha256", "rights", "verification"],
+                  "oneOf": [
+                    { "required": ["model_url"] },
+                    { "required": ["local_asset"] }
+                  ],
                   "properties": {
                     "asset_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{3,100}$" },
                     "title": { "type": "string", "maxLength": 200 },
