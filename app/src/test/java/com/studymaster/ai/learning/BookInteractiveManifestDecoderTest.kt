@@ -166,6 +166,32 @@ class BookInteractiveManifestDecoderTest {
     }
 
     @Test
+    fun decodesOfflineInlineTranslationsWithPageRelativeCoordinates() {
+        val source = manifestV2().replace(
+            """"hotspots": [{""",
+            """"translations": [{
+              "source_text": "The cell is small.",
+              "translated_text": "الخلية صغيرة.",
+              "bbox": {"x": 0.12, "y": 0.52, "width": 0.5, "height": 0.06}
+            }],
+            "hotspots": [{"""
+        )
+        val decoded = BookInteractiveManifestDecoder.decode(source, "book-02")
+        assertNotNull(decoded)
+        val region = decoded!!.pageTranslations[2].orEmpty().single()
+        assertEquals("The cell is small.", region.sourceText)
+        assertEquals("الخلية صغيرة.", region.translatedText)
+        assertEquals(0.12f, region.left, 0.0001f)
+        assertTrue(decoded.isValidFor(3))
+
+        val invalid = source.replace(
+            """"width": 0.5, "height": 0.06""",
+            """"width": 0.95, "height": 0.06"""
+        )
+        assertNull(BookInteractiveManifestDecoder.decode(invalid, "book-02"))
+    }
+
+    @Test
     fun rejectsVersionTwoManifestForDifferentBookAndInvalidBoundingBox() {
         assertNull(BookInteractiveManifestDecoder.decode(manifestV2(), "another-book"))
         val invalid = manifestV2(bbox = """{"x":0.8,"y":0.2,"width":0.4,"height":0.3}""")
