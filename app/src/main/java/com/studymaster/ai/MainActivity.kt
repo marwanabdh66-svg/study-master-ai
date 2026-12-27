@@ -5619,6 +5619,45 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 },
                 dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
             )
+            "about" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                shape = RoundedCornerShape(29.dp),
+                containerColor = Color(0xFFF5F8FF),
+                title = { Text("حول Study Master AI", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(modifier = Modifier.size(84.dp), shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFD7B95F))) {
+                            Box(contentAlignment = Alignment.Center) { Image(painterResource(R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(66.dp)) }
+                        }
+                        Text("Study Master AI", color = Color(0xFF173F78), fontWeight = FontWeight.ExtraBold)
+                        Text("الإصدار: " + runCatching { accountContext.packageManager.getPackageInfo(accountContext.packageName, 0).versionName }.getOrNull().orEmpty().ifBlank { "غير متاح" }, color = Color(0xFF607B9C))
+                        Text("الصيغ المدعومة حاليًا: GLB وOBJ وSTL. دعم GLTF المستقل مؤجل حتى اكتمال اختباره.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("تعمل ميزات الترجمة والمجسمات عند توفر بياناتها الموثقة داخل حزمة الكتاب.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
+            )
+            "share" -> AlertDialog(
+                onDismissRequest = { accountDialog = "" },
+                shape = RoundedCornerShape(29.dp),
+                containerColor = Color(0xFFF5F8FF),
+                title = { Text("مشاركة التطبيق", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Image(painterResource(R.drawable.study_master_logo), contentDescription = "شعار التطبيق", modifier = Modifier.size(64.dp))
+                        Text("Study Master AI", color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
+                        Text("لا يتوفر رابط تنزيل عام موثق أو رمز QR حاليًا. يمكنك مشاركة بطاقة تعريف التطبيق عبر قائمة Android عند اختيار المشاركة.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Study Master AI"); putExtra(Intent.EXTRA_TEXT, "Study Master AI - رفيقك الذكي للتعلّم") }
+                        accountDialog = ""
+                        accountContext.startActivity(Intent.createChooser(shareIntent, "مشاركة Study Master AI"))
+                    }) { Text("مشاركة") }
+                },
+                dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
+            )
             "switch" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
