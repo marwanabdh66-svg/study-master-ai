@@ -45,13 +45,12 @@ object AutoInteractiveBookBuilder {
                 )
                 if (item.isValid()) {
                     objects[page] = mutableListOf(item)
-                    models[page] = (models[page] ?: mutableMapOf()) + (modelId to createFallbackMesh())
+                    models[page] = ((models[page] ?: mutableMapOf()) + (modelId to createFallbackMesh())).toMutableMap()
                 }
                 continue
             }
 
-            val pageAssets = existingAssets[page].orEmpty().map { it.assetId }.toSet()
-            val enriched = existing.mapIndexed { index, original ->
+                val enriched = existing.mapIndexed { index, original ->
                 val modelId = original.modelId ?: "auto-card-$page-$index"
                 val left = if (original.hasTapRegion) original.hotspotLeft!! else 0.06f + (index % 3) * 0.31f
                 val top = if (original.hasTapRegion) original.hotspotTop!! else 0.78f
@@ -68,7 +67,7 @@ object AutoInteractiveBookBuilder {
                     }
                 )
                 if (updated.isValid() && modelId !in models[page].orEmpty()) {
-                    models[page] = (models[page] ?: mutableMapOf()) + (modelId to createFallbackMesh())
+                    models[page] = ((models[page] ?: mutableMapOf()) + (modelId to createFallbackMesh())).toMutableMap()
                 }
                 updated
             }
