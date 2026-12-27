@@ -2086,108 +2086,147 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 @Composable
 private fun TeacherRobotAvatar() {
     val deepBlue = androidx.compose.ui.graphics.Color(0xFF1456A8)
-    val skyBlue = androidx.compose.ui.graphics.Color(0xFF63B8F5)
+    val midBlue = androidx.compose.ui.graphics.Color(0xFF3189D8)
+    val skyBlue = androidx.compose.ui.graphics.Color(0xFF77C9FF)
     val paleBlue = androidx.compose.ui.graphics.Color(0xFFEAF6FF)
     Column(
-        modifier = Modifier.fillMaxSize().padding(vertical = 7.dp),
+        modifier = Modifier.fillMaxSize().padding(vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier.width(42.dp).height(15.dp),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(Modifier.width(52.dp).height(15.dp), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.align(Alignment.BottomCenter).width(4.dp).height(11.dp)
+                Modifier.align(Alignment.BottomCenter).width(4.dp).height(12.dp)
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(listOf(skyBlue, deepBlue)),
                         RoundedCornerShape(50)
                     )
             )
             Surface(
-                modifier = Modifier.align(Alignment.TopCenter).size(10.dp),
+                modifier = Modifier.align(Alignment.TopCenter).size(11.dp),
                 shape = CircleShape,
                 color = androidx.compose.ui.graphics.Color(0xFFFFD56A),
-                shadowElevation = 3.dp
+                shadowElevation = 4.dp
             ) {}
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy((-3).dp)
+            horizontalArrangement = Arrangement.spacedBy((-4).dp)
         ) {
             Surface(
-                modifier = Modifier.size(9.dp),
+                modifier = Modifier.size(12.dp),
                 shape = CircleShape,
                 color = skyBlue,
-                shadowElevation = 2.dp
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White),
+                shadowElevation = 3.dp
             ) {}
             Surface(
-                modifier = Modifier.width(43.dp).height(37.dp),
-                shape = RoundedCornerShape(15.dp),
+                modifier = Modifier.width(48.dp).height(42.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = androidx.compose.ui.graphics.Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF9CCCF4)),
-                shadowElevation = 5.dp
+                border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFF8CC7F5)),
+                shadowElevation = 6.dp
             ) {
                 Box(
-                    modifier = Modifier.background(
+                    Modifier.background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(androidx.compose.ui.graphics.Color.White, paleBlue, androidx.compose.ui.graphics.Color(0xFFB8D9F8))
+                            listOf(androidx.compose.ui.graphics.Color.White, paleBlue, androidx.compose.ui.graphics.Color(0xFFAED5F8))
                         )
                     ),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Surface(
-                                modifier = Modifier.size(6.dp),
-                                shape = CircleShape,
-                                color = deepBlue,
-                                shadowElevation = 1.dp
-                            ) {}
+                                modifier = Modifier.width(8.dp).height(10.dp),
+                                shape = RoundedCornerShape(50),
+                                color = androidx.compose.ui.graphics.Color(0xFF082B64),
+                                shadowElevation = 2.dp
+                            ) {
+                                Box(Modifier.fillMaxSize().padding(1.dp).background(skyBlue, CircleShape))
+                            }
                             Surface(
-                                modifier = Modifier.size(6.dp),
-                                shape = CircleShape,
-                                color = deepBlue,
-                                shadowElevation = 1.dp
-                            ) {}
+                                modifier = Modifier.width(8.dp).height(10.dp),
+                                shape = RoundedCornerShape(50),
+                                color = androidx.compose.ui.graphics.Color(0xFF082B64),
+                                shadowElevation = 2.dp
+                            ) {
+                                Box(Modifier.fillMaxSize().padding(1.dp).background(skyBlue, CircleShape))
+                            }
                         }
                         Spacer(Modifier.height(5.dp))
                         Box(
-                            Modifier.width(13.dp).height(3.dp)
-                                .background(androidx.compose.ui.graphics.Color(0xFF48A4E8), RoundedCornerShape(50))
+                            Modifier.width(16.dp).height(4.dp)
+                                .background(androidx.compose.ui.graphics.Color(0xFF3189D8), RoundedCornerShape(50))
                         )
                     }
                 }
             }
             Surface(
-                modifier = Modifier.size(9.dp),
+                modifier = Modifier.size(12.dp),
                 shape = CircleShape,
                 color = skyBlue,
-                shadowElevation = 2.dp
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White),
+                shadowElevation = 3.dp
             ) {}
         }
         Spacer(Modifier.height(3.dp))
-        Surface(
-            modifier = Modifier.width(32.dp).height(22.dp),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF9CCCF4)),
-            shadowElevation = 4.dp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy((-2).dp)
         ) {
             Box(
-                Modifier.background(
-                    androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(androidx.compose.ui.graphics.Color(0xFFB9DDFB), androidx.compose.ui.graphics.Color.White, skyBlue)
+                Modifier.width(9.dp).height(22.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(skyBlue, deepBlue)),
+                        RoundedCornerShape(50)
                     )
-                ),
-                contentAlignment = Alignment.Center
+            )
+            Surface(
+                modifier = Modifier.width(36.dp).height(25.dp),
+                shape = RoundedCornerShape(topStart = 9.dp, topEnd = 9.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF8CC7F5)),
+                shadowElevation = 4.dp
             ) {
-                Surface(
-                    modifier = Modifier.size(8.dp),
-                    shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color(0xFFFFD56A)
-                ) {}
+                Box(
+                    Modifier.background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(androidx.compose.ui.graphics.Color(0xFF9CCCF4), androidx.compose.ui.graphics.Color.White, skyBlue)
+                        )
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        modifier = Modifier.size(9.dp),
+                        shape = CircleShape,
+                        color = androidx.compose.ui.graphics.Color(0xFFFFD56A),
+                        shadowElevation = 2.dp
+                    ) {}
+                }
             }
+            Box(
+                Modifier.width(9.dp).height(22.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(skyBlue, deepBlue)),
+                        RoundedCornerShape(50)
+                    )
+            )
+        }
+        Spacer(Modifier.height(3.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Surface(
+                modifier = Modifier.width(13.dp).height(10.dp),
+                shape = RoundedCornerShape(bottomStart = 7.dp, bottomEnd = 7.dp, topStart = 3.dp, topEnd = 3.dp),
+                color = midBlue,
+                shadowElevation = 2.dp
+            ) {}
+            Surface(
+                modifier = Modifier.width(13.dp).height(10.dp),
+                shape = RoundedCornerShape(bottomStart = 7.dp, bottomEnd = 7.dp, topStart = 3.dp, topEnd = 3.dp),
+                color = midBlue,
+                shadowElevation = 2.dp
+            ) {}
         }
     }
 }
