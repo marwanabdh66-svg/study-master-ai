@@ -1,0 +1,132 @@
+package com.studymaster.ai.learning
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Strict decoder for a downloaded, rights-checked interactive-book manifest.
+ * The caller must still verify the manifest signature/source and resolve local
+ * asset URIs from the app's private download store before passing data to the reader.
+ */
+data class BookInteractiveManifest(
+    val bookId: String,
+    val pageObjects: Map<Int, List<BookLearningObject>>,
+    val pageLabBindings: Map<Int, Map<String, BookLabBinding>>,
+    val pageAssets: Map<Int, List<ThreeDAssetDescriptor>>
+) {
+    fun isValidFor(pageCount: Int): Boolean {
+        if (!BookPageManifestPolicy.isValid(
+                bookId = bookId,
+                pageCount = pageCount,
+                pageObjects = pageObjects,
+                pageModels = emptyMap(),
+                pageAssets = pageAssets
+            )
+        ) return false
+        for ((page, bindings) in pageLabBindings) {
+            if (page !in 0 until pageCount) return false
+            val objects = pageObjects[page].orEmpty().associateBy { it.objectId }
+            if (bindings.any { (id, binding) ->
+                    id != binding.objectId || !binding.isValid() || id !in objects
+                }
+            ) return false
+        }
+        return true
+    }
+}
+
+object BookInteractiveManifestDecoder {
+    private const val MAX_MANIFEST_CHARS = 2_000_000
+    private const val MAX_PAGES = 100_000
+    private const val MAX_ITEMS_PER_PAGE = 2_000
+
+    fun decode(source: String, expectedBookId: String): BookInteractiveManifest? = runCatching {
+        require(source.length in 2..MAX_MANIFEST_CHARS)
+        val root = JSONObject(source)
+        require(root.optInt("schemaVersion", -1) == 1)
+        val bookId = root.getString("bookId")
+        require(bookId == expectedBookId && bookId.isNotBlank() && bookId.length <= 160)
+
+        fun pages(name: String): JSONArray = root.optJSONArray(name) ?: JSONArray()
+        val objects = linkedMapOf<Int, MutableList<BookLearningObject>>()
+        val bindings = linkedMapOf<Int, MutableMap<String, BookLabBinding>>()
+        val assets = linkedMapOf<Int, MutableList<ThreeDAssetDescriptor>>()
+
+        val objectPages = pages("learningObjects")
+        require(objectPages.length() <= BookPageManifestPolicy.MAX_PAGE_OBJECTS)
+        for (i in 0 until objectPages.length()) {
+            val value = objectPages.getJSONObject(i)
+            val page = value.getInt("pageIndex")
+            require(page in 0 until MAX_PAGES)
+            val item = BookLearningObject(
+                objectId = value.getString("objectId"),
+                bookId = bookId,
+                pageId = value.getString("pageId"),
+                domain = LabDomain.valueOf(value.getString("domain")),
+                displayName = value.getString("displayName"),
+                sourceReference = value.getString("sourceReference"),
+                modelId = value.optString("modelId").takeIf { it.isNotBlank() }
+            )
+            require(item.isValid())
+            val list = objects.getOrPut(page) { mutableListOf() }
+            require(list.size < MAX_ITEMS_PER_PAGE)
+            list += item
+        }
+
+        val bindingPages = pages("labBindings")
+        require(bindingPages.length() <= BookPageManifestPolicy.MAX_PAGE_OBJECTS)
+        for (i in 0 until bindingPages.length()) {
+            val value = bindingPages.getJSONObject(i)
+            val page = value.getInt("pageIndex")
+            require(page in 0 until MAX_PAGES)
+            val modes = value.getJSONArray("interactionModes").toStringSet()
+            val binding = BookLabBinding(
+                objectId = value.getString("objectId"),
+                experimentId = value.getString("experimentId"),
+                interactionModes = modes.map { BookLabInteractionMode.valueOf(it) }.toSet(),
+                safetyClass = BookLabSafetyClass.valueOf(value.getString("safetyClass"))
+            )
+            require(binding.isValid())
+            val pageBindings = bindings.getOrPut(page) { linkedMapOf() }
+            require(pageBindings.put(binding.objectId, binding) == null)
+        }
+
+        val assetPages = pages("threeDAssets")
+        require(assetPages.length() <= BookPageManifestPolicy.MAX_PAGE_ASSETS)
+        for (i in 0 until assetPages.length()) {
+            val value = assetPages.getJSONObject(i)
+            val page = value.getInt("pageIndex")
+            require(page in 0 until MAX_PAGES)
+            val asset = ThreeDAssetDescriptor(
+                assetId = value.getString("assetId"),
+                title = value.getString("title"),
+                sourceUrl = value.getString("sourceUrl"),
+                publisher = value.getString("publisher"),
+                format = ThreeDAssetFormat.valueOf(value.getString("format")),
+                fileSizeBytes = value.getLong("fileSizeBytes"),
+                sha256 = value.optString("sha256").takeIf { it.isNotBlank() },
+                rights = ThreeDAssetRights.valueOf(value.getString("rights")),
+                verification = ThreeDAssetVerification.valueOf(value.getString("verification")),
+                attribution = value.optString("attribution").takeIf { it.isNotBlank() }
+            )
+            require(asset.isWellFormed() && ThreeDAssetPolicy.canDownload(asset))
+            val list = assets.getOrPut(page) { mutableListOf() }
+            require(list.size < MAX_ITEMS_PER_PAGE)
+            list += asset
+        }
+
+        BookInteractiveManifest(
+            bookId = bookId,
+            pageObjects = objects.mapValues { it.value.toList() },
+            pageLabBindings = bindings.mapValues { it.value.toMap() },
+            pageAssets = assets.mapValues { it.value.toList() }
+        )
+    }.getOrNull()
+
+    private fun JSONArray.toStringSet(): Set<String> {
+        require(length() in 1..BookLabInteractionMode.entries.size)
+        return (0 until length()).map { getString(it) }.toSet().also {
+            require(it.size == length())
+        }
+    }
+}
