@@ -118,6 +118,31 @@ class BookPageManifestPolicyTest {
     }
 
     @Test
+    fun acceptsNormalizedHotspotAndRejectsPartialOrOutOfBoundsRegions() {
+        val positioned = item().copy(
+            hotspotLeft = 0.12f,
+            hotspotTop = 0.18f,
+            hotspotWidth = 0.34f,
+            hotspotHeight = 0.22f
+        )
+        assertTrue(positioned.hasTapRegion)
+        assertTrue(
+            BookPageManifestPolicy.isValid(
+                "book-01", 10, mapOf(0 to listOf(positioned)), emptyMap(), emptyMap()
+            )
+        )
+
+        val partial = item().copy(hotspotLeft = 0.12f)
+        val outsidePage = item().copy(
+            hotspotLeft = 0.8f, hotspotTop = 0.1f,
+            hotspotWidth = 0.3f, hotspotHeight = 0.2f
+        )
+        assertFalse(partial.isValid())
+        assertFalse(outsidePage.isValid())
+        assertFalse(partial.hasTapRegion)
+    }
+
+    @Test
     fun rejectsInvalidIdentityAndPageCount() {
         assertFalse(BookPageManifestPolicy.isValid("", 10, emptyMap(), emptyMap(), emptyMap()))
         assertFalse(BookPageManifestPolicy.isValid("book-01", 0, emptyMap(), emptyMap(), emptyMap()))
