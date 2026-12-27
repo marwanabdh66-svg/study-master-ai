@@ -528,6 +528,7 @@ private fun StudyMasterApp(
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
                         profile = profile,
+                        preferences = preferences,
                         repository = libraryRepository,
                         onOpenSubject = { subject ->
                             selectedSubjectName = subject
@@ -3230,6 +3231,7 @@ private fun SubjectBookCover(
 @Composable
 private fun SubjectsScreen(
     profile: StudentStudyProfile,
+    preferences: StudentPreferences,
     repository: StudyLibraryRepository,
     onOpenSubject: (String) -> Unit,
     onOpenProfile: () -> Unit
@@ -3237,6 +3239,13 @@ private fun SubjectsScreen(
     val studentBooks by remember(profile) {
         repository.observeCoursesForStudent(profile)
     }.collectAsState(initial = emptyList())
+    val customSubjects by remember(profile.studentId) {
+        preferences.customSubjects(profile.studentId)
+    }.collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var showAddSubject by remember { mutableStateOf(false) }
+    var newSubjectName by remember { mutableStateOf("") }
+    var subjectMessage by remember { mutableStateOf("") }
 
     val activeTrack = remember(profile.educationTrack) {
         val track = profile.educationTrack.trim()
@@ -3274,7 +3283,7 @@ private fun SubjectsScreen(
             "معهد", "مخصص" -> librarySubjects.distinct()
             else -> emptyList()
         }
-        indexedSubjects.filter { it.isNotBlank() }
+        (indexedSubjects + customSubjects).filter { it.isNotBlank() }.distinct()
     }
 
     val trackOptions = listOf("مدرسي", "جامعي", "معهد", "مخصص")
@@ -3418,6 +3427,14 @@ private fun SubjectsScreen(
                             Spacer(Modifier.width(6.dp))
                             Text("عرض ملفي الدراسي")
                         }
+                        Button(
+                            onClick = { newSubjectName = ""; subjectMessage = ""; showAddSubject = true },
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("إضافة مادة")
+                        }
                     }
                 }
             } else {
@@ -3485,8 +3502,60 @@ private fun SubjectsScreen(
                     }
                 }
             }
+            if (subjects.isNotEmpty()) {
+                OutlinedButton(
+                    onClick = { newSubjectName = ""; subjectMessage = ""; showAddSubject = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(7.dp))
+                    Text("إضافة مادة")
+                }
+            }
         }
         Spacer(Modifier.height(10.dp))
+    }
+
+    if (showAddSubject) {
+        AlertDialog(
+            onDismissRequest = { showAddSubject = false },
+            title = { Text("إضافة مادة جديدة", color = navy, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newSubjectName,
+                        onValueChange = { newSubjectName = it.take(70); subjectMessage = "" },
+                        singleLine = true,
+                        label = { Text("اسم المادة") },
+                        placeholder = { Text("اكتب اسم المادة") }
+                    )
+                    if (subjectMessage.isNotBlank()) {
+                        Text(subjectMessage, color = androidx.compose.ui.graphics.Color(0xFFB04444), fontSize = 11.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val value = newSubjectName.trim()
+                    when {
+                        value.isBlank() -> subjectMessage = "اكتب اسم المادة أولاً"
+                        subjects.any { it.equals(value, ignoreCase = true) } -> subjectMessage = "هذه المادة موجودة بالفعل"
+                        profile.studentId.isBlank() -> subjectMessage = "تعذر تحديد ملف الطالب الحالي"
+                        else -> scope.launch {
+                            runCatching { preferences.addCustomSubject(profile.studentId, value) }
+                                .onSuccess { showAddSubject = false; newSubjectName = "" }
+                                .onFailure { subjectMessage = it.message ?: "تعذر حفظ المادة" }
+                        }
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddSubject = false }) { Text("إلغاء") }
+            },
+            shape = RoundedCornerShape(22.dp),
+            containerColor = androidx.compose.ui.graphics.Color.White
+        )
     }
 }
 
