@@ -217,6 +217,8 @@ fun PdfInteractiveBookReader(
     LaunchedEffect(pageIndex) { seekPage = pageIndex.toFloat() }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
+    var singleLineMode by remember(bookId, documentUri) { mutableStateOf(false) }
+    var selectedTranslationIndex by remember(bookId, documentUri) { mutableIntStateOf(-1) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
@@ -451,17 +453,29 @@ fun PdfInteractiveBookReader(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp),
                             contentScale = ContentScale.FillBounds
                         )
-                        if (showArabic) {
-                            pageTranslations[pageIndex].orEmpty().forEach { region ->
+                        pageTranslations[pageIndex].orEmpty().forEachIndexed { translationIndex, region ->
+                            val isTranslated = showArabic || (singleLineMode && selectedTranslationIndex == translationIndex)
+                            if (isTranslated || singleLineMode) {
                                 Text(
-                                    text = region.translatedText,
+                                    text = if (isTranslated) region.translatedText else region.sourceText,
                                     modifier = Modifier
                                         .offset(x = maxWidth * region.left, y = maxHeight * region.top)
                                         .width(maxWidth * region.width)
                                         .heightIn(min = 12.dp)
-                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
+                                        .background(
+                                            when {
+                                                isTranslated && singleLineMode && !showArabic -> Color(0xFFF0F7FF)
+                                                isTranslated -> Color.White.copy(alpha = 0.97f)
+                                                else -> Color.Transparent
+                                            },
+                                            RoundedCornerShape(3.dp)
+                                        )
+                                        .clickable(enabled = singleLineMode && !showArabic) {
+                                            selectedTranslationIndex =
+                                                if (selectedTranslationIndex == translationIndex) -1 else translationIndex
+                                        }
                                         .padding(horizontal = 2.dp, vertical = 1.dp),
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = if (isTranslated) Color(0xFF173F78) else Color.Transparent,
                                     fontSize = 10.sp,
                                     lineHeight = 12.sp
                                 )
@@ -505,18 +519,58 @@ fun PdfInteractiveBookReader(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
-                    contentColor = androidx.compose.ui.graphics.Color.White,
-                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
-                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
-                ),
-                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
-                onClick = { showArabic = !showArabic }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F).copy(alpha = 0.65f)),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (showArabic) "العودة إلى النص الأصلي" else "عرض الترجمة العربية")
+                Button(
+                    modifier = Modifier.weight(1.15f),
+                    shape = RoundedCornerShape(13.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF0754B8),
+                        contentColor = Color.White,
+                        disabledContainerColor = Color(0xFFEAF5FF),
+                        disabledContentColor = Color(0xFF7894B2)
+                    ),
+                    enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                    onClick = {
+                        showArabic = !showArabic
+                        if (showArabic) {
+                            singleLineMode = false
+                            selectedTranslationIndex = -1
+                        }
+                    }
+                ) {
+                    Text(if (showArabic) "الأصل EN" else "ترجم")
+                }
+                androidx.compose.material3.OutlinedButton(
+                    modifier = Modifier.weight(1.25f),
+                    shape = RoundedCornerShape(13.dp),
+                    enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty() && !showArabic,
+                    onClick = {
+                        singleLineMode = !singleLineMode
+                        selectedTranslationIndex = -1
+                    },
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, if (singleLineMode) Color(0xFF1688E8) else Color(0xFFD7B95F)
+                    )
+                ) {
+                    Text(if (singleLineMode) "إيقاف السطر" else "سطر واحد", color = Color(0xFF0754B8))
+                }
+                Text(
+                    " " + (pageIndex + 1) + "/" + pageCount + " ",
+                    color = Color(0xFF173F78),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1
+                )
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
