@@ -3598,6 +3598,10 @@ private fun CoursesScreen(
     var activeDownloadWorkKey by remember { mutableStateOf("") }
     var openedPdfUri by remember { mutableStateOf<Uri?>(null) }
     var openedBookId by remember { mutableStateOf("") }
+    var openedRecordId by remember { mutableStateOf(0L) }
+    var openedBookTitle by remember { mutableStateOf("") }
+    var interactiveManifest by remember { mutableStateOf<BookInteractiveManifest?>(null) }
+    var interactivePageAssetUris by remember { mutableStateOf<Map<Int, Map<String, Uri>>>(emptyMap()) }
     val context = LocalContext.current
     val readingProgressRepository = remember(context) {
         BookReadingProgressRepository(StudyMasterDatabase.getInstance(context).bookReadingProgressDao())
@@ -3621,6 +3625,10 @@ private fun CoursesScreen(
         activeDownloadWorkKey = ""
         openedPdfUri = null
         openedBookId = ""
+        openedRecordId = 0L
+        openedBookTitle = ""
+        interactiveManifest = null
+        interactivePageAssetUris = emptyMap()
     }
     LaunchedEffect(activeDownloadId, experiencePolicy.studentScopeId) {
         val pollingId = activeDownloadId ?: return@LaunchedEffect
@@ -3642,6 +3650,42 @@ private fun CoursesScreen(
         repository.observeDownloaded(experiencePolicy)
     }
     val downloadedRecords by downloadedRecordsFlow.collectAsState(initial = emptyList())
+    LaunchedEffect(openedRecordId, openedBookId, visibleRecords, downloadedRecords, experiencePolicy.studentScopeId) {
+        interactiveManifest = null
+        interactivePageAssetUris = emptyMap()
+        val record = (visibleRecords + downloadedRecords).firstOrNull { it.id == openedRecordId }
+        val manifestUrl = record?.interactiveManifestUrl
+        val manifestDigest = record?.interactiveManifestSha256
+        if (record != null && manifestUrl != null && manifestDigest != null &&
+            openedBookId.isNotBlank() && experiencePolicy.isConfigured
+        ) {
+            val loaded = withContext(Dispatchers.IO) {
+                val manifestUri = downloader.downloadVerifiedInteractiveManifest(
+                    url = manifestUrl,
+                    expectedSha256 = manifestDigest,
+                    bookId = openedBookId,
+                    policy = experiencePolicy
+                )
+                val source = manifestUri?.let { uri ->
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    }.getOrNull()
+                }
+                val decoded = source?.let { BookInteractiveManifestDecoder.decode(it, openedBookId) }
+                if (decoded == null) null else {
+                    val localAssets = decoded.pageAssets.mapValues { (_, assets) ->
+                        assets.mapNotNull { asset ->
+                            downloader.downloadVerifiedThreeDAsset(asset, openedBookId, experiencePolicy)
+                                ?.let { asset.assetId to it }
+                        }.toMap()
+                    }
+                    decoded to localAssets
+                }
+            }
+            interactiveManifest = loaded?.first
+            interactivePageAssetUris = loaded?.second.orEmpty()
+        }
+    }
     var libraryFilter by remember { mutableStateOf("all") }
     val matchingDownloadedCount = downloadedRecords.count { record ->
         query.isBlank() || record.courseName.contains(query, ignoreCase = true) ||
@@ -4377,6 +4421,8 @@ private fun CoursesScreen(
                                         if (uri != null) {
                                             openedPdfUri = uri
                                             openedBookId = stableBookId
+                                            openedRecordId = record.id
+                                            openedBookTitle = record.courseName
                                             scope.launch {
                                                 runCatching { repository.markDownloaded(record, experiencePolicy, true) }
                                                     .onFailure { downloadMessage = it.message ?: "تعذر تحديث حالة التنزيل." }
@@ -4400,14 +4446,22 @@ private fun CoursesScreen(
                 if (downloadMessage.isNotBlank()) Text(downloadMessage, color = MaterialTheme.colorScheme.primary, fontSize = (12f * LocalStudentAgeUiProfile.current.bodyTextScale).sp)
                 if (openedPdfUri != null && openedBookId.isNotBlank()) {
                     FullScreenPdfBookViewer(
-                        title = activeDownloadBookId.ifBlank { "الكتاب الدراسي" },
+                        title = openedBookTitle.ifBlank { "الكتاب الدراسي" },
                         studentScopeId = experiencePolicy.studentScopeId,
                         bookId = openedBookId,
                         documentUri = openedPdfUri!!,
                         repository = readingProgressRepository,
+                        pageObjects = interactiveManifest?.pageObjects.orEmpty(),
+                        pageLabBindings = interactiveManifest?.pageLabBindings.orEmpty(),
+                        pageAssets = interactiveManifest?.pageAssets.orEmpty(),
+                        pageAssetUris = interactivePageAssetUris,
                         onClose = {
                             openedPdfUri = null
                             openedBookId = ""
+                            openedRecordId = 0L
+                            openedBookTitle = ""
+                            interactiveManifest = null
+                            interactivePageAssetUris = emptyMap()
                         }
                     )
                 }
@@ -4464,6 +4518,8 @@ private fun CoursesScreen(
                                                     savedRecord.academicYear, savedRecord.edition.orEmpty()
                                                 ).joinToString("|").toByteArray()
                                             ).toString()
+                                            openedRecordId = savedRecord.id
+                                            openedBookTitle = savedRecord.courseName
                                             downloadMessage = "تم فتح الكتاب من التخزين المحلي."
                                         }
                                     }
