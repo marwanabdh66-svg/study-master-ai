@@ -58,6 +58,9 @@ object BookInteractiveManifestDecoder {
             val value = objectPages.getJSONObject(i)
             val page = value.getInt("pageIndex")
             require(page in 0 until MAX_PAGES)
+            val hotspotKeys = listOf("hotspotLeft", "hotspotTop", "hotspotWidth", "hotspotHeight")
+            val hotspotFieldCount = hotspotKeys.count(value::has)
+            require(hotspotFieldCount == 0 || hotspotFieldCount == hotspotKeys.size)
             val item = BookLearningObject(
                 objectId = value.getString("objectId"),
                 bookId = bookId,
@@ -65,7 +68,11 @@ object BookInteractiveManifestDecoder {
                 domain = LabDomain.valueOf(value.getString("domain")),
                 displayName = value.getString("displayName"),
                 sourceReference = value.getString("sourceReference"),
-                modelId = value.optString("modelId").takeIf { it.isNotBlank() }
+                modelId = value.optString("modelId").takeIf { it.isNotBlank() },
+                hotspotLeft = if (hotspotFieldCount == 4) value.getDouble("hotspotLeft").toFloat() else null,
+                hotspotTop = if (hotspotFieldCount == 4) value.getDouble("hotspotTop").toFloat() else null,
+                hotspotWidth = if (hotspotFieldCount == 4) value.getDouble("hotspotWidth").toFloat() else null,
+                hotspotHeight = if (hotspotFieldCount == 4) value.getDouble("hotspotHeight").toFloat() else null
             )
             require(item.isValid())
             val list = objects.getOrPut(page) { mutableListOf() }
