@@ -283,6 +283,7 @@ class ResourceDownloadWorker(
             applicationContext,
             studentId,
             (recordNotificationId(studentId, courseName)),
+            AppNotificationController.CHANNEL_DOWNLOADS,
             notification
         )
     }
