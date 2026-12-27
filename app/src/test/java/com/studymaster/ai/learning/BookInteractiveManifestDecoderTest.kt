@@ -60,6 +60,40 @@ class BookInteractiveManifestDecoderTest {
         assertFalse(decoded!!.isValidFor(0))
     }
     @Test
+    fun modelReferenceMustResolveToAnAssetOnTheSamePdfPage() {
+        val withModel = manifest().replace(
+            "\"sourceReference\": \"https://publisher.example/book/page-1\"",
+            "\"sourceReference\": \"https://publisher.example/book/page-1\", \"modelId\": \"model-001\""
+        )
+        val withoutAsset = BookInteractiveManifestDecoder.decode(withModel, "book-01")
+        assertNotNull(withoutAsset)
+        assertFalse(withoutAsset!!.isValidFor(12))
+
+        val asset = """
+            {"pageIndex":0,"assetId":"model-001","title":"نموذج موثق",
+             "sourceUrl":"https://models.example.edu/model-001.glb",
+             "publisher":"ناشر تعليمي","format":"GLB","fileSizeBytes":128,
+             "sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","rights":"CC_BY",
+             "verification":"SOURCE_CHECKED"}
+        """.trimIndent()
+        val withSamePageAsset = withModel.replace(
+            "\"threeDAssets\": []",
+            "\"threeDAssets\": [$asset]"
+        )
+        val valid = BookInteractiveManifestDecoder.decode(withSamePageAsset, "book-01")
+        assertNotNull(valid)
+        assertTrue(valid!!.isValidFor(12))
+
+        val crossPageAsset = withSamePageAsset.replace(
+            "\"pageIndex\":0,\"assetId\"",
+            "\"pageIndex\":1,\"assetId\""
+        )
+        val crossPage = BookInteractiveManifestDecoder.decode(crossPageAsset, "book-01")
+        assertNotNull(crossPage)
+        assertFalse(crossPage!!.isValidFor(12))
+    }
+
+    @Test
     fun verifiedDecoderRequiresTrustedMatchingDigest() {
         val source = manifest()
         val digest = ThreeDAssetPolicy.sha256Hex(source.toByteArray(Charsets.UTF_8))
