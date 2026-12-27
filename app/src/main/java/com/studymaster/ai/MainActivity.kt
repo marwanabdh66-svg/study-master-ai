@@ -5031,8 +5031,14 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalStudentAgeUiProfile.current.pagePaddingDp.dp),
-        verticalArrangement = Arrangement.spacedBy(LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
+        Modifier.fillMaxSize()
+            .background(if (showRegistrationFlow) androidx.compose.ui.graphics.Color(0xFFF5FAFF) else MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(
+                if (showRegistrationFlow) PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                else PaddingValues(LocalStudentAgeUiProfile.current.pagePaddingDp.dp)
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (showRegistrationFlow) 12.dp else LocalStudentAgeUiProfile.current.sectionSpacingDp.dp)
     ) {
         if (!showRegistrationFlow) {
         var accountDialog by remember { mutableStateOf("") }
@@ -5787,6 +5793,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = 116.dp)
                     .background(
                         brush = androidx.compose.ui.graphics.Brush.verticalGradient(
                             listOf(
@@ -6019,7 +6026,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             else { questionDirection = 1; questionIndex = StudentRegistrationFlowPolicy.nextIndex(questionIndex, questionKeys.size) }
                         }
                     },
-                    modifier = (if (currentQuestion == "review") Modifier.fillMaxWidth() else Modifier.weight(1f).padding(start = 6.dp)).heightIn(min = 52.dp),
+                    modifier = (if (currentQuestion == "review" || questionIndex == 0) Modifier.fillMaxWidth() else Modifier.weight(1f).padding(start = 6.dp)).heightIn(min = 54.dp),
                     shape = RoundedCornerShape(26.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -6033,7 +6040,10 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                             Text("تم التأكيد", fontWeight = FontWeight.ExtraBold)
                         }
                     } else {
-                        Text("التالي", fontWeight = FontWeight.ExtraBold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("التالي", fontWeight = FontWeight.ExtraBold)
+                            Icon(Icons.Filled.ChevronLeft, contentDescription = null, modifier = Modifier.size(19.dp))
+                        }
                     }
                 }
             }
@@ -6288,53 +6298,51 @@ private fun ProfileQuestionPanel(
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(25.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7EAF8)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD7EAF8)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(54.dp),
-                    shape = RoundedCornerShape(17.dp),
-                    color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)),
-                    shadowElevation = 1.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = illustration,
-                            contentDescription = label,
-                            tint = androidx.compose.ui.graphics.Color(0xFF0754B8),
-                            modifier = Modifier.size(29.dp)
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        label,
-                        color = androidx.compose.ui.graphics.Color(0xFF173F78),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
+            modifier = Modifier.fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(androidx.compose.ui.graphics.Color.White, androidx.compose.ui.graphics.Color(0xFFF4FAFF))
                     )
-                    Text(
-                        hint,
-                        color = androidx.compose.ui.graphics.Color(0xFF6483A5),
-                        style = MaterialTheme.typography.bodySmall
+                )
+                .padding(horizontal = 17.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                modifier = Modifier.size(76.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = androidx.compose.ui.graphics.Color(0xFFEAF5FF),
+                border = androidx.compose.foundation.BorderStroke(1.3.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F)),
+                shadowElevation = 1.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = illustration,
+                        contentDescription = label,
+                        tint = androidx.compose.ui.graphics.Color(0xFF0754B8),
+                        modifier = Modifier.size(38.dp)
                     )
                 }
             }
+            Text(
+                label,
+                color = androidx.compose.ui.graphics.Color(0xFF173F78),
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                hint,
+                color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
             content()
         }
     }
