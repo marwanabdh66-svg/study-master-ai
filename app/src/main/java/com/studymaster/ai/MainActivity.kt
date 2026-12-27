@@ -4012,32 +4012,34 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
     ) {
         if (!showRegistrationFlow) {
         var accountDialog by remember { mutableStateOf("") }
-        Box(
-            modifier = Modifier.fillMaxWidth().height(48.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.study_master_logo),
-                contentDescription = "شعار التطبيق",
-                modifier = Modifier.align(Alignment.CenterStart).size(42.dp)
-            )
-            Text(
-                "حسابي",
-                modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 21.sp
-            )
-            IconButton(
-                onClick = { accountDialog = "settings" },
-                modifier = Modifier.align(Alignment.CenterEnd)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
-                Icon(
-                    Icons.Filled.Settings,
-                    contentDescription = "الإعدادات",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(25.dp)
+                Image(
+                    painter = painterResource(R.drawable.study_master_logo),
+                    contentDescription = "شعار التطبيق",
+                    modifier = Modifier.align(Alignment.CenterStart).size(42.dp)
                 )
+                Text(
+                    "حسابي",
+                    modifier = Modifier.align(Alignment.Center),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 21.sp
+                )
+                IconButton(
+                    onClick = { accountDialog = "settings" },
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    Icon(
+                        Icons.Filled.Settings,
+                        contentDescription = "الإعدادات",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
             }
         }
         Card(
