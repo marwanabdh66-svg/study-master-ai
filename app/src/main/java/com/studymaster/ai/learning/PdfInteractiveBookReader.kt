@@ -31,6 +31,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -167,11 +168,21 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    val autoInteractiveContent = remember(bookId, pageCount, pageObjects, pageModels) {
+        AutoInteractiveBookBuilder.build(
+            bookId = bookId,
+            pageCount = pageCount,
+            existingObjects = pageObjects,
+            existingModels = pageModels
+        )
+    }
+    val effectivePageObjects = autoInteractiveContent.pageObjects
+    val effectivePageModels = autoInteractiveContent.pageModels
     if (pageCount > 0 && !BookPageManifestPolicy.isValid(
             bookId = bookId,
             pageCount = pageCount,
-            pageObjects = pageObjects,
-            pageModels = pageModels,
+            effectivePageObjects = effectivePageObjects,
+            effectivePageModels = effectivePageModels,
             pageAssets = pageAssets
         )
     ) {
@@ -190,7 +201,7 @@ fun PdfInteractiveBookReader(
     if (pageCount > 0 && pageLabBindings.any { (index, bindings) ->
             index !in 0 until pageCount || bindings.any { (objectId, binding) ->
                 objectId != binding.objectId || !binding.isValid() ||
-                    pageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
+                    effectivePageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
             }
         }
     ) {
@@ -456,7 +467,7 @@ fun PdfInteractiveBookReader(
                                 )
                             }
                         }
-                        pageObjects[pageIndex].orEmpty().filter { it.hasTapRegion }.forEach { item ->
+                        effectivePageObjects[pageIndex].orEmpty().filter { it.hasTapRegion }.forEach { item ->
                             Box(
                                 modifier = Modifier
                                     .offset(
@@ -542,20 +553,6 @@ fun PdfInteractiveBookReader(
             ) { Text("استمع بالعربية") }
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
-        if (pageObjects[pageIndex].isNullOrEmpty()) {
-            Surface(
-                color = Color(0xFFEAF5FF),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    "الوضع التفاعلي قيد التجهيز لهذه الصفحة؛ يمكنك متابعة قراءة الكتاب بشكل طبيعي.",
-                    color = Color(0xFF315B83),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
             VerifiedObjModelImportControl(
                 asset = asset,
@@ -567,7 +564,7 @@ fun PdfInteractiveBookReader(
                 importedModels = mapOf(pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
-        val currentPageObjects = pageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }
+        val currentPageObjects = effectivePageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }
         if (currentPageObjects.isNotEmpty()) {
             Text("العناصر التفاعلية في هذه الصفحة", style = MaterialTheme.typography.titleMedium)
             currentPageObjects.filterNot { it.hasTapRegion }.forEach { item ->
@@ -582,7 +579,7 @@ fun PdfInteractiveBookReader(
                     item = item,
                     binding = pageLabBindings[pageIndex]?.get(item.objectId),
                     mesh = item.modelId?.let { modelId ->
-                        pageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+                        effectivePageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -692,12 +689,12 @@ fun PdfInteractiveBookReader(
                 }
             }
         }
-    val selectedObject = pageObjects[pageIndex].orEmpty().firstOrNull {
+    val selectedObject = effectivePageObjects[pageIndex].orEmpty().firstOrNull {
         it.bookId == bookId && it.objectId == selectedObjectId
     }
     if (selectedObject != null) {
         val selectedMesh = selectedObject.modelId?.let { modelId ->
-            pageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+            effectivePageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
         }
         BookObject3DOverlay(
             item = selectedObject,
