@@ -37,6 +37,11 @@ import java.util.concurrent.atomic.AtomicReference
  * maps that key to one stable file ID, so a process restart can continue from the
  * verified local byte offset instead of creating a second partial file.
  */
+private data class InteractiveBundleReadiness(
+    val verified: Boolean,
+    val translationsReady: Boolean
+)
+
 class ResourceDownloadWorker(
     appContext: Context,
     params: WorkerParameters
@@ -138,7 +143,7 @@ class ResourceDownloadWorker(
                     policy.allows(latestRecord) &&
                     ResourceDownloadUrlPolicy.canDownload(latestRecord)
             ) { "تغير مصدر المورد أو نطاقه أثناء التنزيل؛ لن يُعتمد الملف القديم." }
-            val interactiveBundleVerified = withContext(Dispatchers.IO) {
+            val bundleReadiness = withContext(Dispatchers.IO) {
                 prefetchInteractiveBookBundle(latestRecord, profile, policy, id, downloader)
             }
             repository.markDownloaded(latestRecord, policy, true)
@@ -146,10 +151,11 @@ class ResourceDownloadWorker(
                 profile.studentId,
                 latestRecord.courseName,
                 succeeded = true,
-                interactiveBundleVerified = interactiveBundleVerified,
+                interactiveBundleVerified = bundleReadiness.verified,
                 offlineReadingReady = latestRecord.interactiveManifestUrl != null &&
                     latestRecord.interactiveManifestSha256 != null &&
-                    interactiveBundleVerified
+                    bundleReadiness.verified,
+                offlineTranslationReady = bundleReadiness.translationsReady
             )
             setProgress(
                 Data.Builder()
@@ -214,11 +220,11 @@ class ResourceDownloadWorker(
         policy: StudentExperiencePolicy,
         downloadId: Long,
         downloader: ResourceDownloadManager
-    ): Boolean {
+    ): InteractiveBundleReadiness {
         val manifestUrl = record.interactiveManifestUrl
         val manifestSha256 = record.interactiveManifestSha256
-        if (manifestUrl == null && manifestSha256 == null) return true
-        if (manifestUrl.isNullOrBlank() || manifestSha256.isNullOrBlank()) return false
+        if (manifestUrl == null && manifestSha256 == null) return InteractiveBundleReadiness(true, false)
+        if (manifestUrl.isNullOrBlank() || manifestSha256.isNullOrBlank()) return InteractiveBundleReadiness(false, false)
         val bookId = UUID.nameUUIDFromBytes(
             listOf(
                 profile.institutionId,
@@ -237,30 +243,33 @@ class ResourceDownloadWorker(
                 expectedSha256 = manifestSha256,
                 bookId = bookId,
                 policy = policy
-            ) ?: return@runCatching false
-            val manifestFile = File(manifestUri.path ?: return@runCatching false)
-            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return@runCatching false
+            ) ?: return@runCatching InteractiveBundleReadiness(false, false)
+            val manifestFile = File(manifestUri.path ?: return@runCatching InteractiveBundleReadiness(false, false))
+            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return@runCatching InteractiveBundleReadiness(false, false)
             val source = manifestFile.readText(Charsets.UTF_8)
             val manifest = VerifiedBookInteractiveManifestDecoder.decode(
                 source = source,
                 expectedBookId = bookId,
                 trustedSha256 = manifestSha256
-            ) ?: return@runCatching false
+            ) ?: return@runCatching InteractiveBundleReadiness(false, false)
 
-            val pdfUri = downloader.completedUri(downloadId, policy) ?: return@runCatching false
+            val pdfUri = downloader.completedUri(downloadId, policy) ?: return@runCatching InteractiveBundleReadiness(false, false)
             val pageCount = applicationContext.contentResolver
                 .openFileDescriptor(pdfUri, "r")
                 ?.use { descriptor -> PdfRenderer(descriptor).use { renderer -> renderer.pageCount } }
-                ?: return@runCatching false
-            if (!manifest.isValidFor(pageCount)) return@runCatching false
+                ?: return@runCatching InteractiveBundleReadiness(false, false)
+            if (!manifest.isValidFor(pageCount)) return@runCatching InteractiveBundleReadiness(false, false)
 
             manifest.pageAssets.values.flatten()
                 .distinctBy { it.assetId }
                 .forEach { asset ->
                     downloader.downloadVerifiedThreeDAsset(asset, bookId, policy)
                 }
-            true
-        }.getOrDefault(false)
+            InteractiveBundleReadiness(
+                verified = true,
+                translationsReady = manifest.pageTranslations.isNotEmpty()
+            )
+        }.getOrDefault(InteractiveBundleReadiness(false, false))
     }
 
     private suspend fun notifyDownloadResult(
@@ -268,7 +277,8 @@ class ResourceDownloadWorker(
         courseName: String,
         succeeded: Boolean,
         interactiveBundleVerified: Boolean = true,
-        offlineReadingReady: Boolean = false
+        offlineReadingReady: Boolean = false,
+        offlineTranslationReady: Boolean = false
     ) {
         // A verified manifest + its page assets is a real offline-reading readiness event.
         // Route it to the reading channel instead of emitting a second download alert.
@@ -279,6 +289,7 @@ class ResourceDownloadWorker(
         }
         val title = when {
             !succeeded -> "تعذر إكمال تنزيل الكتاب"
+            offlineTranslationReady -> "الكتاب والترجمة جاهزان دون اتصال"
             offlineReadingReady -> "الكتاب جاهز للقراءة دون اتصال"
             else -> "اكتمل تنزيل الكتاب"
         }
@@ -286,6 +297,7 @@ class ResourceDownloadWorker(
             !succeeded -> "لم يكتمل تنزيل «$courseName». يمكنك إعادة المحاولة من إدارة التنزيلات."
             succeeded && !interactiveBundleVerified ->
                 "تم تنزيل «$courseName»، لكن تعذر التحقق من حزمة المجسمات المرتبطة."
+            offlineTranslationReady -> "تم التحقق من ملف الكتاب وبيانات الترجمة السطرية؛ يمكنك استخدامهما دون اتصال."
             offlineReadingReady -> "اكتملت حزمة الكتاب التفاعلية والتحقق من مواردها لملفك الدراسي."
             else -> "أصبح «$courseName» جاهزًا للقراءة دون اتصال."
         }
