@@ -9,7 +9,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.work.WorkManager
 import com.studymaster.ai.data.local.StudentPreferences
 import kotlinx.coroutines.flow.first
 
@@ -85,12 +84,7 @@ object AppNotificationController {
         enabled: Boolean
     ): Boolean {
         preferences.setNotificationsEnabled(enabled)
-        if (enabled) {
-            ensureChannels(context)
-        } else {
-            WorkManager.getInstance(context).cancelUniqueWork("study_master_daily_reminder")
-            NotificationManagerCompat.from(context).cancelAll()
-        }
+        StudyReminderScheduler.onGlobalNotificationsChanged(context, enabled)
         return hasSystemPermission(context)
     }
 
