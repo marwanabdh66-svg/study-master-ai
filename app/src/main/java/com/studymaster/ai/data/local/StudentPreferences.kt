@@ -182,6 +182,14 @@ class StudentPreferences(private val context: Context) {
         context.studentDataStore.edit { p -> p[Keys.notificationsEnabled] = enabled }
     }
 
+    /** Returns whether notifications are globally enabled for the currently active student. */
+    suspend fun notificationsAllowedFor(studentId: String? = null): Boolean {
+        if (!notificationsEnabled.first()) return false
+        val activeStudentId = profile.first().studentId
+        if (activeStudentId.isBlank()) return false
+        return studentId == null || studentId == activeStudentId
+    }
+
     suspend fun setDarkModeEnabled(enabled: Boolean) {
         context.studentDataStore.edit { p -> p[Keys.darkModeEnabled] = enabled }
     }
