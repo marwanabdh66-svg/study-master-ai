@@ -1144,6 +1144,7 @@ private fun HomeScreen(
             }
             // Shortcut tiles sit directly over the supplied background image.
             Box(Modifier.fillMaxWidth().weight(1f)) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
                     val tiles = listOf(
                         Triple("كتبي", Icons.Filled.MenuBook, onOpenBooks),
@@ -1166,7 +1167,7 @@ private fun HomeScreen(
                                 }
                                 Card(
                                     onClick = tile.third,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(0.86f),
+                                    modifier = Modifier.weight(1f).aspectRatio(if (compact) 0.88f else 0.94f),
                                     shape = RoundedCornerShape(if (compact) 27.dp else 31.dp),
                                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     border = androidx.compose.foundation.BorderStroke(1.6.dp, androidx.compose.ui.graphics.Color(0xDFFFFFFF)),
@@ -1188,14 +1189,14 @@ private fun HomeScreen(
                                         HomeTileArtwork(
                                             title = tile.first,
                                             tint = tileTint,
-                                            modifier = Modifier.size(if (compact) 57.dp else 68.dp)
+                                            modifier = Modifier.size(if (compact) 64.dp else 76.dp)
                                         )
                                         Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
                                         Text(
                                             tile.first,
                                             color = androidx.compose.ui.graphics.Color(0xFF102D5C),
                                             fontWeight = FontWeight.ExtraBold,
-                                            fontSize = if (compact) 11.sp else 13.sp,
+                                            fontSize = if (compact) 12.sp else 15.sp,
                                             maxLines = 1
                                         )
                                     }
