@@ -2700,6 +2700,11 @@ private fun BooksScreen(
             placeholder = { Text("ابحث في كتبي") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") }
         )
+        OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp)) {
+            Icon(Icons.Filled.LibraryBooks, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("فتح المكتبة")
+        }
         if (visibleBooks.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
@@ -2732,7 +2737,7 @@ private fun BooksScreen(
                     androidx.compose.ui.graphics.Color(0xFF63BFE2)
                 )[index % 5]
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenLibrary),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
