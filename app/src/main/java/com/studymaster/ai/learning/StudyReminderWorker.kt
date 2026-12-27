@@ -28,6 +28,13 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import com.studymaster.ai.data.local.StudentPreferences
+import androidx.work.workDataOf
 import com.studymaster.ai.MainActivity
 import java.util.concurrent.TimeUnit
 import androidx.compose.ui.unit.dp
@@ -35,8 +42,8 @@ import androidx.compose.ui.unit.dp
 object StudyReminderScheduler {
     private const val PREFS = "study_reminder_settings"
     private const val UNIQUE_WORK = "study_master_daily_reminder"
-    private const val CHANNEL_ID = "study_motivation"
     private const val NOTIFICATION_ID = 7314
+    internal const val INPUT_STUDENT_ID = "student_id"
 
     fun isEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("enabled", false)
@@ -54,11 +61,45 @@ object StudyReminderScheduler {
             .putInt("hour", hour)
             .putInt("minute", minute)
             .apply()
-        if (enabled) scheduleNext(context) else WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
+        if (enabled) {
+            CoroutineScope(Dispatchers.IO).launch { scheduleNext(context) }
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
+            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        }
     }
 
-    internal fun scheduleNext(context: Context, appendAfterCurrent: Boolean = false) {
+    /** Rebinds the reminder to the newly active student without carrying work across profiles. */
+    fun onStudentProfileChanged(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
+        if (isEnabled(context)) {
+            CoroutineScope(Dispatchers.IO).launch { scheduleNext(context) }
+        }
+    }
+
+    fun onGlobalNotificationsChanged(context: Context, enabled: Boolean) {
+        if (!enabled) {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK)
+            NotificationManagerCompat.from(context).cancelAll()
+        } else {
+            AppNotificationController.ensureChannels(context)
+            if (isEnabled(context)) {
+                CoroutineScope(Dispatchers.IO).launch { scheduleNext(context) }
+            }
+        }
+    }
+
+    internal suspend fun scheduleNext(
+        context: Context,
+        appendAfterCurrent: Boolean = false,
+        expectedStudentId: String? = null
+    ) {
         if (!isEnabled(context)) return
+        val preferences = StudentPreferences(context)
+        if (!preferences.notificationsEnabled.first() || !AppNotificationController.hasSystemPermission(context)) return
+        val activeStudentId = preferences.profile.first().studentId
+        if (activeStudentId.isBlank() || (expectedStudentId != null && activeStudentId != expectedStudentId)) return
+
         val nowMillis = System.currentTimeMillis()
         val nextAtMillis = StudyReminderTimePolicy.nextTriggerAtMillis(
             nowMillis = nowMillis,
@@ -67,30 +108,21 @@ object StudyReminderScheduler {
         )
         val delay = (nextAtMillis - nowMillis).coerceAtLeast(1_000L)
         val request = OneTimeWorkRequestBuilder<StudyReminderWorker>()
+            .setInputData(workDataOf(INPUT_STUDENT_ID to activeStudentId))
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .build()
         val policy = if (appendAfterCurrent) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
         WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK, policy, request)
     }
 
-    internal fun showReminder(context: Context) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
-
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "تذكيرات المذاكرة", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "تذكير يومي لطيف بالمذاكرة والاستمرار"
-                }
-            )
-        }
+    internal suspend fun showReminder(context: Context, studentId: String) {
+        if (!AppNotificationController.canPost(context, studentId)) return
+        AppNotificationController.ensureChannels(context)
         val openApp = PendingIntent.getActivity(
             context, 7314, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, AppNotificationController.CHANNEL_STUDY)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("حان وقت خطوتك الجميلة")
             .setContentText("ابدأ بعشر دقائق فقط؛ المثابرة تصنع فرقاً كبيراً مع الأيام.")
@@ -100,17 +132,27 @@ object StudyReminderScheduler {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openApp)
-            .build()
-        runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
+        AppNotificationController.post(context, studentId, NOTIFICATION_ID, notification)
     }
 }
 
 class StudyReminderWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
     override fun doWork(): Result {
         if (!StudyReminderScheduler.isEnabled(applicationContext)) return Result.success()
+        val studentId = inputData.getString(StudyReminderScheduler.INPUT_STUDENT_ID)
+            ?: return Result.success()
         return try {
-            StudyReminderScheduler.showReminder(applicationContext)
-            StudyReminderScheduler.scheduleNext(applicationContext, appendAfterCurrent = true)
+            runBlocking {
+                if (!AppNotificationController.canPost(applicationContext, studentId)) {
+                    return@runBlocking
+                }
+                StudyReminderScheduler.showReminder(applicationContext, studentId)
+                StudyReminderScheduler.scheduleNext(
+                    applicationContext,
+                    appendAfterCurrent = true,
+                    expectedStudentId = studentId
+                )
+            }
             Result.success()
         } catch (_: Exception) {
             Result.retry()
