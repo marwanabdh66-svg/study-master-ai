@@ -130,3 +130,20 @@ object BookInteractiveManifestDecoder {
         }
     }
 }
+
+/**
+ * Decodes a manifest only when its bytes match a digest obtained from trusted
+ * catalogue metadata. A digest supplied by the manifest itself is not trusted.
+ */
+object VerifiedBookInteractiveManifestDecoder {
+    fun decode(
+        source: String,
+        expectedBookId: String,
+        trustedSha256: String
+    ): BookInteractiveManifest? {
+        if (!trustedSha256.matches(Regex("[A-Fa-f0-9]{64}"))) return null
+        val actual = ThreeDAssetPolicy.sha256Hex(source.toByteArray(Charsets.UTF_8))
+        if (!actual.equals(trustedSha256, ignoreCase = true)) return null
+        return BookInteractiveManifestDecoder.decode(source, expectedBookId)
+    }
+}
