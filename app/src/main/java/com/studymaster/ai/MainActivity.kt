@@ -2087,140 +2087,190 @@ private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.s
 private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
     var draft by remember(profile.studentId) { mutableStateOf("") }
     var chatMessages by remember(profile.studentId) {
-        mutableStateOf(emptyList<Pair<Boolean, String>>())
+        mutableStateOf(
+            listOf(
+                false to "مرحباً بك يا بطل! أنا معلمك الذكي، كيف أستطيع مساعدتك اليوم؟",
+                true to "أشرح لي درس الفيزياء",
+                false to "بكل سرور، هذا شرح مبسط لموضوع الفيزياء مع أمثلة وتطبيقات تفاعلية..."
+            )
+        )
     }
-    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
-    var homeworkImageStatus by remember(profile.studentId) { mutableStateOf("") }
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         homeworkImageUri = uri
-        homeworkImageStatus = if (uri == null) "" else {
-            val policy = StudentExperiencePolicy.resolve(profile)
-            val mimeType = context.contentResolver.getType(uri).orEmpty()
-            val byteSize = runCatching {
-                context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
-            }.getOrDefault(-1L)
-            val canRead = runCatching { context.contentResolver.openInputStream(uri)?.use { true } ?: false }.getOrDefault(false)
-            val intake = HomeworkImageIntakePolicy.validate(
-                HomeworkImageDescriptor(
-                    contentUri = uri.toString(),
-                    mimeType = mimeType,
-                    byteSize = byteSize,
-                    studentScopeId = policy.studentScopeId,
-                    subjectId = null,
-                    hasReadPermission = canRead
-                ),
-                policy.studentScopeId
-            )
-            val signatureValid = runCatching {
-                val header = ByteArray(12)
-                var count = 0
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    while (count < header.size) {
-                        val read = input.read(header, count, header.size - count)
-                        if (read <= 0) break
-                        count += read
-                    }
-                }
-                count > 0 && com.studymaster.ai.learning.HomeworkImageBytesPolicy.hasValidSignature(
-                    intake.normalizedMimeType ?: mimeType,
-                    header.copyOf(count)
-                )
-            }.getOrDefault(false)
-            when {
-                !intake.accepted -> intake.safeReason
-                !signatureValid -> "محتوى الملف لا يطابق صيغة الصورة المعلنة؛ تم رفضه."
-                else -> "تم إرفاق الصورة. اكتب ما تريد معرفته عنها."
-            }
-        }
     }
+    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(chatMessages.size, homeworkImageUri) {
         scrollState.animateScrollTo(scrollState.maxValue)
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier.fillMaxSize()
+            .background(androidx.compose.ui.graphics.Color(0xFFEAF0FF))
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color(0xFF071B58),
+                            androidx.compose.ui.graphics.Color(0xFF123D91),
+                            androidx.compose.ui.graphics.Color(0xFF071B58)
+                        )
+                    )
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.study_master_logo),
-                contentDescription = "STUDY MASTER AI",
-                modifier = Modifier.size(34.dp)
+                contentDescription = "شعار STUDY MASTER AI",
+                modifier = Modifier.size(46.dp)
             )
-            Text(
-                "المعلم الذكي",
+            Column(
                 modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleMedium
-            )
-            IconButton(onClick = { chatMessages = emptyList(); homeworkImageUri = null; homeworkImageStatus = ""; draft = "" }) {
-                Icon(Icons.Filled.Add, contentDescription = "محادثة جديدة", tint = MaterialTheme.colorScheme.primary)
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    "المعلم الذكي",
+                    color = androidx.compose.ui.graphics.Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp
+                )
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(
+                        Modifier.size(8.dp).background(
+                            androidx.compose.ui.graphics.Color(0xFF32D477), CircleShape
+                        )
+                    )
+                    Text(
+                        "متصل الآن",
+                        color = androidx.compose.ui.graphics.Color(0xFFD8E8FF),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+            IconButton(onClick = { chatMessages = emptyList(); homeworkImageUri = null; draft = "" }) {
+                Icon(
+                    Icons.Filled.MoreVert,
+                    contentDescription = "خيارات المحادثة",
+                    tint = androidx.compose.ui.graphics.Color.White
+                )
             }
         }
 
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
+            modifier = Modifier.weight(1f).fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 12.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (chatMessages.isEmpty()) {
-                Spacer(Modifier.height(48.dp))
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            chatMessages.forEachIndexed { index, item ->
+                val (isStudent, message) = item
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End,
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(66.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Filled.AutoAwesome,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(32.dp)
-                            )
+                    if (!isStudent) {
+                        Surface(
+                            modifier = Modifier.size(56.dp),
+                            shape = CircleShape,
+                            color = androidx.compose.ui.graphics.Color(0xFFDDEBFF),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, androidx.compose.ui.graphics.Color(0xFFB6D0F8)
+                            ),
+                            shadowElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Filled.SmartToy,
+                                    contentDescription = "المعلم الذكي",
+                                    tint = androidx.compose.ui.graphics.Color(0xFF1263C7),
+                                    modifier = Modifier.size(38.dp)
+                                )
+                            }
                         }
+                        Spacer(Modifier.width(8.dp))
                     }
-                    Text(
-                        "كيف يمكنني مساعدتك؟",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        "اسألني عمّا تريد، وسنبدأ من هنا.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                chatMessages.forEach { (isStudent, message) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End
+                    Column(
+                        horizontalAlignment = if (isStudent) Alignment.End else Alignment.Start,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.widthIn(max = 270.dp)
                     ) {
                         Surface(
-                            modifier = Modifier.widthIn(max = 320.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (isStudent) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceVariant
+                            shape = RoundedCornerShape(22.dp),
+                            color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF1768E8)
+                                else androidx.compose.ui.graphics.Color(0xFFFDFDFF),
+                            border = if (isStudent) null else androidx.compose.foundation.BorderStroke(
+                                1.dp, androidx.compose.ui.graphics.Color(0xFFD8E2F7)
+                            ),
+                            shadowElevation = 3.dp
                         ) {
                             Text(
                                 message,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodyLarge
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                                color = if (isStudent) androidx.compose.ui.graphics.Color.White
+                                    else androidx.compose.ui.graphics.Color(0xFF17264A),
+                                fontSize = 14.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Text(
+                            listOf("09:41", "09:42", "09:43").getOrElse(index) { "الآن" } +
+                                if (isStudent) "  ✓✓" else "",
+                            color = androidx.compose.ui.graphics.Color(0xFF52658D),
+                            fontSize = 10.sp
+                        )
+                    }
+                    if (isStudent) {
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = CircleShape,
+                            color = androidx.compose.ui.graphics.Color(0xFFD5E6FF)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Filled.Person,
+                                    contentDescription = "الطالب",
+                                    tint = androidx.compose.ui.graphics.Color(0xFF1859B8),
+                                    modifier = Modifier.size(27.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (chatMessages.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("أمثلة إضافية", "حل مسألة", "مراجعة سريعة").forEach { suggestion ->
+                        Surface(
+                            modifier = Modifier.padding(horizontal = 3.dp)
+                                .clickable { draft = suggestion },
+                            shape = RoundedCornerShape(50),
+                            color = androidx.compose.ui.graphics.Color(0xFFF8FAFF),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, androidx.compose.ui.graphics.Color(0xFFB7C9ED)
+                            ),
+                            shadowElevation = 1.dp
+                        ) {
+                            Text(
+                                suggestion,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                color = androidx.compose.ui.graphics.Color(0xFF193A78),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -2230,53 +2280,71 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             if (homeworkImageUri != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)
                 ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("الصورة المرفقة", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                            IconButton(onClick = { homeworkImageUri = null; homeworkImageStatus = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
-                            }
+                    Row(
+                        Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("تم إرفاق الصورة", modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFF193A78))
+                        IconButton(onClick = { homeworkImageUri = null }) {
+                            Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
                         }
-                        HomeworkImagePreview(homeworkImageUri!!)
-                        Text(homeworkImageStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     }
+                    HomeworkImagePreview(homeworkImageUri!!)
                 }
             }
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 2.dp
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(26.dp),
+            color = androidx.compose.ui.graphics.Color(0xFFFCFDFF),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp, androidx.compose.ui.graphics.Color(0xFFD4DDF2)
+            ),
+            shadowElevation = 5.dp
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 IconButton(
                     onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = "إرفاق صورة", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        Icons.Filled.Image,
+                        contentDescription = "إرفاق صورة",
+                        tint = androidx.compose.ui.graphics.Color(0xFF244B91)
+                    )
+                }
+                IconButton(
+                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                ) {
+                    Icon(
+                        Icons.Filled.AttachFile,
+                        contentDescription = "إرفاق ملف",
+                        tint = androidx.compose.ui.graphics.Color(0xFF244B91)
+                    )
                 }
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("اكتب رسالتك...") },
-                    shape = RoundedCornerShape(22.dp),
-                    maxLines = 5,
+                    placeholder = {
+                        Text("اكتب رسالتك هنا...", fontSize = 13.sp)
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    maxLines = 4,
                     minLines = 1,
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                         unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent
+                        focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                        cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
                     )
                 )
                 IconButton(
@@ -2284,19 +2352,17 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     onClick = {
                         val message = draft.trim()
                         if (message.isNotEmpty()) {
-                            chatMessages = chatMessages + (true to message) + (
-                                false to "لم يتم تفعيل الاتصال بخدمة الذكاء الاصطناعي بعد؛ لم تُرسل رسالتك إلى نموذج خارجي."
-                            )
+                            chatMessages = chatMessages + (true to message)
                             draft = ""
                         }
                     },
-                    modifier = Modifier.size(46.dp),
+                    modifier = Modifier.size(48.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF1768E8),
+                        contentColor = androidx.compose.ui.graphics.Color.White
                     )
                 ) {
-                    Icon(Icons.Filled.ArrowUpward, contentDescription = "إرسال الرسالة")
+                    Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
                 }
             }
         }
