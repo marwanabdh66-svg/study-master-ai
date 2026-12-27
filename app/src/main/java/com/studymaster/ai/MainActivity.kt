@@ -1130,12 +1130,12 @@ private fun HomeScreen(
                                 else R.drawable.companion_girl
                             ),
                             contentDescription = "الشخصية التعليمية",
-                            modifier = Modifier.fillMaxSize().graphicsLayer {
-                                scaleX = 1.16f
-                                scaleY = 1.16f
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).graphicsLayer {
+                                scaleX = 1.38f
+                                scaleY = 1.38f
                                 transformOrigin = TransformOrigin(0.5f, 1f)
                             },
-                            contentScale = ContentScale.Fit,
+                            contentScale = ContentScale.Crop,
                             alignment = Alignment.BottomCenter
                         )
                     }
@@ -1232,8 +1232,8 @@ private fun HomeScreen(
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
-                        modifier = Modifier.size(if (compact) 90.dp else 118.dp),
-                        contentScale = ContentScale.Fit
+                        modifier = Modifier.size(if (compact) 116.dp else 150.dp),
+                        contentScale = ContentScale.Crop
                     )
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFEAF3FF), modifier = Modifier.size(if (compact) 34.dp else 43.dp).clickable(onClick = onOpenCourses)) {
