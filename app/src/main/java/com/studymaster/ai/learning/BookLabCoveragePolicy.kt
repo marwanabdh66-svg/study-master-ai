@@ -17,17 +17,37 @@ data class BookLearningObject(
     val domain: LabDomain,
     val displayName: String,
     val sourceReference: String,
-    val modelId: String? = null
+    val modelId: String? = null,
+    val hotspotLeft: Float? = null,
+    val hotspotTop: Float? = null,
+    val hotspotWidth: Float? = null,
+    val hotspotHeight: Float? = null
 ) {
-    fun isValid(): Boolean = objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
-        bookId.isNotBlank() && bookId.length <= 160 &&
-        pageId.isNotBlank() && pageId.length <= 160 &&
-        displayName.isNotBlank() && displayName.length <= 200 &&
-        sourceReference.length <= 2_048 &&
-        runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
-            it.scheme.equals("https", true) && !it.host.isNullOrBlank() &&
-                it.userInfo == null && it.fragment == null && it.port in listOf(-1, 443)
-        } == true
+    val hasTapRegion: Boolean
+        get() = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it != null }
+
+    fun isValid(): Boolean {
+        val hotspotValues = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight)
+        val hotspotCount = hotspotValues.count { it != null }
+        val hotspotValid = hotspotCount == 0 || (
+            hotspotCount == 4 &&
+                listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it!!.isFinite() } &&
+                hotspotLeft!! >= 0f && hotspotTop!! >= 0f &&
+                hotspotWidth!! > 0f && hotspotHeight!! > 0f &&
+                hotspotLeft + hotspotWidth <= 1f &&
+                hotspotTop + hotspotHeight <= 1f
+        )
+        return objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
+            bookId.isNotBlank() && bookId.length <= 160 &&
+            pageId.isNotBlank() && pageId.length <= 160 &&
+            displayName.isNotBlank() && displayName.length <= 200 &&
+            sourceReference.length <= 2_048 &&
+            hotspotValid &&
+            runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
+                it.scheme.equals("https", true) && !it.host.isNullOrBlank() &&
+                    it.userInfo == null && it.fragment == null && it.port in listOf(-1, 443)
+            } == true
+    }
 }
 
 data class BookLabBinding(
