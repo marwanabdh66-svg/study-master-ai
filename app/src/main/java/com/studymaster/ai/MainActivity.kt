@@ -3557,6 +3557,7 @@ private fun SubjectsScreen(
     }
 }
 
+@Composable
 private fun CoursesScreen(
     profile: StudentStudyProfile,
     repository: StudyLibraryRepository,
