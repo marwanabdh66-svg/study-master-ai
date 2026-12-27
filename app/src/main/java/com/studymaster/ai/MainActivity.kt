@@ -24,6 +24,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -851,7 +853,7 @@ private fun HomeScreen(
                         Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(androidx.compose.ui.graphics.Color(0xFFFF5A68), CircleShape))
                     }
                     Surface(shape = CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE9F5FF), border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White), shadowElevation = 4.dp,
-                        modifier = Modifier.size(if (compact) 40.dp else 50.dp).clickable(onClick = onOpenProfile)) {
+                        modifier = Modifier.size(if (compact) 44.dp else 54.dp).clickable(onClick = onOpenProfile)) {
                         Box(contentAlignment = Alignment.Center) {
                             Image(
                                 painter = painterResource(
@@ -911,7 +913,11 @@ private fun HomeScreen(
                                 else R.drawable.companion_girl
                             ),
                             contentDescription = "الشخصية التعليمية",
-                            modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+                            modifier = Modifier.fillMaxSize().graphicsLayer {
+                                scaleX = 1.16f
+                                scaleY = 1.16f
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                            },
                             contentScale = ContentScale.Fit,
                             alignment = Alignment.BottomCenter
                         )
@@ -1043,7 +1049,7 @@ private fun HomeScreen(
                     Image(
                         painter = painterResource(R.drawable.companion_girl),
                         contentDescription = "الطالبة",
-                        modifier = Modifier.size(if (compact) 82.dp else 108.dp),
+                        modifier = Modifier.size(if (compact) 90.dp else 118.dp),
                         contentScale = ContentScale.Fit
                     )
                     Text("تعلم بذكاء .. حقق المزيد", Modifier.weight(1f).padding(horizontal = 8.dp), color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 13.sp else 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
