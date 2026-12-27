@@ -295,6 +295,7 @@ private fun StudyMasterApp(
     var accountBottomSelection by remember { mutableIntStateOf(3) }
     var navigationDirection by remember { mutableIntStateOf(1) }
     var showPastExamsDrawer by remember { mutableStateOf(false) }
+    var showMainNavigationDrawer by remember { mutableStateOf(false) }
     var showPastExamsPage by remember { mutableStateOf(false) }
     var selectedPastExamCategory by remember { mutableStateOf("") }
     LaunchedEffect(experiencePolicy.isConfigured) {
@@ -515,7 +516,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 5 })
                     5 -> CoursesScreen(profile, libraryRepository, resourceDownloadManager)
@@ -539,6 +540,23 @@ private fun StudyMasterApp(
                     })
                 }
             }
+            }
+            if (showMainNavigationDrawer) {
+                MainNavigationDrawer(
+                    profile = profile,
+                    onDismiss = { showMainNavigationDrawer = false },
+                    onNavigate = { destination ->
+                        showMainNavigationDrawer = false
+                        when (destination) {
+                            "courses" -> selectedDestination = 5
+                            "books" -> selectedDestination = 2
+                            "exams" -> selectedDestination = 3
+                            "teacher" -> selectedDestination = 1
+                            "progress" -> selectedDestination = 3
+                            "settings", "account", "about" -> selectedDestination = 4
+                        }
+                    }
+                )
             }
             if (showPastExamsDrawer) {
                 PastExamsSideDrawer(
@@ -598,6 +616,118 @@ private fun StudyMasterApp(
     }
 }
 
+
+@Composable
+private fun MainNavigationDrawer(
+    profile: StudentStudyProfile,
+    onDismiss: () -> Unit,
+    onNavigate: (String) -> Unit
+) {
+    val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
+    val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
+    val paleBlue = androidx.compose.ui.graphics.Color(0xFFEAF5FF)
+    val textColor = androidx.compose.ui.graphics.Color(0xFF173F78)
+
+    Box(Modifier.fillMaxSize()) {
+        // Tapping the dimmed home screen dismisses the drawer.
+        androidx.compose.foundation.layout.Spacer(
+            Modifier.fillMaxSize()
+                .background(androidx.compose.ui.graphics.Color(0x99071935))
+                .clickable(onClick = onDismiss)
+        )
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.End) {
+            Column(
+                modifier = Modifier.fillMaxHeight()
+                    .fillMaxWidth(0.84f)
+                    .widthIn(max = 340.dp)
+                    .background(androidx.compose.ui.graphics.Color.White, RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))
+                    .clip(RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().height(190.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0xFF073477), navy, blue)
+                            )
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = paleBlue,
+                        border = androidx.compose.foundation.BorderStroke(3.dp, androidx.compose.ui.graphics.Color(0xFF8DDCFA)),
+                        modifier = Modifier.size(92.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                if (profile.companionGender == "male") R.drawable.companion_boy
+                                else R.drawable.companion_girl
+                            ),
+                            contentDescription = "شخصية الطالب",
+                            modifier = Modifier.fillMaxSize().clip(CircleShape),
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        profile.studentName.ifBlank { "طالبة متميزة" },
+                        color = androidx.compose.ui.graphics.Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    @Composable
+                    fun DrawerEntry(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, route: String) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(47.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onNavigate(route) }
+                                .padding(horizontal = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(13.dp)
+                        ) {
+                            Icon(icon, contentDescription = null, tint = blue, modifier = Modifier.size(23.dp))
+                            Text(label, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    DrawerEntry("المواد الدراسية", Icons.Filled.LibraryBooks, "courses")
+                    DrawerEntry("كتبي", Icons.Filled.MenuBook, "books")
+                    DrawerEntry("نماذج الاختبارات", Icons.Filled.Assignment, "exams")
+                    DrawerEntry("المعلم الذكي", Icons.Filled.SmartToy, "teacher")
+                    DrawerEntry("تقدمي", Icons.Filled.EmojiEvents, "progress")
+                    Spacer(Modifier.height(7.dp))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(androidx.compose.ui.graphics.Color(0xFFDCE7F1)))
+                    Spacer(Modifier.height(7.dp))
+                    DrawerEntry("الإعدادات", Icons.Filled.Settings, "settings")
+                    DrawerEntry("حسابي", Icons.Filled.Person, "account")
+                    DrawerEntry("حول التطبيق", Icons.Filled.Info, "about")
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(57.dp)
+                        .background(navy)
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text("إغلاق القائمة", color = androidx.compose.ui.graphics.Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(10.dp))
+                    Icon(Icons.Filled.Close, contentDescription = "إغلاق القائمة", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(21.dp))
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun PastExamsSideDrawer(
@@ -1034,7 +1164,8 @@ private fun HomeScreen(
     onOpenCourses: () -> Unit,
     onOpenQuiz: () -> Unit,
     showQuizShortcut: Boolean,
-    onOpenProfile: () -> Unit
+    onOpenProfile: () -> Unit,
+    onOpenDrawer: () -> Unit
 ) {
     val navy = androidx.compose.ui.graphics.Color(0xFF073B82)
     val blue = androidx.compose.ui.graphics.Color(0xFF0754B8)
@@ -1055,7 +1186,14 @@ private fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                    Icon(
+                        Icons.Filled.MenuOpen,
+                        contentDescription = "فتح القائمة الجانبية",
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(27.dp).clickable(onClick = onOpenDrawer)
+                    )
+                    Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Filled.Notifications,
                         contentDescription = "الإشعارات",
@@ -1066,6 +1204,7 @@ private fun HomeScreen(
                         Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 1.dp)
                             .size(7.dp).background(gold, CircleShape)
                     )
+                    }
                 }
                 Surface(
                     shape = CircleShape,
