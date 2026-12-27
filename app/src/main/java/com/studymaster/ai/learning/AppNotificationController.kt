@@ -101,6 +101,7 @@ object AppNotificationController {
         notification: NotificationCompat.Builder
     ): Boolean {
         if (!canPost(context, studentId)) return false
+        ensureChannels(context)
         return runCatching {
             NotificationManagerCompat.from(context).notify(notificationId, notification.build())
         }.isSuccess
