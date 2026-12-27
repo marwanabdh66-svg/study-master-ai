@@ -2920,40 +2920,58 @@ private fun BooksScreen(
         )
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD8C58C)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFEAF5FF)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD3E8F8)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(listOf(
-                        androidx.compose.ui.graphics.Color(0xFF142D59),
-                        androidx.compose.ui.graphics.Color(0xFF245B9B),
-                        androidx.compose.ui.graphics.Color(0xFF62B9E8)
-                    ))
-                ).padding(horizontal = 16.dp, vertical = 17.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(shape = RoundedCornerShape(15.dp), color = androidx.compose.ui.graphics.Color(0xFFE8F6FF)) {
-                    Icon(Icons.Filled.AutoStories, "رف كتبك", tint = androidx.compose.ui.graphics.Color(0xFF286FC1), modifier = Modifier.padding(12.dp).size(29.dp))
+                Surface(
+                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(15.dp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7B95F))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.AutoStories, "كتبي الدراسية", tint = androidx.compose.ui.graphics.Color(0xFF0754B8), modifier = Modifier.size(27.dp))
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("رف كتبي", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text("كتب صفك الدراسي", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 11.sp)
+                    Text("كتبي الدراسية", color = androidx.compose.ui.graphics.Color(0xFF173F78), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text("كتب ومواد ملفك الدراسي", color = androidx.compose.ui.graphics.Color(0xFF6483A5), fontSize = 11.sp)
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(allBooks.size.toString(), color = androidx.compose.ui.graphics.Color(0xFFFFE3A1), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-                    Text("مادة", color = androidx.compose.ui.graphics.Color(0xFFE4F1FF), fontSize = 10.sp)
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFD7EAF8))
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(allBooks.size.toString(), color = androidx.compose.ui.graphics.Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                        Text("كتاب", color = androidx.compose.ui.graphics.Color(0xFF6483A5), fontSize = 9.sp)
+                    }
                 }
             }
         }
         OutlinedTextField(
-            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(20.dp),
-            placeholder = { Text("ابحث باسم المادة") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") }
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = RoundedCornerShape(17.dp),
+            placeholder = { Text("ابحث باسم المادة", color = androidx.compose.ui.graphics.Color(0xFF7892AD)) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث", tint = androidx.compose.ui.graphics.Color(0xFF0754B8)) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0754B8),
+                unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFB8DDF5),
+                focusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+                unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF173F78),
+                focusedContainerColor = androidx.compose.ui.graphics.Color.White,
+                unfocusedContainerColor = androidx.compose.ui.graphics.Color.White
+            )
         )
         OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp)) {
             Icon(Icons.Filled.LibraryBooks, contentDescription = null)
@@ -3189,39 +3207,38 @@ private fun SubjectBookCover(
     style: SubjectBookStyle,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Column(
         modifier = modifier
-            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 17.dp, bottomStart = 8.dp, bottomEnd = 17.dp))
-            .background(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(style.deep, style.accent, style.deep)
-                )
-            )
-            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f), RoundedCornerShape(topStart = 8.dp, topEnd = 17.dp, bottomStart = 8.dp, bottomEnd = 17.dp))
-            .padding(7.dp)
+            .clip(RoundedCornerShape(15.dp))
+            .background(androidx.compose.ui.graphics.Color(0xFFEAF5FF))
+            .border(1.dp, style.accent.copy(alpha = 0.38f), RoundedCornerShape(15.dp))
+            .padding(horizontal = 7.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Column(
-            Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+        Text(
+            "STUDY MASTER",
+            color = androidx.compose.ui.graphics.Color(0xFF6483A5),
+            fontSize = 6.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        Box(
+            Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(androidx.compose.ui.graphics.Color.White),
+            contentAlignment = Alignment.Center
         ) {
-            Text("STUDY MASTER", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f), fontSize = 6.sp, fontWeight = FontWeight.Bold)
-            Box(
-                Modifier.size(47.dp).clip(CircleShape)
-                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(style.icon, contentDescription = style.label, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(29.dp))
-            }
-            Text(
-                title,
-                color = androidx.compose.ui.graphics.Color.White,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 2,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-            Text(code, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.84f), fontSize = 7.sp, maxLines = 1)
+            Icon(style.icon, contentDescription = style.label, tint = style.deep, modifier = Modifier.size(25.dp))
+        }
+        Text(
+            title,
+            color = androidx.compose.ui.graphics.Color(0xFF173F78),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        if (code.isNotBlank()) {
+            Text(code, color = androidx.compose.ui.graphics.Color(0xFF6483A5), fontSize = 7.sp, maxLines = 1)
         }
     }
 }
