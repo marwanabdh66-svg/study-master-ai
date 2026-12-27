@@ -21,7 +21,11 @@ data class BookLearningObject(
     val hotspotLeft: Float? = null,
     val hotspotTop: Float? = null,
     val hotspotWidth: Float? = null,
-    val hotspotHeight: Float? = null
+    val hotspotHeight: Float? = null,
+    val descriptionAr: String = "",
+    val initialRotationX: Float = -0.35f,
+    val initialRotationY: Float = 0.55f,
+    val initialZoom: Float = 1f
 ) {
     val hasTapRegion: Boolean
         get() = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it != null }
@@ -42,6 +46,10 @@ data class BookLearningObject(
             bookId.isNotBlank() && bookId.length <= 160 &&
             pageId.isNotBlank() && pageId.length <= 160 &&
             displayName.isNotBlank() && displayName.length <= 200 &&
+            descriptionAr.length <= 2_000 &&
+            listOf(initialRotationX, initialRotationY, initialZoom).all(Float::isFinite) &&
+            initialRotationX in -1.5f..1.5f && initialRotationY in -6.3f..6.3f &&
+            initialZoom in 0.5f..5f &&
             sourceReference.length <= 2_048 &&
             hotspotValid &&
             runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
