@@ -2940,6 +2940,16 @@ private fun resolveSubjectBookStyle(name: String, code: String): SubjectBookStyl
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF5577C8), androidx.compose.ui.graphics.Color(0xFF293D78), Icons.Filled.Computer, "الحاسوب")
         listOf("طب", "تمريض", "medicine", "nursing", "تشريح").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD66D7D), androidx.compose.ui.graphics.Color(0xFF773B65), Icons.Filled.MedicalServices, "العلوم الطبية")
+        listOf("قرآن", "إسلام", "اسلام", "فقه", "حديث", "إيمان", "ايمان", "سيرة").any { subject.contains(it) } ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF3C9A83), androidx.compose.ui.graphics.Color(0xFF18584F), Icons.Filled.AutoStories, "التربية الإسلامية")
+        listOf("اجتماع", "مجتمع", "sociology", "مجتمع يمني").any { subject.contains(it) } ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF4A9BBA), androidx.compose.ui.graphics.Color(0xFF245273), Icons.Filled.Groups, "العلوم الاجتماعية")
+        listOf("اقتصاد", "economics", "محاسبة", "accounting", "إدارة", "ادارة", "management").any { subject.contains(it) } ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF478B9D), androidx.compose.ui.graphics.Color(0xFF234B69), Icons.Filled.AccountBalance, "الاقتصاد والإدارة")
+        listOf("فلسفة", "منطق", "علم النفس", "psychology").any { subject.contains(it) } ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFF8B77C9), androidx.compose.ui.graphics.Color(0xFF493D7B), Icons.Filled.Psychology, "الفلسفة وعلم النفس")
+        listOf("لغة", "لسانيات", "linguistics", "ترجمة", "translation").any { subject.contains(it) } ->
+            SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFCA8A48), androidx.compose.ui.graphics.Color(0xFF704525), Icons.Filled.Translate, "اللغات")
         listOf("فنون", "رسم", "art").any { subject.contains(it) } ->
             SubjectBookStyle(androidx.compose.ui.graphics.Color(0xFFD17DAA), androidx.compose.ui.graphics.Color(0xFF75446D), Icons.Filled.Palette, "الفنون")
         else ->
