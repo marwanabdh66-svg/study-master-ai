@@ -2405,8 +2405,17 @@ private fun DownloadsManagementScreen(
     val downloaded by remember(policy.studentScopeId) {
         repository.observeDownloaded(policy)
     }.collectAsState(initial = emptyList())
+    var activeDownloads by remember(policy.studentScopeId) { mutableStateOf(emptyList<DownloadSnapshot>()) }
     var message by remember { mutableStateOf("") }
     var removingId by remember { mutableStateOf<Long?>(null) }
+    var cancellingDownloadId by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(policy.studentScopeId) {
+        while (true) {
+            activeDownloads = withContext(Dispatchers.IO) { downloader.activeDownloads(policy) }
+            delay(700)
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -2422,6 +2431,47 @@ private fun DownloadsManagementScreen(
             }
             Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(downloaded.size.toString(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
+            }
+        }
+        if (activeDownloads.isNotEmpty()) {
+            Text("التنزيلات النشطة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            activeDownloads.forEach { snapshot ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Filled.CloudDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text("تنزيل رقم ${snapshot.downloadId}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                            Text(snapshot.progress?.let { "${(it * 100f).toInt().coerceIn(0, 100)}٪" } ?: "جارٍ التنزيل", style = MaterialTheme.typography.labelLarge)
+                        }
+                        LinearProgressIndicator(progress = { snapshot.progress ?: 0f }, modifier = Modifier.fillMaxWidth())
+                        Text(
+                            if (snapshot.totalBytes > 0L) "تم تنزيل ${snapshot.bytesDownloaded / 1024} من ${snapshot.totalBytes / 1024} كيلوبايت" else "تم تنزيل ${snapshot.bytesDownloaded / 1024} كيلوبايت",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            enabled = cancellingDownloadId != snapshot.downloadId,
+                            onClick = {
+                                cancellingDownloadId = snapshot.downloadId
+                                scope.launch {
+                                    val cancelled = withContext(Dispatchers.IO) { downloader.cancel(snapshot.downloadId, policy) }
+                                    message = if (cancelled) "أُرسل طلب إيقاف التنزيل وحذف الملف الجزئي." else "تعذر إيقاف التنزيل؛ تحقق من حالة المهمة."
+                                    activeDownloads = withContext(Dispatchers.IO) { downloader.activeDownloads(policy) }
+                                    cancellingDownloadId = null
+                                }
+                            }
+                        ) {
+                            if (cancellingDownloadId == snapshot.downloadId) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Icon(Icons.Filled.Stop, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("إيقاف التنزيل")
+                        }
+                    }
+                }
             }
         }
         if (!policy.isConfigured) {
