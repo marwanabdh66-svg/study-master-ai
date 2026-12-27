@@ -2420,11 +2420,6 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        Text(
-                            if (isStudent) "الآن  ✓✓" else "الآن",
-                            color = androidx.compose.ui.graphics.Color(0xFF52658D),
-                            fontSize = 10.sp
-                        )
                     }
                     if (isStudent) {
                         Spacer(Modifier.width(8.dp))
