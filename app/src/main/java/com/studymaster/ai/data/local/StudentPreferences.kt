@@ -150,6 +150,8 @@ class StudentPreferences(private val context: Context) {
         val legacyLastRewardDay = stringPreferencesKey("last_companion_reward_day")
         val appFirstOpenedAt = longPreferencesKey("app_first_opened_at")
         val soundEffectsEnabled = booleanPreferencesKey("sound_effects_enabled")
+        val notificationsEnabled = booleanPreferencesKey("notifications_enabled")
+        val darkModeEnabled = booleanPreferencesKey("dark_mode_enabled")
         val totalUsageMillis = longPreferencesKey("total_usage_millis")
         val reviewNextPromptAt = longPreferencesKey("review_next_prompt_at")
         val reviewCompleted = stringPreferencesKey("app_review_completed")
@@ -164,6 +166,24 @@ class StudentPreferences(private val context: Context) {
     /** Persistent account preference for non-speech interface sound effects. */
     val soundEffectsEnabled: Flow<Boolean> = context.studentDataStore.data.map { p ->
         p[Keys.soundEffectsEnabled] ?: true
+    }
+
+    /** Persistent preference for study reminder notifications. */
+    val notificationsEnabled: Flow<Boolean> = context.studentDataStore.data.map { p ->
+        p[Keys.notificationsEnabled] ?: true
+    }
+
+    /** Persistent preference for the application dark appearance. */
+    val darkModeEnabled: Flow<Boolean> = context.studentDataStore.data.map { p ->
+        p[Keys.darkModeEnabled] ?: false
+    }
+
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        context.studentDataStore.edit { p -> p[Keys.notificationsEnabled] = enabled }
+    }
+
+    suspend fun setDarkModeEnabled(enabled: Boolean) {
+        context.studentDataStore.edit { p -> p[Keys.darkModeEnabled] = enabled }
     }
 
     /** Total foreground time accumulated while the app process was active. */
