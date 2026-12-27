@@ -65,6 +65,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.studymaster.ai.data.catalog.YemenEducationCatalog
 import com.studymaster.ai.data.catalog.AcademicCourseCatalog
@@ -5366,54 +5368,43 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         }
         when (accountDialog) {
-            "settings" -> AlertDialog(
+            "settings" -> Dialog(
                 onDismissRequest = { accountDialog = "" },
-                shape = RoundedCornerShape(29.dp),
-                containerColor = androidx.compose.ui.graphics.Color(0xFFF2F7FF),
-                tonalElevation = 12.dp,
-                title = {
-                    Text(
-                        "إعدادات التطبيق",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "إدارة تفضيلات تجربتك التعليمية.",
-                            color = androidx.compose.ui.graphics.Color(0xFF607B9C)
-                        )
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            color = androidx.compose.ui.graphics.Color.White,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp, androidx.compose.ui.graphics.Color(0xFFD5E5F8)
-                            )
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF2F7FF)) {
+                    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(66.dp).clip(
+                                GenericShape { size, _ -> moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .78f); quadraticTo(size.width * .65f, size.height * 1.08f, size.width * .42f, size.height * .78f); quadraticTo(size.width * .2f, size.height * .52f, 0f, size.height * .82f); close() }
+                            ).background(Brush.horizontalGradient(listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF75D6F2))))
                         ) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "المؤثرات الصوتية",
-                                    modifier = Modifier.weight(1f),
-                                    color = androidx.compose.ui.graphics.Color(0xFF244875),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Switch(checked = soundEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setSoundEffectsEnabled(enabled) } })
+                            IconButton(onClick = { accountDialog = "" }, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
+                            Text("الإعدادات", modifier = Modifier.align(Alignment.Center), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFD7B95F)))
+                        Text("إدارة تفضيلات تجربتك التعليمية", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        val notificationsEnabled by preferences.notificationsEnabled.collectAsState(initial = true)
+                        val darkModeEnabled by preferences.darkModeEnabled.collectAsState(initial = false)
+                        @Composable fun SettingsRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
+                            Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDCE8F6)), elevation = CardDefaults.cardElevation(2.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Surface(shape = CircleShape, color = Color(0xFFEAF5FF), modifier = Modifier.size(42.dp)) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = Color(0xFF0754B8)) } }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(title, color = Color(0xFF173F78), fontWeight = FontWeight.Bold); Text(subtitle, color = Color(0xFF7187A2), style = MaterialTheme.typography.bodySmall) }
+                                    trailing()
+                                }
                             }
                         }
-                        Text(
-                            "يمكنك إدارة أذونات التطبيق من إعدادات الجهاز.",
-                            color = androidx.compose.ui.graphics.Color(0xFF607B9C),
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        SettingsRow(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة كتفضيل للتطبيق" else "متوقفة كتفضيل للتطبيق", onClick = { accountScope.launch { preferences.setNotificationsEnabled(!notificationsEnabled) } }) { Switch(checked = notificationsEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setNotificationsEnabled(enabled) } }) }
+                        SettingsRow(Icons.Filled.DarkMode, "الوضع الليلي", if (darkModeEnabled) "المظهر الداكن مفعّل" else "المظهر الفاتح مفعّل", onClick = { accountScope.launch { preferences.setDarkModeEnabled(!darkModeEnabled) } }) { Switch(checked = darkModeEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setDarkModeEnabled(enabled) } }) }
+                        SettingsRow(Icons.Filled.Language, "اللغة", "العربية", onClick = {}) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
+                        SettingsRow(Icons.Filled.Info, "حول التطبيق", "معلومات التطبيق والإصدار", onClick = { accountDialog = "about" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
+                        SettingsRow(Icons.Filled.Security, "مركز الخصوصية", "البيانات والأذونات المحلية", onClick = { accountDialog = "privacy" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
+                        Spacer(Modifier.weight(1f))
+                        Text("Study Master AI", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF9AAEC4), style = MaterialTheme.typography.labelSmall)
                     }
-                },
-                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حفظ") } }
-            )
+                }
+            }
             "sound" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
