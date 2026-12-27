@@ -2410,15 +2410,17 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                             ),
                             shadowElevation = 3.dp
                         ) {
-                            Text(
-                                message,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
-                                color = if (isStudent) androidx.compose.ui.graphics.Color.White
-                                    else androidx.compose.ui.graphics.Color(0xFF17264A),
-                                fontSize = 14.sp,
-                                lineHeight = 22.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    message,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                                    color = if (isStudent) androidx.compose.ui.graphics.Color.White
+                                        else androidx.compose.ui.graphics.Color(0xFF17264A),
+                                    fontSize = 14.sp,
+                                    lineHeight = 22.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
                     if (isStudent) {
