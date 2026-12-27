@@ -59,4 +59,19 @@ class BookInteractiveManifestDecoderTest {
         assertNotNull(decoded)
         assertFalse(decoded!!.isValidFor(0))
     }
+    @Test
+    fun verifiedDecoderRequiresTrustedMatchingDigest() {
+        val source = manifest()
+        val digest = ThreeDAssetPolicy.sha256Hex(source.toByteArray(Charsets.UTF_8))
+        assertNotNull(
+            VerifiedBookInteractiveManifestDecoder.decode(source, "book-01", digest)
+        )
+        assertNull(
+            VerifiedBookInteractiveManifestDecoder.decode(source, "book-01", "0".repeat(64))
+        )
+        assertNull(
+            VerifiedBookInteractiveManifestDecoder.decode(source, "book-01", "not-a-digest")
+        )
+    }
+
 }
