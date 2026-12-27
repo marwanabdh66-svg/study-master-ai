@@ -67,7 +67,7 @@ jobs:
           publicKey: ${{ secrets.APPETIZE_PUBLIC_KEY }}
           appFile: app/build/outputs/apk/debug/app-debug.apk
           platform: android
-          note: "STUDY MASTER AI - ${{ github.sha }}"
+          note: "STUDY MASTER AI - Character selection screen - ${{ github.sha }}"
           buttonText: "تشغيل المعاينة"
 
       - name: Publish preview link
