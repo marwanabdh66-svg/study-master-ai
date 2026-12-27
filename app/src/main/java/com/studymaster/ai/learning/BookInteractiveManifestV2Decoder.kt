@@ -1,5 +1,6 @@
 package com.studymaster.ai.learning
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -37,6 +38,8 @@ object BookInteractiveManifestV2Decoder {
         require(pages.length() in 1..MAX_PAGES)
         val pageObjects = linkedMapOf<Int, MutableList<BookLearningObject>>()
         val pageAssets = linkedMapOf<Int, MutableList<ThreeDAssetDescriptor>>()
+        val pageTranslations = linkedMapOf<Int, MutableList<PdfPageTextTranslation>>()
+        var translationRegionCount = 0
         val seenPageNumbers = mutableSetOf<Int>()
         var hotspotCount = 0
         val seenAssetIds = mutableSetOf<String>()
@@ -46,7 +49,28 @@ object BookInteractiveManifestV2Decoder {
             val pageNumber = page.getInt("page_number")
             require(pageNumber in 1..MAX_PAGES && seenPageNumbers.add(pageNumber))
             val pageIndex = pageNumber - 1
-            val hotspots = page.optJSONArray("hotspots") ?: continue
+            val translations = page.optJSONArray("translations") ?: JSONArray()
+            require(translations.length() <= 1_000)
+            translationRegionCount += translations.length()
+            require(translationRegionCount <= 20_000)
+            for (translationIndex in 0 until translations.length()) {
+                val translation = translations.getJSONObject(translationIndex)
+                val bbox = translation.getJSONObject("bbox")
+                val region = PdfPageTextTranslation(
+                    sourceText = translation.getString("source_text"),
+                    translatedText = translation.getString("translated_text"),
+                    left = bbox.getDouble("x").toFloat(),
+                    top = bbox.getDouble("y").toFloat(),
+                    width = bbox.getDouble("width").toFloat(),
+                    height = bbox.getDouble("height").toFloat()
+                )
+                require(region.isValid())
+                val regions = pageTranslations.getOrPut(pageIndex) { mutableListOf() }
+                require(regions.none { it.sourceText == region.sourceText })
+                regions += region
+            }
+
+            val hotspots = page.optJSONArray("hotspots") ?: JSONArray()
             require(hotspots.length() <= MAX_HOTSPOTS_PER_PAGE)
             hotspotCount += hotspots.length()
             require(hotspotCount <= MAX_HOTSPOTS)
@@ -142,6 +166,7 @@ object BookInteractiveManifestV2Decoder {
             pageObjects = pageObjects.mapValues { it.value.toList() },
             pageLabBindings = emptyMap(),
             pageAssets = pageAssets.mapValues { it.value.toList() },
+            pageTranslations = pageTranslations.mapValues { it.value.toList() },
             title = title,
             academicStage = stage,
             grade = grade,
