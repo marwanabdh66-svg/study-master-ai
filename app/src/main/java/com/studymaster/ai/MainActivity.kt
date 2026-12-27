@@ -329,7 +329,11 @@ private fun StudyMasterApp(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            val activeTabTitle = if (selectedDestination == 5) "موادي الدراسية" else allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
+                            val activeTabTitle = when (selectedDestination) {
+                                5 -> "المواد الدراسية"
+                                6 -> "المكتبة"
+                                else -> allTabs.firstOrNull { it.first == selectedDestination }?.second?.title ?: "حسابي"
+                            }
                             Text(
                                 activeTabTitle,
                                 color = androidx.compose.ui.graphics.Color.White,
@@ -344,6 +348,7 @@ private fun StudyMasterApp(
                                     2 -> "كتبك وموادك الدراسية"
                                     3 -> "اختبر تقدمك ومستواك"
                                     5 -> "موادك المقررة حسب ملفك الدراسي"
+                                    6 -> "كتبك ومقرراتك الدراسية"
                                     else -> "ملفك وإعداداتك الشخصية"
                                 },
                                 color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
@@ -3271,7 +3276,7 @@ private fun SubjectsScreen(
             "معهد", "مخصص" -> librarySubjects.distinct()
             else -> emptyList()
         }
-        indexedSubjects.filter { it.isNotBlank() }.sortedBy { it }
+        indexedSubjects.filter { it.isNotBlank() }
     }
 
     val trackOptions = listOf("مدرسي", "جامعي", "معهد", "مخصص")
