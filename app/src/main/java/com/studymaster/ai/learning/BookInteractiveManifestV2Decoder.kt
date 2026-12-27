@@ -66,7 +66,6 @@ object BookInteractiveManifestV2Decoder {
                 )
                 require(region.isValid())
                 val regions = pageTranslations.getOrPut(pageIndex) { mutableListOf() }
-                require(regions.none { it.sourceText == region.sourceText })
                 regions += region
             }
 
