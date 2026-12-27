@@ -2133,6 +2133,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             )
             Column(
                 modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
@@ -2192,20 +2193,31 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 ) {
                     if (!isStudent) {
                         Surface(
-                            modifier = Modifier.size(56.dp),
-                            shape = CircleShape,
-                            color = androidx.compose.ui.graphics.Color(0xFFDDEBFF),
+                            modifier = Modifier.size(width = 72.dp, height = 104.dp),
+                            shape = RoundedCornerShape(25.dp),
+                            color = androidx.compose.ui.graphics.Color.Transparent,
                             border = androidx.compose.foundation.BorderStroke(
-                                1.dp, androidx.compose.ui.graphics.Color(0xFFB6D0F8)
+                                1.4.dp, androidx.compose.ui.graphics.Color(0xFFB6D0F8)
                             ),
-                            shadowElevation = 2.dp
+                            shadowElevation = 5.dp
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier = Modifier.background(
+                                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        listOf(
+                                            androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+                                            androidx.compose.ui.graphics.Color(0xFFDDEBFF),
+                                            androidx.compose.ui.graphics.Color(0xFFB8D2F5)
+                                        )
+                                    )
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Icon(
                                     Icons.Filled.SmartToy,
                                     contentDescription = "المعلم الذكي",
                                     tint = androidx.compose.ui.graphics.Color(0xFF1263C7),
-                                    modifier = Modifier.size(38.dp)
+                                    modifier = Modifier.size(54.dp)
                                 )
                             }
                         }
@@ -2214,7 +2226,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     Column(
                         horizontalAlignment = if (isStudent) Alignment.End else Alignment.Start,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.widthIn(max = 270.dp)
+                        modifier = Modifier.widthIn(max = 230.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(22.dp),
