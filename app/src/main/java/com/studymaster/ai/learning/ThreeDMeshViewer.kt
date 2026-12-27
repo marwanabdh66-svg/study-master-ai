@@ -278,7 +278,7 @@ fun ThreeDMeshViewer(
                     zoom = (zoom * zoomChange).coerceIn(0.5f, 5f)
                 }
             }
-            .pointerInput(mesh, rotationX, rotationY, zoom, hiddenTriangleIndices) {
+            .pointerInput(mesh, rotationX, rotationY, rotationZ, zoom, hiddenTriangleIndices) {
                 detectTapGestures(
                     onTap = { tap ->
                         val renderMesh = displayMesh
