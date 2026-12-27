@@ -1,10 +1,7 @@
 package com.studymaster.ai.data.local
 
 import android.graphics.pdf.PdfRenderer
-import android.net.Uri
-import com.studymaster.ai.learning.BookInteractiveManifestDecoder
 import com.studymaster.ai.learning.VerifiedBookInteractiveManifestDecoder
-import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.util.UUID
 
