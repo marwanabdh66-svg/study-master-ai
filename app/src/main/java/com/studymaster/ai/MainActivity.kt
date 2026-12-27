@@ -2261,6 +2261,8 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
     }
 
     LaunchedEffect(chatMessages.size, homeworkImageUri) {
+        // Wait for the newly added message or attachment preview to be measured.
+        delay(80)
         scrollState.animateScrollTo(scrollState.maxValue)
     }
 
