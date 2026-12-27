@@ -241,6 +241,39 @@ class StudentPreferences(private val context: Context) {
         }
     }
 
+    /** Custom subjects are persisted separately for each student profile on this device. */
+    fun customSubjects(studentId: String): Flow<List<String>> {
+        if (studentId.isBlank()) return kotlinx.coroutines.flow.flowOf(emptyList())
+        val key = scopedKey("custom_subjects", studentId)
+        return context.studentDataStore.data.map { p ->
+            p[key].orEmpty().split('\n').map(String::trim).filter(String::isNotBlank).distinct()
+        }
+    }
+
+    suspend fun addCustomSubject(studentId: String, subjectName: String) {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        val safeName = subjectName.trim().replace(Regex("[\\r\\n]+"), " ").take(70)
+        require(safeName.isNotBlank()) { "subject name is required" }
+        val key = scopedKey("custom_subjects", studentId)
+        context.studentDataStore.edit { p ->
+            val existing = p[key].orEmpty().split('\n').map(String::trim).filter(String::isNotBlank)
+            require(existing.none { it.equals(safeName, ignoreCase = true) }) {
+                "subject already exists"
+            }
+            p[key] = (existing + safeName).distinct().joinToString("\\n")
+        }
+    }
+
+    suspend fun removeCustomSubject(studentId: String, subjectName: String) {
+        require(studentId.isNotBlank()) { "studentId is required" }
+        val key = scopedKey("custom_subjects", studentId)
+        context.studentDataStore.edit { p ->
+            val remaining = p[key].orEmpty().split('\n')
+                .map(String::trim).filter { it.isNotBlank() && !it.equals(subjectName.trim(), ignoreCase = true) }
+            if (remaining.isEmpty()) p.remove(key) else p[key] = remaining.joinToString("\\n")
+        }
+    }
+
     val savedProfiles: Flow<List<StudentStudyProfile>> = context.studentDataStore.data.map { p ->
         val ids = p[Keys.savedProfileIds].orEmpty().split('|').filter(String::isNotBlank).distinct()
         if (ids.isEmpty()) {
