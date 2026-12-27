@@ -5387,20 +5387,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         Text("إدارة تفضيلات تجربتك التعليمية", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
                         val notificationsEnabled by preferences.notificationsEnabled.collectAsState(initial = true)
                         val darkModeEnabled by preferences.darkModeEnabled.collectAsState(initial = false)
-                        @Composable fun SettingsRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
-                            Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDCE8F6)), elevation = CardDefaults.cardElevation(2.dp)) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Surface(shape = CircleShape, color = Color(0xFFEAF5FF), modifier = Modifier.size(42.dp)) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = Color(0xFF0754B8)) } }
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(title, color = Color(0xFF173F78), fontWeight = FontWeight.Bold); Text(subtitle, color = Color(0xFF7187A2), style = MaterialTheme.typography.bodySmall) }
-                                    trailing()
-                                }
-                            }
-                        }
-                        SettingsRow(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة كتفضيل للتطبيق" else "متوقفة كتفضيل للتطبيق", onClick = { accountScope.launch { preferences.setNotificationsEnabled(!notificationsEnabled) } }) { Switch(checked = notificationsEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setNotificationsEnabled(enabled) } }) }
-                        SettingsRow(Icons.Filled.DarkMode, "الوضع الليلي", if (darkModeEnabled) "المظهر الداكن مفعّل" else "المظهر الفاتح مفعّل", onClick = { accountScope.launch { preferences.setDarkModeEnabled(!darkModeEnabled) } }) { Switch(checked = darkModeEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setDarkModeEnabled(enabled) } }) }
-                        SettingsRow(Icons.Filled.Language, "اللغة", "العربية", onClick = {}) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
-                        SettingsRow(Icons.Filled.Info, "حول التطبيق", "معلومات التطبيق والإصدار", onClick = { accountDialog = "about" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
-                        SettingsRow(Icons.Filled.Security, "مركز الخصوصية", "البيانات والأذونات المحلية", onClick = { accountDialog = "privacy" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
+                        SettingsOptionCard(Icons.Filled.Notifications, "الإشعارات", if (notificationsEnabled) "مفعّلة كتفضيل للتطبيق" else "متوقفة كتفضيل للتطبيق", onClick = { accountScope.launch { preferences.setNotificationsEnabled(!notificationsEnabled) } }) { Switch(checked = notificationsEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setNotificationsEnabled(enabled) } }) }
+                        SettingsOptionCard(Icons.Filled.DarkMode, "الوضع الليلي", if (darkModeEnabled) "المظهر الداكن مفعّل" else "المظهر الفاتح مفعّل", onClick = { accountScope.launch { preferences.setDarkModeEnabled(!darkModeEnabled) } }) { Switch(checked = darkModeEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setDarkModeEnabled(enabled) } }) }
+                        SettingsOptionCard(Icons.Filled.Language, "اللغة", "العربية", onClick = {}) { Icon(Icons.Filled.Check, contentDescription = "اللغة الحالية", tint = Color(0xFF1688E8)) }
+                        SettingsOptionCard(Icons.Filled.Info, "حول التطبيق", "معلومات التطبيق والإصدار", onClick = { accountDialog = "about" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
+                        SettingsOptionCard(Icons.Filled.Security, "مركز الخصوصية", "البيانات والأذونات المحلية", onClick = { accountDialog = "privacy" }) { Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = Color(0xFF7890AA)) }
                         Spacer(Modifier.weight(1f))
                         Text("Study Master AI", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF9AAEC4), style = MaterialTheme.typography.labelSmall)
                     }
@@ -6749,6 +6740,34 @@ private fun InfoCard(title: String, subtitle: String) {
 }
 
 @Composable
+@Composable
+private fun SettingsOptionCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    trailing: @Composable () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDCE8F6)),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(shape = CircleShape, color = Color(0xFFEAF5FF), modifier = Modifier.size(42.dp)) {
+                Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = Color(0xFF0754B8)) }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Color(0xFF7187A2), style = MaterialTheme.typography.bodySmall)
+            }
+            trailing()
+        }
+    }
+}
+
 private fun CompanionIntroductionDialog(
     profile: StudentStudyProfile,
     onDismiss: () -> Unit
