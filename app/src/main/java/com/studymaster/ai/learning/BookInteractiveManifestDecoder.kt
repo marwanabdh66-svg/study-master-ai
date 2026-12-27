@@ -13,6 +13,7 @@ data class BookInteractiveManifest(
     val pageObjects: Map<Int, List<BookLearningObject>>,
     val pageLabBindings: Map<Int, Map<String, BookLabBinding>>,
     val pageAssets: Map<Int, List<ThreeDAssetDescriptor>>,
+    val pageTranslations: Map<Int, List<PdfPageTextTranslation>> = emptyMap(),
     val title: String = "",
     val academicStage: String = "",
     val grade: String = "",
@@ -23,7 +24,10 @@ data class BookInteractiveManifest(
     fun isValidFor(pageCount: Int): Boolean {
         if (title.length > 240 || academicStage.length > 120 || grade.length > 120 ||
             specialization.length > 160 || version.isBlank() || version.length > 80 ||
-            declaredPageNumbers.any { it !in 1..pageCount }
+            declaredPageNumbers.any { it !in 1..pageCount } ||
+            pageTranslations.any { (pageIndex, regions) ->
+                pageIndex !in 0 until pageCount || regions.size > 1_000 || regions.any { !it.isValid() }
+            }
         ) return false
         if (!BookPageManifestPolicy.isValid(
                 bookId = bookId,
