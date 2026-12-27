@@ -568,7 +568,7 @@ private fun StudyMasterApp(
                 )
             }
         }
-        if (showSplash && experiencePolicy.isConfigured) {
+        if (showSplash) {
             StudyMasterSplashOverlay()
         }
         if (showCompanionIntroduction) {
