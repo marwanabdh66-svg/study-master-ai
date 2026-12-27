@@ -4044,19 +4044,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(25.dp),
             colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFD7E4F7)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.88f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color(0xFFFFFFFF),
-                                androidx.compose.ui.graphics.Color(0xFFF1F5FF),
-                                androidx.compose.ui.graphics.Color(0xFFE8F0FF)
+                                androidx.compose.ui.graphics.Color(0xFF102B63),
+                                androidx.compose.ui.graphics.Color(0xFF24549B),
+                                androidx.compose.ui.graphics.Color(0xFF3C83B8)
                             )
                         )
                     )
@@ -4067,15 +4067,15 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Surface(
                     modifier = Modifier.size(58.dp),
                     shape = CircleShape,
-                    color = androidx.compose.ui.graphics.Color(0xFFE2EEFF),
-                    border = androidx.compose.foundation.BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color(0xFFB8D4F7)),
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, androidx.compose.ui.graphics.Color(0xFFFFD978).copy(alpha = 0.78f)),
                     shadowElevation = 3.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Filled.Person,
                             contentDescription = "صورة ملف الطالب",
-                            tint = androidx.compose.ui.graphics.Color(0xFF2864B4),
+                            tint = androidx.compose.ui.graphics.Color.White,
                             modifier = Modifier.size(37.dp)
                         )
                     }
@@ -4083,13 +4083,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         name.ifBlank { "ملف الطالب" },
-                        color = androidx.compose.ui.graphics.Color(0xFF142B58),
+                        color = androidx.compose.ui.graphics.Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
                         "طالب متميز",
-                        color = androidx.compose.ui.graphics.Color(0xFF526B94),
+                        color = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -4097,7 +4097,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 Icon(
                     Icons.Filled.Star,
                     contentDescription = "طالب متميز",
-                    tint = androidx.compose.ui.graphics.Color(0xFFE6A928),
+                    tint = androidx.compose.ui.graphics.Color(0xFFFFD166),
                     modifier = Modifier.size(24.dp)
                 )
             }
