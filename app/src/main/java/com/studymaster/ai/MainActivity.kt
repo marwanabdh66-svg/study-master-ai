@@ -137,6 +137,11 @@ class MainActivity : ComponentActivity() {
         }
         val preferences = StudentPreferences(applicationContext)
         usagePreferences = preferences
+        lifecycleScope.launch {
+            preferences.soundEffectsEnabled.collect { enabled ->
+                window.decorView.isSoundEffectsEnabled = enabled
+            }
+        }
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val libraryRepository = StudyLibraryRepository(database.studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
