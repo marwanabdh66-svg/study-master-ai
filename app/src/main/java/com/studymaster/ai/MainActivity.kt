@@ -2110,6 +2110,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         modifier = Modifier.fillMaxSize()
             .background(androidx.compose.ui.graphics.Color(0xFFEAF0FF))
     ) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 .background(
@@ -2162,6 +2163,18 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 )
             }
         }
+        }
+        Box(
+            Modifier.fillMaxWidth().height(2.dp).background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(
+                        androidx.compose.ui.graphics.Color(0xFFE8D28B),
+                        androidx.compose.ui.graphics.Color(0xFFFFF3C9),
+                        androidx.compose.ui.graphics.Color(0xFFE8D28B)
+                    )
+                )
+            )
+        )
 
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth()
@@ -2171,9 +2184,10 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         ) {
             chatMessages.forEachIndexed { index, item ->
                 val (isStudent, message) = item
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = if (isStudent) Arrangement.Start else Arrangement.End,
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.Top
                 ) {
                     if (!isStudent) {
@@ -2246,6 +2260,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                         }
                     }
                 }
+                }
             }
 
             if (chatMessages.isNotEmpty()) {
@@ -2306,6 +2321,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
             ),
             shadowElevation = 5.dp
         ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -2364,6 +2380,7 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                 ) {
                     Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
                 }
+            }
             }
         }
     }
