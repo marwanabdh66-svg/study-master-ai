@@ -5571,10 +5571,23 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             "upgrade" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
                 shape = RoundedCornerShape(29.dp),
-                containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
-                tonalElevation = 12.dp,
-                title = { Text("ترقية الخطة", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
-                text = { Text("ستظهر الخطط المتاحة ومزايا كل خطة ووسائل الدفع عند تفعيل نظام الاشتراكات. لن يتم خصم أي مبلغ من هذه الصفحة حالياً.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
+                containerColor = Color(0xFFF5F8FF),
+                title = { Text("ترقية الخطة", color = Color(0xFF0754B8), fontWeight = FontWeight.ExtraBold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFFEAF5FF), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("الخطة الحالية: الأساسية", color = Color(0xFF0754B8), fontWeight = FontWeight.Bold)
+                                Text("المحتوى الدراسي الأساسي المطابق لملف الطالب.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Text("مزايا الترقية المخطط لها:", color = Color(0xFF173F78), fontWeight = FontWeight.Bold)
+                        Text("• سعة أكبر لحزم الكتب والمجسمات التفاعلية.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("• قواميس وترجمات محلية إضافية دون إنترنت.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("• مساحة أكبر لحفظ الموارد التعليمية.", color = Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        Text("نظام الاشتراكات والدفع غير مفعّل بعد. هذه معلومات تعريفية فقط ولا يتم خصم أي مبلغ.", color = Color(0xFF8A6A22), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "storage" -> AlertDialog(
