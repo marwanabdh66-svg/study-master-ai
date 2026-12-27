@@ -4201,6 +4201,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             androidx.compose.ui.graphics.Color(0xFFD49A16),
             androidx.compose.ui.graphics.Color(0xFF2465C7)
         )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         accountActions.forEachIndexed { index, (label, icon, key) ->
             val iconTint = accountIconTints[index]
             Card(
@@ -4266,6 +4267,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     )
                 }
             }
+        }
         }
         when (accountDialog) {
             "settings" -> AlertDialog(
