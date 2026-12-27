@@ -579,7 +579,7 @@ fun PdfInteractiveBookReader(
                     item = item,
                     binding = pageLabBindings[pageIndex]?.get(item.objectId),
                     mesh = item.modelId?.let { modelId ->
-                        effectivePageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+                        importedModels[pageIndex]?.get(modelId) ?: effectivePageModels[pageIndex]?.get(modelId)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
