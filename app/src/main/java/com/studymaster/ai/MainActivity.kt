@@ -6053,23 +6053,5 @@ private fun AppReviewPromptDialog(
 
 @Composable
 private fun StudyMasterSplashOverlay() {
-    Box(
-        modifier = Modifier.fillMaxSize().background(
-            androidx.compose.ui.graphics.Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to androidx.compose.ui.graphics.Color.White,
-                    0.38f to androidx.compose.ui.graphics.Color(0xFFF5FAFF),
-                    0.72f to androidx.compose.ui.graphics.Color(0xFFEAF4FF),
-                    1.0f to androidx.compose.ui.graphics.Color.White
-                )
-            )
-        ),
-        contentAlignment = Alignment.Center
-    ) {
-        StudyMasterLoadingCard(
-            message = "جارٍ تجهيز التطبيق...",
-            detail = "STUDY MASTER AI • نجهّز لك رحلة تعلّم أكثر ذكاءً",
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-    }
+    StudyMasterSplashDesign()
 }
