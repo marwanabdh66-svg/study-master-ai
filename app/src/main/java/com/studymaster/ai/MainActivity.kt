@@ -2326,73 +2326,67 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
 
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(30.dp),
             color = androidx.compose.ui.graphics.Color(0xFFFCFDFF),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp, androidx.compose.ui.graphics.Color(0xFFD4DDF2)
             ),
-            shadowElevation = 5.dp
+            shadowElevation = 4.dp
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                IconButton(
-                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.Image,
-                        contentDescription = "إرفاق صورة",
-                        tint = androidx.compose.ui.graphics.Color(0xFF244B91)
+                    IconButton(
+                        onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        modifier = Modifier.size(42.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFFEAF0FF),
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF244B91)
+                        )
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "إضافة مرفق")
+                    }
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = {
+                            Text("اسأل أي شيء", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color(0xFF77839A))
+                        },
+                        shape = RoundedCornerShape(24.dp),
+                        maxLines = 5,
+                        minLines = 1,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                            focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                            cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
+                        )
                     )
+                    IconButton(
+                        enabled = draft.isNotBlank(),
+                        onClick = {
+                            val message = draft.trim()
+                            if (message.isNotEmpty()) {
+                                chatMessages = chatMessages + (true to message)
+                                draft = ""
+                            }
+                        },
+                        modifier = Modifier.size(42.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFF1768E8),
+                            contentColor = androidx.compose.ui.graphics.Color.White,
+                            disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFE7ECF5),
+                            disabledContentColor = androidx.compose.ui.graphics.Color(0xFF8A96AA)
+                        )
+                    ) {
+                        Icon(Icons.Filled.ArrowUpward, contentDescription = "إرسال الرسالة")
+                    }
                 }
-                IconButton(
-                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                ) {
-                    Icon(
-                        Icons.Filled.AttachFile,
-                        contentDescription = "إرفاق ملف",
-                        tint = androidx.compose.ui.graphics.Color(0xFF244B91)
-                    )
-                }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    modifier = Modifier.weight(1f),
-                    placeholder = {
-                        Text("اكتب رسالتك هنا...", fontSize = 13.sp)
-                    },
-                    shape = RoundedCornerShape(18.dp),
-                    maxLines = 4,
-                    minLines = 1,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
-                    )
-                )
-                IconButton(
-                    enabled = draft.isNotBlank(),
-                    onClick = {
-                        val message = draft.trim()
-                        if (message.isNotEmpty()) {
-                            chatMessages = chatMessages + (true to message)
-                            draft = ""
-                        }
-                    },
-                    modifier = Modifier.size(48.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = androidx.compose.ui.graphics.Color(0xFF1768E8),
-                        contentColor = androidx.compose.ui.graphics.Color.White
-                    )
-                ) {
-                    Icon(Icons.Filled.Send, contentDescription = "إرسال الرسالة")
-                }
-            }
             }
         }
     }
