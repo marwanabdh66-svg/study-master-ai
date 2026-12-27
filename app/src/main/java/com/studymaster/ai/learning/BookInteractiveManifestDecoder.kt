@@ -17,11 +17,13 @@ data class BookInteractiveManifest(
     val academicStage: String = "",
     val grade: String = "",
     val specialization: String = "",
-    val version: String = "1"
+    val version: String = "1",
+    val declaredPageNumbers: Set<Int> = emptySet()
 ) {
     fun isValidFor(pageCount: Int): Boolean {
         if (title.length > 240 || academicStage.length > 120 || grade.length > 120 ||
-            specialization.length > 160 || version.isBlank() || version.length > 80
+            specialization.length > 160 || version.isBlank() || version.length > 80 ||
+            declaredPageNumbers.any { it !in 1..pageCount }
         ) return false
         if (!BookPageManifestPolicy.isValid(
                 bookId = bookId,
