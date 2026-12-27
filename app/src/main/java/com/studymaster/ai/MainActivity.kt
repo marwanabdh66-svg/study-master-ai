@@ -1,6 +1,7 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Build
 import android.os.StrictMode
 import android.net.Uri
@@ -119,6 +120,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collect
 
 class MainActivity : ComponentActivity() {
+    private var usagePreferences: StudentPreferences? = null
+    private var foregroundStartedAtElapsed: Long = 0L
     private val speechControllerDelegate = lazy(LazyThreadSafetyMode.NONE) {
         ArabicSpeechController(applicationContext)
     }
@@ -133,6 +136,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         val preferences = StudentPreferences(applicationContext)
+        usagePreferences = preferences
         val database = StudyMasterDatabase.getInstance(applicationContext)
         val libraryRepository = StudyLibraryRepository(database.studyRecordDao())
         val resourceDownloadManager = ResourceDownloadManager(applicationContext)
@@ -186,6 +190,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        foregroundStartedAtElapsed = SystemClock.elapsedRealtime()
+    }
+
+    override fun onPause() {
+        val startedAt = foregroundStartedAtElapsed
+        foregroundStartedAtElapsed = 0L
+        val elapsed = if (startedAt > 0L) (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L) else 0L
+        val preferences = usagePreferences
+        if (elapsed > 0L && preferences != null) {
+            lifecycleScope.launch { preferences.recordForegroundUsage(elapsed) }
+        }
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -496,7 +516,7 @@ private fun StudyMasterApp(
                 label = "main-page-transition"
             ) { destination ->
                 if (!experiencePolicy.isConfigured) {
-                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, isInitialRegistration = true)
+                    ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { if (canShowPracticeQuiz) selectedDestination = 3 }, showQuizShortcut = canShowPracticeQuiz, onOpenProfile = { selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
@@ -515,6 +535,7 @@ private fun StudyMasterApp(
                             savedProfiles = savedProfiles,
                             onSwitchProfile = switchStudentProfile,
                             speechController = speechController,
+                            preferences = preferences,
                             isInitialRegistration = true
                         )
                     } else StudentProfileSummaryScreen(profile, onAddStudent = {
@@ -4405,7 +4426,7 @@ private fun StudentProfileSummaryScreen(profile: StudentStudyProfile, onAddStude
 }
 
 @Composable
-private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, isInitialRegistration: Boolean) {
+private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyProfile) -> Unit, savedProfiles: List<StudentStudyProfile>, onSwitchProfile: (String) -> Unit, speechController: ArabicSpeechController, preferences: StudentPreferences, isInitialRegistration: Boolean) {
     var isAddingStudentProfile by remember(profile.studentId) { mutableStateOf(false) }
     val showRegistrationFlow = isInitialRegistration || isAddingStudentProfile
     var name by remember(profile.studentName) { mutableStateOf(profile.studentName) }
@@ -4612,7 +4633,9 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             }
         }
 
-        var soundEnabled by remember { mutableStateOf(true) }
+        val soundEnabled by preferences.soundEffectsEnabled.collectAsState(initial = true)
+        val totalUsageMillis by preferences.totalUsageMillis.collectAsState(initial = 0L)
+        val accountScope = rememberCoroutineScope()
         var availableArabicVoices by remember { mutableStateOf<List<com.studymaster.ai.learning.ArabicVoiceOption>>(emptyList()) }
         var selectedArabicVoice by remember { mutableStateOf(speechController.selectedArabicVoiceName().orEmpty()) }
         var voiceSpeechRate by remember { mutableFloatStateOf(speechController.speechRate()) }
@@ -4749,7 +4772,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                     color = androidx.compose.ui.graphics.Color(0xFF244875),
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
+                                Switch(checked = soundEnabled, onCheckedChange = { enabled -> accountScope.launch { preferences.setSoundEffectsEnabled(enabled) } })
                             }
                         }
                         Text(
@@ -4934,7 +4957,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                 containerColor = androidx.compose.ui.graphics.Color(0xFFF5F8FF),
                 tonalElevation = 12.dp,
                 title = { Text("مدة الاستخدام", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.ExtraBold) },
-                text = { Text("لا تتوفر حالياً بيانات موثوقة عن تاريخ بدء الاشتراك أو رصيد المدة. ستظهر مدة الاستخدام والوقت المتبقي هنا عند ربط نظام الخطط والاشتراكات.", color = androidx.compose.ui.graphics.Color(0xFF607B9C)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val totalMinutes = totalUsageMillis / 60_000L
+                        val hours = totalMinutes / 60L
+                        val minutes = totalMinutes % 60L
+                        Text("إجمالي وقت استخدام التطبيق على هذا الجهاز:", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                        Text(if (hours > 0L) "$hours ساعة و$minutes دقيقة" else "$minutes دقيقة", color = androidx.compose.ui.graphics.Color(0xFF244875), fontWeight = FontWeight.Bold)
+                        Text("يُحسب الوقت أثناء بقاء التطبيق في الواجهة فقط. رصيد الاشتراك والوقت المتبقي غير متاحين قبل تفعيل نظام الخطط.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                    }
+                },
                 confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("حسناً") } }
             )
             "upgrade" -> AlertDialog(
@@ -4977,7 +5009,16 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         Text("يمكنك مراجعة أذونات التطبيق والتحكم بها من إعدادات الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
                     }
                 },
-                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("فهمت") } }
+                confirmButton = {
+                    TextButton(onClick = {
+                        accountDialog = ""
+                        val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.parse("package:" + accountContext.packageName)
+                        }
+                        accountContext.startActivity(intent)
+                    }) { Text("إعدادات الأذونات") }
+                },
+                dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
             )
             "switch" -> AlertDialog(
                 onDismissRequest = { accountDialog = "" },
@@ -4992,12 +5033,30 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     )
                 },
                 text = {
-                    Text(
-                        "يمكنك اختيار حساب آخر من قائمة «ملفات الطلاب على هذا الجهاز» الموجودة أسفل هذا القسم. اختر الملف المطلوب للانتقال إليه.",
-                        color = androidx.compose.ui.graphics.Color(0xFF607B9C)
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("اختر ملف الطالب الذي تريد الانتقال إليه على هذا الجهاز.", color = androidx.compose.ui.graphics.Color(0xFF607B9C))
+                        savedProfiles.forEach { saved ->
+                            OutlinedButton(
+                                onClick = {
+                                    onSwitchProfile(saved.studentId)
+                                    accountDialog = ""
+                                },
+                                enabled = saved.studentId != profile.studentId,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(15.dp)
+                            ) {
+                                Text(if (saved.studentId == profile.studentId) "${saved.studentName} • الحالي" else saved.studentName.ifBlank { "ملف طالب" })
+                            }
+                        }
+                        if (savedProfiles.size <= 1) {
+                            Text("لا يوجد حساب طالب آخر محفوظ حالياً. يمكنك إضافة طالب جديد من قسم الملفات.", color = androidx.compose.ui.graphics.Color(0xFF607B9C), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 },
-                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("عرض الملفات") } }
+                confirmButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
             )
         }
 
