@@ -536,7 +536,7 @@ private fun StudyMasterApp(
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
                     0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { accountShortcutReturnDestination = selectedDestination; requestedAccountDialog = "settings"; selectedDestination = 4 })
-                    1 -> TeacherScreen(profile, speechController)
+                    1 -> TeacherScreen(profile, speechController, onBack = { selectedDestination = 0 })
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
                         profile = profile,
@@ -2494,24 +2494,25 @@ private fun TeacherRobotAvatar() {
 }
 
 @Composable
-private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechController) {
+private fun TeacherScreen(
+    profile: StudentStudyProfile,
+    speech: ArabicSpeechController,
+    onBack: () -> Unit
+) {
     var draft by remember(profile.studentId) { mutableStateOf("") }
-    var conversationMenuExpanded by remember(profile.studentId) { mutableStateOf(false) }
     var chatMessages by remember(profile.studentId) {
-        mutableStateOf(
-            listOf(
-                false to "مرحباً بك يا بطل! أنا معلمك الذكي، كيف أستطيع مساعدتك اليوم؟",
-                true to "أشرح لي درس الفيزياء",
-                false to "بكل سرور، هذا شرح مبسط لموضوع الفيزياء مع أمثلة وتطبيقات تفاعلية..."
-            )
-        )
+        mutableStateOf(listOf(false to "مرحبًا بك! كيف يمكنني مساعدتك؟"))
     }
-    val context = LocalContext.current
     val scrollState = rememberScrollState()
-    var homeworkImageUri by remember(profile.studentId) { mutableStateOf<Uri?>(null) }
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        homeworkImageUri = uri
+    val teacherWindow = LocalActivity.current?.window
+
+    DisposableEffect(teacherWindow) {
+        teacherWindow?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        onDispose {
+            teacherWindow?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        }
     }
+
     val sendDraft = {
         val message = draft.trim()
         if (message.isNotEmpty()) {
@@ -2520,310 +2521,207 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
         }
     }
 
-    LaunchedEffect(chatMessages.size, homeworkImageUri) {
-        // Wait for the newly added message or attachment preview to be measured.
+    LaunchedEffect(chatMessages.size) {
         delay(80)
         scrollState.animateScrollTo(scrollState.maxValue)
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
-            .background(androidx.compose.ui.graphics.Color(0xFFEAF0FF))
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF4FAFF))
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
+        // Curved blue header with a subtle gold divider.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(88.dp)
+                .clip(
+                    GenericShape { size, _ ->
+                        moveTo(0f, 0f)
+                        lineTo(size.width, 0f)
+                        lineTo(size.width, size.height * 0.78f)
+                        quadraticTo(size.width * 0.55f, size.height * 1.10f, 0f, size.height * 0.78f)
+                        close()
+                    }
+                )
                 .background(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color(0xFF071B58),
-                            androidx.compose.ui.graphics.Color(0xFF123D91),
-                            androidx.compose.ui.graphics.Color(0xFF071B58)
-                        )
+                        listOf(Color(0xFF0754B8), Color(0xFF1688E8), Color(0xFF0754B8))
                     )
                 )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.study_master_logo),
-                contentDescription = "شعار STUDY MASTER AI",
-                modifier = Modifier.size(46.dp).clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Text(
-                    "المعلم الذكي",
-                    color = androidx.compose.ui.graphics.Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp
-                )
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(
-                        Modifier.size(8.dp).background(
-                            androidx.compose.ui.graphics.Color(0xFF32D477), CircleShape
-                        )
-                    )
-                    Text(
-                        "متصل الآن",
-                        color = androidx.compose.ui.graphics.Color(0xFFD8E8FF),
-                        fontSize = 11.sp
-                    )
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val wave = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, size.height * 0.79f)
+                    quadraticTo(size.width * 0.52f, size.height * 1.10f, size.width, size.height * 0.79f)
                 }
+                drawPath(
+                    path = wave,
+                    color = Color(0xFFD7B95F),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                )
             }
-            Box {
-                IconButton(onClick = { conversationMenuExpanded = true }) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 10.dp, bottom = 8.dp)
+                ) {
                     Icon(
-                        Icons.Filled.MoreVert,
-                        contentDescription = "خيارات المحادثة",
-                        tint = androidx.compose.ui.graphics.Color.White
+                        Icons.Filled.ArrowBack,
+                        contentDescription = "رجوع إلى الرئيسية",
+                        tint = Color.White,
+                        modifier = Modifier.size(25.dp)
                     )
                 }
-                DropdownMenu(
-                    expanded = conversationMenuExpanded,
-                    onDismissRequest = { conversationMenuExpanded = false },
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("محادثة جديدة", fontWeight = FontWeight.SemiBold) },
-                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                        onClick = {
-                            chatMessages = emptyList()
-                            homeworkImageUri = null
-                            draft = ""
-                            conversationMenuExpanded = false
-                        }
-                    )
-                }
-            }
-        }
-        }
-        Box(
-            Modifier.fillMaxWidth().height(2.dp).background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(
-                        androidx.compose.ui.graphics.Color(0xFFE8D28B),
-                        androidx.compose.ui.graphics.Color(0xFFFFF3C9),
-                        androidx.compose.ui.graphics.Color(0xFFE8D28B)
-                    )
+                Text(
+                    text = "المعلم الذكي",
+                    modifier = Modifier.align(Alignment.Center).padding(bottom = 8.dp),
+                    color = Color.White,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold
                 )
-            )
-        )
-
-        Column(
-            modifier = Modifier.weight(1f).fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            chatMessages.forEachIndexed { index, item ->
-                val (isStudent, message) = item
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = if (isStudent) Arrangement.End else Arrangement.Start,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    if (!isStudent) {
-                        Surface(
-                            modifier = Modifier.size(width = 72.dp, height = 104.dp),
-                            shape = RoundedCornerShape(25.dp),
-                            color = androidx.compose.ui.graphics.Color.Transparent,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.4.dp, androidx.compose.ui.graphics.Color(0xFFB6D0F8)
-                            ),
-                            shadowElevation = 5.dp
-                        ) {
-                            Box(
-                                modifier = Modifier.background(
-                                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                                        listOf(
-                                            androidx.compose.ui.graphics.Color(0xFFFFFFFF),
-                                            androidx.compose.ui.graphics.Color(0xFFDDEBFF),
-                                            androidx.compose.ui.graphics.Color(0xFFB8D2F5)
-                                        )
-                                    )
-                                ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                TeacherRobotAvatar()
-                            }
-                        }
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Column(
-                        horizontalAlignment = if (isStudent) Alignment.End else Alignment.Start,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.widthIn(max = 230.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = if (isStudent) androidx.compose.ui.graphics.Color(0xFF1768E8)
-                                else androidx.compose.ui.graphics.Color(0xFFFDFDFF),
-                            border = if (isStudent) null else androidx.compose.foundation.BorderStroke(
-                                1.dp, androidx.compose.ui.graphics.Color(0xFFD8E2F7)
-                            ),
-                            shadowElevation = 3.dp
-                        ) {
-                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                Text(
-                                    message,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
-                                    color = if (isStudent) androidx.compose.ui.graphics.Color.White
-                                        else androidx.compose.ui.graphics.Color(0xFF17264A),
-                                    fontSize = 14.sp,
-                                    lineHeight = 22.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
-                    if (isStudent) {
-                        Spacer(Modifier.width(8.dp))
-                        Surface(
-                            modifier = Modifier.size(42.dp),
-                            shape = CircleShape,
-                            color = androidx.compose.ui.graphics.Color(0xFFD5E6FF)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Filled.Person,
-                                    contentDescription = "الطالب",
-                                    tint = androidx.compose.ui.graphics.Color(0xFF1859B8),
-                                    modifier = Modifier.size(27.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-                }
             }
-
-            if (chatMessages.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    listOf("أمثلة إضافية", "حل مسألة", "مراجعة سريعة").forEach { suggestion ->
-                        Surface(
-                            modifier = Modifier.padding(horizontal = 3.dp)
-                                .clickable { draft = suggestion },
-                            shape = RoundedCornerShape(50),
-                            color = androidx.compose.ui.graphics.Color(0xFFF8FAFF),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp, androidx.compose.ui.graphics.Color(0xFFB7C9ED)
-                            ),
-                            shadowElevation = 1.dp
-                        ) {
-                            Text(
-                                suggestion,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                color = androidx.compose.ui.graphics.Color(0xFF193A78),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            }
-
         }
 
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(30.dp),
-            color = androidx.compose.ui.graphics.Color(0xFFFCFDFF),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp, androidx.compose.ui.graphics.Color(0xFFD4DDF2)
-            ),
-            shadowElevation = 4.dp
+        // Conversation area: bot messages on the left, student messages on the right.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 14.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (homeworkImageUri != null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF4F8FF))
-                    ) {
+            chatMessages.forEach { (isStudent, message) ->
+                if (!isStudent) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Row(
-                            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Start,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "تم إرفاق الصورة",
-                                modifier = Modifier.weight(1f),
-                                color = androidx.compose.ui.graphics.Color(0xFF193A78),
-                                fontSize = 12.sp
-                            )
-                            IconButton(onClick = { homeworkImageUri = null }) {
-                                Icon(Icons.Filled.Close, contentDescription = "إزالة الصورة")
+                            Surface(
+                                modifier = Modifier.widthIn(max = 270.dp),
+                                shape = RoundedCornerShape(
+                                    topStart = 20.dp, topEnd = 20.dp,
+                                    bottomEnd = 20.dp, bottomStart = 6.dp
+                                ),
+                                color = Color.White,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDCEBFA)),
+                                shadowElevation = 2.dp
+                            ) {
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                    Text(
+                                        text = message,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                                        color = Color(0xFF173F78),
+                                        fontSize = 14.sp,
+                                        lineHeight = 22.sp
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(9.dp))
+                            Surface(
+                                modifier = Modifier.size(44.dp),
+                                shape = CircleShape,
+                                color = Color(0xFF1688E8),
+                                border = androidx.compose.foundation.BorderStroke(2.dp, Color.White),
+                                shadowElevation = 3.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Filled.SmartToy,
+                                        contentDescription = "المعلم الذكي",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                }
                             }
                         }
-                        HomeworkImagePreview(homeworkImageUri!!)
+                    }
+                } else {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Surface(
+                                modifier = Modifier.widthIn(max = 280.dp),
+                                shape = RoundedCornerShape(
+                                    topStart = 20.dp, topEnd = 20.dp,
+                                    bottomStart = 20.dp, bottomEnd = 6.dp
+                                ),
+                                color = Color(0xFF1688E8),
+                                shadowElevation = 2.dp
+                            ) {
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                    Text(
+                                        text = message,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        color = Color.White,
+                                        fontSize = 14.sp,
+                                        lineHeight = 22.sp
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            }
+        }
+
+        // In-app message composer.
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(30.dp),
+            color = Color.White,
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7E7F6)),
+            shadowElevation = 4.dp
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     IconButton(
-                        onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        modifier = Modifier.size(42.dp),
+                        onClick = { sendDraft() },
+                        enabled = draft.isNotBlank(),
+                        modifier = Modifier.size(44.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = androidx.compose.ui.graphics.Color(0xFFEAF0FF),
-                            contentColor = androidx.compose.ui.graphics.Color(0xFF244B91)
+                            containerColor = Color(0xFF0754B8),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFFE6F0FA),
+                            disabledContentColor = Color(0xFF8AA7C8)
                         )
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة مرفق")
+                        Icon(Icons.Filled.Send, contentDescription = "إرسال السؤال")
                     }
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         OutlinedTextField(
                             value = draft,
                             onValueChange = { draft = it },
                             modifier = Modifier.weight(1f),
+                            placeholder = {
+                                Text("اكتب سؤالك هنا ...", color = Color(0xFF8298B2), fontSize = 14.sp)
+                            },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                             keyboardActions = KeyboardActions(onSend = { sendDraft() }),
-                            placeholder = {
-                                Text("اسأل أي شيء", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color(0xFF77839A))
-                            },
                             shape = RoundedCornerShape(24.dp),
-                            maxLines = 5,
+                            maxLines = 4,
                             minLines = 1,
                             colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                                focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                                cursorColor = androidx.compose.ui.graphics.Color(0xFF1768E8)
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedBorderColor = Color.Transparent,
+                                cursorColor = Color(0xFF0754B8)
                             )
                         )
                     }
-                    IconButton(
-                        enabled = draft.isNotBlank(),
-                        onClick = { sendDraft() },
-                        modifier = Modifier.size(42.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = androidx.compose.ui.graphics.Color(0xFF1768E8),
-                            contentColor = androidx.compose.ui.graphics.Color.White,
-                            disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFE7ECF5),
-                            disabledContentColor = androidx.compose.ui.graphics.Color(0xFF8A96AA)
-                        )
-                    ) {
-                        Icon(Icons.Filled.ArrowUpward, contentDescription = "إرسال الرسالة")
-                    }
-                }
                 }
             }
         }
