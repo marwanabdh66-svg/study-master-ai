@@ -1,5 +1,13 @@
 package com.studymaster.ai.data.local
 
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import com.studymaster.ai.learning.BookInteractiveManifestDecoder
+import com.studymaster.ai.learning.VerifiedBookInteractiveManifestDecoder
+import kotlinx.coroutines.Dispatchers
+import java.io.File
+import java.util.UUID
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -131,6 +139,9 @@ class ResourceDownloadWorker(
                     policy.allows(latestRecord) &&
                     ResourceDownloadUrlPolicy.canDownload(latestRecord)
             ) { "تغير مصدر المورد أو نطاقه أثناء التنزيل؛ لن يُعتمد الملف القديم." }
+            withContext(Dispatchers.IO) {
+                prefetchInteractiveBookBundle(latestRecord, profile, policy, id, downloader)
+            }
             repository.markDownloaded(latestRecord, policy, true)
             setProgress(
                 Data.Builder()
@@ -179,6 +190,63 @@ class ResourceDownloadWorker(
         } finally {
             activeDownloadId = null
             activePolicy = null
+        }
+    }
+
+    /**
+     * Prefetches a verified interactive manifest and its page-linked 3D assets
+     * as part of the same student-scoped book download. A missing/invalid sidecar
+     * never invalidates an otherwise successful PDF download.
+     */
+    private fun prefetchInteractiveBookBundle(
+        record: StudyRecord,
+        profile: StudentStudyProfile,
+        policy: StudentExperiencePolicy,
+        downloadId: Long,
+        downloader: ResourceDownloadManager
+    ) {
+        val manifestUrl = record.interactiveManifestUrl ?: return
+        val manifestSha256 = record.interactiveManifestSha256 ?: return
+        val bookId = UUID.nameUUIDFromBytes(
+            listOf(
+                profile.institutionId,
+                profile.college,
+                profile.department,
+                profile.program,
+                record.courseCode,
+                record.academicYear,
+                record.edition.orEmpty()
+            ).joinToString("|").toByteArray(Charsets.UTF_8)
+        ).toString()
+
+        runCatching {
+            val manifestUri = downloader.downloadVerifiedInteractiveManifest(
+                url = manifestUrl,
+                expectedSha256 = manifestSha256,
+                bookId = bookId,
+                policy = policy
+            ) ?: return
+            val manifestFile = File(manifestUri.path ?: return)
+            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return
+            val source = manifestFile.readText(Charsets.UTF_8)
+            val manifest = VerifiedBookInteractiveManifestDecoder.decode(
+                source = source,
+                expectedBookId = bookId,
+                trustedSha256 = manifestSha256
+            ) ?: return
+
+            val pdfUri = downloader.completedUri(downloadId, policy) ?: return
+            val pageCount = applicationContext.contentResolver
+                .openFileDescriptor(pdfUri, "r")
+                ?.use { descriptor -> PdfRenderer(descriptor).use { renderer -> renderer.pageCount } }
+                ?: return
+            if (!manifest.isValidFor(pageCount)) return
+
+            manifest.pageAssets.values.flatten()
+                .distinctBy { it.assetId }
+                .forEach { asset ->
+                    downloader.downloadVerifiedThreeDAsset(asset, bookId, policy)
+                }
         }
     }
 
