@@ -88,10 +88,16 @@ fun BookObject3DOverlay(
                     }
                 } else {
                     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (item.descriptionAr.isNotBlank()) {
+                            Text(item.descriptionAr, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Text("اسحب بإصبعك للتدوير، واستخدم إصبعين للتكبير والتصغير.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ThreeDMeshViewer(
                             mesh = mesh,
                             modifier = Modifier.fillMaxWidth().weight(1f).height(300.dp),
+                            initialRotationX = item.initialRotationX,
+                            initialRotationY = item.initialRotationY,
+                            initialZoom = item.initialZoom,
                             highlightedTriangleIndices = mesh.parts.firstOrNull { it.partId == selectedPartId }?.triangleIndices?.toSet().orEmpty(),
                             onTriangleTap = { triangleIndex ->
                                 val matches = mesh.parts.filter { triangleIndex in it.triangleIndices }
