@@ -39,6 +39,7 @@ object BookInteractiveManifestV2Decoder {
         val pageAssets = linkedMapOf<Int, MutableList<ThreeDAssetDescriptor>>()
         val seenPageNumbers = mutableSetOf<Int>()
         var hotspotCount = 0
+        val seenAssetIds = mutableSetOf<String>()
 
         for (pageIndexInManifest in 0 until pages.length()) {
             val page = pages.getJSONObject(pageIndexInManifest)
@@ -102,6 +103,7 @@ object BookInteractiveManifestV2Decoder {
                         attribution = model.optString("attribution").takeIf { it.isNotBlank() }
                     )
                     require(ThreeDAssetPolicy.canDownload(descriptor))
+                    require(seenAssetIds.add(descriptor.assetId))
                     val assets = pageAssets.getOrPut(pageIndex) { mutableListOf() }
                     require(assets.none { it.assetId == descriptor.assetId })
                     assets += descriptor
