@@ -473,6 +473,9 @@ class ResourceDownloadManager(context: Context) {
         val target = File(folder, "${scopeToken}_${bookToken}.json")
         val temporary = File(folder, "${scopeToken}_${bookToken}.part")
         return runCatching {
+            if (target.isFile && target.length() in 1..2_000_000L &&
+                ThreeDAssetPolicy.sha256Hex(target.readBytes()).equals(expectedSha256, ignoreCase = true)
+            ) return@runCatching Uri.fromFile(target)
             val request = Request.Builder().url(url).get().build()
             client.newCall(request).execute().use { response ->
                 require(response.isSuccessful && response.code !in 300..399)
