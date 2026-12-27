@@ -959,9 +959,9 @@ private fun HomeScreen(
                                         Modifier.fillMaxSize().background(
                                             androidx.compose.ui.graphics.Brush.linearGradient(
                                                 listOf(
-                                                    androidx.compose.ui.graphics.Color(0xEFFFFFFF),
-                                                    tileTint.copy(alpha = 0.13f),
-                                                    androidx.compose.ui.graphics.Color(0xDDF5FAFF)
+                                                    androidx.compose.ui.graphics.Color(0xD9FFFFFF),
+                                                    tileTint.copy(alpha = 0.16f),
+                                                    androidx.compose.ui.graphics.Color(0xC7F5FAFF)
                                                 )
                                             )
                                         ).padding(horizontal = 5.dp, vertical = if (compact) 6.dp else 9.dp),
@@ -990,20 +990,41 @@ private fun HomeScreen(
                                                     .padding(if (compact) 8.dp else 11.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                Box(contentAlignment = Alignment.Center) {
+                                                Box(
+                                                    modifier = Modifier.size(if (compact) 42.dp else 50.dp),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    // Deep colored edge and soft cast shadow add a raised, dimensional finish.
                                                     Icon(
                                                         tile.second,
                                                         null,
-                                                        tint = tileTint.copy(alpha = 0.48f),
+                                                        tint = androidx.compose.ui.graphics.Color(0xFF17365F).copy(alpha = 0.22f),
                                                         modifier = Modifier
-                                                            .offset(x = 1.5.dp, y = 2.dp)
-                                                            .size(if (compact) 27.dp else 35.dp)
+                                                            .offset(x = 2.dp, y = 3.dp)
+                                                            .size(if (compact) 30.dp else 39.dp)
+                                                    )
+                                                    Icon(
+                                                        tile.second,
+                                                        null,
+                                                        tint = tileTint.copy(alpha = 0.42f),
+                                                        modifier = Modifier
+                                                            .offset(x = 1.dp, y = 1.dp)
+                                                            .size(if (compact) 29.dp else 38.dp)
                                                     )
                                                     Icon(
                                                         tile.second,
                                                         tile.first,
                                                         tint = tileTint,
-                                                        modifier = Modifier.size(if (compact) 26.dp else 34.dp)
+                                                        modifier = Modifier.size(if (compact) 27.dp else 36.dp)
+                                                    )
+                                                    Box(
+                                                        Modifier.align(Alignment.TopEnd)
+                                                            .padding(top = 3.dp, end = 3.dp)
+                                                            .size(if (compact) 5.dp else 7.dp)
+                                                            .background(
+                                                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                                                                CircleShape
+                                                            )
                                                     )
                                                 }
                                             }
