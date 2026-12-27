@@ -2399,15 +2399,20 @@ private fun TeacherScreen(profile: StudentStudyProfile, speech: ArabicSpeechCont
                     }
                     if (isStudent) {
                         Spacer(Modifier.width(8.dp))
-                        Image(
-                            painter = painterResource(
-                                id = if (profile.companionGender.equals("male", ignoreCase = true))
-                                    R.drawable.companion_boy else R.drawable.companion_girl
-                            ),
-                            contentDescription = "صورة الطالب",
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier.size(42.dp).clip(CircleShape)
-                        )
+                        Surface(
+                            modifier = Modifier.size(42.dp),
+                            shape = CircleShape,
+                            color = androidx.compose.ui.graphics.Color(0xFFD5E6FF)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Filled.Person,
+                                    contentDescription = "الطالب",
+                                    tint = androidx.compose.ui.graphics.Color(0xFF1859B8),
+                                    modifier = Modifier.size(27.dp)
+                                )
+                            }
+                        }
                     }
                 }
                 }
