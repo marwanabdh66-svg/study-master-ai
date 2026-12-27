@@ -4224,7 +4224,7 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         val clipboard = accountContext.getSystemService(android.content.ClipboardManager::class.java)
                         clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Study Master AI", "Study Master AI - تعلم بذكاء .. حقق المزيد"))
                         accountDialog = ""
-                    }) { Text("مشاركة") }
+                    }) { Text("نسخ تعريف التطبيق") }
                 },
                 dismissButton = { TextButton(onClick = { accountDialog = "" }) { Text("إغلاق") } }
             )
