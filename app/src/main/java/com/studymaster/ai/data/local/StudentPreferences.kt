@@ -260,7 +260,7 @@ class StudentPreferences(private val context: Context) {
             require(existing.none { it.equals(safeName, ignoreCase = true) }) {
                 "subject already exists"
             }
-            p[key] = (existing + safeName).distinct().joinToString("\\n")
+            p[key] = (existing + safeName).distinct().joinToString("\n")
         }
     }
 
@@ -270,7 +270,7 @@ class StudentPreferences(private val context: Context) {
         context.studentDataStore.edit { p ->
             val remaining = p[key].orEmpty().split('\n')
                 .map(String::trim).filter { it.isNotBlank() && !it.equals(subjectName.trim(), ignoreCase = true) }
-            if (remaining.isEmpty()) p.remove(key) else p[key] = remaining.joinToString("\\n")
+            if (remaining.isEmpty()) p.remove(key) else p[key] = remaining.joinToString("\n")
         }
     }
 
