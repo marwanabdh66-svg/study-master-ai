@@ -5322,15 +5322,19 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(
+                        topStart = 28.dp,
+                        topEnd = 28.dp,
+                        bottomStart = 38.dp,
+                        bottomEnd = 38.dp
+                    ),
                     colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFFD9B85F).copy(alpha = 0.88f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
                     Column(
-                        Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth()
                             .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
                                     listOf(
                                         androidx.compose.ui.graphics.Color(0xFF0754B8),
                                         androidx.compose.ui.graphics.Color(0xFF1688E8),
@@ -5338,71 +5342,62 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                                     )
                                 )
                             )
-                            .padding(18.dp),
+                            .padding(horizontal = 20.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
                                 Surface(
                                     modifier = Modifier.size(38.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    color = androidx.compose.ui.graphics.Color.White
+                                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f)
                                 ) {
                                     Image(
-                                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.study_master_logo),
+                                        painter = painterResource(id = R.drawable.study_master_logo),
                                         contentDescription = "شعار STUDY MASTER AI",
                                         modifier = Modifier.padding(4.dp)
                                     )
                                 }
-                                Text("رحلتك إلى التفوق", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "رحلتك إلى التفوق",
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
                             }
-                            Text("$questionNumber / ${questionKeys.size}", color = androidx.compose.ui.graphics.Color(0xFFFFE18A), fontWeight = FontWeight.Bold)
+                            Text(
+                                "$questionNumber / ${questionKeys.size}",
+                                color = androidx.compose.ui.graphics.Color(0xFFFFE18A),
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp
+                            )
                         }
+                        Text(
+                            questionTitle,
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 24.sp,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Text(
+                            questionSubtitle,
+                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f),
+                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         LinearProgressIndicator(
                             progress = { progress },
-                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
                             color = androidx.compose.ui.graphics.Color(0xFFFFD66E),
-                            trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.38f)
+                            trackColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.34f)
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Surface(
-                                modifier = Modifier.size(82.dp),
-                                shape = CircleShape,
-                                color = androidx.compose.ui.graphics.Color(0xFFE8F4FF),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.3.dp, androidx.compose.ui.graphics.Color(0xFFFFD978)
-                                ),
-                                shadowElevation = 4.dp
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    CompanionAvatar(
-                                        stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                                        gender = if (companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                                        size = 78.dp,
-                                        motionEnabled = true,
-                                        mood = CompanionMood.FRIENDLY
-                                    )
-                                }
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp, androidx.compose.ui.graphics.Color(0xFFFFE3A1).copy(alpha = 0.72f)
-                                    )
-                                ) {
-                                    Icon(
-                                        questionIcon,
-                                        contentDescription = null,
-                                        tint = androidx.compose.ui.graphics.Color(0xFFFFE3A1),
-                                        modifier = Modifier.padding(7.dp).size(19.dp)
-                                    )
-                                }
-                                Text(questionTitle, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                                Text(questionSubtitle, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
                     }
                 }
             }
