@@ -184,4 +184,44 @@ class BookInteractiveManifestDecoderTest {
         assertNull(BookInteractiveManifestDecoder.decode(duplicateHotspots, "book-02"))
     }
 
+    @Test
+    fun decodesV2VerifiedGlbAssetForTheSameHotspotPage() {
+        val source = manifestV2().replace(
+            """"domain": "BIOLOGY",""",
+            """"domain": "BIOLOGY",
+              "model": {
+                "asset_id": "microscope_glb_01",
+                "title": "مجسم المجهر",
+                "model_url": "https://models.example.edu/microscope.glb",
+                "local_asset": "models/microscope.glb",
+                "publisher": "ناشر تعليمي",
+                "format": "GLB",
+                "file_size_bytes": 128,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "rights": "CC_BY",
+                "verification": "SOURCE_CHECKED"
+              },"""
+        )
+        val decoded = BookInteractiveManifestDecoder.decode(source, "book-02")
+        assertNotNull(decoded)
+        decoded!!
+        assertEquals("microscope_glb_01", decoded.pageObjects[2].orEmpty().single().modelId)
+        assertEquals(1, decoded.pageAssets[2].orEmpty().size)
+        assertTrue(decoded.isValidFor(3))
+    }
+
+    @Test
+    fun declaredEmptyManifestPagesMustStillFitThePdf() {
+        val source = manifestV2().replace(
+            """"page_number": 3,""",
+            """"page_number": 3,"""
+        ).replace(
+            """"pages": [{""",
+            """"pages": [{"page_number": 4, "hotspots": []}, {"""
+        )
+        val decoded = BookInteractiveManifestDecoder.decode(source, "book-02")
+        assertNotNull(decoded)
+        assertFalse(decoded!!.isValidFor(3))
+    }
+
 }
