@@ -143,7 +143,7 @@ object StudyReminderScheduler {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openApp)
-        AppNotificationController.post(context, studentId, NOTIFICATION_ID, notification)
+        AppNotificationController.post(context, studentId, NOTIFICATION_ID, AppNotificationController.CHANNEL_STUDY, notification)
     }
 }
 
