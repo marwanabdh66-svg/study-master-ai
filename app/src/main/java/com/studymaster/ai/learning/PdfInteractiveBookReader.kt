@@ -534,69 +534,78 @@ fun PdfInteractiveBookReader(
             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F).copy(alpha = 0.65f)),
             elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Button(
-                    modifier = Modifier.weight(1.15f),
-                    shape = RoundedCornerShape(13.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0754B8),
-                        contentColor = Color.White,
-                        disabledContainerColor = Color(0xFFEAF5FF),
-                        disabledContentColor = Color(0xFF7894B2)
-                    ),
-                    enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
-                    onClick = {
-                        showArabic = !showArabic
-                        if (showArabic) {
-                            singleLineMode = false
-                            selectedTranslationIndex = -1
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF0754B8),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFFEAF5FF),
+                            disabledContentColor = Color(0xFF7894B2)
+                        ),
+                        enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                        onClick = {
+                            showArabic = !showArabic
+                            if (showArabic) {
+                                singleLineMode = false
+                                selectedTranslationIndex = -1
+                            }
                         }
+                    ) {
+                        Text(if (showArabic) "الأصل EN" else "ترجم", maxLines = 1)
                     }
-                ) {
-                    Text(if (showArabic) "الأصل EN" else "ترجم")
-                }
-                androidx.compose.material3.OutlinedButton(
-                    modifier = Modifier.weight(1.25f),
-                    shape = RoundedCornerShape(13.dp),
-                    enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty() && !showArabic,
-                    onClick = {
-                        singleLineMode = !singleLineMode
-                        selectedTranslationIndex = -1
-                    },
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, if (singleLineMode) Color(0xFF1688E8) else Color(0xFFD7B95F)
-                    )
-                ) {
-                    Text(if (singleLineMode) "إيقاف السطر" else "سطر واحد", color = Color(0xFF0754B8))
+                    androidx.compose.material3.OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty() && !showArabic,
+                        onClick = {
+                            singleLineMode = !singleLineMode
+                            selectedTranslationIndex = -1
+                        },
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, if (singleLineMode) Color(0xFF1688E8) else Color(0xFFD7B95F)
+                        )
+                    ) {
+                        Text(if (singleLineMode) "إيقاف السطر" else "سطر واحد", color = Color(0xFF0754B8), maxLines = 1)
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        enabled = effectivePageObjects[pageIndex].orEmpty().any { it.bookId == bookId },
+                        onClick = {
+                            selectedObjectId = effectivePageObjects[pageIndex].orEmpty()
+                                .firstOrNull { it.bookId == bookId }?.objectId
+                        },
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
+                    ) {
+                        Text("عرض 3D", color = Color(0xFF0754B8), maxLines = 1)
+                    }
+                    androidx.compose.material3.IconButton(
+                        enabled = zoom < 3f,
+                        onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                    ) {
+                        Text("+", color = Color(0xFF0754B8), style = MaterialTheme.typography.titleLarge)
+                    }
                 }
                 Text(
-                    " " + (pageIndex + 1) + "/" + pageCount + " ",
+                    "صفحة " + (pageIndex + 1) + " / " + pageCount,
+                    modifier = Modifier.fillMaxWidth(),
                     color = Color(0xFF173F78),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
-                androidx.compose.material3.OutlinedButton(
-                    modifier = Modifier.weight(0.95f),
-                    shape = RoundedCornerShape(13.dp),
-                    enabled = effectivePageObjects[pageIndex].orEmpty().any { it.bookId == bookId },
-                    onClick = {
-                        selectedObjectId = effectivePageObjects[pageIndex].orEmpty()
-                            .firstOrNull { it.bookId == bookId }?.objectId
-                    },
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
-                ) {
-                    Text("عرض 3D", color = Color(0xFF0754B8), maxLines = 1)
-                }
-                androidx.compose.material3.IconButton(
-                    enabled = zoom < 3f,
-                    onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
-                ) {
-                    Text("+", color = Color(0xFF0754B8), style = MaterialTheme.typography.titleLarge)
-                }
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
