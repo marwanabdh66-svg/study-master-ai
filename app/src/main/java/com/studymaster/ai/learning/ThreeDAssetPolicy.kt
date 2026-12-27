@@ -17,16 +17,25 @@ data class ThreeDAssetDescriptor(
     val sha256: String?,
     val rights: ThreeDAssetRights,
     val verification: ThreeDAssetVerification,
-    val attribution: String? = null
+    val attribution: String? = null,
+    val localAssetPath: String? = null
 ) {
-    fun isWellFormed(): Boolean =
-        assetId.matches(Regex("[A-Za-z0-9_-]{3,100}")) &&
+    fun isWellFormed(): Boolean {
+        val validRemote = sourceUrl.isNotBlank() && sourceUrl.length <= 2_048 &&
+            ThreeDAssetPolicy.isValidHttpsUrl(sourceUrl)
+        val validLocal = localAssetPath?.let { path ->
+            path.length <= 240 && !path.startsWith("/") && !path.contains('\\') &&
+                path.split('/').all { it.isNotBlank() && it != "." && it != ".." } &&
+                path.matches(Regex("[A-Za-z0-9_./-]+"))
+        } == true
+        return assetId.matches(Regex("[A-Za-z0-9_-]{3,100}")) &&
             title.isNotBlank() && title.length <= 200 &&
             publisher.isNotBlank() && publisher.length <= 200 &&
-            sourceUrl.length <= 2_048 && ThreeDAssetPolicy.isValidHttpsUrl(sourceUrl) &&
+            (validRemote || validLocal) &&
             fileSizeBytes in 1..ThreeDAssetPolicy.MAX_ASSET_BYTES &&
             sha256?.matches(Regex("[A-Fa-f0-9]{64}")) == true &&
             (attribution == null || attribution.length <= 2_000)
+    }
 }
 
 object ThreeDAssetPolicy {
