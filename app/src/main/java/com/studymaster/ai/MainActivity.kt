@@ -1262,6 +1262,8 @@ private fun HomeScreen(
     }
 }
 
+}
+
 @Composable
 private fun QuizScreen(policy: StudentExperiencePolicy, attemptRepository: com.studymaster.ai.data.local.QuizAttemptRepository) {
     val scope = rememberCoroutineScope()
