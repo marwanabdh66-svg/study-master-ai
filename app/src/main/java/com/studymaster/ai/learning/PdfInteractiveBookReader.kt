@@ -173,8 +173,7 @@ fun PdfInteractiveBookReader(
             bookId = bookId,
             pageCount = pageCount,
             existingObjects = pageObjects,
-            existingModels = pageModels,
-            existingAssets = pageAssets
+            existingModels = pageModels
         )
     }
     val effectivePageObjects = autoInteractiveContent.pageObjects
