@@ -972,7 +972,7 @@ private fun HomeScreen(
                                             shape = RoundedCornerShape(if (compact) 15.dp else 18.dp),
                                             color = androidx.compose.ui.graphics.Color.Transparent,
                                             border = androidx.compose.foundation.BorderStroke(
-                                                1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f)
+                                                1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.76f)
                                             ),
                                             shadowElevation = if (compact) 3.dp else 6.dp
                                         ) {
