@@ -543,10 +543,18 @@ fun PdfInteractiveBookReader(
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
         if (pageObjects[pageIndex].isNullOrEmpty()) {
-            Text(
-                "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
-                color = MaterialTheme.colorScheme.error
-            )
+            Surface(
+                color = Color(0xFFEAF5FF),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "الوضع التفاعلي قيد التجهيز لهذه الصفحة؛ يمكنك متابعة قراءة الكتاب بشكل طبيعي.",
+                    color = Color(0xFF315B83),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
             VerifiedObjModelImportControl(
