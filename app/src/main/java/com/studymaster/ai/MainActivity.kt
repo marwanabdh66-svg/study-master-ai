@@ -305,6 +305,7 @@ private fun StudyMasterApp(
     var navigationDirection by remember { mutableIntStateOf(1) }
     var showPastExamsDrawer by remember { mutableStateOf(false) }
     var showMainNavigationDrawer by remember { mutableStateOf(false) }
+    var requestedAccountDialog by remember { mutableStateOf("") }
     var showPastExamsPage by remember { mutableStateOf(false) }
     var selectedPastExamCategory by remember { mutableStateOf("") }
     var selectedSubjectName by remember { mutableStateOf("") }
@@ -531,7 +532,7 @@ private fun StudyMasterApp(
                 if (!experiencePolicy.isConfigured) {
                     ProfileScreen(profile, onSaveProfile, savedProfiles, switchStudentProfile, speechController, preferences, isInitialRegistration = true)
                 } else when (destination) {
-                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true })
+                    0 -> HomeScreen(preferences, profile, speechController, onOpenTeacher = { selectedDestination = 1 }, onOpenBooks = { selectedDestination = 2 }, onOpenCourses = { selectedDestination = 5 }, onOpenQuiz = { selectedDestination = 3 }, showQuizShortcut = true, onOpenProfile = { selectedDestination = 4 }, onOpenDrawer = { showMainNavigationDrawer = true }, onOpenSettings = { requestedAccountDialog = "settings"; selectedDestination = 4 })
                     1 -> TeacherScreen(profile, speechController)
                     2 -> BooksScreen(profile, libraryRepository, resourceDownloadManager, onOpenLibrary = { selectedDestination = 6 })
                     5 -> SubjectsScreen(
@@ -565,13 +566,16 @@ private fun StudyMasterApp(
                             preferences = preferences,
                             isInitialRegistration = true
                         )
-                    } else StudentProfileSummaryScreen(
-                        profile,
-                        onAddStudent = { showAddStudentRegistration = true },
-                        onOpenDownloads = {
-                            selectedSubjectName = ""
-                            selectedDestination = 6
-                        }
+                    } else ProfileScreen(
+                        profile = profile,
+                        onSave = onSaveProfile,
+                        savedProfiles = savedProfiles,
+                        onSwitchProfile = switchStudentProfile,
+                        speechController = speechController,
+                        preferences = preferences,
+                        isInitialRegistration = false,
+                        openAccountDialogRequest = requestedAccountDialog,
+                        onAccountDialogRequestHandled = { requestedAccountDialog = "" }
                     )
                 }
             }
@@ -592,7 +596,9 @@ private fun StudyMasterApp(
                             "exams" -> selectedDestination = 3
                             "teacher" -> selectedDestination = 1
                             "progress" -> selectedDestination = 3
-                            "settings", "account" -> selectedDestination = 4
+                            "settings" -> { requestedAccountDialog = "settings"; selectedDestination = 4 }
+                            "about" -> { requestedAccountDialog = "about"; selectedDestination = 4 }
+                            "account" -> selectedDestination = 4
                         }
                     }
                 )
