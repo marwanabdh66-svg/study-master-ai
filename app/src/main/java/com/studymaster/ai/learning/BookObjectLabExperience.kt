@@ -27,7 +27,8 @@ fun BookObjectLabExperience(
 ) {
     var selectedPartId by remember(item.objectId, mesh) { mutableStateOf<String?>(null) }
     var hiddenPartIds by remember(item.objectId, mesh) { mutableStateOf<Set<String>>(emptySet()) }
-    val resolvedBinding = binding ?: BookLabBindingResolver.resolve(item)
+    // Only an explicit, verified manifest binding may enable a lesson experiment.
+    val resolvedBinding = binding
     val coverage = resolvedBinding?.let { selectedBinding ->
         BookLabCoveragePolicy.audit(
             objects = listOf(item),
