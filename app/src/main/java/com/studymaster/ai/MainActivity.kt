@@ -251,6 +251,7 @@ private fun StudyMasterApp(
         else -> allTabs.filter { it.first != 3 }
     } }
     var selectedDestination by remember { mutableIntStateOf(if (experiencePolicy.isConfigured) 0 else 4) }
+    var accountBottomSelection by remember { mutableIntStateOf(3) }
     var navigationDirection by remember { mutableIntStateOf(1) }
     var showPastExamsDrawer by remember { mutableStateOf(false) }
     var showPastExamsPage by remember { mutableStateOf(false) }
@@ -265,7 +266,7 @@ private fun StudyMasterApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0 && selectedDestination != 1) Surface(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0 && selectedDestination != 1 && selectedDestination != 4) Surface(
                 color = MaterialTheme.colorScheme.primary,
                 shadowElevation = 4.dp
             ) {
@@ -332,7 +333,69 @@ private fun StudyMasterApp(
             }
         },
         bottomBar = {
-            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0 && selectedDestination != 1) NavigationBar(
+            if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination == 4) {
+                val accountNavItems = listOf(
+                    Triple("الرئيسية", Icons.Filled.Home, 0),
+                    Triple("بحث", Icons.Filled.Search, 2),
+                    Triple("المكتبة", Icons.Filled.AutoStories, 2),
+                    Triple("المزيد", Icons.Filled.MenuBook, 4)
+                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                        tonalElevation = 8.dp
+                    ) {
+                        accountNavItems.forEachIndexed { index, item ->
+                            val selected = accountBottomSelection == index
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    accountBottomSelection = index
+                                    if (selectedDestination != item.third) {
+                                        navigationDirection = if (item.third > selectedDestination) 1 else -1
+                                        selectedDestination = item.third
+                                    }
+                                },
+                                icon = {
+                                    Surface(
+                                        modifier = Modifier.size(if (selected) 44.dp else 40.dp)
+                                            .animateContentSize(tween(220)),
+                                        shape = RoundedCornerShape(15.dp),
+                                        color = if (selected) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.surfaceVariant,
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            1.dp,
+                                            if (selected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.82f)
+                                            else MaterialTheme.colorScheme.outlineVariant
+                                        ),
+                                        shadowElevation = if (selected) 5.dp else 1.dp
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                item.second,
+                                                contentDescription = item.first,
+                                                tint = if (selected) androidx.compose.ui.graphics.Color.White
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(if (selected) 24.dp else 22.dp)
+                                            )
+                                        }
+                                    }
+                                },
+                                label = {
+                                    Text(item.first, fontSize = LocalStudentAgeUiProfile.current.navigationLabelSp.sp)
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+            } else if (experiencePolicy.isConfigured && !showAddStudentRegistration && selectedDestination != 0 && selectedDestination != 1) NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 tonalElevation = 10.dp
             ) {
