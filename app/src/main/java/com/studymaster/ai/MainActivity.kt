@@ -6718,6 +6718,7 @@ private fun SettingsOptionCard(
     }
 }
 
+@Composable
 private fun CompanionIntroductionDialog(
     profile: StudentStudyProfile,
     onDismiss: () -> Unit
