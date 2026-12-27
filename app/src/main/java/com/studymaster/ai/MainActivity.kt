@@ -4015,15 +4015,8 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                "حسابي",
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 21.sp
-            )
             IconButton(onClick = { accountDialog = "settings" }) {
                 Icon(
                     Icons.Filled.Settings,
@@ -4031,6 +4024,13 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
+            Text(
+                "حسابي",
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 21.sp
+            )
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -4073,12 +4073,11 @@ private fun ProfileScreen(profile: StudentStudyProfile, onSave: (StudentStudyPro
                         ),
                         contentAlignment = Alignment.Center
                     ) {
-                        CompanionAvatar(
-                            stage = com.studymaster.ai.learning.CompanionStage.HATCHLING,
-                            gender = if (profile.companionGender == "male") CompanionGender.MALE else CompanionGender.FEMALE,
-                            size = 58.dp,
-                            motionEnabled = true,
-                            mood = CompanionMood.FRIENDLY
+                        Icon(
+                            Icons.Filled.Person,
+                            contentDescription = "صورة ملف الطالب",
+                            tint = androidx.compose.ui.graphics.Color.White,
+                            modifier = Modifier.size(39.dp)
                         )
                     }
                 }
