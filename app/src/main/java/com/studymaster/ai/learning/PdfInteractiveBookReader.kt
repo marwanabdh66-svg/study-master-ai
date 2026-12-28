@@ -226,31 +226,34 @@ fun PdfInteractiveBookReader(
     var loading by remember(documentUri) { mutableStateOf(false) }
     var importedModels by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
     var autoImportingAssetIds by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Set<String>>(emptySet()) }
-    LaunchedEffect(studentScopeId, bookId, pageIndex, pageAssets, pageAssetUris) {
-        val assetsOnPage = pageAssets[pageIndex].orEmpty()
-        val localUris = pageAssetUris[pageIndex].orEmpty()
-        val pendingIds = assetsOnPage.filter { asset ->
-            localUris.containsKey(asset.assetId) && importedModels[pageIndex]?.containsKey(asset.assetId) != true
-        }.map { it.assetId }.toSet()
-        autoImportingAssetIds = pendingIds
-        val pageMeshes = linkedMapOf<String, ThreeDMesh>()
-        try {
-            assetsOnPage.forEach { asset ->
-                val localUri = localUris[asset.assetId] ?: return@forEach
-                val mesh = importedModels[pageIndex]?.get(asset.assetId) ?: withContext(Dispatchers.IO) {
-                    runCatching { importVerifiedThreeDAsset(context, asset, localUri) }.getOrNull()
-                }
-                if (mesh != null) pageMeshes[asset.assetId] = mesh
-            }
-            importedModels = if (pageMeshes.isEmpty()) emptyMap() else mapOf(pageIndex to pageMeshes)
-        } finally {
-            autoImportingAssetIds = emptySet()
-        }
-    }
+    // 3D files are imported only after the learner opens an object on this page.
     var selectedObjectId by remember(studentScopeId, bookId, documentUri) { mutableStateOf<String?>(null) }
     LaunchedEffect(pageIndex) {
         selectedObjectId = null
         selectedTranslationIndex = -1
+    }
+    LaunchedEffect(studentScopeId, bookId, pageIndex, selectedObjectId) {
+        val selected = effectivePageObjects[pageIndex].orEmpty().firstOrNull {
+            it.bookId == bookId && it.objectId == selectedObjectId
+        } ?: return@LaunchedEffect
+        val assetId = selected.modelId ?: return@LaunchedEffect
+        if (importedModels[pageIndex]?.containsKey(assetId) == true) return@LaunchedEffect
+        val asset = pageAssets[pageIndex].orEmpty().firstOrNull { it.assetId == assetId }
+            ?: return@LaunchedEffect
+        val localUri = pageAssetUris[pageIndex]?.get(assetId) ?: return@LaunchedEffect
+        autoImportingAssetIds = setOf(assetId)
+        try {
+            val mesh = withContext(Dispatchers.IO) {
+                runCatching { importVerifiedThreeDAsset(context, asset, localUri) }.getOrNull()
+            }
+            if (mesh != null) {
+                importedModels = mapOf(
+                    pageIndex to (importedModels[pageIndex].orEmpty() + (assetId to mesh))
+                )
+            }
+        } finally {
+            autoImportingAssetIds = emptySet()
+        }
     }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
