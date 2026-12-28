@@ -177,12 +177,16 @@ class ResourceDownloadManager(context: Context) {
         }
         val safeInstitution = ResourceDownloadUrlPolicy.safeFileToken(record.institutionId, "institution")
         val safeCode = ResourceDownloadUrlPolicy.safeFileToken(record.courseCode, "resource")
+        val studentDirectory = studentDirectory(policy.studentScopeId)
+        require(studentDirectory.isDirectory || studentDirectory.mkdirs()) {
+            "تعذر إنشاء مساحة تنزيلات الطالب المعزولة."
+        }
         val sourceName = Uri.parse(record.sourceUrl!!.trim()).lastPathSegment.orEmpty()
         val extension = sourceName.substringAfterLast('.', "").takeIf {
             it.matches(Regex("[A-Za-z0-9]{2,5}"))
         } ?: "bin"
-        val target = File(downloadDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
-        val temporary = File(downloadDirectory, id.toString() + ".part")
+        val target = File(studentDirectory, id.toString() + "_" + safeInstitution + "_" + safeCode + "." + extension)
+        val temporary = File(studentDirectory, id.toString() + ".part")
 
         if (target.isFile) {
             val alreadyComplete = runCatching {
@@ -325,7 +329,9 @@ class ResourceDownloadManager(context: Context) {
                                 "حجم الملف يتجاوز الحد المسموح للتنزيل."
                             }
                             records.edit().putLong(id.toString() + ".total", totalLength).apply()
-                            downloadDirectory.mkdirs()
+                            require(destination.parentFile?.let { it.isDirectory || it.mkdirs() } == true) {
+                                "تعذر تجهيز مجلد الطالب قبل حفظ الملف."
+                            }
                             var downloadedBytes = if (resumed) offset else 0L
                             body.byteStream().use { input ->
                                 FileOutputStream(destination, resumed).use { output ->
@@ -379,7 +385,7 @@ class ResourceDownloadManager(context: Context) {
             if (key.endsWith(".status") && value == DownloadManager.STATUS_RUNNING) {
                 val id = key.removeSuffix(".status").toLongOrNull() ?: return@forEach
                 if (id !in inFlightDownloadIds && !records.getBoolean(id.toString() + ".workManaged", false)) {
-                    File(downloadDirectory, id.toString() + ".part").delete()
+                    partialFileFor(id).delete()
                     records.edit()
                         .putInt(key, DownloadManager.STATUS_FAILED)
                         .putInt(id.toString() + ".reason", DownloadManager.ERROR_FILE_ERROR)
@@ -415,8 +421,8 @@ class ResourceDownloadManager(context: Context) {
         }
         val path = records.getString(id.toString() + ".path", null)
         val targetDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
-        val partialDeleted = File(downloadDirectory, id.toString() + ".part").delete() ||
-            !File(downloadDirectory, id.toString() + ".part").exists()
+        val partial = partialFileFor(id)
+        val partialDeleted = partial.delete() || !partial.exists()
         if (!targetDeleted || !partialDeleted) return
         records.edit()
             .remove(workMappingKey(workKey))
@@ -425,10 +431,22 @@ class ResourceDownloadManager(context: Context) {
             .remove(id.toString() + ".bytes")
             .remove(id.toString() + ".total")
             .remove(id.toString() + ".reason")
+            .remove(id.toString() + ".sha256")
             .remove(id.toString() + ".workManaged")
             .remove(id.toString() + ".workKey")
             .commit()
         ownership.edit().remove(id.toString()).commit()
+    }
+
+    private fun studentDirectory(studentScopeId: String): File {
+        val scopeToken = ResourceDownloadUrlPolicy.safeFileToken(studentScopeId, "student")
+        return File(File(downloadDirectory, "students"), scopeToken)
+    }
+
+    private fun partialFileFor(downloadId: Long): File {
+        val scopeId = ownership.getString(downloadId.toString(), null)
+        val parent = scopeId?.let(::studentDirectory) ?: File(downloadDirectory, "quarantine")
+        return File(parent, downloadId.toString() + ".part")
     }
 
     private fun workMappingKey(workKey: String): String {
@@ -677,7 +695,9 @@ class ResourceDownloadManager(context: Context) {
         val path = records.getString(id.toString() + ".path", null)
         val workKey = records.getString(id.toString() + ".workKey", null)
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
-        if (!fileDeleted) return false
+        val partial = partialFileFor(id)
+        val partialDeleted = partial.delete() || !partial.exists()
+        if (!fileDeleted || !partialDeleted) return false
         val editor = records.edit()
         listOf("path", "status", "bytes", "total", "reason", "sha256", "workManaged", "workKey").forEach { editor.remove(id.toString() + "." + it) }
         if (!editor.commit()) return false
