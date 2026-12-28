@@ -36,5 +36,7 @@ data class StudyRecord(
     val downloadStudentScopeId: String? = null,
     /** Optional sidecar manifest; digest must come from trusted catalogue metadata. */
     val interactiveManifestUrl: String? = null,
-    val interactiveManifestSha256: String? = null
+    val interactiveManifestSha256: String? = null,
+    /** Trusted catalogue digest for the primary book/resource file. */
+    val contentSha256: String? = null
 )
