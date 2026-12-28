@@ -32,6 +32,16 @@ class ThreeDAssetPolicyTest {
     }
 
     @Test
+    fun requiresAttributionForCreativeCommonsAttributionAssets() {
+        assertTrue(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC_BY)))
+        assertFalse(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC_BY).copy(attribution = null)))
+        assertFalse(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC_BY).copy(attribution = "")))
+        assertFalse(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC_BY).copy(attribution = "   ")))
+        assertTrue(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC0).copy(attribution = null)))
+        assertFalse(ThreeDAssetPolicy.canDownload(asset(rights = ThreeDAssetRights.CC0).copy(attribution = "   ")))
+    }
+
+    @Test
     fun objStlAndBinaryGlbCanBePreviewedButJsonGltfCannotYet() {
         assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset()))
         assertTrue(ThreeDAssetPolicy.canPreviewLocally(asset(format = ThreeDAssetFormat.STL)))
@@ -83,5 +93,4 @@ class ThreeDAssetPolicyTest {
         assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(sha256 = null)))
         assertFalse(ThreeDAssetPolicy.canDownload(valid.copy(sha256 = "z".repeat(64))))
     }
-
 }
