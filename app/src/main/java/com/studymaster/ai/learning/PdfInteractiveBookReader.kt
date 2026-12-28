@@ -231,6 +231,8 @@ fun PdfInteractiveBookReader(
     LaunchedEffect(pageIndex) {
         selectedObjectId = null
         selectedTranslationIndex = -1
+        importedModels = emptyMap()
+        autoImportingAssetIds = emptySet()
     }
     LaunchedEffect(studentScopeId, bookId, pageIndex, selectedObjectId) {
         val selected = effectivePageObjects[pageIndex].orEmpty().firstOrNull {
@@ -791,7 +793,14 @@ fun PdfInteractiveBookReader(
         BookObject3DOverlay(
             item = selectedObject,
             mesh = selectedMesh,
-            onDismiss = { selectedObjectId = null }
+            onDismiss = {
+                val modelId = selectedObject.modelId
+                selectedObjectId = null
+                if (modelId != null) {
+                    val remaining = importedModels[pageIndex].orEmpty() - modelId
+                    importedModels = if (remaining.isEmpty()) emptyMap() else mapOf(pageIndex to remaining)
+                }
+            }
         )
     }
 }
