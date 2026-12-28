@@ -1288,7 +1288,7 @@ private fun HomeScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("مرحباً، $studentName", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            profile.educationStage.ifBlank { "مساحتك الدراسية" },
+                            listOf(profile.educationTrack, profile.grade.ifBlank { profile.level }).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "مساحتك الدراسية" },
                             color = Color.White.copy(alpha = 0.78f),
                             fontSize = 10.sp
                         )
@@ -1378,14 +1378,8 @@ private fun HomeScreen(
                             }
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("آخر كتاب قرأته", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("افتح «كتبي» لاختيار كتابك ومتابعة القراءة", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            LinearProgressIndicator(
-                                progress = { 0f },
-                                modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                                color = blue,
-                                trackColor = Color(0xFFE6EDF7)
-                            )
+                            Text("استئناف القراءة", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("افتح آخر كتاب محفوظ من «كتبي» للمتابعة", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                     }
                     Button(
