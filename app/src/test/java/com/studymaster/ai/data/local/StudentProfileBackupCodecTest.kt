@@ -12,14 +12,13 @@ class StudentProfileBackupCodecTest {
         institutionName = "جامعة صنعاء", college = "كلية العلوم",
         department = "قسم الكيمياء", program = "الكيمياء", level = "الثاني",
         semester = "الفصل الأول", academicYear = "2026/2027",
-        companionExperience = 120, studentId = "student-123",
-        profileUpdatedAtEpochMillis = 1_765_000_000_000L,
-        companionGender = "male"
+        studentId = "student-123",
+        profileUpdatedAtEpochMillis = 1_765_000_000_000L
     )
 
     @Test fun encryptedBackupRoundTripsArabicAndEscapedText() {
         val backup = StudentProfileBackupCodec.encode(sample, "my-safe-passphrase".toCharArray())
-        assertEquals("STUDY_MASTER_AI_ENCRYPTED_PROFILE_V2", backup.substringBefore('\n'))
+        assertEquals("STUDY_MASTER_AI_ENCRYPTED_PROFILE_V3", backup.substringBefore('\n'))
         assertNotEquals(true, backup.contains("جامعة صنعاء"))
         assertEquals(sample, StudentProfileBackupCodec.decode(backup, "my-safe-passphrase".toCharArray()))
     }

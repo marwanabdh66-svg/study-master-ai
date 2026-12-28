@@ -11,6 +11,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,15 +20,18 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,11 +45,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +61,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
@@ -163,11 +170,21 @@ fun PdfInteractiveBookReader(
     }
 
     val pageCount = renderer?.pageCount ?: 0
+    val autoInteractiveContent = remember(bookId, pageCount, pageObjects, pageModels) {
+        AutoInteractiveBookBuilder.build(
+            bookId = bookId,
+            pageCount = pageCount,
+            existingObjects = pageObjects,
+            existingModels = pageModels
+        )
+    }
+    val effectivePageObjects = autoInteractiveContent.pageObjects
+    val effectivePageModels = autoInteractiveContent.pageModels
     if (pageCount > 0 && !BookPageManifestPolicy.isValid(
             bookId = bookId,
             pageCount = pageCount,
-            pageObjects = pageObjects,
-            pageModels = pageModels,
+            pageObjects = effectivePageObjects,
+            pageModels = effectivePageModels,
             pageAssets = pageAssets
         )
     ) {
@@ -186,7 +203,7 @@ fun PdfInteractiveBookReader(
     if (pageCount > 0 && pageLabBindings.any { (index, bindings) ->
             index !in 0 until pageCount || bindings.any { (objectId, binding) ->
                 objectId != binding.objectId || !binding.isValid() ||
-                    pageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
+                    effectivePageObjects[index].orEmpty().none { it.objectId == objectId && it.bookId == bookId }
             }
         }
     ) {
@@ -202,10 +219,39 @@ fun PdfInteractiveBookReader(
     LaunchedEffect(pageIndex) { seekPage = pageIndex.toFloat() }
     var zoom by remember(bookId, documentUri) { mutableFloatStateOf(1f) }
     var showArabic by remember(bookId, documentUri) { mutableStateOf(false) }
+    var singleLineMode by remember(bookId, documentUri, pageTranslations.keys) { mutableStateOf(pageTranslations.isNotEmpty()) }
+    var selectedTranslationIndex by remember(bookId, documentUri) { mutableIntStateOf(-1) }
     var bitmap by remember(documentUri) { mutableStateOf<Bitmap?>(null) }
     var isRestored by remember(bookId, documentUri) { mutableStateOf(false) }
     var loading by remember(documentUri) { mutableStateOf(false) }
     var importedModels by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Map<Int, Map<String, ThreeDMesh>>>(emptyMap()) }
+    var autoImportingAssetIds by remember(studentScopeId, bookId, documentUri) { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(studentScopeId, bookId, pageIndex, pageAssets, pageAssetUris) {
+        val assetsOnPage = pageAssets[pageIndex].orEmpty()
+        val localUris = pageAssetUris[pageIndex].orEmpty()
+        val pendingIds = assetsOnPage.filter { asset ->
+            localUris.containsKey(asset.assetId) && importedModels[pageIndex]?.containsKey(asset.assetId) != true
+        }.map { it.assetId }.toSet()
+        autoImportingAssetIds = pendingIds
+        val pageMeshes = linkedMapOf<String, ThreeDMesh>()
+        try {
+            assetsOnPage.forEach { asset ->
+                val localUri = localUris[asset.assetId] ?: return@forEach
+                val mesh = importedModels[pageIndex]?.get(asset.assetId) ?: withContext(Dispatchers.IO) {
+                    runCatching { importVerifiedThreeDAsset(context, asset, localUri) }.getOrNull()
+                }
+                if (mesh != null) pageMeshes[asset.assetId] = mesh
+            }
+            importedModels = if (pageMeshes.isEmpty()) emptyMap() else mapOf(pageIndex to pageMeshes)
+        } finally {
+            autoImportingAssetIds = emptySet()
+        }
+    }
+    var selectedObjectId by remember(studentScopeId, bookId, documentUri) { mutableStateOf<String?>(null) }
+    LaunchedEffect(pageIndex) {
+        selectedObjectId = null
+        selectedTranslationIndex = -1
+    }
     val flipAngle = remember(documentUri) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun turnPage(forward: Boolean) {
@@ -412,19 +458,57 @@ fun PdfInteractiveBookReader(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp),
                             contentScale = ContentScale.FillBounds
                         )
-                        if (showArabic) {
-                            pageTranslations[pageIndex].orEmpty().forEach { region ->
+                        pageTranslations[pageIndex].orEmpty().forEachIndexed { translationIndex, region ->
+                            val isTranslated = showArabic || (singleLineMode && selectedTranslationIndex == translationIndex)
+                            if (isTranslated || singleLineMode) {
                                 Text(
-                                    text = region.translatedText,
+                                    text = if (isTranslated) region.translatedText else region.sourceText,
                                     modifier = Modifier
                                         .offset(x = maxWidth * region.left, y = maxHeight * region.top)
                                         .width(maxWidth * region.width)
-                                        .heightIn(min = 12.dp)
-                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
+                                        .height(maxHeight * region.height)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            when {
+                                                isTranslated && singleLineMode && !showArabic -> Color(0xFFF0F7FF)
+                                                isTranslated -> Color.White.copy(alpha = 0.97f)
+                                                else -> Color.Transparent
+                                            },
+                                            RoundedCornerShape(3.dp)
+                                        )
+                                        .clickable(enabled = singleLineMode && !showArabic) {
+                                            selectedTranslationIndex =
+                                                if (selectedTranslationIndex == translationIndex) -1 else translationIndex
+                                        }
                                         .padding(horizontal = 2.dp, vertical = 1.dp),
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = if (isTranslated) Color(0xFF173F78) else Color.Transparent,
                                     fontSize = 10.sp,
-                                    lineHeight = 12.sp
+                                    lineHeight = 12.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Clip
+                                )
+                            }
+                        }
+                        effectivePageObjects[pageIndex].orEmpty().filter { it.hasTapRegion }.forEach { item ->
+                            Box(
+                                modifier = Modifier
+                                    .offset(
+                                        x = maxWidth * item.hotspotLeft!!,
+                                        y = maxHeight * item.hotspotTop!!
+                                    )
+                                    .width(maxWidth * item.hotspotWidth!!)
+                                    .height(maxHeight * item.hotspotHeight!!)
+                                    .background(Color(0xE6EAF5FF), RoundedCornerShape(9.dp))
+                                    .clickable { selectedObjectId = item.objectId }
+                                    .padding(3.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    item.displayName,
+                                    color = Color(0xFF0754B8),
+                                    fontSize = 10.sp,
+                                    lineHeight = 12.sp,
+                                    maxLines = 2
                                 )
                             }
                         }
@@ -443,18 +527,85 @@ fun PdfInteractiveBookReader(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = androidx.compose.ui.graphics.Color(0xFF286FC1),
-                    contentColor = androidx.compose.ui.graphics.Color.White,
-                    disabledContainerColor = androidx.compose.ui.graphics.Color(0xFFDCEBFA),
-                    disabledContentColor = androidx.compose.ui.graphics.Color(0xFF7894B2)
-                ),
-                enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
-                onClick = { showArabic = !showArabic }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F).copy(alpha = 0.65f)),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(if (showArabic) "العودة إلى النص الأصلي" else "عرض الترجمة العربية")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF0754B8),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFFEAF5FF),
+                            disabledContentColor = Color(0xFF7894B2)
+                        ),
+                        enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty(),
+                        onClick = {
+                            showArabic = !showArabic
+                            if (showArabic) {
+                                singleLineMode = false
+                                selectedTranslationIndex = -1
+                            }
+                        }
+                    ) {
+                        Text(if (showArabic) "الأصل EN" else "ترجم", maxLines = 1)
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        enabled = pageTranslations[pageIndex].orEmpty().isNotEmpty() && !showArabic,
+                        onClick = {
+                            singleLineMode = !singleLineMode
+                            selectedTranslationIndex = -1
+                        },
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, if (singleLineMode) Color(0xFF1688E8) else Color(0xFFD7B95F)
+                        )
+                    ) {
+                        Text(if (singleLineMode) "إيقاف السطر" else "سطر واحد", color = Color(0xFF0754B8), maxLines = 1)
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        enabled = effectivePageObjects[pageIndex].orEmpty().any { it.bookId == bookId },
+                        onClick = {
+                            selectedObjectId = effectivePageObjects[pageIndex].orEmpty()
+                                .firstOrNull { it.bookId == bookId }?.objectId
+                        },
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD7B95F))
+                    ) {
+                        Text("عرض 3D", color = Color(0xFF0754B8), maxLines = 1)
+                    }
+                    androidx.compose.material3.IconButton(
+                        enabled = zoom < 3f,
+                        onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }
+                    ) {
+                        Text("+", color = Color(0xFF0754B8), style = MaterialTheme.typography.titleLarge)
+                    }
+                }
+                Text(
+                    "صفحة " + (pageIndex + 1) + " / " + pageCount,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFF173F78),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
         }
         if (pageTranslations[pageIndex].isNullOrEmpty()) {
@@ -491,28 +642,33 @@ fun PdfInteractiveBookReader(
             ) { Text("استمع بالعربية") }
         }
         if (speechMessage.isNotBlank()) Text(speechMessage)
-        if (pageObjects[pageIndex].isNullOrEmpty()) {
-            Text(
-                "لم تُفهرس العناصر التعليمية لهذه الصفحة بعد؛ عرض ملف PDF وحده لا يُعد مختبراً تفاعلياً.",
-                color = MaterialTheme.colorScheme.error
-            )
-        }
         pageAssets[pageIndex].orEmpty().forEach { asset ->
             VerifiedObjModelImportControl(
                 asset = asset,
                 downloadedUri = pageAssetUris[pageIndex]?.get(asset.assetId),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                alreadyImported = importedModels[pageIndex]?.containsKey(asset.assetId) == true,
+                isImporting = asset.assetId in autoImportingAssetIds
             ) { mesh ->
-                importedModels = importedModels + (pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
+                importedModels = mapOf(pageIndex to (importedModels[pageIndex].orEmpty() + (asset.assetId to mesh)))
             }
         }
-        pageObjects[pageIndex].orEmpty().forEach { item ->
-            if (item.bookId == bookId) {
-                BookObjectLabExperience(
+        val currentPageObjects = effectivePageObjects[pageIndex].orEmpty().filter { it.bookId == bookId }
+        if (currentPageObjects.isNotEmpty()) {
+            Text("العناصر التفاعلية في هذه الصفحة", style = MaterialTheme.typography.titleMedium)
+            currentPageObjects.filterNot { it.hasTapRegion }.forEach { item ->
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { selectedObjectId = item.objectId }
+                ) { Text("فحص ${item.displayName}") }
+            }
+        }
+        currentPageObjects.forEach { item ->
+            BookObjectLabExperience(
                     item = item,
                     binding = pageLabBindings[pageIndex]?.get(item.objectId),
                     mesh = item.modelId?.let { modelId ->
-                        pageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+                        importedModels[pageIndex]?.get(modelId) ?: effectivePageModels[pageIndex]?.get(modelId)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -622,5 +778,17 @@ fun PdfInteractiveBookReader(
                 }
             }
         }
+    val selectedObject = effectivePageObjects[pageIndex].orEmpty().firstOrNull {
+        it.bookId == bookId && it.objectId == selectedObjectId
+    }
+    if (selectedObject != null) {
+        val selectedMesh = selectedObject.modelId?.let { modelId ->
+            effectivePageModels[pageIndex]?.get(modelId) ?: importedModels[pageIndex]?.get(modelId)
+        }
+        BookObject3DOverlay(
+            item = selectedObject,
+            mesh = selectedMesh,
+            onDismiss = { selectedObjectId = null }
+        )
     }
 }

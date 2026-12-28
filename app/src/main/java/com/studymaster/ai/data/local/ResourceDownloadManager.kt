@@ -5,6 +5,8 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import okhttp3.Dns
+import com.studymaster.ai.learning.ThreeDAssetPolicy
+import com.studymaster.ai.learning.ThreeDAssetDescriptor
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -444,6 +446,153 @@ class ResourceDownloadManager(context: Context) {
             totalBytes = records.getLong(downloadId.toString() + ".total", -1L),
             reason = records.getInt(downloadId.toString() + ".reason", 0)
         )
+    }
+
+    /** Returns only currently active downloads owned by the selected student. */
+    fun activeDownloads(policy: StudentExperiencePolicy): List<DownloadSnapshot> {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return emptyList()
+        return ownership.all.entries.mapNotNull { (rawId, rawScope) ->
+            val id = rawId.toLongOrNull() ?: return@mapNotNull null
+            if (rawScope != policy.studentScopeId) return@mapNotNull null
+            query(id, policy)?.takeIf { it.isActive }
+        }.sortedBy { it.downloadId }
+    }
+
+    /**
+     * Fetches a small interactive-book manifest into app-private storage.
+     * The expected digest must originate from trusted catalogue metadata.
+     * Redirects are intentionally not followed; the manifest must be hosted
+     * at the exact allow-listed HTTPS URL stored with the book record.
+     */
+    fun downloadVerifiedInteractiveManifest(
+        url: String,
+        expectedSha256: String,
+        bookId: String,
+        policy: StudentExperiencePolicy
+    ): Uri? {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId) ||
+            bookId.isBlank() || bookId.length > 160 ||
+            !expectedSha256.matches(Regex("[A-Fa-f0-9]{64}")) ||
+            !ResourceDownloadUrlPolicy.isAllowed(url)
+        ) return null
+
+        val scopeToken = ResourceDownloadUrlPolicy.safeFileToken(policy.studentScopeId, "student")
+        val bookToken = ResourceDownloadUrlPolicy.safeFileToken(bookId, "book")
+        val folder = File(downloadDirectory, "interactive_manifests")
+        if (!folder.exists() && !folder.mkdirs()) return null
+        val target = File(folder, "${scopeToken}_${bookToken}.json")
+        val temporary = File(folder, "${scopeToken}_${bookToken}.part")
+        return runCatching {
+            if (target.isFile && target.length() in 1..2_000_000L &&
+                ThreeDAssetPolicy.sha256Hex(target.readBytes()).equals(expectedSha256, ignoreCase = true)
+            ) return@runCatching Uri.fromFile(target)
+            val request = Request.Builder().url(url).get().build()
+            client.newCall(request).execute().use { response ->
+                require(response.isSuccessful && response.code !in 300..399)
+                val body = response.body ?: error("empty manifest response")
+                require(body.contentLength() in 1..2_000_000L)
+                body.byteStream().use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 2_000_000L)
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                        require(total > 0L)
+                    }
+                }
+            }
+            val bytes = temporary.readBytes()
+            require(ThreeDAssetPolicy.sha256Hex(bytes).equals(expectedSha256, ignoreCase = true))
+            require(bytes.toString(Charsets.UTF_8).isNotBlank())
+            if (target.exists()) require(target.delete())
+            require(temporary.renameTo(target))
+            Uri.fromFile(target)
+        }.getOrElse {
+            temporary.delete()
+            null
+        }
+    }
+
+    /** Downloads a manifest-approved 3D asset into the active student's private store. */
+    fun downloadVerifiedThreeDAsset(
+        asset: ThreeDAssetDescriptor,
+        bookId: String,
+        policy: StudentExperiencePolicy
+    ): Uri? {
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId) ||
+            bookId.isBlank() || !ThreeDAssetPolicy.canPreviewLocally(asset)
+        ) return null
+
+        val scopeToken = ResourceDownloadUrlPolicy.safeFileToken(policy.studentScopeId, "student")
+        val bookToken = ResourceDownloadUrlPolicy.safeFileToken(bookId, "book")
+        val assetToken = ResourceDownloadUrlPolicy.safeFileToken(asset.assetId, "asset")
+        val extension = asset.format.name.lowercase()
+        asset.localAssetPath?.let { relativePath ->
+            val packageRoot = File(File(downloadDirectory, "interactive_packages"), "${scopeToken}_${bookToken}").canonicalFile
+            val packagedFile = File(packageRoot, relativePath).canonicalFile
+            if (packagedFile.path.startsWith(packageRoot.path + File.separator) &&
+                packagedFile.isFile && packagedFile.length() == asset.fileSizeBytes
+            ) {
+                val digest = runCatching { ThreeDAssetPolicy.sha256Hex(packagedFile.readBytes()) }.getOrNull()
+                if (digest.equals(asset.sha256, ignoreCase = true)) return Uri.fromFile(packagedFile)
+            }
+            if (asset.sourceUrl.isBlank()) return null
+        }
+        val folder = File(downloadDirectory, "interactive_assets")
+        if (!folder.exists() && !folder.mkdirs()) return null
+        val target = File(folder, "${scopeToken}_${bookToken}_${assetToken}.${extension}")
+        val temporary = File(folder, "${scopeToken}_${bookToken}_${assetToken}.part")
+        return runCatching {
+            if (target.isFile && target.length() == asset.fileSizeBytes) {
+                val existingDigest = ThreeDAssetPolicy.sha256Hex(target.readBytes())
+                if (existingDigest.equals(asset.sha256, ignoreCase = true)) return@runCatching Uri.fromFile(target)
+                require(target.delete())
+            }
+            val request = Request.Builder().url(asset.sourceUrl).get().build()
+            client.newCall(request).execute().use { response ->
+                require(response.isSuccessful && response.code !in 300..399)
+                val body = response.body ?: error("empty 3D asset response")
+                require(body.contentLength() == asset.fileSizeBytes)
+                body.byteStream().use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= ThreeDAssetPolicy.MAX_ASSET_BYTES && total <= asset.fileSizeBytes)
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                        require(total == asset.fileSizeBytes)
+                    }
+                }
+            }
+            val digest = temporary.inputStream().use { input ->
+                val md = java.security.MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    md.update(buffer, 0, count)
+                }
+                md.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+            }
+            require(digest.equals(asset.sha256, ignoreCase = true))
+            if (target.exists()) require(target.delete())
+            require(temporary.renameTo(target))
+            Uri.fromFile(target)
+        }.getOrElse {
+            temporary.delete()
+            null
+        }
     }
 
     fun completedUri(downloadId: Long, policy: StudentExperiencePolicy): Uri? {

@@ -33,5 +33,8 @@ data class StudyRecord(
     val isDownloaded: Boolean = false,
     val updatedAtEpochMillis: Long,
     val downloadId: Long? = null,
-    val downloadStudentScopeId: String? = null
+    val downloadStudentScopeId: String? = null,
+    /** Optional sidecar manifest; digest must come from trusted catalogue metadata. */
+    val interactiveManifestUrl: String? = null,
+    val interactiveManifestSha256: String? = null
 )

@@ -155,6 +155,17 @@ class StudyLibraryRepository(private val dao: StudyRecordDao) {
         }) {
             "Every resource must use a supported verification status and usage-rights value"
         }
+
+        require(records.all { record ->
+            val manifestUrl = record.interactiveManifestUrl
+            val manifestDigest = record.interactiveManifestSha256
+            (manifestUrl == null && manifestDigest == null) ||
+                (manifestUrl != null && manifestDigest != null &&
+                    ResourceDownloadUrlPolicy.isAllowed(manifestUrl) &&
+                    manifestDigest.matches(Regex("[A-Fa-f0-9]{64}")))
+        }) {
+            "Interactive manifests require an allowed HTTPS URL and a trusted SHA-256 digest"
+        }
         dao.upsertAll(records.map { record ->
             record.copy(
                 collegeName = record.collegeName?.trim().orEmpty(),

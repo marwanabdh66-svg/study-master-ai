@@ -1,5 +1,12 @@
 package com.studymaster.ai.data.local
 
+import android.graphics.pdf.PdfRenderer
+import androidx.core.app.NotificationCompat
+import com.studymaster.ai.learning.AppNotificationController
+import com.studymaster.ai.learning.VerifiedBookInteractiveManifestDecoder
+import java.io.File
+import java.util.UUID
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -13,6 +20,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.NonCancellable
@@ -29,6 +37,11 @@ import java.util.concurrent.atomic.AtomicReference
  * maps that key to one stable file ID, so a process restart can continue from the
  * verified local byte offset instead of creating a second partial file.
  */
+private data class InteractiveBundleReadiness(
+    val verified: Boolean,
+    val translationsReady: Boolean
+)
+
 class ResourceDownloadWorker(
     appContext: Context,
     params: WorkerParameters
@@ -130,7 +143,20 @@ class ResourceDownloadWorker(
                     policy.allows(latestRecord) &&
                     ResourceDownloadUrlPolicy.canDownload(latestRecord)
             ) { "تغير مصدر المورد أو نطاقه أثناء التنزيل؛ لن يُعتمد الملف القديم." }
+            val bundleReadiness = withContext(Dispatchers.IO) {
+                prefetchInteractiveBookBundle(latestRecord, profile, policy, id, downloader)
+            }
             repository.markDownloaded(latestRecord, policy, true)
+            notifyDownloadResult(
+                profile.studentId,
+                latestRecord.courseName,
+                succeeded = true,
+                interactiveBundleVerified = bundleReadiness.verified,
+                offlineReadingReady = latestRecord.interactiveManifestUrl != null &&
+                    latestRecord.interactiveManifestSha256 != null &&
+                    bundleReadiness.verified,
+                offlineTranslationReady = bundleReadiness.translationsReady
+            )
             setProgress(
                 Data.Builder()
                     .putLong(KEY_DOWNLOAD_ID, id)
@@ -170,15 +196,135 @@ class ResourceDownloadWorker(
                 Result.retry()
             } else {
                 cleanup(recordId, scopeId, workKey, stoppedId, policy, downloader, dao)
+                notifyDownloadResult(profile.studentId, record.courseName, succeeded = false)
                 Result.failure()
             }
         } catch (_: Exception) {
             cleanup(recordId, scopeId, workKey, activeDownloadId ?: existingId, policy, downloader, dao)
+            notifyDownloadResult(profile.studentId, record.courseName, succeeded = false)
             Result.failure()
         } finally {
             activeDownloadId = null
             activePolicy = null
         }
+    }
+
+    /**
+     * Prefetches a verified interactive manifest and its page-linked 3D assets
+     * as part of the same student-scoped book download. A missing/invalid sidecar
+     * never invalidates an otherwise successful PDF download.
+     */
+    private fun prefetchInteractiveBookBundle(
+        record: StudyRecord,
+        profile: StudentStudyProfile,
+        policy: StudentExperiencePolicy,
+        downloadId: Long,
+        downloader: ResourceDownloadManager
+    ): InteractiveBundleReadiness {
+        val manifestUrl = record.interactiveManifestUrl
+        val manifestSha256 = record.interactiveManifestSha256
+        if (manifestUrl == null && manifestSha256 == null) return InteractiveBundleReadiness(true, false)
+        if (manifestUrl.isNullOrBlank() || manifestSha256.isNullOrBlank()) return InteractiveBundleReadiness(false, false)
+        val bookId = UUID.nameUUIDFromBytes(
+            listOf(
+                profile.institutionId,
+                profile.college,
+                profile.department,
+                profile.program,
+                record.courseCode,
+                record.academicYear,
+                record.edition.orEmpty()
+            ).joinToString("|").toByteArray(Charsets.UTF_8)
+        ).toString()
+
+        return runCatching {
+            val manifestUri = downloader.downloadVerifiedInteractiveManifest(
+                url = manifestUrl,
+                expectedSha256 = manifestSha256,
+                bookId = bookId,
+                policy = policy
+            ) ?: return@runCatching InteractiveBundleReadiness(false, false)
+            val manifestFile = File(manifestUri.path ?: return@runCatching InteractiveBundleReadiness(false, false))
+            if (!manifestFile.isFile || manifestFile.length() !in 1..2_000_000L) return@runCatching InteractiveBundleReadiness(false, false)
+            val source = manifestFile.readText(Charsets.UTF_8)
+            val manifest = VerifiedBookInteractiveManifestDecoder.decode(
+                source = source,
+                expectedBookId = bookId,
+                trustedSha256 = manifestSha256
+            ) ?: return@runCatching InteractiveBundleReadiness(false, false)
+
+            val pdfUri = downloader.completedUri(downloadId, policy) ?: return@runCatching InteractiveBundleReadiness(false, false)
+            val pageCount = applicationContext.contentResolver
+                .openFileDescriptor(pdfUri, "r")
+                ?.use { descriptor -> PdfRenderer(descriptor).use { renderer -> renderer.pageCount } }
+                ?: return@runCatching InteractiveBundleReadiness(false, false)
+            if (!manifest.isValidFor(pageCount)) return@runCatching InteractiveBundleReadiness(false, false)
+
+            manifest.pageAssets.values.flatten()
+                .distinctBy { it.assetId }
+                .forEach { asset ->
+                    downloader.downloadVerifiedThreeDAsset(asset, bookId, policy)
+                }
+            InteractiveBundleReadiness(
+                verified = true,
+                translationsReady = manifest.pageTranslations.isNotEmpty()
+            )
+        }.getOrDefault(InteractiveBundleReadiness(false, false))
+    }
+
+    private suspend fun notifyDownloadResult(
+        studentId: String,
+        courseName: String,
+        succeeded: Boolean,
+        interactiveBundleVerified: Boolean = true,
+        offlineReadingReady: Boolean = false,
+        offlineTranslationReady: Boolean = false
+    ) {
+        // A verified manifest + its page assets is a real offline-reading readiness event.
+        // Route it to the reading channel instead of emitting a second download alert.
+        val channelId = if (succeeded && offlineReadingReady) {
+            AppNotificationController.CHANNEL_READING
+        } else {
+            AppNotificationController.CHANNEL_DOWNLOADS
+        }
+        val title = when {
+            !succeeded -> "تعذر إكمال تنزيل الكتاب"
+            offlineTranslationReady -> "الكتاب والترجمة جاهزان دون اتصال"
+            offlineReadingReady -> "الكتاب جاهز للقراءة دون اتصال"
+            else -> "اكتمل تنزيل الكتاب"
+        }
+        val message = when {
+            !succeeded -> "لم يكتمل تنزيل «$courseName». يمكنك إعادة المحاولة من إدارة التنزيلات."
+            succeeded && !interactiveBundleVerified ->
+                "تم تنزيل «$courseName»، لكن تعذر التحقق من حزمة المجسمات المرتبطة."
+            offlineTranslationReady -> "تم التحقق من ملف الكتاب وبيانات الترجمة السطرية؛ يمكنك استخدامهما دون اتصال."
+            offlineReadingReady -> "اكتملت حزمة الكتاب التفاعلية والتحقق من مواردها لملفك الدراسي."
+            else -> "أصبح «$courseName» جاهزًا للقراءة دون اتصال."
+        }
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        AppNotificationController.post(
+            applicationContext,
+            studentId,
+            (recordNotificationId(studentId, courseName)),
+            channelId,
+            notification
+        )
+    }
+
+    private fun recordNotificationId(studentId: String, courseName: String): Int {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest("$studentId|$courseName".toByteArray(Charsets.UTF_8))
+        val value = ((digest[0].toInt() and 0xff) shl 24) or
+            ((digest[1].toInt() and 0xff) shl 16) or
+            ((digest[2].toInt() and 0xff) shl 8) or
+            (digest[3].toInt() and 0xff)
+        return if (value == Int.MIN_VALUE) 1 else kotlin.math.abs(value).coerceAtLeast(1)
     }
 
     private suspend fun cleanup(
@@ -219,6 +365,27 @@ object ResourceDownloadWork {
             .digest(studentScopeId.toByteArray(Charsets.UTF_8))
         val scopeToken = digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return "resource-download|$scopeToken|$recordId"
+    }
+
+    /**
+     * Automatically queues every approved resource matching the active student's
+     * exact academic profile. Unique work keys make repeated startup/profile checks idempotent.
+     */
+    suspend fun enqueueAvailableForStudent(
+        context: Context,
+        profile: StudentStudyProfile,
+        repository: StudyLibraryRepository
+    ): Int {
+        val policy = StudentExperiencePolicy.resolve(profile)
+        if (!policy.isConfigured || !policy.ownsStudentScope(policy.studentScopeId)) return 0
+        val records = repository.observeCoursesForStudent(profile).first()
+        val eligible = records.filter { record ->
+            policy.allows(record) &&
+                ResourceDownloadUrlPolicy.canDownload(record) &&
+                !(record.isDownloaded && record.downloadStudentScopeId == policy.studentScopeId)
+        }
+        eligible.forEach { record -> enqueue(context, record, policy) }
+        return eligible.size
     }
 
     fun enqueue(context: Context, record: StudyRecord, policy: StudentExperiencePolicy): String {

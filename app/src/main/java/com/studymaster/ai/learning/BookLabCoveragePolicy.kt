@@ -17,17 +17,47 @@ data class BookLearningObject(
     val domain: LabDomain,
     val displayName: String,
     val sourceReference: String,
-    val modelId: String? = null
+    val modelId: String? = null,
+    val hotspotLeft: Float? = null,
+    val hotspotTop: Float? = null,
+    val hotspotWidth: Float? = null,
+    val hotspotHeight: Float? = null,
+    val descriptionAr: String = "",
+    val initialRotationX: Float = -0.35f,
+    val initialRotationY: Float = 0.55f,
+    val initialRotationZ: Float = 0f,
+    val initialZoom: Float = 1f
 ) {
-    fun isValid(): Boolean = objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
-        bookId.isNotBlank() && bookId.length <= 160 &&
-        pageId.isNotBlank() && pageId.length <= 160 &&
-        displayName.isNotBlank() && displayName.length <= 200 &&
-        sourceReference.length <= 2_048 &&
-        runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
-            it.scheme.equals("https", true) && !it.host.isNullOrBlank() &&
-                it.userInfo == null && it.fragment == null && it.port in listOf(-1, 443)
-        } == true
+    val hasTapRegion: Boolean
+        get() = listOf(hotspotLeft, hotspotTop, hotspotWidth, hotspotHeight).all { it != null }
+
+    fun isValid(): Boolean {
+        val left = hotspotLeft
+        val top = hotspotTop
+        val width = hotspotWidth
+        val height = hotspotHeight
+        val hotspotValues = listOf(left, top, width, height)
+        val hotspotCount = hotspotValues.count { it != null }
+        val hotspotValid = if (hotspotCount == 0) true else
+            left != null && top != null && width != null && height != null &&
+                left.isFinite() && top.isFinite() && width.isFinite() && height.isFinite() &&
+                left >= 0f && top >= 0f && width > 0f && height > 0f &&
+                left + width <= 1f && top + height <= 1f
+        return objectId.matches(Regex("[a-zA-Z0-9_-]{2,100}")) &&
+            bookId.isNotBlank() && bookId.length <= 160 &&
+            pageId.isNotBlank() && pageId.length <= 160 &&
+            displayName.isNotBlank() && displayName.length <= 200 &&
+            descriptionAr.length <= 2_000 &&
+            listOf(initialRotationX, initialRotationY, initialRotationZ, initialZoom).all(Float::isFinite) &&
+            initialRotationX in -1.5f..1.5f && initialRotationY in -6.3f..6.3f &&
+            initialRotationZ in -6.3f..6.3f && initialZoom in 0.5f..5f &&
+            sourceReference.length <= 2_048 &&
+            hotspotValid &&
+            runCatching { java.net.URI(sourceReference) }.getOrNull()?.let {
+                it.scheme.equals("https", true) && !it.host.isNullOrBlank() &&
+                    it.userInfo == null && it.fragment == null && it.port in listOf(-1, 443)
+            } == true
+    }
 }
 
 data class BookLabBinding(
