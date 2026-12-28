@@ -49,7 +49,7 @@ object DownloadedResourceValidation {
         }
     }
 
-    fun requireValid(file: File, extension: String) {
+    fun requireValid(file: File, extension: String, expectedSha256: String? = null) {
         require(file.isFile && file.length() > 0L) { "المصدر أعاد ملفاً فارغاً." }
         if (extension.equals("pdf", ignoreCase = true)) {
             val matchesPdfSignature = file.inputStream().use { input ->
@@ -58,6 +58,29 @@ object DownloadedResourceValidation {
                 count == pdfSignature.size && prefix.contentEquals(pdfSignature)
             }
             require(matchesPdfSignature) { "الملف لا يحتوي على ترويسة PDF صحيحة؛ قد يكون صفحة خطأ من الموقع." }
+        }
+        if (expectedSha256 != null) {
+            require(expectedSha256.matches(Regex("[A-Fa-f0-9]{64}"))) {
+                "بصمة SHA-256 المعتمدة في بيانات المصدر غير صالحة."
+            }
+            require(sha256Hex(file).equals(expectedSha256, ignoreCase = true)) {
+                "بصمة الملف لا تطابق البصمة المعتمدة من الفهرس؛ عُزل الملف ولم يُعتمد."
+            }
+        }
+    }
+
+    fun sha256Hex(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { byte ->
+            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
         }
     }
 }
@@ -126,6 +149,10 @@ class ResourceDownloadManager(context: Context) {
         require(ResourceDownloadUrlPolicy.canDownload(record)) {
             "download requires verified source provenance, permitted usage rights and a valid HTTPS URL"
         }
+        val expectedContentSha256 = record.contentSha256?.trim()
+        require(expectedContentSha256 != null && expectedContentSha256.matches(Regex("[A-Fa-f0-9]{64}"))) {
+            "لا يمكن اعتماد الكتاب: فهرس المصدر لا يحتوي على بصمة SHA-256 موثوقة."
+        }
 
         val id = downloadIdOverride ?: records.getLong("next_id", FIRST_HTTP_DOWNLOAD_ID).coerceAtLeast(FIRST_HTTP_DOWNLOAD_ID)
         require(id >= FIRST_HTTP_DOWNLOAD_ID) { "معرف التنزيل الدائم غير صالح." }
@@ -137,6 +164,9 @@ class ResourceDownloadManager(context: Context) {
             check(records.edit().putLong("next_id", id + 1L).commit()) { "تعذر إنشاء سجل التنزيل." }
         }
         check(ownership.edit().putString(id.toString(), policy.studentScopeId).commit()) { "تعذر حفظ ملكية التنزيل." }
+        check(records.edit().putString(id.toString() + ".sha256", expectedContentSha256).commit()) {
+            "تعذر حفظ بصمة المصدر المعتمدة."
+        }
         if (workKey != null) {
             require(workKey.isNotBlank() && workKey.length <= 240)
             check(records.edit()
@@ -156,7 +186,7 @@ class ResourceDownloadManager(context: Context) {
 
         if (target.isFile) {
             val alreadyComplete = runCatching {
-                DownloadedResourceValidation.requireValid(target, extension)
+                DownloadedResourceValidation.requireValid(target, extension, expectedContentSha256)
             }.isSuccess
             if (alreadyComplete) {
                 check(records.edit()
@@ -174,7 +204,7 @@ class ResourceDownloadManager(context: Context) {
         val expectedPartialLength = records.getLong(id.toString() + ".total", -1L)
         if (temporary.isFile && expectedPartialLength > 0L &&
             temporary.length() == expectedPartialLength &&
-            runCatching { DownloadedResourceValidation.requireValid(temporary, extension) }.isSuccess
+            runCatching { DownloadedResourceValidation.requireValid(temporary, extension, expectedContentSha256) }.isSuccess
         ) {
             check(temporary.renameTo(target)) { "تعذر اعتماد الملف الجزئي المكتمل." }
             check(records.edit()
@@ -227,6 +257,7 @@ class ResourceDownloadManager(context: Context) {
                     .remove(id.toString() + ".total")
                     .remove(id.toString() + ".reason")
                     .remove(id.toString() + ".path")
+                    .remove(id.toString() + ".sha256")
                     .remove(id.toString() + ".workManaged")
                     .remove(id.toString() + ".workKey")
                     .commit()
@@ -601,6 +632,18 @@ class ResourceDownloadManager(context: Context) {
         val file = File(path).canonicalFile
         val root = downloadDirectory.canonicalFile
         if (!file.path.startsWith(root.path + File.separator) || !file.isFile) return null
+        val trustedDigest = records.getString(downloadId.toString() + ".sha256", null) ?: return null
+        if (!trustedDigest.matches(Regex("[A-Fa-f0-9]{64}")) ||
+            !runCatching { DownloadedResourceValidation.sha256Hex(file).equals(trustedDigest, ignoreCase = true) }.getOrDefault(false)
+        ) {
+            file.renameTo(File(file.parentFile, file.name + ".corrupt"))
+            records.edit()
+                .putInt(downloadId.toString() + ".status", DownloadManager.STATUS_FAILED)
+                .putInt(downloadId.toString() + ".reason", DownloadManager.ERROR_FILE_ERROR)
+                .remove(downloadId.toString() + ".path")
+                .commit()
+            return null
+        }
         return Uri.fromFile(file)
     }
 
@@ -636,7 +679,7 @@ class ResourceDownloadManager(context: Context) {
         val fileDeleted = path?.let { runCatching { File(it).canonicalFile.delete() }.getOrDefault(false) } ?: true
         if (!fileDeleted) return false
         val editor = records.edit()
-        listOf("path", "status", "bytes", "total", "reason", "workManaged", "workKey").forEach { editor.remove(id.toString() + "." + it) }
+        listOf("path", "status", "bytes", "total", "reason", "sha256", "workManaged", "workKey").forEach { editor.remove(id.toString() + "." + it) }
         if (!editor.commit()) return false
         if (workKey != null) records.edit().remove(workMappingKey(workKey)).commit()
         return ownership.edit().remove(id.toString()).commit()
