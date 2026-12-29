@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.rememberTransformableState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
@@ -386,7 +387,7 @@ private fun ReaderScreen(book: Book) {
     var searchText by remember { mutableStateOf("") }
     var scale by remember { mutableFloatStateOf(1f) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
-    val zoomState = androidx.compose.foundation.rememberTransformableState { zoomChange, _, _ ->
+    val zoomState = rememberTransformableState { zoomChange, _, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
     }
     Column(Modifier.fillMaxSize().background(Color(0xFFECEFF4)).padding(12.dp)) {
