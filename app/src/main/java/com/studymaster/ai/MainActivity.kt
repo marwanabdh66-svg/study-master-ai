@@ -11,6 +11,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -343,24 +347,75 @@ private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifie
 private fun ReaderScreen(book: Book) {
     var page by remember { mutableIntStateOf(12) }
     var notes by remember { mutableStateOf(false) }
+    var noteText by remember { mutableStateOf("") }
+    var showIndex by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var dragTotal by remember { mutableFloatStateOf(0f) }
+    val zoomState = androidx.compose.foundation.rememberTransformableState { zoomChange, _, _ ->
+        scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
+    }
     Column(Modifier.fillMaxSize().background(Color(0xFFECEFF4)).padding(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(book.title, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Ink)
-            IconButton(onClick = { notes = !notes }) { Icon(Icons.Default.EditNote, "ملاحظات", tint = Royal) }
-            IconButton(onClick = {}) { Icon(Icons.Default.FormatListBulleted, "الفهرس", tint = Royal) }
-            IconButton(onClick = {}) { Icon(Icons.Default.Search, "بحث", tint = Royal) }
+            IconButton(onClick = { showIndex = true }) { Icon(Icons.Default.FormatListBulleted, "الفهرس", tint = Royal) }
+            IconButton(onClick = { showSearch = true }) { Icon(Icons.Default.Search, "بحث داخل الكتاب", tint = Royal) }
+            IconButton(onClick = { notes = !notes }) { Icon(Icons.Default.EditNote, "ملاحظات الصفحة", tint = Royal) }
         }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(
+            Modifier.weight(1f)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .transformable(zoomState)
+                .pointerInput(page) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, amount -> dragTotal += amount; change.consume() },
+                        onDragEnd = {
+                            if (dragTotal < -45f) page += 2
+                            else if (dragTotal > 45f) page = (page - 2).coerceAtLeast(1)
+                            dragTotal = 0f
+                        }
+                    )
+                },
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
             PagePaper(page + 1, Modifier.weight(1f))
             PagePaper(page, Modifier.weight(1f))
         }
-        if (notes) OutlinedTextField("", {}, Modifier.fillMaxWidth(), placeholder = { Text("ملاحظات هذه الصفحة") })
+        if (notes) {
+            OutlinedTextField(noteText, { noteText = it }, Modifier.fillMaxWidth(),
+                placeholder = { Text("ملاحظات هذه الصفحة أو الدرس") },
+                shape = RoundedCornerShape(12.dp), maxLines = 3)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { page = (page - 2).coerceAtLeast(1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "السابق", tint = Royal) }
-            Text("صفحة $page", color = Ink, fontWeight = FontWeight.Medium)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("صفحة $page", color = Ink, fontWeight = FontWeight.Medium)
+                Text("تكبير ${(scale * 100).toInt()}٪", color = Muted, fontSize = 10.sp)
+            }
             IconButton(onClick = { page += 2 }) { Icon(Icons.Default.ArrowForward, "التالي", tint = Royal) }
         }
     }
+    if (showIndex) AlertDialog(
+        onDismissRequest = { showIndex = false },
+        title = { Text("فهرس الكتاب") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("مقدمة الكتاب — صفحة 1", "الوحدة الأولى — صفحة 5", "الدرس الأول — صفحة 12", "الدرس الثاني — صفحة 24").forEach { entry ->
+                Text(entry, Modifier.fillMaxWidth().clickable {
+                    page = entry.substringAfter("صفحة ").toIntOrNull() ?: page
+                    showIndex = false
+                }.padding(6.dp), color = Ink, fontSize = 13.sp)
+            }
+        } },
+        confirmButton = { TextButton(onClick = { showIndex = false }) { Text("إغلاق") } }
+    )
+    if (showSearch) AlertDialog(
+        onDismissRequest = { showSearch = false },
+        title = { Text("بحث داخل الكتاب") },
+        text = { OutlinedTextField(searchText, { searchText = it }, label = { Text("كلمة أو عبارة") }, singleLine = true) },
+        confirmButton = { TextButton(onClick = { showSearch = false }) { Text("بحث") } },
+        dismissButton = { TextButton(onClick = { showSearch = false }) { Text("إلغاء") } }
+    )
 }
 
 @Composable
