@@ -218,7 +218,7 @@ private fun ScreenContent(
         Screen.BOOKS -> BooksScreen(false, online, onBook)
         Screen.MY_BOOKS -> BooksScreen(true, online, onBook)
         Screen.READER -> ReaderScreen(selectedBook)
-        Screen.TUTOR -> TutorScreen(online)
+        Screen.TUTOR -> TutorScreen(online, selectedBook.title)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
         Screen.DOWNLOADS -> DownloadQueueScreen()
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
@@ -859,7 +859,7 @@ private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun TutorScreen(online: Boolean) {
+private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
     var message by remember { mutableStateOf("") }
     var general by remember { mutableStateOf(false) }
     var attachmentNotice by remember { mutableStateOf<String?>(null) }
@@ -921,7 +921,7 @@ private fun TutorScreen(online: Boolean) {
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (general) "محادثة جميع المواد" else "محادثة كتاب الرياضيات", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(if (general) "محادثة جميع المواد" else "محادثة كتاب $selectedBookTitle", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text("المنهج المدرسي أولًا", color = Muted, fontSize = 9.sp)
                         }
                         Surface(shape = RoundedCornerShape(20.dp), color = SoftBlue) {
