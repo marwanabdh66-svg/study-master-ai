@@ -581,7 +581,7 @@ class ReadiumBookActivity : FragmentActivity() {
                     Locator.fromJSON(JSONObject(highlight.locatorJson))
                 }.getOrNull() ?: return@mapNotNull null
                 Decoration(
-                    id = "study-master-highlight-\${highlight.highlightId}",
+                    id = "study-master-highlight-${highlight.highlightId}",
                     locator = locator,
                     style = Decoration.Style.Highlight(tint = highlight.colorInt)
                 )
@@ -607,7 +607,7 @@ class ReadiumBookActivity : FragmentActivity() {
                 return@launch
             }
             val labels = highlights.mapIndexed { index, highlight ->
-                "\${index + 1}. \${highlight.selectedText.take(100)}"
+                "${index + 1}. ${highlight.selectedText.take(100)}"
             }
             android.app.AlertDialog.Builder(this@ReadiumBookActivity)
                 .setTitle("تظليلاتي")
