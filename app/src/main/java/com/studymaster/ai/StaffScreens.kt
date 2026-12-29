@@ -208,6 +208,7 @@ fun SchoolAdministrationScreen() {
     var accountType by remember { mutableStateOf("طالب") }
     var expanded by remember { mutableStateOf(false) }
     var selectedRequest by remember { mutableStateOf<String?>(null) }
+    var requestNotice by remember { mutableStateOf("") }
     val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,6 +302,16 @@ fun SchoolAdministrationScreen() {
             "الانضمام" -> {
                 Text("طلبات الانضمام", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("تحقق من المدرسة والصف قبل اعتماد الطلب.", color = StaffMuted, fontSize = 10.sp)
+                Text("الطلبات المعروضة أمثلة تصميمية وليست طلبات حقيقية.", color = StaffMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                if (requestNotice.isNotBlank()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = StaffSoft)
+                    ) {
+                        Text(requestNotice, color = StaffBlue, fontSize = 10.sp, modifier = Modifier.padding(11.dp))
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 listOf("محمد عبدالله — الصف التاسع", "أمل حسن — الصف الثامن").forEach { request ->
                     StaffActionCard(request, if (selectedRequest == request) "تم فتح تفاصيل الطلب" else "بانتظار التحقق من البيانات", Icons.Default.HowToReg) { selectedRequest = request }
@@ -309,9 +320,16 @@ fun SchoolAdministrationScreen() {
                             Column(Modifier.padding(12.dp)) {
                                 Text("تفاصيل الطلب", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                 Text("راجع اسم الطالب والمرحلة والصف والفصل المقترح قبل اتخاذ القرار.", color = StaffInk, fontSize = 10.sp)
+                                Text("اختيارات القرار في هذه الشاشة للمعاينة فقط، ولا تغيّر عضوية أي طالب.", color = StaffMuted, fontSize = 10.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(onClick = { selectedRequest = null }, modifier = Modifier.weight(1f)) { Text("إغلاق", fontSize = 10.sp) }
-                                    Button(onClick = { selectedRequest = null }, modifier = Modifier.weight(1f)) { Text("اعتماد مبدئي", fontSize = 10.sp) }
+                                    Button(
+                                        onClick = {
+                                            requestNotice = "تمت معاينة قرار الاعتماد للطلب: $request. لم يُرسل أو يُحفظ قرار فعلي."
+                                            selectedRequest = null
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) { Text("معاينة الاعتماد", fontSize = 10.sp) }
                                 }
                             }
                         }
