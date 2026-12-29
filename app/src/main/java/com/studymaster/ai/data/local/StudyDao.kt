@@ -51,6 +51,9 @@ interface DownloadTaskDao {
 @Dao
 interface ReaderProgressDao {
     @Query("SELECT * FROM reader_progress WHERE profileId = :profileId AND bookId = :bookId LIMIT 1")
+    suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity?
+
+    @Query("SELECT * FROM reader_progress WHERE profileId = :profileId AND bookId = :bookId LIMIT 1")
     fun observeProgress(profileId: String, bookId: String): Flow<ReaderProgressEntity?>
 
     @Upsert
