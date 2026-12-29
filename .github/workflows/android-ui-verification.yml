@@ -1,5 +1,6 @@
 name: Android verification and Appetize preview
 # Re-upload preview requested after first Appetize session opened on the launcher screen.
+# Rebuild after applying the Android 9-compatible startup fix.
 on:
   push:
     branches:
