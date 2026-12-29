@@ -3,19 +3,19 @@
     <style name="StudyMasterTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:statusBarColor">#174FAE</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@color/brand_blue_deep</item>
+        <item name="android:navigationBarColor">@color/brand_white</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#E6A020</item>
+        <item name="android:colorAccent">@color/brand_gold</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
     <style name="StudyMasterSplashTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowBackground">@drawable/splash_screen</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@color/brand_white</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">@color/brand_white</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#E6A020</item>
+        <item name="android:colorAccent">@color/brand_gold</item>
     </style>
 </resources>
