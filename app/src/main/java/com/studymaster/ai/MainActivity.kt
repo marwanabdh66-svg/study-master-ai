@@ -88,7 +88,8 @@ private fun StudyMasterApp() {
     var drawerOpen by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(true) }
     var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
-    val bookRepository = remember { StudyBookRepository(LocalContext.current) }
+    val appContext = LocalContext.current
+    val bookRepository = remember(appContext) { StudyBookRepository(appContext) }
     val activeProfileId = "default-student-profile"
     val catalogBooks by remember(bookRepository, activeProfileId) {
         bookRepository.observeBooks(activeProfileId)
