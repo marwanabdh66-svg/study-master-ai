@@ -1,0 +1,83 @@
+package com.studymaster.ai.data.download
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.studymaster.ai.data.local.DownloadTaskEntity
+import com.studymaster.ai.data.local.StudyDatabase
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+/**
+ * Persists a task before scheduling it, so the queue survives process death.
+ * Pause keeps the partial file; resume reuses the same task and byte offset.
+ */
+class BookDownloadManager(context: Context) {
+    private val appContext = context.applicationContext
+    private val database = StudyDatabase.getInstance(appContext)
+    private val workManager = WorkManager.getInstance(appContext)
+
+    suspend fun enqueue(
+        profileId: String,
+        bookId: String,
+        sourceUrl: String,
+        fileName: String
+    ): String {
+        require(sourceUrl.startsWith("https://", ignoreCase = true)) {
+            "يجب أن يكون مصدر الكتاب رابط HTTPS آمنًا"
+        }
+        val safeProfile = profileId.safeSegment()
+        val safeBook = bookId.safeSegment()
+        val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .ifBlank { "book.bin" }
+        val relativePath = "$safeProfile/$safeBook-$safeName"
+        val task = DownloadTaskEntity(
+            taskId = UUID.randomUUID().toString(),
+            profileId = profileId,
+            bookId = bookId,
+            sourceUrl = sourceUrl,
+            destinationPath = relativePath
+        )
+        database.downloadTaskDao().upsert(task)
+        schedule(task.taskId)
+        return task.taskId
+    }
+
+    fun pause(taskId: String) {
+        workManager.cancelUniqueWork(taskId)
+    }
+
+    fun resume(taskId: String) {
+        schedule(taskId)
+    }
+
+    fun cancel(taskId: String, deletePartialFile: Boolean = false) {
+        workManager.cancelUniqueWork(taskId)
+        if (deletePartialFile) {
+            // The persisted task remains available for the UI to show cancellation.
+            // File cleanup is intentionally performed by a later repository operation.
+        }
+    }
+
+    private fun schedule(taskId: String) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+        val request = OneTimeWorkRequestBuilder<BookDownloadWorker>()
+            .setInputData(Data.Builder().putString(BookDownloadWorker.KEY_TASK_ID, taskId).build())
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 20, TimeUnit.SECONDS)
+            .build()
+        workManager.enqueueUniqueWork(taskId, ExistingWorkPolicy.KEEP, request)
+    }
+
+    private fun String.safeSegment(): String =
+        replace(Regex("[^A-Za-z0-9_-]"), "_").take(80).ifBlank { "item" }
+}
