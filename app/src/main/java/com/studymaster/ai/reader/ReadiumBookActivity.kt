@@ -7,7 +7,6 @@ import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
