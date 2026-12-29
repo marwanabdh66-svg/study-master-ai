@@ -12,8 +12,8 @@
 | Capability | Upstream | Planned use | Status |
 |---|---|---|---|
 | Local data / sync | [UstadMobile Door](https://github.com/UstadMobile/door) | Offline-first repository and later sync patterns | Room foundation added; Door itself not yet integrated |
-| Resumable downloads | [XDM Android](https://github.com/subhra74/xdm) | Pause/resume, retry, network recovery | Planned; GPL and trademark review required |
-| EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Real publication parsing and navigation | Dependencies present; navigator integration remains |
+| Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager added; not UI-connected or build-tested; XDM code not copied |
+| EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Real publication parsing and navigation | Dependencies present; real navigator integration remains |
 | Question extraction | QuizBase | Extract question candidates from permitted book files | Exact repository not identified |
 | 3D lessons | [SceneView](https://github.com/sceneview/sceneview) | Offline GLB/glTF models inside lessons | Viewer shell present; real model and lesson hotspots remain |
 | Interactive lessons | [Oppia Android](https://github.com/oppia/oppia-android) | Offline interactive lesson patterns/content | Compatibility review pending |
@@ -26,13 +26,15 @@
 
 ## Local persistence foundation
 
-Room entities and DAOs now cover:
-- Student-profile-scoped book catalog entries.
+Room entities, DAOs and repositories now cover:
+- Student-profile-scoped book catalog entries; the current Books screen observes this Room catalog, seeded with demo metadata under a temporary profile ID.
 - Durable download task records with byte counts, ETag and Last-Modified fields.
-- Reader position and progress.
-- Notes attached to a student profile, book and page.
+- Reader page position, restored before subsequent page saves.
+- Notes attached to a student profile, book and page, saved locally after a short debounce.
 
-This is local persistence only. It is not yet a functioning download manager, a synchronization service, or a complete Readium reader. Download workers, HTTP Range handling, checksum validation and conflict-safe sync remain future tasks.
+A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. It has not been connected to a real curriculum source URL or download UI, and it has not been build-tested. Checksum/signature verification is not implemented.
+
+This remains local persistence only: no sync service, no real curriculum feed, and no complete Readium reader yet. The current catalog contains demonstration metadata, not actual textbook files.
 
 ## Upstream cautions
 
@@ -43,9 +45,9 @@ This is local persistence only. It is not yet a functioning download manager, a 
 
 ## Next sequence
 
-1. Connect the book catalog and reader UI to the local DAOs.
-2. Implement a durable download worker with HTTP Range, validators, retries and partial-file recovery.
-3. Integrate Readium EPUB/PDF navigators and persist publication locators.
-4. Add real local 3D lesson models and part-specific explanations.
+1. Connect real curriculum metadata and approved HTTPS file URLs to the Room catalog and download manager; expose queue pause/resume/cancel in the UI.
+2. Integrate Readium EPUB/PDF navigators, real publication files and publication locators; replace placeholder page rendering.
+3. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
+4. Add file integrity checks and robust recovery tests for downloads.
 5. Add OCR, question extraction, speech and translation as isolated modules.
 6. Add spaced repetition, charts and optional synchronization.
