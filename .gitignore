@@ -3,12 +3,8 @@
 .idea/
 local.properties
 .DS_Store
-/build
-/app/build
-/captures/
+/build/
+**/build/
+captures/
 .externalNativeBuild/
 .cxx/
-*.jks
-*.keystore
-secrets.properties
-.env

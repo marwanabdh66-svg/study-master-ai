@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Apply fullscreen window flags to the Activity and Compose Dialog windows. -->
-    <style name="StudyMasterAppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowFullscreen">true</item>
+    <style name="StudyMasterTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#173A78</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#C6A45A</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>
