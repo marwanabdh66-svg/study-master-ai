@@ -291,43 +291,74 @@ private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui
 private fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(if (downloadedOnly) "المنزّلة" else "الكل") }
-    val books = sampleBooks.filter { (!downloadedOnly || it.downloaded) && (online || it.downloaded) && it.title.contains(query) }
-        .filter { filter != "الأساسية" || it.core }.filter { filter != "الإضافية" || !it.core }
+    var actionBook by remember { mutableStateOf<Book?>(null) }
+    var actionType by remember { mutableStateOf("download") }
+    var subject by remember { mutableStateOf("كل المواد") }
+    val books = sampleBooks.filter {
+        (!downloadedOnly || it.downloaded) &&
+        (online || it.downloaded) &&
+        (query.isBlank() || it.title.contains(query, true) || it.subject.contains(query, true) || it.grade.contains(query, true)) &&
+        (filter != "الأساسية" || it.core) &&
+        (filter != "الإضافية" || !it.core) &&
+        (filter != "المنزّلة" || it.downloaded) &&
+        (subject == "كل المواد" || it.subject == subject)
+    }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(if (downloadedOnly) "كتبي المنزّلة" else "مكتبة الكتب", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
             Text("كتب الصف التاسع • المنهج اليمني", color = Muted, fontSize = 12.sp)
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("ابحث باسم الكتاب أو المادة أو الصف") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(14.dp))
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text("ابحث باسم الكتاب أو المادة أو الصف") },
+                leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(14.dp))
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("الكل", "الأساسية", "الإضافية", "المنزّلة").forEach { value ->
                     FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 11.sp) })
                 }
             }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = {}, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Icon(Icons.Default.Download, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text("تنزيل الأساسية", fontSize = 11.sp) }
-                OutlinedButton(onClick = {}, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text("فحص التحديثات", fontSize = 11.sp) }
+            Spacer(Modifier.height(6.dp))
+            Text("تصفية حسب المادة", color = Muted, fontSize = 11.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية").forEach { value ->
+                    FilterChip(selected = subject == value, onClick = { subject = value }, label = { Text(value, fontSize = 10.sp) })
+                }
             }
         }
         items(books) { book ->
-            Card(Modifier.fillMaxWidth().clickable { onBook(book) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     BookCover(book.title.take(1), if (book.subject == "الرياضيات") RoyalDeep else Color(0xFF426B9F), Modifier.size(width = 48.dp, height = 63.dp))
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).clickable { onBook(book) }) {
                         Text(book.title, fontWeight = FontWeight.Bold, color = Ink)
                         Text(book.grade + " • " + if (book.core) "كتاب أساسي" else "كتاب إضافي", color = Muted, fontSize = 11.sp)
                         Text(if (book.downloaded) "متاح دون إنترنت" else "متاح للتنزيل", color = if (book.downloaded) Color(0xFF287A58) else Royal, fontSize = 10.sp)
                     }
-                    Icon(if (book.downloaded) Icons.Default.CheckCircle else Icons.Default.Download, null, tint = if (book.downloaded) Color(0xFF287A58) else Royal)
+                    if (book.downloaded) {
+                        IconButton(onClick = { onBook(book) }) { Icon(Icons.Default.MenuBook, "فتح الكتاب", tint = Royal) }
+                    } else {
+                        IconButton(onClick = { actionBook = book; actionType = "download" }) { Icon(Icons.Default.Download, "طلب التنزيل", tint = Royal) }
+                    }
                 }
             }
         }
         if (books.isEmpty()) item { EmptyState("لا توجد كتب مطابقة", "جرّب تغيير البحث أو الفلتر") }
+        item {
+            OutlinedButton(onClick = { actionBook = sampleBooks.firstOrNull { !it.downloaded }; actionType = "updates" },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("فحص تحديثات الكتب")
+            }
+        }
     }
+    if (actionBook != null) AlertDialog(
+        onDismissRequest = { actionBook = null },
+        title = { Text(if (actionType == "updates") "تحديثات الكتب" else "تنزيل الكتاب") },
+        text = { Text(if (actionType == "updates") "ستظهر هنا إصدارات الكتب المتاحة عند ربط مصدر المناهج. لا يتم استبدال نسخة موجودة دون موافقتك." else "الكتاب: ${actionBook!!.title}\nيمكن فتح الكتاب بعد تنزيل ملف المنهج المعتمد. واجهة التنزيل الفعلية تحتاج إلى ربط مصدر ملفات الكتب.") },
+        confirmButton = { TextButton(onClick = { actionBook = null }) { Text("حسنًا") } }
+    )
 }
 
 @Composable
