@@ -15,9 +15,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BookNoteEntity::class,
         ReaderBookmarkEntity::class,
         ReaderHighlightEntity::class,
-        PdfHighlightEntity::class
+        PdfHighlightEntity::class,
+        StudentProfileEntity::class,
+        StudentPreferenceEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -28,6 +30,7 @@ abstract class StudyDatabase : RoomDatabase() {
     abstract fun readerBookmarkDao(): ReaderBookmarkDao
     abstract fun readerHighlightDao(): ReaderHighlightDao
     abstract fun pdfHighlightDao(): PdfHighlightDao
+    abstract fun studentProfileDao(): StudentProfileDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -67,6 +70,46 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS student_profiles (
+                        studentId TEXT NOT NULL PRIMARY KEY,
+                        displayName TEXT NOT NULL,
+                        age INTEGER,
+                        educationStage TEXT NOT NULL,
+                        gradeLevel TEXT NOT NULL,
+                        educationType TEXT NOT NULL,
+                        countryCode TEXT NOT NULL DEFAULT 'YE',
+                        governorate TEXT,
+                        schoolName TEXT,
+                        universityName TEXT,
+                        facultyName TEXT,
+                        specialization TEXT,
+                        academicLevel TEXT,
+                        curriculumId TEXT NOT NULL,
+                        preferredLanguage TEXT NOT NULL DEFAULT 'ar',
+                        isLocked INTEGER NOT NULL DEFAULT 0,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_student_profiles_educationStage ON student_profiles(educationStage)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_student_profiles_governorate ON student_profiles(governorate)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_student_profiles_curriculumId ON student_profiles(curriculumId)")
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS student_preferences (
+                        studentId TEXT NOT NULL PRIMARY KEY,
+                        themeId TEXT NOT NULL DEFAULT 'default',
+                        companionGender TEXT NOT NULL DEFAULT 'male',
+                        textScale REAL NOT NULL DEFAULT 1.0,
+                        notificationsEnabled INTEGER NOT NULL DEFAULT 1,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+            }
+        }
+
         @Volatile
         private var instance: StudyDatabase? = null
 
@@ -81,7 +124,8 @@ abstract class StudyDatabase : RoomDatabase() {
                     MIGRATION_2_3,
                     MIGRATION_3_4,
                     MIGRATION_4_5,
-                    MIGRATION_5_6
+                    MIGRATION_5_6,
+                    MIGRATION_6_7
                 ).build().also { instance = it }
             }
     }
