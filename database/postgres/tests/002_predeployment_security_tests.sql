@@ -89,6 +89,28 @@ BEGIN
     RAISE EXCEPTION 'Schedule read policy is not assignment-scoped';
   END IF;
 
+  -- Conversation members can only be added by the creator or a school admin,
+  -- and the target must already be an active member of that same school.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='conversation_members'
+      AND policyname='conversation_members_manage'
+      AND with_check ILIKE '%target_membership%'
+      AND with_check ILIKE '%created_by%'
+      AND with_check ILIKE '%school_admin%'
+  ) THEN
+    RAISE EXCEPTION 'Conversation member insertion is not sufficiently restricted';
+  END IF;
+
+  -- Runtime role must not receive blanket DELETE on tenant tables.
+  IF EXISTS (
+    SELECT 1 FROM information_schema.role_table_grants
+    WHERE grantee='study_master_runtime' AND table_schema='study_master'
+      AND privilege_type='DELETE'
+  ) THEN
+    RAISE EXCEPTION 'Runtime role has blanket DELETE privileges';
+  END IF;
+
   -- Review policy must not accept an unconditional WITH CHECK.
   IF EXISTS (
     SELECT 1 FROM pg_policies
