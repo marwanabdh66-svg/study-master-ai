@@ -21,14 +21,13 @@ import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
-import org.readium.r2.navigator.pdf.PdfNavigatorFactory
-import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.epub.EpubLayout
-import org.readium.r2.shared.publication.Publication.ServicesBuilder.searchServiceFactory
+import org.readium.r2.shared.publication.presentation.presentation
+import org.readium.r2.shared.publication.services.search.searchServiceFactory
 import org.readium.r2.shared.publication.services.search.StringSearchService
 import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.asset.AssetRetriever
@@ -172,19 +171,7 @@ class ReadiumBookActivity : FragmentActivity() {
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
                         renderSavedHighlights(readerRepository, profileId, bookId)
                     }
-                    publication.conformsTo(Publication.Profile.PDF) -> {
-                        val factory = PdfNavigatorFactory(publication, PdfiumEngineProvider())
-                        supportFragmentManager.fragmentFactory =
-                            factory.createFragmentFactory(initialLocator = initialLocator)
-                        supportFragmentManager.commitNow {
-                            add(containerId, PdfNavigatorFragment::class.java, Bundle(), NAVIGATOR_TAG)
-                        }
-                        val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as PdfNavigatorFragment
-                        navigateToLink = { link -> navigator.go(link) }
-                        navigateToLocator = { locator -> navigator.go(locator) }
-                        observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
-                    }
-                    else -> showError("هذه الصيغة لا يدعمها قارئ الكتب الحالي.")
+                    else -> showError("هذه الصيغة لا يدعمها قارئ EPUB الحالي.")
                 }
                 addReaderToolbar(root, readerRepository, profileId, bookId)
             } catch (_: Exception) {
