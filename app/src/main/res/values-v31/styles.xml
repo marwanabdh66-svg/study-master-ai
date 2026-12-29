@@ -3,7 +3,7 @@
     <style name="StudyMasterSplashTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowSplashScreenBackground">#FFFFFF</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_brand_mark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/study_master_logo</item>
         <item name="android:postSplashScreenTheme">@style/StudyMasterTheme</item>
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
