@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -38,7 +40,7 @@ fun TeacherWorkspaceScreen() {
     var selectedAssignment by remember { mutableStateOf<String?>(null) }
     var reviewNote by remember { mutableStateOf("") }
     val tabs = listOf("المحتوى", "الواجبات", "اطلاع الطلاب", "الرسائل")
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("مساحة الأستاذ", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
@@ -173,7 +175,7 @@ fun SchoolAdministrationScreen() {
     var expanded by remember { mutableStateOf(false) }
     var selectedRequest by remember { mutableStateOf<String?>(null) }
     val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("إدارة المدرسة", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
