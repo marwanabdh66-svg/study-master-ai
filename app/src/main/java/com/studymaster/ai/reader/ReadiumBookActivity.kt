@@ -19,6 +19,7 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.http.DefaultHttpClient
+import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.util.toUrl
 import org.readium.r2.streamer.PublicationOpener
 import org.readium.r2.streamer.parser.DefaultPublicationParser
@@ -59,8 +60,9 @@ class ReadiumBookActivity : FragmentActivity() {
 
         lifecycleScope.launch {
             try {
-                val file = File(path)
-                if (!file.isFile || !file.canRead()) {
+                val booksRoot = File(filesDir, "books").canonicalFile
+                val file = File(path).canonicalFile
+                if (!file.path.startsWith(booksRoot.path + File.separator) || !file.isFile || !file.canRead()) {
                     showError("ملف الكتاب غير موجود أو لا يمكن قراءته.")
                     return@launch
                 }
