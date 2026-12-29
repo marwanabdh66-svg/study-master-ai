@@ -4,6 +4,7 @@ import android.content.Context
 import com.studymaster.ai.data.local.BookNoteEntity
 import com.studymaster.ai.data.local.ReaderProgressEntity
 import com.studymaster.ai.data.local.ReaderBookmarkEntity
+import com.studymaster.ai.data.local.ReaderHighlightEntity
 import com.studymaster.ai.data.local.StudyDatabase
 import org.readium.r2.shared.publication.Locator
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,37 @@ class ReaderRepository(context: Context) {
 
     suspend fun deleteBookmark(bookmarkId: Long, profileId: String, bookId: String) {
         database.readerBookmarkDao().delete(bookmarkId, profileId, bookId)
+    }
+
+    fun observeHighlights(profileId: String, bookId: String): Flow<List<ReaderHighlightEntity>> =
+        database.readerHighlightDao().observeHighlights(profileId, bookId)
+
+    suspend fun saveHighlight(
+        profileId: String,
+        bookId: String,
+        locator: Locator,
+        selectedText: String,
+        colorInt: Int
+    ): Long {
+        require(profileId.isNotBlank() && bookId.isNotBlank())
+        require(selectedText.isNotBlank())
+        return database.readerHighlightDao().insert(
+            ReaderHighlightEntity(
+                profileId = profileId,
+                bookId = bookId,
+                locatorJson = locator.toJSON().toString(),
+                selectedText = selectedText.trim(),
+                colorInt = colorInt
+            )
+        )
+    }
+
+    suspend fun updateHighlightColor(highlightId: Long, profileId: String, bookId: String, colorInt: Int) {
+        database.readerHighlightDao().updateColor(highlightId, profileId, bookId, colorInt)
+    }
+
+    suspend fun deleteHighlight(highlightId: Long, profileId: String, bookId: String) {
+        database.readerHighlightDao().delete(highlightId, profileId, bookId)
     }
 
     suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity? =
