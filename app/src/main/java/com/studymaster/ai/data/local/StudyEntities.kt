@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -16,7 +17,7 @@ data class StudyBookEntity(
     val localFilePath: String? = null,
     val modelAssetPath: String? = null,
     val isAvailableOffline: Boolean = false,
-    val isCore: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val isCore: Boolean = true,
     val updatedAt: Long = System.currentTimeMillis()
 )
 
