@@ -69,7 +69,10 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
 
         lifecycleScope.launch {
             savedHighlights = repository.observePdfHighlights(profileId, bookId).first()
+            val savedPage = (repository.getProgress(profileId, bookId)?.pageIndex ?: 1)
+                .minus(1).coerceAtLeast(0)
             pdfView.fromFile(pdfFile)
+                .defaultPage(savedPage)
                 .enableTextSelection(true)
                 .selectionPopupEnabled(true)
                 .selectionPopupText("تظليل")
@@ -79,7 +82,12 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
                 .onDrawAll { canvas, pageWidth, pageHeight, pageIndex ->
                     drawSavedHighlights(canvas, pageWidth, pageHeight, pageIndex)
                 }
-                .onPageChange { page, _ -> currentPage = page }
+                .onPageChange { page, _ ->
+                    currentPage = page
+                    lifecycleScope.launch {
+                        runCatching { repository.savePage(profileId, bookId, page + 1) }
+                    }
+                }
                 .load()
         }
     }
