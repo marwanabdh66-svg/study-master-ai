@@ -176,7 +176,7 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
     NavigationBar(containerColor = Color.White, tonalElevation = 5.dp) {
         listOf(
             Triple(Screen.HOME, Icons.Default.Home, "الرئيسية"),
-            Triple(Screen.BOOKS, Icons.AutoMirrored.Filled.MenuBook, "الكتب"),
+            Triple(Screen.BOOKS, Icons.Filled.MenuBook, "الكتب"),
             Triple(Screen.TUTOR, Icons.Default.AutoAwesome, "المعلم الذكي"),
             Triple(Screen.PROFILE, Icons.Default.Person, "حساب الطالب")
         ).forEach { (item, icon, label) ->
@@ -234,7 +234,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickTile("الكتب", "تصفح المنهج", Icons.AutoMirrored.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
+                QuickTile("الكتب", "تصفح المنهج", Icons.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
                 QuickTile("المعلم الذكي", "اسأل وافهم", Icons.Default.AutoAwesome, Modifier.weight(1f)) { go(Screen.TUTOR) }
             }
         }
@@ -706,7 +706,7 @@ private fun NavigationRow(title: String, icon: androidx.compose.ui.graphics.vect
 }
 
 private fun iconFor(screen: Screen) = when (screen) {
-    Screen.MY_BOOKS -> Icons.AutoMirrored.Filled.MenuBook
+    Screen.MY_BOOKS -> Icons.Filled.MenuBook
     Screen.DOWNLOADS -> Icons.Default.CloudDownload
     Screen.GROUPS -> Icons.Default.Groups
     Screen.LIBRARY -> Icons.Default.LocalLibrary
