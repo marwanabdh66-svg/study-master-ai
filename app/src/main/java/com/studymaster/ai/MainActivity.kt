@@ -581,13 +581,8 @@ private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifie
 fun ReaderScreen(book: Book, profileId: String) {
     val context = LocalContext.current
     val readerRepository = remember(context) { ReaderRepository(context) }
-    val savedProgress by remember(readerRepository, profileId, book.bookId) {
-        readerRepository.observeProgress(profileId, book.bookId)
-    }.collectAsState(initial = null)
-    val savedNotes by remember(readerRepository, profileId, book.bookId) {
-        readerRepository.observeNotes(profileId, book.bookId)
-    }.collectAsState(initial = null)
     var page by remember(profileId, book.bookId) { mutableIntStateOf(1) }
+    var progressLoaded by remember(profileId, book.bookId) { mutableStateOf(false) }
     var notes by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
     var noteReady by remember(profileId, book.bookId, page) { mutableStateOf(false) }
@@ -600,15 +595,17 @@ fun ReaderScreen(book: Book, profileId: String) {
     var dragTotal by remember { mutableFloatStateOf(0f) }
     val isWideLayout = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val pageStep = if (isWideLayout) 2 else 1
-    LaunchedEffect(savedProgress, profileId, book.bookId) {
-        savedProgress?.let { page = it.pageIndex.coerceAtLeast(1) }
+    LaunchedEffect(profileId, book.bookId) {
+        val saved = readerRepository.getProgress(profileId, book.bookId)
+        if (saved != null) page = saved.pageIndex.coerceAtLeast(1)
+        progressLoaded = true
+    }
+    LaunchedEffect(page, profileId, book.bookId, progressLoaded) {
+        if (progressLoaded) readerRepository.savePage(profileId, book.bookId, page)
     }
     LaunchedEffect(page, profileId, book.bookId) {
-        readerRepository.savePage(profileId, book.bookId, page)
-    }
-    LaunchedEffect(page, savedNotes) {
-        val notesForBook = savedNotes ?: return@LaunchedEffect
-        noteText = notesForBook.firstOrNull { it.pageIndex == page }?.noteText.orEmpty()
+        noteReady = false
+        noteText = readerRepository.getPageNote(profileId, book.bookId, page)
         noteReady = true
     }
     LaunchedEffect(noteText, page, noteReady) {
