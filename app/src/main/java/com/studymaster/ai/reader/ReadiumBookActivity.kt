@@ -27,6 +27,7 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Link
+import org.readium.r2.shared.publication.epub.EpubLayout
 import org.readium.r2.shared.publication.Publication.ServicesBuilder.searchServiceFactory
 import org.readium.r2.shared.publication.services.search.StringSearchService
 import org.readium.r2.shared.publication.services.search.search
@@ -57,6 +58,7 @@ class ReadiumBookActivity : FragmentActivity() {
     private var currentLocator: Locator? = null
     private var searchPublication: Publication? = null
     private var epubNavigator: EpubNavigatorFragment? = null
+    private var supportsTextSelection: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val path = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
@@ -128,12 +130,15 @@ class ReadiumBookActivity : FragmentActivity() {
                 when {
                     publication.conformsTo(Publication.Profile.EPUB) -> {
                         val factory = EpubNavigatorFactory(publication)
+                        supportsTextSelection = publication.metadata.presentation.layout != EpubLayout.FIXED
                         val selectionConfiguration = EpubNavigatorFragment.Configuration {
-                            selectionActionModeCallback = createSelectionActionModeCallback(
-                                readerRepository,
-                                profileId,
-                                bookId
-                            )
+                            if (supportsTextSelection) {
+                                selectionActionModeCallback = createSelectionActionModeCallback(
+                                    readerRepository,
+                                    profileId,
+                                    bookId
+                                )
+                            }
                             decorationTemplates[Decoration.Style.Highlight::class] =
                                 HtmlDecorationTemplate.highlight(
                                     defaultTint = Color.YELLOW,
@@ -587,8 +592,8 @@ class ReadiumBookActivity : FragmentActivity() {
 
     private fun showHighlights(repository: ReaderRepository, profileId: String, bookId: String) {
         if (profileId.isBlank() || bookId.isBlank()) return
-        if (epubNavigator == null) {
-            android.widget.Toast.makeText(this, "تحديد النص والتظليل متاحان حاليًا لكتب EPUB.", android.widget.Toast.LENGTH_LONG).show()
+        if (epubNavigator == null || !supportsTextSelection) {
+            android.widget.Toast.makeText(this, "تحديد النص والتظليل متاحان حاليًا لكتب EPUB ذات التخطيط المتدفق.", android.widget.Toast.LENGTH_LONG).show()
             return
         }
         lifecycleScope.launch {
