@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BookNoteEntity::class,
         ReaderBookmarkEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -40,6 +40,12 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE book_notes ADD COLUMN locatorJson TEXT")
+            }
+        }
+
         @Volatile
         private var instance: StudyDatabase? = null
 
@@ -49,7 +55,7 @@ abstract class StudyDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }
