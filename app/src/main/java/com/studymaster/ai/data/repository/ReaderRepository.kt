@@ -3,6 +3,7 @@ package com.studymaster.ai.data.repository
 import android.content.Context
 import com.studymaster.ai.data.local.BookNoteEntity
 import com.studymaster.ai.data.local.ReaderProgressEntity
+import com.studymaster.ai.data.local.ReaderBookmarkEntity
 import com.studymaster.ai.data.local.StudyDatabase
 import org.readium.r2.shared.publication.Locator
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,27 @@ class ReaderRepository(context: Context) {
 
     fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>> =
         database.bookNoteDao().observeNotes(profileId, bookId)
+
+    fun observeBookmarks(profileId: String, bookId: String): Flow<List<ReaderBookmarkEntity>> =
+        database.readerBookmarkDao().observeBookmarks(profileId, bookId)
+
+    suspend fun saveBookmark(profileId: String, bookId: String, locator: Locator): Long {
+        val label = locator.title?.takeIf { it.isNotBlank() }
+            ?: locator.text?.highlight?.takeIf { it.isNotBlank() }
+            ?: locator.href.toString()
+        return database.readerBookmarkDao().insert(
+            ReaderBookmarkEntity(
+                profileId = profileId,
+                bookId = bookId,
+                locatorJson = locator.toJSON().toString(),
+                label = label
+            )
+        )
+    }
+
+    suspend fun deleteBookmark(bookmarkId: Long, profileId: String, bookId: String) {
+        database.readerBookmarkDao().delete(bookmarkId, profileId, bookId)
+    }
 
     suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity? =
         database.readerProgressDao().getProgress(profileId, bookId)
