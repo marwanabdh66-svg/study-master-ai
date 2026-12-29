@@ -62,7 +62,7 @@ private val Line = Color(0xFFE4E9F1)
 private val SoftBlue = Color(0xFFE8F1FF)
 
 private enum class Screen(val label: String) {
-    HOME("الرئيسية"), BOOKS("الكتب"), TUTOR("المعلم الذكي"), PROFILE("حساب الطالب"),
+    HOME("الرئيسية"), BOOKS("الكتب"), TUTOR("المعلم الذكي"), PROFILE("حساب الطالب"), REGISTRATION("إضافة طالب"),
     MY_BOOKS("كتبي"), DOWNLOADS("إدارة التنزيلات"), GROUPS("المجموعات الدراسية"),
     LIBRARY("المكتبة المدرسية"), ASSIGNMENTS("الواجبات والأنشطة"), MESSAGES("الرسائل مع الأستاذ"),
     SCHOOL_SEARCH("البحث عن مدرسة"), NOTIFICATIONS("الإشعارات"), BACKUP("النسخ الاحتياطي"),
@@ -104,13 +104,14 @@ private fun StudyMasterApp() {
         StudentOnboardingFlow(studentRepository) { _, _ -> }
         return
     }
-    val activeStoredProfile = storedProfiles!!.first()
+    var activeProfileId by remember { mutableStateOf(storedProfiles!!.first().studentId) }
+    val activeStoredProfile = storedProfiles!!.firstOrNull { it.studentId == activeProfileId } ?: storedProfiles!!.first()
+    if (activeStoredProfile.studentId != activeProfileId) activeProfileId = activeStoredProfile.studentId
     var screen by remember { mutableStateOf(Screen.HOME) }
     var drawerOpen by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(true) }
     var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
     val bookRepository = remember(appContext) { StudyBookRepository(appContext) }
-    val activeProfileId = activeStoredProfile.studentId
     val catalogBooks by remember(bookRepository, activeProfileId) {
         bookRepository.observeBooks(activeProfileId)
     }.collectAsState(initial = emptyList())
@@ -162,7 +163,10 @@ private fun StudyMasterApp() {
                                     go(Screen.READER)
                                 }
                             },
-                            onNavigate = go, language = language, onLanguage = { language = it }, profileName = profileName, onProfileSelect = { profileName = it }
+                            onNavigate = go, language = language, onLanguage = { language = it },
+                            profileName = profileName, onProfileSelect = { activeProfileId = it },
+                            studentProfiles = storedProfiles!!, studentRepository = studentRepository,
+                            onAddStudent = { if (storedProfiles!!.size < 8) go(Screen.REGISTRATION) }
                         )
                     }
                     if (screen != Screen.READER) BottomNavigation(screen, go)
@@ -300,7 +304,10 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
 private fun ScreenContent(
     screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book, catalogBooks: List<Book>, profileId: String,
     onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit,
-    profileName: String, onProfileSelect: (String) -> Unit
+    profileName: String, onProfileSelect: (String) -> Unit,
+    studentProfiles: List<com.studymaster.ai.data.local.StudentProfileEntity>,
+    studentRepository: StudentProfileRepository,
+    onAddStudent: () -> Unit
 ) {
     when (screen) {
         Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook)
@@ -308,7 +315,8 @@ private fun ScreenContent(
         Screen.MY_BOOKS -> BooksScreen(true, online, catalogBooks, onBook)
         Screen.READER -> ReaderScreen(selectedBook, profileId)
         Screen.TUTOR -> TutorScreen(online, selectedBook.title)
-        Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
+        Screen.PROFILE -> StudentProfilesScreen(studentProfiles, profileId, onProfileSelect, onAddStudent, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
+        Screen.REGISTRATION -> StudentOnboardingFlow(studentRepository) { newId, _ -> onProfileSelect(newId); onNavigate(Screen.HOME) }
         Screen.DOWNLOADS -> DownloadQueueScreen(profileId, catalogBooks)
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
         Screen.GROUPS -> StudyGroupsScreen()
