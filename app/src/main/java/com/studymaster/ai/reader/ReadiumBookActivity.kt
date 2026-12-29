@@ -521,8 +521,7 @@ class ReadiumBookActivity : FragmentActivity() {
                 HIGHLIGHT_BLUE -> Color.CYAN
                 else -> return false
             }
-            saveCurrentSelectionHighlight(repository, profileId, bookId, color)
-            mode.finish()
+            saveCurrentSelectionHighlight(repository, profileId, bookId, color, mode)
             return true
         }
 
@@ -533,26 +532,36 @@ class ReadiumBookActivity : FragmentActivity() {
         repository: ReaderRepository,
         profileId: String,
         bookId: String,
-        colorInt: Int
+        colorInt: Int,
+        mode: ActionMode
     ) {
-        val navigator = epubNavigator ?: return
-        if (profileId.isBlank() || bookId.isBlank()) return
+        val navigator = epubNavigator ?: run {
+            mode.finish()
+            return
+        }
+        if (profileId.isBlank() || bookId.isBlank()) {
+            mode.finish()
+            return
+        }
         lifecycleScope.launch {
             val selection = runCatching { navigator.currentSelection() }.getOrNull()
             val selectedText = selection?.locator?.text?.highlight.orEmpty()
             if (selection == null || selectedText.isBlank()) {
                 android.widget.Toast.makeText(this@ReadiumBookActivity, "لم يتم التقاط النص المحدد.", android.widget.Toast.LENGTH_SHORT).show()
+                mode.finish()
                 return@launch
             }
-            runCatching {
+            val result = runCatching {
                 repository.saveHighlight(profileId, bookId, selection.locator, selectedText, colorInt)
-            }.onSuccess {
+            }
+            result.onSuccess {
                 navigator.clearSelection()
                 renderSavedHighlights(repository, profileId, bookId)
                 android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حفظ التظليل.", android.widget.Toast.LENGTH_SHORT).show()
             }.onFailure {
                 android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حفظ التظليل.", android.widget.Toast.LENGTH_SHORT).show()
             }
+            mode.finish()
         }
     }
 
