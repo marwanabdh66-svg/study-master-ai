@@ -4,6 +4,7 @@ import android.content.Context
 import com.studymaster.ai.data.local.BookNoteEntity
 import com.studymaster.ai.data.local.ReaderProgressEntity
 import com.studymaster.ai.data.local.StudyDatabase
+import org.readium.r2.shared.publication.Locator
 import kotlinx.coroutines.flow.Flow
 
 /** Profile-scoped reading position and page-note persistence. */
@@ -21,6 +22,33 @@ class ReaderRepository(context: Context) {
 
     suspend fun getPageNote(profileId: String, bookId: String, pageIndex: Int): String =
         database.bookNoteDao().getPageNote(profileId, bookId, pageIndex)?.noteText.orEmpty()
+
+    /**
+     * Persists Readium's stable locator so EPUB and PDF positions survive
+     * activity recreation, process death, and changes in screen/font size.
+     */
+    suspend fun saveLocator(profileId: String, bookId: String, locator: Locator) {
+        val now = System.currentTimeMillis()
+        val dao = database.readerProgressDao()
+        val existing = dao.getProgress(profileId, bookId)
+        val progression = locator.locations.totalProgression
+            ?: locator.locations.progression
+            ?: existing?.progressPercent?.toDouble()
+            ?: 0.0
+
+        dao.save(
+            ReaderProgressEntity(
+                progressId = existing?.progressId ?: "$profileId:$bookId",
+                profileId = profileId,
+                bookId = bookId,
+                pageIndex = locator.locations.position ?: existing?.pageIndex ?: 1,
+                locatorJson = locator.toJSON().toString(),
+                progressPercent = (progression * 100.0).toFloat().coerceIn(0f, 100f),
+                lastOpenedAt = now,
+                updatedAt = now
+            )
+        )
+    }
 
     suspend fun savePage(profileId: String, bookId: String, pageIndex: Int) {
         val now = System.currentTimeMillis()
