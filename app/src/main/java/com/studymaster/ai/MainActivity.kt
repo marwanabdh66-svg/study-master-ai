@@ -248,7 +248,7 @@ private fun ScreenContent(
         Screen.READER -> ReaderScreen(selectedBook, profileId)
         Screen.TUTOR -> TutorScreen(online, selectedBook.title)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
-        Screen.DOWNLOADS -> DownloadQueueScreen(profileId)
+        Screen.DOWNLOADS -> DownloadQueueScreen(profileId, catalogBooks)
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
         Screen.GROUPS -> StudyGroupsScreen()
         Screen.LIBRARY -> SharedSchoolLibraryScreen()
@@ -1099,7 +1099,7 @@ private fun ProfileScreen(language: String, onLanguage: (String) -> Unit, go: (S
 }
 
 @Composable
-private fun DownloadQueueScreen(profileId: String) {
+private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
     val context = LocalContext.current
     val repository = remember(context) { DownloadQueueRepository(context) }
     val tasks by remember(repository, profileId) { repository.observe(profileId) }
@@ -1154,7 +1154,7 @@ private fun DownloadQueueScreen(profileId: String) {
                                 BookCover("ك", Royal, Modifier.size(width = 42.dp, height = 54.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                                    Text(catalogBooks.firstOrNull { it.bookId == task.bookId }?.title ?: task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
                                     Text(statusLabel, color = if (task.status == "failed") Color(0xFFB7791F) else Royal, fontSize = 10.sp)
                                     Text("\${task.downloadedBytes / 1024} KB" + (task.totalBytes?.let { " من \${it / 1024} KB" } ?: ""), color = Muted, fontSize = 9.sp)
                                 }
