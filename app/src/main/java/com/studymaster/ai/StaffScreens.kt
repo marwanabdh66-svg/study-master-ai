@@ -111,7 +111,7 @@ fun TeacherWorkspaceScreen() {
                         }
                     }
                 }
-                Text("المواد الظاهرة أمثلة توضيحية وليست منشورات فعلية.", color = StaffMuted, fontSize = 10.sp) { }
+                Text("المواد الظاهرة أمثلة توضيحية وليست منشورات فعلية.", color = StaffMuted, fontSize = 10.sp)
                 if (showComposer) {
                     AlertDialog(
                         onDismissRequest = { showComposer = false },
