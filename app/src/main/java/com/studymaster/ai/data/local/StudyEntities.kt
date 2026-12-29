@@ -59,3 +59,14 @@ data class BookNoteEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
+
+
+@Entity(tableName = "reader_bookmarks", indices = [Index("profileId"), Index("bookId")])
+data class ReaderBookmarkEntity(
+    @PrimaryKey(autoGenerate = true) val bookmarkId: Long = 0L,
+    val profileId: String,
+    val bookId: String,
+    val locatorJson: String,
+    val label: String,
+    val createdAt: Long = System.currentTimeMillis()
+)
