@@ -156,11 +156,44 @@ fun TeacherWorkspaceScreen() {
                 }
             }
             else -> {
-                Text("رسائل الصفوف", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("قنوات التواصل المرتبطة بفصولك", color = StaffMuted, fontSize = 10.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("صندوق الرسائل", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("محادثات الطلاب المرتبطة بفصولك", color = StaffMuted, fontSize = 10.sp)
+                    }
+                    Surface(shape = RoundedCornerShape(10.dp), color = StaffSoft) {
+                        Text("معاينة", color = StaffBlue, fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                    }
+                }
                 Spacer(Modifier.height(9.dp))
-                StaffActionCard("رسائل $selectedClass", "محادثات نصية ومرفقات الطلاب", Icons.Default.Chat) { }
-                StaffActionCard("رسائل الطلاب", "محادثات مرتبطة بالفصول والواجبات", Icons.Default.ChatBubbleOutline) { }
+                StaffConversationPreview(
+                    "أحمد محمد",
+                    "الصف التاسع • $selectedClass",
+                    "أستاذ، لدي استفسار حول واجب الرياضيات.",
+                    "رسالة نصية",
+                    Icons.Default.Person
+                )
+                StaffConversationPreview(
+                    "سارة علي",
+                    "الصف الثامن",
+                    "أرفقت صورة الحل لمراجعته.",
+                    "مرفق صورة",
+                    Icons.Default.Image
+                )
+                StaffConversationPreview(
+                    "مجموعة $selectedClass",
+                    "قناة الفصل",
+                    "تواصل الفصل والمواد المرسلة من الأستاذ.",
+                    "مجموعة دراسية",
+                    Icons.Default.Groups
+                )
+                Text(
+                    "المحادثات المعروضة أمثلة تصميمية؛ لن تُرسل أو تستقبل رسائل فعلية قبل ربط خدمة التواصل.",
+                    color = StaffMuted,
+                    fontSize = 10.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
     }
@@ -308,6 +341,45 @@ fun SchoolAdministrationScreen() {
                     StaffActionCard(it, "تحديد نطاق الوصول المسموح", Icons.Default.AdminPanelSettings) { }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StaffConversationPreview(
+    name: String,
+    context: String,
+    preview: String,
+    kind: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, StaffLine)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(StaffSoft),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = StaffBlue, modifier = Modifier.size(21.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(name, color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                        modifier = Modifier.weight(1f))
+                    Text(kind, color = StaffBlue, fontSize = 9.sp)
+                }
+                Text(context, color = StaffMuted, fontSize = 9.sp)
+                Text(preview, color = StaffInk, fontSize = 10.sp, maxLines = 2)
+            }
+            Icon(Icons.Default.ChevronLeft, null, tint = StaffMuted, modifier = Modifier.size(18.dp))
         }
     }
 }
