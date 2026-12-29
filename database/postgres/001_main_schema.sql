@@ -336,20 +336,25 @@ CREATE TABLE teacher_materials (
   state publication_state NOT NULL DEFAULT 'draft',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK(body IS NOT NULL OR storage_key IS NOT NULL)
+  CHECK(body IS NOT NULL OR storage_key IS NOT NULL),
+  UNIQUE(material_id,school_id),
+  FOREIGN KEY(teacher_id,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT
 );
 CREATE INDEX teacher_materials_school_subject_idx ON teacher_materials(school_id,subject_id,state);
 CREATE TABLE material_publications (
   publication_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
-  material_id uuid NOT NULL REFERENCES teacher_materials(material_id) ON DELETE CASCADE,
+  material_id uuid NOT NULL,
   class_id uuid REFERENCES school_classes(class_id) ON DELETE RESTRICT,
   group_id uuid,
   student_id uuid REFERENCES student_records(student_id) ON DELETE RESTRICT,
   published_by uuid NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
   state publication_state NOT NULL DEFAULT 'published',
   published_at timestamptz NOT NULL DEFAULT now(),
-  CHECK(num_nonnulls(class_id,group_id,student_id)=1)
+  CHECK(num_nonnulls(class_id,group_id,student_id)=1),
+  FOREIGN KEY(material_id,school_id) REFERENCES teacher_materials(material_id,school_id) ON DELETE CASCADE,
+  FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT
 );
 
 -- Homework and activities (not exams or grading system)
