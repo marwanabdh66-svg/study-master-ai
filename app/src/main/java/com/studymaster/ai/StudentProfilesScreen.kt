@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -54,7 +56,7 @@ fun StudentProfilesScreen(
     var showDetails by remember { mutableStateOf(false) }
 
     Column(
-        Modifier.fillMaxSize().background(ProfileCanvas).padding(horizontal = 16.dp, vertical = 14.dp)
+        Modifier.fillMaxSize().background(ProfileCanvas).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -98,8 +100,8 @@ fun StudentProfilesScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("مدرسة الرواد • صنعاء", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        Text("تفاصيل الملف الدراسي", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+                        Text("بيانات المدرسة والصف", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        Text("بيانات نموذجية قابلة للتخصيص لاحقًا", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
                     }
                     TextButton(onClick = { showDetails = !showDetails }) {
                         Text(if (showDetails) "إخفاء" else "عرض", color = Color.White, fontSize = 11.sp)
@@ -108,9 +110,9 @@ fun StudentProfilesScreen(
                 }
                 if (showDetails) {
                     Spacer(Modifier.height(5.dp))
-                    ProfileDetail("المرحلة والصف", "التعليم الأساسي • الصف التاسع", true)
-                    ProfileDetail("المنهج", "المنهج اليمني", true)
-                    ProfileDetail("المدرسة", "مدرسة الرواد", true)
+                    ProfileDetail("المرحلة والصف", "بيانات نموذجية", true)
+                    ProfileDetail("المنهج", "غير مربوط بملف منهج فعلي", true)
+                    ProfileDetail("المدرسة", "غير موثقة حاليًا", true)
                 }
             }
         }
@@ -132,12 +134,8 @@ fun StudentProfilesScreen(
             }
         }
         Spacer(Modifier.height(9.dp))
-        LazyColumn(
-            Modifier.weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
-            contentPadding = PaddingValues(bottom = 8.dp)
-        ) {
-            items(profiles) { name ->
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            profiles.forEach { name ->
                 val selected = name == currentProfile
                 Card(
                     Modifier.fillMaxWidth().clickable { onSelectProfile(name) },
