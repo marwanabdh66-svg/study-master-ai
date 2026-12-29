@@ -95,8 +95,8 @@ fun TeacherWorkspaceScreen() {
                 }
                 Spacer(Modifier.height(10.dp))
                 StaffActionCard("إضافة درس أو ملخص", "إعداد مادة تعليمية للفصل المحدد", Icons.Default.NoteAdd) { showComposer = true }
-                StaffActionCard("مكتبة المدرسة المشتركة", "تصفح المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { }
-                StaffActionCard("موارد المجموعات", "مشاركة مواد تعليمية مع مجموعاتك", Icons.Default.Groups) { }
+                StaffActionCard("مكتبة المدرسة المشتركة", "تصفح المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { selectedResource = "مكتبة المدرسة المشتركة" }
+                StaffActionCard("موارد المجموعات", "مشاركة مواد تعليمية مع مجموعاتك", Icons.Default.Groups) { selectedResource = "موارد المجموعات" }
                 Text("مواد حديثة", color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp, bottom = 7.dp))
                 StaffActionCard("ملخص الوحدة الثانية", "رياضيات • $selectedClass • مسودة", Icons.Default.Description) { selectedResource = "ملخص الوحدة الثانية" }
                 StaffActionCard("شرح الدرس الرابع", "علوم • $selectedClass • منشور للمكتبة", Icons.Default.MenuBook) { selectedResource = "شرح الدرس الرابع" }
