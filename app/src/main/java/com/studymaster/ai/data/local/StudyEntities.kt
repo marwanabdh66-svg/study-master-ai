@@ -56,6 +56,7 @@ data class BookNoteEntity(
     val bookId: String,
     val pageIndex: Int,
     val noteText: String,
+    val locatorJson: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
