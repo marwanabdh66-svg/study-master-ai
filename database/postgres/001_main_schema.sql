@@ -73,7 +73,6 @@ CREATE TABLE school_memberships (
   joined_at timestamptz,
   ended_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(school_id,user_id,membership_id),
   CHECK ((state='active' AND joined_at IS NOT NULL AND ended_at IS NULL)
       OR state<>'active')
 );
@@ -89,7 +88,6 @@ CREATE TABLE student_records (
   membership_id uuid NOT NULL UNIQUE REFERENCES school_memberships(membership_id) ON DELETE RESTRICT,
   student_code text,
   date_of_birth date,
-  guardian_contact_name text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE(membership_id,student_code)
@@ -215,8 +213,6 @@ CREATE TABLE teacher_assignments (
   FOREIGN KEY(class_subject_id,school_id) REFERENCES class_subjects(class_subject_id,school_id) ON DELETE RESTRICT,
   CHECK(ends_on IS NULL OR ends_on >= starts_on)
 );
-CREATE UNIQUE INDEX one_active_teacher_per_class_subject
-  ON teacher_assignments(class_subject_id) WHERE active;
 CREATE INDEX teacher_assignments_teacher_idx ON teacher_assignments(teacher_id,active);
 CREATE TABLE student_class_enrollments (
   enrollment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -503,7 +499,7 @@ CREATE INDEX school_audit_timeline_idx ON school_audit_events(school_id,created_
 -- after validating the authentication token. Never accept this setting from an untrusted client.
 CREATE FUNCTION current_app_user_id() RETURNS uuid
 LANGUAGE sql STABLE
-AS $$ SELECT nullif(current_setting('app.user_id', true),'')::uuid $$;
+AS $ SELECT nullif(current_setting('app.user_id', true),'')::uuid $;
 
 CREATE FUNCTION is_school_member(p_school_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
@@ -541,7 +537,6 @@ BEGIN
     'conversations','lesson_view_events','class_schedules','attendance_records','school_audit_events'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY',t);
   END LOOP;
 END $$;
 
@@ -656,7 +651,6 @@ CREATE POLICY assignments_teacher_manage ON assignments FOR ALL
 
 -- Submissions are visible to the submitting student and the assigned teacher/admin.
 ALTER TABLE assignment_submissions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE assignment_submissions FORCE ROW LEVEL SECURITY;
 CREATE POLICY submissions_read ON assignment_submissions FOR SELECT
   USING (EXISTS(SELECT 1 FROM assignments a WHERE a.assignment_id=assignment_submissions.assignment_id
     AND (has_school_role(a.school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin()))
@@ -676,13 +670,9 @@ CREATE POLICY submissions_teacher_review ON assignment_submissions FOR UPDATE
 
 -- Conversation membership gates message access.
 ALTER TABLE conversations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE conversations FORCE ROW LEVEL SECURITY;
 ALTER TABLE conversation_members ENABLE ROW LEVEL SECURITY;
-ALTER TABLE conversation_members FORCE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE messages FORCE ROW LEVEL SECURITY;
 ALTER TABLE message_attachments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE message_attachments FORCE ROW LEVEL SECURITY;
 CREATE POLICY conversations_member_read ON conversations FOR SELECT
   USING (EXISTS(SELECT 1 FROM conversation_members cm WHERE cm.conversation_id=conversations.conversation_id
     AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL) OR is_platform_admin());
