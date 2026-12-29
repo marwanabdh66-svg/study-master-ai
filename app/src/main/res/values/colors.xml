@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_background">#FFFFFF</color>
+
+    <!-- STUDY MASTER AI brand palette sampled visually from the original logo -->
+    <color name="brand_blue">#1760D8</color>
+    <color name="brand_blue_deep">#1249A8</color>
+    <color name="brand_sky">#4CC4EF</color>
+    <color name="brand_gold">#EAA026</color>
+    <color name="brand_white">#FFFFFF</color>
+    <color name="brand_pale_blue">#EAF7FF</color>
+    <color name="brand_text">#17345C</color>
 </resources>
