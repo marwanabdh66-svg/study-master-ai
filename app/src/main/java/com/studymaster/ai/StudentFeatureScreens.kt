@@ -165,6 +165,7 @@ fun StudentAssignmentsScreen() {
 @Composable
 fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
     var query by remember { mutableStateOf("") }
+    var selectedSchool by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var requested by remember { mutableStateOf(false) }
     val schools = listOf(
         Triple("مدرسة الرواد", "شارع حدة • صنعاء", "تعليم عام"),
@@ -179,7 +180,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
         Text("النتائج المعروضة بيانات تجريبية للمعاينة وليست دليلًا على وجود المدرسة أو اعتمادها.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 9.dp))
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it; requested = false },
+            onValueChange = { query = it; selectedSchool = null; requested = false },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("اسم المدرسة أو المنطقة") },
             leadingIcon = { Icon(Icons.Default.Search, null) },
@@ -191,16 +192,63 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
             FeatureEmpty("لا توجد نتائج مطابقة", "جرّب اسمًا آخر أو اكتب اسم الحي أو المنطقة.")
         } else {
             filtered.forEach { school ->
-                FeatureCard(school.first, school.second, school.third + " • نتيجة تجريبية", Icons.Default.School) { onOpenSchool() }
+                val isSelected = selectedSchool == school
+                Card(
+                    Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable {
+                        selectedSchool = school
+                        requested = false
+                    },
+                    shape = RoundedCornerShape(15.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (isSelected) FeatureSoft else Color.White),
+                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) FeatureBlue else FeatureLine)
+                ) {
+                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (isSelected) FeatureBlue else FeatureSoft), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.School, null, tint = if (isSelected) Color.White else FeatureBlue)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(school.first, color = FeatureInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text(school.second, color = FeatureMuted, fontSize = 10.sp)
+                            Text(school.third + " • نتيجة تجريبية", color = FeatureMuted, fontSize = 9.sp)
+                        }
+                        Icon(if (isSelected) Icons.Default.CheckCircle else Icons.Default.ChevronLeft, null, tint = FeatureBlue)
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = { requested = true }, modifier = Modifier.fillMaxWidth(), enabled = query.isNotBlank()) {
-            Icon(Icons.Default.PersonAdd, null)
-            Text("طلب الانضمام إلى مدرسة")
+        if (selectedSchool != null) {
+            val school = selectedSchool!!
+            Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("المدرسة المحددة", color = FeatureMuted, fontSize = 10.sp)
+                    Text(school.first, color = FeatureInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(school.second + " • " + school.third, color = FeatureMuted, fontSize = 10.sp)
+                    Text("اختيار النتيجة لا يعني توثيق المدرسة أو قبول الانضمام.", color = FeatureMuted, fontSize = 10.sp)
+                    TextButton(onClick = onOpenSchool) {
+                        Text("معاينة ملف المدرسة")
+                        Icon(Icons.Default.ChevronLeft, null)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = { requested = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.PersonAdd, null)
+                Spacer(Modifier.width(6.dp))
+                Text("معاينة طلب الانضمام")
+            }
+            if (requested) {
+                Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = FeatureSoft)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("طلب انضمام تجريبي", color = FeatureBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("المدرسة: ${school.first}", color = FeatureInk, fontSize = 11.sp)
+                        Text("ستراجع إدارة المدرسة بيانات الطالب والمرحلة والصف قبل اعتماد الانضمام. لم يُرسل أي طلب فعلي ولم تتغير عضوية الحساب.", color = FeatureMuted, fontSize = 10.sp)
+                    }
+                }
+            }
+        } else {
+            Text("حدد مدرسة من النتائج لعرض ملفها ومعاينة مسار طلب الانضمام.", color = FeatureMuted, fontSize = 11.sp)
         }
-        if (requested) Text("هذا نموذج توضيحي؛ لا يُرسل طلب فعلي قبل ربط حساب المدرسة.", color = FeatureMuted, fontSize = 11.sp)
-        Text("تُراجع بيانات المدرسة والفصل من الإدارة قبل تأكيد الانضمام.", color = FeatureMuted, fontSize = 11.sp)
     }
 }
 
