@@ -181,15 +181,22 @@ fun StudentAssignmentsScreen() {
 @Composable
 fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
     var query by remember { mutableStateOf("") }
+    var governorate by remember { mutableStateOf("كل المحافظات") }
     var selectedSchool by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var requested by remember { mutableStateOf(false) }
     val schools = listOf(
         Triple("مدرسة الرواد", "شارع حدة • صنعاء", "تعليم عام"),
         Triple("مدرسة الوحدة", "حي التحرير • صنعاء", "تعليم عام"),
-        Triple("مدرسة الأمل", "شملان • صنعاء", "تعليم عام")
+        Triple("مدرسة الأمل", "شملان • صنعاء", "تعليم عام"),
+        Triple("مدرسة النور", "المنصورة • عدن", "تعليم عام"),
+        Triple("مدرسة السلام", "كريتر • عدن", "تعليم عام"),
+        Triple("مدرسة الحكمة", "وسط المدينة • تعز", "تعليم عام"),
+        Triple("مدرسة المستقبل", "شارع العدين • إب", "تعليم عام"),
+        Triple("مدرسة النهضة", "شارع صنعاء • الحديدة", "تعليم عام")
     )
     val filtered = schools.filter { school ->
-        query.isBlank() || listOf(school.first, school.second, school.third).any { field -> field.contains(query.trim(), ignoreCase = true) }
+        (governorate == "كل المحافظات" || school.second.contains(governorate)) &&
+            (query.isBlank() || listOf(school.first, school.second, school.third).any { field -> field.contains(query.trim(), ignoreCase = true) })
     }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("البحث عن مدرسة", "ابحث باسم المدرسة أو الحي أو المنطقة")
@@ -203,7 +210,18 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
             singleLine = true,
             shape = RoundedCornerShape(13.dp)
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
+        Text("المحافظة", color = FeatureMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("كل المحافظات", "صنعاء", "عدن", "تعز", "إب", "الحديدة").forEach { value ->
+                FilterChip(
+                    selected = governorate == value,
+                    onClick = { governorate = value; selectedSchool = null; requested = false },
+                    label = { Text(value, fontSize = 10.sp) }
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         if (filtered.isEmpty()) {
             FeatureEmpty("لا توجد نتائج مطابقة", "جرّب اسمًا آخر أو اكتب اسم الحي أو المنطقة.")
         } else {
