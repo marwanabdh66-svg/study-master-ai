@@ -508,7 +508,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
                     else
                         "جرّب تغيير عبارة البحث أو إزالة أحد المرشحات لعرض كتب أخرى."
                 )
-                if (query.isNotBlank() || filter != if (downloadedOnly) "المنزّلة" else "الكل" || subject != "كل المواد") {
+                if (query.isNotBlank() || filter != (if (downloadedOnly) "المنزّلة" else "الكل") || subject != "كل المواد") {
                     TextButton(onClick = {
                         query = ""
                         filter = if (downloadedOnly) "المنزّلة" else "الكل"
