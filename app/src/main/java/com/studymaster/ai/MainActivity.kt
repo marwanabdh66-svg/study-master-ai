@@ -88,7 +88,8 @@ private fun StudyMasterApp() {
     var profileName by remember { mutableStateOf("مروان") }
     val go: (Screen) -> Unit = { screen = it; drawerOpen = false }
     BackHandler(screen != Screen.HOME || drawerOpen) {
-        if (drawerOpen) drawerOpen = false else screen = Screen.HOME
+        if (drawerOpen) drawerOpen = false
+        else screen = if (screen == Screen.READER) Screen.BOOKS else Screen.HOME
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(colorScheme = lightColorScheme(
@@ -103,7 +104,7 @@ private fun StudyMasterApp() {
                         subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "بيانات ملف تجريبي  •  الصف التاسع  •  مدرسة الرواد" else "STUDY MASTER AI",
                         showMenu = screen != Screen.READER,
                         onMenu = { drawerOpen = true },
-                        onProfile = { go(Screen.PROFILE) }
+                        onProfile = { go(if (screen == Screen.READER) Screen.BOOKS else Screen.PROFILE) }
                     )
                     if (!online && screen in listOf(Screen.HOME, Screen.BOOKS, Screen.MY_BOOKS)) {
                         Row(Modifier.fillMaxWidth().background(Color(0xFFFFF5DF)).padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
