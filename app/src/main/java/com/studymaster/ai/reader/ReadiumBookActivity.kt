@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
@@ -21,6 +23,9 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Link
+import org.readium.r2.shared.publication.ServicesBuilder.searchServiceFactory
+import org.readium.r2.shared.publication.services.search.StringSearchService
+import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.http.DefaultHttpClient
 import org.readium.r2.shared.util.getOrElse
@@ -40,6 +45,9 @@ class ReadiumBookActivity : FragmentActivity() {
     private val containerId = View.generateViewId()
     private var tableOfContents: List<Link> = emptyList()
     private var navigateToLink: ((Link) -> Boolean)? = null
+    private var navigateToLocator: ((Locator) -> Boolean)? = null
+    private var currentLocator: Locator? = null
+    private var searchPublication: Publication? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val path = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
@@ -90,7 +98,10 @@ class ReadiumBookActivity : FragmentActivity() {
                         httpClient = httpClient,
                         assetRetriever = assetRetriever,
                         pdfFactory = PdfiumDocumentFactory(this@ReadiumBookActivity)
-                    )
+                    ),
+                    onCreatePublication = {
+                        servicesBuilder.searchServiceFactory = StringSearchService.createDefaultFactory()
+                    }
                 )
                 val publication = opener.open(asset, allowUserInteraction = false).getOrElse {
                     showError("تعذر فتح الكتاب. قد يكون الملف تالفًا أو غير مدعوم.")
@@ -98,6 +109,7 @@ class ReadiumBookActivity : FragmentActivity() {
                 }
 
                 tableOfContents = publication.tableOfContents
+                searchPublication = publication
                 val readerRepository = ReaderRepository(this@ReadiumBookActivity)
                 val initialLocator = if (profileId.isNotBlank() && bookId.isNotBlank()) {
                     readerRepository.getProgress(profileId, bookId)?.locatorJson
@@ -114,6 +126,7 @@ class ReadiumBookActivity : FragmentActivity() {
                         }
                         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as EpubNavigatorFragment
                         navigateToLink = { link -> navigator.go(link) }
+                        navigateToLocator = { locator -> navigator.go(locator) }
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
                     }
                     publication.conformsTo(Publication.Profile.PDF) -> {
@@ -129,14 +142,14 @@ class ReadiumBookActivity : FragmentActivity() {
                     }
                     else -> showError("هذه الصيغة لا يدعمها قارئ الكتب الحالي.")
                 }
-                addReaderToolbar(root)
+                addReaderToolbar(root, readerRepository, profileId, bookId)
             } catch (_: Exception) {
                 showError("حدث خطأ أثناء تجهيز الكتاب للقراءة.")
             }
         }
     }
 
-    private fun addReaderToolbar(root: FrameLayout) {
+    private fun addReaderToolbar(root: FrameLayout, repository: ReaderRepository, profileId: String, bookId: String) {
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(12, 10, 12, 10)
@@ -150,6 +163,24 @@ class ReadiumBookActivity : FragmentActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+        val searchButton = Button(this).apply {
+            text = "بحث"
+            isAllCaps = false
+            setOnClickListener { showSearchDialog() }
+        }
+        toolbar.addView(searchButton)
+        val bookmarkButton = Button(this).apply {
+            text = "حفظ علامة"
+            isAllCaps = false
+            setOnClickListener { saveCurrentBookmark(repository, profileId, bookId) }
+        }
+        toolbar.addView(bookmarkButton)
+        val bookmarksButton = Button(this).apply {
+            text = "علاماتي"
+            isAllCaps = false
+            setOnClickListener { showBookmarks(repository, profileId, bookId) }
+        }
+        toolbar.addView(bookmarksButton)
         root.addView(
             toolbar,
             FrameLayout.LayoutParams(
@@ -158,6 +189,135 @@ class ReadiumBookActivity : FragmentActivity() {
                 android.view.Gravity.TOP or android.view.Gravity.END
             )
         )
+    }
+
+    private fun showSearchDialog() {
+        val input = EditText(this).apply {
+            hint = "اكتب كلمة أو عبارة من الكتاب"
+            setSingleLine(true)
+            setPadding(24, 16, 24, 16)
+        }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle("البحث داخل الكتاب")
+            .setView(input)
+            .setPositiveButton("بحث", null)
+            .setNegativeButton("إلغاء", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val query = input.text.toString().trim()
+                if (query.isBlank()) {
+                    input.error = "اكتب كلمة للبحث"
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                runBookSearch(query)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun runBookSearch(query: String) {
+        lifecycleScope.launch {
+            val publication = searchPublication
+            if (publication == null) {
+                android.widget.Toast.makeText(this@ReadiumBookActivity, "الكتاب غير جاهز للبحث.", android.widget.Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            try {
+                val iterator = publication.search(query)
+                if (iterator == null) {
+                    android.widget.Toast.makeText(this@ReadiumBookActivity, "البحث غير متاح لهذا الملف.", android.widget.Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                val results = mutableListOf<Locator>()
+                try {
+                    while (true) {
+                        val collection = iterator.next().getOrElse {
+                            throw IllegalStateException(it.message)
+                        } ?: break
+                        results.addAll(collection.locators)
+                        if (results.size >= 100) break
+                    }
+                } finally {
+                    iterator.close()
+                }
+                if (results.isEmpty()) {
+                    android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                        .setTitle("نتائج البحث")
+                        .setMessage("لم نعثر على «$query» داخل النص القابل للبحث.")
+                        .setPositiveButton("حسنًا", null)
+                        .show()
+                    return@launch
+                }
+                val labels = results.mapIndexed { index, locator ->
+                    val snippet = locator.text?.let { text ->
+                        listOfNotNull(text.before, text.highlight, text.after)
+                            .joinToString("")
+                            .replace("\\s+".toRegex(), " ")
+                            .trim()
+                    }.orEmpty()
+                    "\${index + 1}. \${locator.title.orEmpty()}\${if (snippet.isNotBlank()) "\n$snippet" else ""}"
+                }
+                android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                    .setTitle("نتائج البحث (\${results.size})")
+                    .setItems(labels.toTypedArray()) { _, index ->
+                        results.getOrNull(index)?.let { navigateToLocator?.invoke(it) }
+                    }
+                    .setNegativeButton("إغلاق", null)
+                    .show()
+            } catch (_: Exception) {
+                android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر إكمال البحث في هذا الملف.", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun saveCurrentBookmark(repository: ReaderRepository, profileId: String, bookId: String) {
+        val locator = currentLocator
+        if (profileId.isBlank() || bookId.isBlank() || locator == null) {
+            android.widget.Toast.makeText(this, "موضع القراءة غير جاهز بعد.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch {
+            runCatching { repository.saveBookmark(profileId, bookId, locator) }
+                .onSuccess {
+                    android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حفظ العلامة المرجعية.", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                .onFailure {
+                    android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حفظ العلامة المرجعية.", android.widget.Toast.LENGTH_SHORT).show()
+                }
+        }
+    }
+
+    private fun showBookmarks(repository: ReaderRepository, profileId: String, bookId: String) {
+        if (profileId.isBlank() || bookId.isBlank()) return
+        lifecycleScope.launch {
+            val bookmarks = repository.observeBookmarks(profileId, bookId).first()
+            if (bookmarks.isEmpty()) {
+                android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                    .setTitle("علاماتي المرجعية")
+                    .setMessage("لم تحفظ علامات لهذا الكتاب بعد.")
+                    .setPositiveButton("حسنًا", null)
+                    .show()
+                return@launch
+            }
+            val labels = bookmarks.mapIndexed { index, bookmark -> "\${index + 1}. \${bookmark.label}" }
+            android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                .setTitle("علاماتي المرجعية")
+                .setItems(labels.toTypedArray()) { _, index ->
+                    val selected = bookmarks.getOrNull(index) ?: return@setItems
+                    val locator = runCatching {
+                        Locator.fromJSON(JSONObject(selected.locatorJson))
+                    }.getOrNull()
+                    if (locator != null) {
+                        navigateToLocator?.invoke(locator)
+                    } else {
+                        android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر فتح هذه العلامة.", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("إغلاق", null)
+                .show()
+        }
     }
 
     private fun showTableOfContents() {
@@ -198,6 +358,7 @@ class ReadiumBookActivity : FragmentActivity() {
         if (profileId.isBlank() || bookId.isBlank()) return
         lifecycleScope.launch {
             locatorFlow.collect { locator ->
+                currentLocator = locator
                 runCatching { repository.saveLocator(profileId, bookId, locator) }
             }
         }
