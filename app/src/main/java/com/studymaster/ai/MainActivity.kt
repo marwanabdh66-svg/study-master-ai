@@ -68,7 +68,7 @@ private enum class Screen(val label: String) {
     READER("قارئ الكتاب"), SCHOOL("ملف المدرسة"), TEACHER_PANEL("مساحة الأستاذ"), ADMIN_PANEL("إدارة المدرسة")
 }
 
-data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}")
+data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}", val localFilePath: String? = null)
 private val sampleBooks = listOf(
     Book("اللغة العربية", "اللغة العربية", "الصف التاسع", true, true),
     Book("الرياضيات", "الرياضيات", "الصف التاسع", true, true),
@@ -134,7 +134,17 @@ private fun StudyMasterApp() {
                     AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { target ->
                         ScreenContent(
                             target, online, { online = !online }, selectedBook, catalogBooks, activeProfileId,
-                            onBook = { selectedBook = it; go(Screen.READER) },
+                            onBook = { book ->
+                                if (!book.localFilePath.isNullOrBlank()) {
+                                    appContext.startActivity(
+                                        android.content.Intent(appContext, com.studymaster.ai.reader.ReadiumBookActivity::class.java)
+                                            .putExtra(com.studymaster.ai.reader.ReadiumBookActivity.EXTRA_FILE_PATH, book.localFilePath)
+                                    )
+                                } else {
+                                    selectedBook = book
+                                    go(Screen.READER)
+                                }
+                            },
                             onNavigate = go, language = language, onLanguage = { language = it }, profileName = profileName, onProfileSelect = { profileName = it }
                         )
                     }
