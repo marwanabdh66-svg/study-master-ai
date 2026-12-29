@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalContext
 
 private val Royal = Color(0xFF173A78)
 private val RoyalDeep = Color(0xFF102B5C)
@@ -379,13 +380,20 @@ private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifie
 
 @Composable
 private fun ReaderScreen(book: Book) {
-    var page by remember { mutableIntStateOf(12) }
+    val context = LocalContext.current
+    val readerPrefs = remember(book.title) { context.getSharedPreferences("reader_${book.title.hashCode()}", android.content.Context.MODE_PRIVATE) }
+    var page by remember(book.title) { mutableIntStateOf(readerPrefs.getInt("last_page", 12).coerceAtLeast(1)) }
     var notes by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
     var showIndex by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
+    var showTools by remember { mutableStateOf(true) }
     var scale by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(page) {
+        readerPrefs.edit().putInt("last_page", page).apply()
+        noteText = readerPrefs.getString("note_$page", "") ?: ""
+    }
     var dragTotal by remember { mutableFloatStateOf(0f) }
     val zoomState = rememberTransformableState { zoomChange, _, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
@@ -393,6 +401,10 @@ private fun ReaderScreen(book: Book) {
     Column(Modifier.fillMaxSize().background(Color(0xFFECEFF4)).padding(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(book.title, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Ink)
+            IconButton(onClick = { showTools = !showTools }) { Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = Royal) }
+        }
+        if (showTools) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
             IconButton(onClick = { showIndex = true }) { Icon(Icons.Default.FormatListBulleted, "الفهرس", tint = Royal) }
             IconButton(onClick = { showSearch = true }) { Icon(Icons.Default.Search, "بحث داخل الكتاب", tint = Royal) }
             IconButton(onClick = { notes = !notes }) { Icon(Icons.Default.EditNote, "ملاحظات الصفحة", tint = Royal) }
@@ -417,11 +429,11 @@ private fun ReaderScreen(book: Book) {
             PagePaper(page, Modifier.weight(1f))
         }
         if (notes) {
-            OutlinedTextField(noteText, { noteText = it }, Modifier.fillMaxWidth(),
+            OutlinedTextField(noteText, { value -> noteText = value; readerPrefs.edit().putString("note_$page", value).apply() }, Modifier.fillMaxWidth(),
                 placeholder = { Text("ملاحظات هذه الصفحة أو الدرس") },
                 shape = RoundedCornerShape(12.dp), maxLines = 3)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        if (showTools) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { page = (page - 2).coerceAtLeast(1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "السابق", tint = Royal) }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("صفحة $page", color = Ink, fontWeight = FontWeight.Medium)
