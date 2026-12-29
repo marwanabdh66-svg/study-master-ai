@@ -514,7 +514,7 @@ fun ReaderScreen(book: Book) {
                         TextButton(onClick = { scale = (scale + .15f).coerceAtMost(2.5f) }) { Text("+", fontSize = 18.sp) }
                     }
                     IconButton(onClick = { page += 2 }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, "الصفحتان التاليتان", tint = Royal)
+                        Icon(Icons.Default.ArrowForward, "الصفحتان التاليتان", tint = Royal)
                     }
                 }
             }
