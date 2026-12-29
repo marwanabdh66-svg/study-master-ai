@@ -187,45 +187,60 @@ fun SchoolProfileScreen() {
 fun StudentNotificationsScreen() {
     val context = androidx.compose.ui.platform.LocalContext.current
     var notices by remember { mutableStateOf(StudyNotificationCenter.all(context)) }
+    var filter by remember { mutableStateOf("الكل") }
     val refresh: () -> Unit = { notices = StudyNotificationCenter.all(context) }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
-    val needsPermission = Build.VERSION.SDK_INT >= 33 &&
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    val unreadCount = notices.count { !it.read }
+    val visibleNotices = notices.filter { filter == "الكل" || !it.read }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                FeatureHeading("الإشعارات", "تنبيهات الكتب والتحديثات والرسائل")
+                Text("الإشعارات", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
+                Text("تنبيهات الكتب والتحديثات والرسائل", fontSize = 11.sp, color = FeatureMuted)
+            }
+            if (unreadCount > 0) {
+                Surface(shape = RoundedCornerShape(12.dp), color = FeatureSoft) {
+                    Text("$unreadCount جديد", color = FeatureBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = FeatureBlue)) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("ابقَ على اطلاع", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("ستجد هنا تحديثات كتبك والرسائل والتنبيهات المهمة.", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
+                }
+                Icon(Icons.Default.NotificationsActive, null, tint = FeatureGold, modifier = Modifier.size(30.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+                listOf("الكل", "غير مقروءة").forEach { value ->
+                    FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 10.sp) })
+                }
             }
             TextButton(
                 onClick = {
                     StudyNotificationCenter.markAllRead(context)
                     refresh()
                 },
-                enabled = notices.any { !it.read }
-            ) { Text("قراءة الكل", fontSize = 11.sp) }
+                enabled = unreadCount > 0
+            ) { Text("قراءة الكل", fontSize = 10.sp) }
         }
-        if (needsPermission) {
-            OutlinedButton(
-                onClick = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.NotificationsActive, null)
-                Spacer(Modifier.width(6.dp))
-                Text("السماح بإشعارات الجهاز")
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        if (notices.isEmpty()) {
-            FeatureEmpty("لا توجد إشعارات بعد", "ستظهر هنا تنبيهات الكتب والتحديثات والرسائل الواردة.")
+        Spacer(Modifier.height(6.dp))
+        if (visibleNotices.isEmpty()) {
+            FeatureEmpty(
+                if (filter == "غير مقروءة") "لا توجد إشعارات غير مقروءة" else "لا توجد إشعارات بعد",
+                if (filter == "غير مقروءة") "أنت مطّلع على جميع التنبيهات." else "ستظهر هنا تنبيهات الكتب والتحديثات والرسائل الواردة."
+            )
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                items(notices, key = { it.id }) { notice ->
+                items(visibleNotices, key = { it.id }) { notice ->
                     FeatureCard(
                         notice.title,
                         notice.message,
-                        if (notice.read) "تمت القراءة" else "جديد",
+                        if (notice.read) "تمت القراءة" else "جديد • اضغط لتمييزه كمقروء",
                         if (notice.read) Icons.Default.Drafts else Icons.Default.Notifications
                     ) {
                         StudyNotificationCenter.markRead(context, notice.id)
