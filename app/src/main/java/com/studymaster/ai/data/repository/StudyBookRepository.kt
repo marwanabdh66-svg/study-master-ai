@@ -24,7 +24,8 @@ class StudyBookRepository(context: Context) {
                     downloaded = row.isAvailableOffline,
                     core = row.isCore,
                     modelAssetPath = row.modelAssetPath,
-                    bookId = row.bookId
+                    bookId = row.bookId,
+                    localFilePath = row.localFilePath
                 )
             }
         }
