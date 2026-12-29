@@ -139,6 +139,8 @@ private fun StudyMasterApp() {
                                     appContext.startActivity(
                                         android.content.Intent(appContext, com.studymaster.ai.reader.ReadiumBookActivity::class.java)
                                             .putExtra(com.studymaster.ai.reader.ReadiumBookActivity.EXTRA_FILE_PATH, book.localFilePath)
+                                            .putExtra(com.studymaster.ai.reader.ReadiumBookActivity.EXTRA_PROFILE_ID, activeProfileId)
+                                            .putExtra(com.studymaster.ai.reader.ReadiumBookActivity.EXTRA_BOOK_ID, book.bookId)
                                     )
                                 } else {
                                     selectedBook = book
