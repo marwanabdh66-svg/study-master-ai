@@ -189,7 +189,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
         Triple("مدرسة الأمل", "شملان • صنعاء", "تعليم عام")
     )
     val filtered = schools.filter { school ->
-        query.isBlank() || school.any { field -> field.contains(query.trim(), ignoreCase = true) }
+        query.isBlank() || listOf(school.first, school.second, school.third).any { field -> field.contains(query.trim(), ignoreCase = true) }
     }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("البحث عن مدرسة", "ابحث باسم المدرسة أو الحي أو المنطقة")
