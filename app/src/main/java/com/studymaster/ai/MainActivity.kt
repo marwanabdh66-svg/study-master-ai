@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalContext
+import com.studymaster.ai.data.repository.StudyBookRepository
 
 private val Royal = Color(0xFF173A78)
 private val RoyalDeep = Color(0xFF102B5C)
@@ -62,7 +63,7 @@ private enum class Screen(val label: String) {
     READER("قارئ الكتاب"), SCHOOL("ملف المدرسة"), TEACHER_PANEL("مساحة الأستاذ"), ADMIN_PANEL("إدارة المدرسة")
 }
 
-data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null)
+data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}")
 private val sampleBooks = listOf(
     Book("اللغة العربية", "اللغة العربية", "الصف التاسع", true, true),
     Book("الرياضيات", "الرياضيات", "الصف التاسع", true, true),
@@ -87,6 +88,14 @@ private fun StudyMasterApp() {
     var drawerOpen by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(true) }
     var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
+    val bookRepository = remember { StudyBookRepository(LocalContext.current) }
+    val activeProfileId = "default-student-profile"
+    val catalogBooks by remember(bookRepository, activeProfileId) {
+        bookRepository.observeBooks(activeProfileId)
+    }.collectAsState(initial = emptyList())
+    LaunchedEffect(activeProfileId) {
+        bookRepository.seedDefaultCatalog(activeProfileId, sampleBooks)
+    }
     var language by remember { mutableStateOf("العربية") }
     var profileName by remember { mutableStateOf("مروان") }
     val go: (Screen) -> Unit = { screen = it; drawerOpen = false }
@@ -118,7 +127,7 @@ private fun StudyMasterApp() {
                     }
                     AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { target ->
                         ScreenContent(
-                            target, online, { online = !online }, selectedBook,
+                            target, online, { online = !online }, selectedBook, catalogBooks,
                             onBook = { selectedBook = it; go(Screen.READER) },
                             onNavigate = go, language = language, onLanguage = { language = it }, profileName = profileName, onProfileSelect = { profileName = it }
                         )
@@ -212,14 +221,14 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
 
 @Composable
 private fun ScreenContent(
-    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book,
+    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book, catalogBooks: List<Book>,
     onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit,
     profileName: String, onProfileSelect: (String) -> Unit
 ) {
     when (screen) {
         Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook)
-        Screen.BOOKS -> BooksScreen(false, online, onBook)
-        Screen.MY_BOOKS -> BooksScreen(true, online, onBook)
+        Screen.BOOKS -> BooksScreen(false, online, catalogBooks, onBook)
+        Screen.MY_BOOKS -> BooksScreen(true, online, catalogBooks, onBook)
         Screen.READER -> ReaderScreen(selectedBook)
         Screen.TUTOR -> TutorScreen(online, selectedBook.title)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
@@ -373,13 +382,13 @@ private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui
 }
 
 @Composable
-fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit) {
+fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, onBook: (Book) -> Unit) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(if (downloadedOnly) "المنزّلة" else "الكل") }
     var actionBook by remember { mutableStateOf<Book?>(null) }
     var actionType by remember { mutableStateOf("download") }
     var subject by remember { mutableStateOf("كل المواد") }
-    val books = sampleBooks.filter {
+    val books = catalog.filter {
         (!downloadedOnly || it.downloaded) &&
             (online || it.downloaded) &&
             (query.isBlank() || it.title.contains(query, true) || it.subject.contains(query, true) || it.grade.contains(query, true)) &&
@@ -526,7 +535,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
         }
         item {
             OutlinedButton(
-                onClick = { actionBook = sampleBooks.firstOrNull { !it.downloaded }; actionType = "updates" },
+                onClick = { actionBook = catalog.firstOrNull { !it.downloaded }; actionType = "updates" },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 enabled = online
