@@ -10,6 +10,7 @@
         android:supportsRtl="true"
         android:theme="@style/StudyMasterTheme">
         <activity android:name=".reader.ReadiumBookActivity" android:exported="false" />
+        <activity android:name=".reader.PdfAnnotationReaderActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
