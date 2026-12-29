@@ -33,25 +33,52 @@ fun TeacherWorkspaceScreen() {
     var selectedClass by remember { mutableStateOf("الصف التاسع") }
     var expanded by remember { mutableStateOf(false) }
     var showComposer by remember { mutableStateOf(false) }
-    var reviewed by remember { mutableStateOf(setOf<String>()) }
-    val tabs = listOf("المحتوى", "الواجبات", "الاطلاع", "الرسائل")
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("مساحة الأستاذ", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
-        Text("إدارة الدروس والملخصات والتواصل مع الطلاب", color = StaffMuted, fontSize = 12.sp)
+    var selectedAssignment by remember { mutableStateOf<String?>(null) }
+    var reviewNote by remember { mutableStateOf("") }
+    val tabs = listOf("المحتوى", "الواجبات", "اطلاع الطلاب", "الرسائل")
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("مساحة الأستاذ", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+                Text("إدارة المحتوى والتواصل مع فصولك", color = StaffMuted, fontSize = 11.sp)
+            }
+            Surface(shape = RoundedCornerShape(12.dp), color = StaffSoft) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.School, null, tint = StaffBlue, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("أستاذ", color = StaffBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent) {
-            tabs.forEach { tab -> Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 12.sp) }) }
+        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = StaffBlue)) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("مرحبًا بك في مساحة عملك", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("اختر الفصل ثم تابع دروسك وواجباتك ورسائلك.", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
+                }
+                Icon(Icons.Default.AutoStories, null, tint = StaffGold, modifier = Modifier.size(34.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent, divider = {}) {
+            tabs.forEach { tab ->
+                Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 11.sp, maxLines = 1) })
+            }
         }
         Spacer(Modifier.height(12.dp))
         when (section) {
             "المحتوى" -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("دروس وملخصات الصف", color = StaffInk, fontWeight = FontWeight.SemiBold)
-                        Text("اختر الفصل قبل إضافة مادة تعليمية", color = StaffMuted, fontSize = 11.sp)
+                        Text("المحتوى التعليمي", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("اختر الفصل لإدارة مواده", color = StaffMuted, fontSize = 10.sp)
                     }
                     Box {
-                        OutlinedButton(onClick = { expanded = true }) { Text(selectedClass, fontSize = 11.sp); Icon(Icons.Default.ArrowDropDown, null) }
+                        OutlinedButton(onClick = { expanded = true }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
+                            Text(selectedClass, fontSize = 10.sp)
+                            Icon(Icons.Default.ArrowDropDown, null, modifier = Modifier.size(17.dp))
+                        }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             listOf("الصف السابع", "الصف الثامن", "الصف التاسع").forEach { value ->
                                 DropdownMenuItem(text = { Text(value) }, onClick = { selectedClass = value; expanded = false })
@@ -60,17 +87,22 @@ fun TeacherWorkspaceScreen() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                StaffActionCard("إضافة درس أو ملخص", "رفع مادة إلى مكتبة المدرسة أو المجموعة", Icons.Default.NoteAdd) { showComposer = true }
-                StaffActionCard("المكتبة المشتركة", "المواد المعتمدة والمواد المنشورة", Icons.Default.LocalLibrary) { section = "المحتوى" }
+                StaffActionCard("إضافة درس أو ملخص", "إعداد مادة تعليمية للفصل المحدد", Icons.Default.NoteAdd) { showComposer = true }
+                StaffActionCard("مكتبة المدرسة المشتركة", "تصفح المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { }
+                StaffActionCard("موارد المجموعات", "مشاركة مواد تعليمية مع مجموعاتك", Icons.Default.Groups) { }
+                Text("مواد حديثة", color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp, bottom = 7.dp))
+                StaffActionCard("ملخص الوحدة الثانية", "رياضيات • $selectedClass • مسودة", Icons.Default.Description) { }
+                StaffActionCard("شرح الدرس الرابع", "علوم • $selectedClass • منشور للمكتبة", Icons.Default.MenuBook) { }
                 if (showComposer) {
                     AlertDialog(
                         onDismissRequest = { showComposer = false },
                         title = { Text("إضافة مادة تعليمية") },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(title, { title = it }, label = { Text("عنوان الدرس أو الملخص") }, singleLine = true)
-                                OutlinedTextField(details, { details = it }, label = { Text("وصف مختصر") })
-                                Text("الفصل: $selectedClass", color = StaffMuted, fontSize = 11.sp)
+                                OutlinedTextField(title, { title = it }, label = { Text("عنوان الدرس أو الملخص") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(details, { details = it }, label = { Text("وصف مختصر") }, modifier = Modifier.fillMaxWidth())
+                                Text("الفصل المحدد: $selectedClass", color = StaffMuted, fontSize = 11.sp)
+                                Text("ستُحفظ هذه البيانات كمعاينة تصميمية فقط.", color = StaffMuted, fontSize = 10.sp)
                             }
                         },
                         confirmButton = { TextButton(onClick = { showComposer = false; title = ""; details = "" }) { Text("حفظ كمسودة") } },
@@ -79,23 +111,51 @@ fun TeacherWorkspaceScreen() {
                 }
             }
             "الواجبات" -> {
-                Text("مراجعة تسليمات الطلاب", color = StaffInk, fontWeight = FontWeight.SemiBold)
+                Text("مراجعة أعمال الطلاب", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("يمكنك توضيح الأخطاء وإعادة الواجب ليعدّله الطالب.", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(9.dp))
                 listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم").forEach { task ->
-                    StaffActionCard(task, if (task in reviewed) "تمت مراجعة التسليم" else "تسليمات تحتاج إلى مراجعة", Icons.Default.AssignmentTurnedIn) {
-                        reviewed = reviewed + task
+                    StaffActionCard(task, if (selectedAssignment == task) "قيد المراجعة" else "تسليم بانتظار مراجعة الأستاذ", Icons.Default.AssignmentTurnedIn) { selectedAssignment = task }
+                    if (selectedAssignment == task) {
+                        Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("مراجعة: $task", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                OutlinedTextField(reviewNote, { reviewNote = it }, label = { Text("ملاحظات التصحيح وإعادة الواجب") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    OutlinedButton(onClick = { selectedAssignment = null; reviewNote = "" }, modifier = Modifier.weight(1f)) { Text("إغلاق", fontSize = 10.sp) }
+                                    Button(onClick = { selectedAssignment = null; reviewNote = "" }, modifier = Modifier.weight(1f)) { Text("إعادة للطالب", fontSize = 10.sp) }
+                                }
+                            }
+                        }
                     }
                 }
-                Text("يمكن إعادة الواجب للطالب مع توضيح الأخطاء ليعدّله ويرسله مجددًا. لا تُعرض درجات أو نتائج.", color = StaffMuted, fontSize = 11.sp)
+                Text("لا تُعرض درجات أو نتائج تقييمية في مساحة الأستاذ.", color = StaffMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp))
             }
-            "الاطلاع" -> {
-                Text("متابعة اطلاع الطلاب على الدرس", color = StaffInk, fontWeight = FontWeight.SemiBold)
-                listOf("الدرس الأول — 18 طالبًا اطّلعوا", "ملخص الوحدة — 14 طالبًا اطّلعوا", "النشاط التطبيقي — 9 طلاب اطّلعوا").forEach {
-                    StaffActionCard(it, "مؤشر اطلاع فقط، دون تقييم أو درجات", Icons.Default.Visibility) {}
+            "اطلاع الطلاب" -> {
+                Text("متابعة الاطلاع على الدروس", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("مؤشرات اطلاع فقط لمساعدتك على معرفة ما تم فتحه.", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(9.dp))
+                listOf("الدرس الأول", "ملخص الوحدة", "النشاط التطبيقي").forEachIndexed { index, item ->
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Visibility, null, tint = StaffBlue)
+                                Spacer(Modifier.width(8.dp))
+                                Text(item, color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                Text(listOf("18","14","9")[index] + " اطّلعوا", color = StaffBlue, fontSize = 10.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(progress = { listOf(.78f,.61f,.39f)[index] }, modifier = Modifier.fillMaxWidth(), color = StaffBlue, trackColor = StaffSoft)
+                        }
+                    }
                 }
             }
             else -> {
-                Text("التواصل مع الطلاب", color = StaffInk, fontWeight = FontWeight.SemiBold)
-                StaffActionCard("رسائل الصف التاسع", "رسائل نصية وصوتية وصور", Icons.Default.Chat) {}
+                Text("رسائل الصفوف", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("قنوات التواصل المرتبطة بفصولك", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(9.dp))
+                StaffActionCard("رسائل $selectedClass", "محادثات نصية ومرفقات الطلاب", Icons.Default.Chat) { }
+                StaffActionCard("رسائل أولياء؟", "هذه المساحة مخصصة للطالب والأستاذ فقط", Icons.Default.Info) { }
             }
         }
     }
@@ -109,48 +169,78 @@ fun SchoolAdministrationScreen() {
     var accountName by remember { mutableStateOf("") }
     var accountType by remember { mutableStateOf("طالب") }
     var expanded by remember { mutableStateOf(false) }
+    var selectedRequest by remember { mutableStateOf<String?>(null) }
     val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("إدارة المدرسة", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
-        Text("مدرسة الرواد • لوحة إدارة المدرسة", color = StaffMuted, fontSize = 12.sp)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("إدارة المدرسة", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+                Text("تنظيم الحسابات والفصول والموارد", color = StaffMuted, fontSize = 11.sp)
+            }
+            Surface(shape = RoundedCornerShape(12.dp), color = StaffSoft) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AdminPanelSettings, null, tint = StaffBlue, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("الإدارة", color = StaffBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent) {
-            tabs.forEach { tab -> Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 11.sp) }) }
+        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = StaffBlue)) {
+            Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("مدرسة الرواد", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("صنعاء • ملف المدرسة", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
+                    }
+                    Icon(Icons.Default.AccountBalance, null, tint = StaffGold, modifier = Modifier.size(32.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("إدارة الوصول والطلبات والعمليات المدرسية من مكان واحد.", color = Color.White.copy(alpha = .9f), fontSize = 10.sp)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent, divider = {}) {
+            tabs.forEach { tab -> Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 10.sp, maxLines = 1) }) }
         }
         Spacer(Modifier.height(12.dp))
         when (section) {
             "نظرة عامة" -> {
-                Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
-                    Column(Modifier.padding(13.dp)) {
-                        Text("مدرسة الرواد • صنعاء", color = StaffInk, fontWeight = FontWeight.SemiBold)
-                        Text("إدارة حسابات المدرسة والفصول والموارد التعليمية من الأقسام أدناه.", color = StaffMuted, fontSize = 11.sp)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                StaffActionCard("طلبات الانضمام", "مراجعة بيانات الطالب والتحقق من فصله", Icons.Default.PersonAdd) { section = "الانضمام" }
-                StaffActionCard("إدارة الحسابات", "إنشاء حسابات الطلاب والأساتذة وربطهم بالفصول", Icons.Default.ManageAccounts) { section = "الحسابات" }
-                StaffActionCard("الجداول والحضور", "توزيع الحصص وتسجيل الحضور والغياب", Icons.Default.CalendarMonth) { section = "الجداول" }
+                Text("إجراءات الإدارة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Spacer(Modifier.height(8.dp))
+                StaffActionCard("طلبات الانضمام", "التحقق من بيانات الطالب والصف قبل الاعتماد", Icons.Default.PersonAdd) { section = "الانضمام" }
+                StaffActionCard("الحسابات والصلاحيات", "إنشاء حسابات الطلاب والأساتذة وتحديد الوصول", Icons.Default.ManageAccounts) { section = "الحسابات" }
+                StaffActionCard("الفصول الدراسية", "تنظيم الفصول وربط الطلاب والمعلمين", Icons.Default.Groups) { section = "الفصول" }
+                StaffActionCard("الجداول والحضور", "توزيع الحصص ومتابعة سجلات الحضور", Icons.Default.CalendarMonth) { section = "الجداول" }
+                StaffActionCard("مكتبة المدرسة", "مراجعة المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { }
             }
             "الحسابات" -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("حسابات المدرسة", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = StaffInk)
-                    Button(onClick = { showCreate = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)) { Icon(Icons.Default.Add, null); Text("إنشاء", fontSize = 11.sp) }
+                    Column(Modifier.weight(1f)) {
+                        Text("حسابات المدرسة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("إدارة حسابات الطلاب والأساتذة", color = StaffMuted, fontSize = 10.sp)
+                    }
+                    Button(onClick = { showCreate = true }, contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp)) {
+                        Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)); Text("إنشاء", fontSize = 10.sp)
+                    }
                 }
+                Spacer(Modifier.height(8.dp))
                 listOf("أحمد محمد — طالب — الصف التاسع", "سارة علي — طالبة — الصف الثامن", "أ. خالد — معلم رياضيات").forEach {
-                    StaffActionCard(it, "إدارة الربط والصلاحيات", Icons.Default.AccountCircle) {}
+                    StaffActionCard(it, "إدارة ربط الحساب بالفصل والصلاحيات", Icons.Default.AccountCircle) { }
                 }
                 if (showCreate) AlertDialog(
                     onDismissRequest = { showCreate = false },
-                    title = { Text("إنشاء حساب") },
+                    title = { Text("إنشاء حساب مدرسي") },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(accountName, { accountName = it }, label = { Text("اسم المستخدم") }, singleLine = true)
+                            OutlinedTextField(accountName, { accountName = it }, label = { Text("اسم المستخدم") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             Box {
-                                OutlinedButton(onClick = { expanded = true }) { Text("نوع الحساب: $accountType"); Icon(Icons.Default.ArrowDropDown, null) }
+                                OutlinedButton(onClick = { expanded = true }) { Text("نوع الحساب: $accountType", fontSize = 11.sp); Icon(Icons.Default.ArrowDropDown, null) }
                                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                                     listOf("طالب", "معلم", "مشرف").forEach { type -> DropdownMenuItem(text = { Text(type) }, onClick = { accountType = type; expanded = false }) }
                                 }
                             }
+                            Text("هذه معاينة للواجهة؛ لا يتم إنشاء حساب حقيقي في هذه المرحلة.", color = StaffMuted, fontSize = 10.sp)
                         }
                     },
                     confirmButton = { TextButton(onClick = { showCreate = false; accountName = "" }) { Text("حفظ كمسودة") } },
@@ -158,24 +248,46 @@ fun SchoolAdministrationScreen() {
                 )
             }
             "الانضمام" -> {
-                listOf("طلب انضمام — محمد عبدالله — الصف التاسع", "طلب انضمام — أمل حسن — الصف الثامن").forEach { request ->
-                    StaffActionCard(request, "بانتظار التحقق من بيانات الطالب والفصل", Icons.Default.HowToReg) {}
+                Text("طلبات الانضمام", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("تحقق من المدرسة والصف قبل اعتماد الطلب.", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(8.dp))
+                listOf("محمد عبدالله — الصف التاسع", "أمل حسن — الصف الثامن").forEach { request ->
+                    StaffActionCard(request, if (selectedRequest == request) "تم فتح تفاصيل الطلب" else "بانتظار التحقق من البيانات", Icons.Default.HowToReg) { selectedRequest = request }
+                    if (selectedRequest == request) {
+                        Card(shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("تفاصيل الطلب", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text("راجع اسم الطالب والمرحلة والصف والفصل المقترح قبل اتخاذ القرار.", color = StaffInk, fontSize = 10.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = { selectedRequest = null }, modifier = Modifier.weight(1f)) { Text("إغلاق", fontSize = 10.sp) }
+                                    Button(onClick = { selectedRequest = null }, modifier = Modifier.weight(1f)) { Text("اعتماد مبدئي", fontSize = 10.sp) }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            "الفصول" -> listOf("الصف السابع — 3 فصول", "الصف الثامن — 4 فصول", "الصف التاسع — 5 فصول").forEach {
-                StaffActionCard(it, "إدارة قائمة الطلاب وتكليف المعلمين", Icons.Default.Groups) {}
+            "الفصول" -> {
+                Text("الفصول الدراسية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                listOf("الصف السابع • الفصل أ", "الصف الثامن • الفصل أ", "الصف الثامن • الفصل ب", "الصف التاسع • الفصل أ").forEach {
+                    StaffActionCard(it, "قائمة الطلاب وتكليف المعلمين", Icons.Default.Groups) { }
+                }
             }
             "الجداول" -> {
-                StaffActionCard("جدول الصف التاسع", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) {}
-                StaffActionCard("تعارضات الجدول", "مراجعة التوقيت وتكليفات المعلمين", Icons.Default.EventNote) {}
+                Text("الجداول الدراسية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                StaffActionCard("جدول الصف التاسع", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { }
+                StaffActionCard("تعارضات الجدول", "مراجعة الأوقات والتكليفات", Icons.Default.EventNote) { }
+                StaffActionCard("توزيع المعلمين", "مراجعة تغطية المواد والفصول", Icons.Default.CoPresent) { }
             }
             "الحضور" -> {
-                StaffActionCard("تسجيل حضور اليوم", "حسب صلاحيات المعلم أو الإدارة", Icons.Default.FactCheck) {}
-                StaffActionCard("سجل الحضور", "عرض سجلات الحضور والغياب", Icons.Default.History) {}
+                Text("الحضور والغياب", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                StaffActionCard("تسجيل حضور اليوم", "حسب صلاحيات المعلم أو الإدارة", Icons.Default.FactCheck) { }
+                StaffActionCard("سجل الحضور", "عرض السجل اليومي للفصول", Icons.Default.History) { }
             }
             else -> {
-                listOf("مدير المدرسة — جميع صلاحيات الإدارة", "مشرف أكاديمي — إدارة المحتوى والفصول", "مسؤول شؤون الطلاب — الحسابات والطلبات").forEach {
-                    StaffActionCard(it, "تحديد الصلاحيات المسموحة", Icons.Default.AdminPanelSettings) {}
+                Text("صلاحيات الوصول", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                listOf("مدير المدرسة — جميع صلاحيات الإدارة", "مشرف أكاديمي — المحتوى والفصول", "مسؤول شؤون الطلاب — الحسابات والطلبات").forEach {
+                    StaffActionCard(it, "تحديد نطاق الوصول المسموح", Icons.Default.AdminPanelSettings) { }
                 }
             }
         }
