@@ -1,5 +1,11 @@
 package com.studymaster.ai
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -182,6 +188,11 @@ fun StudentNotificationsScreen() {
     val context = androidx.compose.ui.platform.LocalContext.current
     var notices by remember { mutableStateOf(StudyNotificationCenter.all(context)) }
     val refresh: () -> Unit = { notices = StudyNotificationCenter.all(context) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -194,6 +205,17 @@ fun StudentNotificationsScreen() {
                 },
                 enabled = notices.any { !it.read }
             ) { Text("قراءة الكل", fontSize = 11.sp) }
+        }
+        if (needsPermission) {
+            OutlinedButton(
+                onClick = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.NotificationsActive, null)
+                Spacer(Modifier.width(6.dp))
+                Text("السماح بإشعارات الجهاز")
+            }
+            Spacer(Modifier.height(8.dp))
         }
         if (notices.isEmpty()) {
             FeatureEmpty("لا توجد إشعارات بعد", "ستظهر هنا تنبيهات الكتب والتحديثات والرسائل الواردة.")
