@@ -589,9 +589,9 @@ fun ReaderScreen(book: Book) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PagePaper(page + 1, Modifier.weight(1f))
+            PagePaper(book.title, page + 1, Modifier.weight(1f))
             Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
-            PagePaper(page, Modifier.weight(1f))
+            PagePaper(book.title, page, Modifier.weight(1f))
         }
         if (notes) {
             Spacer(Modifier.height(7.dp))
@@ -653,16 +653,27 @@ fun ReaderScreen(book: Book) {
         onDismissRequest = { showIndex = false },
         title = { Text("فهرس الكتاب") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("مقدمة الكتاب — صفحة 1", "الوحدة الأولى — صفحة 5", "الدرس الأول — صفحة 12", "الدرس الثاني — صفحة 24").forEach { entry ->
-                    Text(
-                        entry,
-                        Modifier.fillMaxWidth().clickable {
-                            page = entry.substringAfter("صفحة ").toIntOrNull() ?: page
-                            showIndex = false
-                        }.padding(9.dp),
-                        color = Ink, fontSize = 12.sp
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf(
+                    "مقدمة الكتاب" to 1,
+                    "الوحدة الأولى: المفاهيم الأساسية" to 5,
+                    "الدرس الأول: التعريفات" to 12,
+                    "الدرس الثاني: أمثلة وتطبيقات" to 24,
+                    "مراجعة الوحدة" to 36
+                ).forEach { (entry, targetPage) ->
+                    Card(
+                        Modifier.fillMaxWidth().clickable { page = targetPage; showIndex = false },
+                        shape = RoundedCornerShape(11.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (page == targetPage) SoftBlue else Color(0xFFF7F9FC)),
+                        border = BorderStroke(1.dp, Line)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.BookmarkBorder, null, tint = Royal, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(entry, Modifier.weight(1f), color = Ink, fontSize = 11.sp)
+                            Text(targetPage.toString(), color = Royal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         },
@@ -679,8 +690,24 @@ fun ReaderScreen(book: Book) {
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
                 )
-                Spacer(Modifier.height(5.dp))
-                Text("يُعرض البحث داخل الكتاب المفتوح فقط.", color = Muted, fontSize = 10.sp)
+                Spacer(Modifier.height(7.dp))
+                Text("نتائج مطابقة داخل فهرس هذا الكتاب:", color = Muted, fontSize = 10.sp)
+                Spacer(Modifier.height(4.dp))
+                val results = listOf("مقدمة الكتاب" to 1, "المفاهيم الأساسية" to 5, "التعريفات والأمثلة" to 12, "التطبيقات" to 24)
+                    .filter { searchText.isNotBlank() && it.first.contains(searchText.trim(), ignoreCase = true) }
+                if (searchText.isBlank()) {
+                    Text("اكتب كلمة للبحث في عناوين الدروس المتاحة في الفهرس.", color = Muted, fontSize = 10.sp)
+                } else if (results.isEmpty()) {
+                    Text("لا توجد مطابقة في عناوين الفهرس التجريبية.", color = Muted, fontSize = 10.sp)
+                } else {
+                    results.forEach { (label, targetPage) ->
+                        Text(
+                            "$label • صفحة $targetPage",
+                            Modifier.fillMaxWidth().clickable { page = targetPage; showSearch = false }.padding(vertical = 7.dp),
+                            color = Royal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = { showSearch = false }) { Text("بحث") } },
@@ -689,17 +716,64 @@ fun ReaderScreen(book: Book) {
 }
 
 @Composable
-private fun PagePaper(number: Int, modifier: Modifier) {
-    Card(modifier.fillMaxHeight(), shape = RoundedCornerShape(5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)), border = BorderStroke(1.dp, Color(0xFFD9D5C9))) {
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
-            Text("الدرس", color = Royal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
+    Card(
+        modifier.fillMaxHeight(),
+        shape = RoundedCornerShape(7.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
+        border = BorderStroke(1.dp, Color(0xFFD9D5C9))
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.MenuBook, null, tint = Royal, modifier = Modifier.size(12.dp))
+                }
+                Spacer(Modifier.width(5.dp))
+                Text(bookTitle, color = Muted, fontSize = 7.sp, maxLines = 1)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                if (number <= 5) "مقدمة الوحدة" else if (number <= 12) "المفاهيم الأساسية" else "الدرس والتطبيق",
+                color = Royal, fontWeight = FontWeight.Bold, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(5.dp))
+            Box(Modifier.width(34.dp).height(2.dp).clip(CircleShape).background(Gold))
             Spacer(Modifier.height(12.dp))
-            repeat(7) { i ->
-                Box(Modifier.fillMaxWidth(if (i % 3 == 0) .72f else .94f).height(5.dp).clip(CircleShape).background(Color(0xFFD9DEE7)))
-                Spacer(Modifier.height(9.dp))
+            repeat(3) { index ->
+                Box(
+                    Modifier.fillMaxWidth(if (index == 1) .76f else .96f).height(4.dp)
+                        .clip(CircleShape).background(Color(0xFFD9DEE7))
+                )
+                Spacer(Modifier.height(7.dp))
+            }
+            Spacer(Modifier.height(5.dp))
+            Card(
+                Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF3FA)),
+                border = BorderStroke(1.dp, Color(0xFFDCE5F2))
+            ) {
+                Column(Modifier.fillMaxSize().padding(7.dp), verticalArrangement = Arrangement.Center) {
+                    Text("تذكّر", color = Royal, fontWeight = FontWeight.Bold, fontSize = 8.sp)
+                    Spacer(Modifier.height(4.dp))
+                    repeat(2) {
+                        Box(Modifier.fillMaxWidth(if (it == 0) .9f else .65f).height(3.dp).clip(CircleShape).background(Color(0xFFBFCBDD)))
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            repeat(4) { index ->
+                Box(
+                    Modifier.fillMaxWidth(if (index == 3) .68f else .94f).height(4.dp)
+                        .clip(CircleShape).background(Color(0xFFD9DEE7))
+                )
+                Spacer(Modifier.height(7.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text(number.toString(), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Muted, fontSize = 10.sp)
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE7E2D7)))
+            Spacer(Modifier.height(5.dp))
+            Text(number.toString(), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Muted, fontSize = 9.sp)
         }
     }
 }
