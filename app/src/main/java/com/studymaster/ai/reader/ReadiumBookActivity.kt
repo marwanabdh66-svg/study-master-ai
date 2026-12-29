@@ -35,6 +35,7 @@ import org.readium.r2.streamer.parser.DefaultPublicationParser
 import java.io.File
 import org.json.JSONObject
 import com.studymaster.ai.data.repository.ReaderRepository
+import com.studymaster.ai.data.local.BookNoteEntity
 
 /**
  * Native Readium host for already-downloaded EPUB and PDF files.
@@ -138,6 +139,7 @@ class ReadiumBookActivity : FragmentActivity() {
                         }
                         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as PdfNavigatorFragment
                         navigateToLink = { link -> navigator.go(link) }
+                        navigateToLocator = { locator -> navigator.go(locator) }
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
                     }
                     else -> showError("هذه الصيغة لا يدعمها قارئ الكتب الحالي.")
@@ -181,6 +183,18 @@ class ReadiumBookActivity : FragmentActivity() {
             setOnClickListener { showBookmarks(repository, profileId, bookId) }
         }
         toolbar.addView(bookmarksButton)
+        val addNoteButton = Button(this).apply {
+            text = "ملاحظة"
+            isAllCaps = false
+            setOnClickListener { createNote(repository, profileId, bookId) }
+        }
+        toolbar.addView(addNoteButton)
+        val notesButton = Button(this).apply {
+            text = "ملاحظاتي"
+            isAllCaps = false
+            setOnClickListener { showNotes(repository, profileId, bookId) }
+        }
+        toolbar.addView(notesButton)
         root.addView(
             toolbar,
             FrameLayout.LayoutParams(
@@ -318,6 +332,138 @@ class ReadiumBookActivity : FragmentActivity() {
                 .setNegativeButton("إغلاق", null)
                 .show()
         }
+    }
+
+
+    private fun createNote(repository: ReaderRepository, profileId: String, bookId: String) {
+        val locator = currentLocator
+        if (profileId.isBlank() || bookId.isBlank() || locator == null) {
+            android.widget.Toast.makeText(this, "موضع القراءة غير جاهز بعد.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        showNoteEditor(repository, profileId, bookId, locator, null)
+    }
+
+    private fun showNoteEditor(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String,
+        locator: Locator,
+        existing: BookNoteEntity?
+    ) {
+        val input = EditText(this).apply {
+            hint = "اكتب ملاحظتك حول هذا الموضع"
+            minLines = 3
+            setText(existing?.noteText.orEmpty())
+            setPadding(24, 16, 24, 16)
+        }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(if (existing == null) "إضافة ملاحظة" else "تعديل الملاحظة")
+            .setView(input)
+            .setPositiveButton("حفظ", null)
+            .setNegativeButton("إلغاء", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val value = input.text.toString().trim()
+                if (value.isBlank()) {
+                    input.error = "اكتب نص الملاحظة"
+                    return@setOnClickListener
+                }
+                lifecycleScope.launch {
+                    val result = runCatching {
+                        if (existing == null) {
+                            repository.saveLocatorNote(profileId, bookId, locator, value)
+                        } else {
+                            repository.updateNote(existing.noteId, profileId, bookId, value)
+                        }
+                    }
+                    result.onSuccess {
+                        dialog.dismiss()
+                        android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حفظ الملاحظة.", android.widget.Toast.LENGTH_SHORT).show()
+                    }.onFailure {
+                        android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حفظ الملاحظة.", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showNotes(repository: ReaderRepository, profileId: String, bookId: String) {
+        if (profileId.isBlank() || bookId.isBlank()) return
+        lifecycleScope.launch {
+            val notes = repository.observeNotes(profileId, bookId).first()
+            if (notes.isEmpty()) {
+                android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                    .setTitle("ملاحظاتي")
+                    .setMessage("لا توجد ملاحظات محفوظة لهذا الكتاب.")
+                    .setPositiveButton("حسنًا", null)
+                    .show()
+                return@launch
+            }
+            val labels = notes.mapIndexed { index, note ->
+                val excerpt = note.noteText.replace("\\s+".toRegex(), " ").take(90)
+                "\${index + 1}. $excerpt"
+            }
+            android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                .setTitle("ملاحظاتي")
+                .setItems(labels.toTypedArray()) { _, index ->
+                    val note = notes.getOrNull(index) ?: return@setItems
+                    showNoteActions(repository, profileId, bookId, note)
+                }
+                .setNegativeButton("إغلاق", null)
+                .show()
+        }
+    }
+
+    private fun showNoteActions(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String,
+        note: BookNoteEntity
+    ) {
+        val actions = arrayOf("الانتقال إلى موضع الملاحظة", "تعديل الملاحظة", "حذف الملاحظة")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("إدارة الملاحظة")
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> {
+                        val locator = note.locatorJson?.let { json ->
+                            runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull()
+                        }
+                        if (locator != null) {
+                            navigateToLocator?.invoke(locator)
+                        } else {
+                            android.widget.Toast.makeText(this, "هذه ملاحظة قديمة محفوظة برقم الصفحة فقط.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    1 -> {
+                        val locator = note.locatorJson?.let { json ->
+                            runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull()
+                        } ?: currentLocator
+                        if (locator != null) showNoteEditor(repository, profileId, bookId, locator, note)
+                    }
+                    2 -> android.app.AlertDialog.Builder(this)
+                        .setTitle("حذف الملاحظة")
+                        .setMessage("هل تريد حذف هذه الملاحظة؟")
+                        .setPositiveButton("حذف") { _, _ ->
+                            lifecycleScope.launch {
+                                runCatching { repository.deleteNote(note.noteId, profileId, bookId) }
+                                    .onSuccess {
+                                        android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حذف الملاحظة.", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                    .onFailure {
+                                        android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حذف الملاحظة.", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                            }
+                        }
+                        .setNegativeButton("إلغاء", null)
+                        .show()
+                }
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
     }
 
     private fun showTableOfContents() {
