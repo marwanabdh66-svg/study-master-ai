@@ -1090,35 +1090,122 @@ private fun DownloadsScreen() {
 
 @Composable
 private fun MessagesScreen() {
-    val messages = remember { mutableStateListOf("مرحبًا، أرسل لي سؤالك في درس الرياضيات." to false) }
+    val messages = remember { mutableStateListOf("مرحبًا، يمكنك كتابة رسالتك هنا." to false) }
     var text by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("الرسائل مع الأستاذ", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text("أستاذ الرياضيات • مدرسة الرواد", color = Muted, fontSize = 11.sp)
-        Spacer(Modifier.height(12.dp))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp).imePadding()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, Line),
+            shape = RoundedCornerShape(17.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(13.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.size(43.dp).clip(CircleShape).background(SoftBlue),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.School, null, tint = Royal, modifier = Modifier.size(23.dp))
+                }
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("محادثة الأستاذ", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("رسائل نصية ومرفقات تعليمية", fontSize = 10.sp, color = Muted)
+                }
+                Icon(Icons.Default.ChatBubbleOutline, null, tint = Royal, modifier = Modifier.size(20.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F4FB)),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Row(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Info, null, tint = Royal, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    "هذه معاينة محلية؛ إرسال الرسائل إلى الأستاذ غير مربوط بعد.",
+                    color = Muted, fontSize = 10.sp
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
             items(messages) { message ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.second) Arrangement.Start else Arrangement.End) {
-                    Card(colors = CardDefaults.cardColors(containerColor = if (message.second) Color.White else SoftBlue),
-                        border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
-                        Text(message.first, Modifier.padding(12.dp), color = Ink, fontSize = 13.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (message.second) Arrangement.Start else Arrangement.End
+                ) {
+                    Column(
+                        Modifier.widthIn(max = 290.dp),
+                        horizontalAlignment = if (message.second) Alignment.Start else Alignment.End
+                    ) {
+                        Surface(
+                            color = if (message.second) Color.White else SoftBlue,
+                            shape = RoundedCornerShape(
+                                topStart = 15.dp, topEnd = 15.dp,
+                                bottomEnd = if (message.second) 15.dp else 4.dp,
+                                bottomStart = if (message.second) 4.dp else 15.dp
+                            ),
+                            border = BorderStroke(1.dp, Line)
+                        ) {
+                            Text(message.first, Modifier.padding(horizontal = 13.dp, vertical = 10.dp), color = Ink, fontSize = 13.sp)
+                        }
+                        Text(
+                            if (message.second) "أنت • معاينة محلية" else "رسالة نموذجية",
+                            Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                            color = Muted, fontSize = 9.sp
+                        )
                     }
                 }
             }
         }
-        notice?.let { Text(it, color = Muted, fontSize = 10.sp) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { notice = "إرسال الرسائل الصوتية يحتاج إلى تفعيل صلاحية الميكروفون." }) { Icon(Icons.Default.Mic, "رسالة صوتية", tint = Royal) }
-            IconButton(onClick = { notice = "إرفاق الصور سيُتاح عند ربط منتقي الملفات." }) { Icon(Icons.Default.Image, "إرفاق صورة", tint = Royal) }
-            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("اكتب رسالة") }, shape = RoundedCornerShape(13.dp), maxLines = 3)
-            IconButton(onClick = {
-                if (text.isNotBlank()) {
-                    messages.add(text.trim() to true)
-                    text = ""
-                    notice = null
+        notice?.let {
+            Text(it, Modifier.fillMaxWidth().padding(bottom = 5.dp), color = Muted, fontSize = 10.sp)
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color.White,
+            shape = RoundedCornerShape(17.dp),
+            border = BorderStroke(1.dp, Line)
+        ) {
+            Column(Modifier.padding(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { notice = "الرسائل الصوتية غير مفعّلة في هذه النسخة." }) {
+                        Icon(Icons.Default.Mic, "رسالة صوتية", tint = Royal)
+                    }
+                    IconButton(onClick = { notice = "إرفاق الصور والملفات غير مفعّل في هذه النسخة." }) {
+                        Icon(Icons.Default.AttachFile, "إرفاق ملف", tint = Royal)
+                    }
+                    OutlinedTextField(
+                        text, { text = it },
+                        Modifier.weight(1f),
+                        placeholder = { Text("اكتب رسالتك...", fontSize = 12.sp) },
+                        shape = RoundedCornerShape(13.dp),
+                        maxLines = 4
+                    )
+                    IconButton(
+                        onClick = {
+                            if (text.isNotBlank()) {
+                                messages.add(text.trim() to true)
+                                text = ""
+                                notice = "أُضيفت الرسالة إلى المعاينة المحلية فقط."
+                            }
+                        },
+                        enabled = text.isNotBlank()
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة", tint = if (text.isNotBlank()) Royal else Muted)
+                    }
                 }
-            }, enabled = text.isNotBlank()) { Icon(Icons.AutoMirrored.Filled.Send, "إرسال", tint = Royal) }
+            }
         }
     }
 }
