@@ -339,7 +339,8 @@ fun StudentNotificationsScreen() {
                     FeatureCard(
                         notice.title,
                         notice.message,
-                        if (notice.read) "تمت القراءة" else "جديد • اضغط لتمييزه كمقروء",
+                        java.text.SimpleDateFormat("dd/MM/yyyy • HH:mm", java.util.Locale.getDefault()).format(java.util.Date(notice.createdAt)) +
+                            if (notice.read) " • تمت القراءة" else " • جديد — اضغط لتمييزه كمقروء",
                         if (notice.read) Icons.Default.Drafts else Icons.Default.Notifications
                     ) {
                         StudyNotificationCenter.markRead(context, notice.id)
