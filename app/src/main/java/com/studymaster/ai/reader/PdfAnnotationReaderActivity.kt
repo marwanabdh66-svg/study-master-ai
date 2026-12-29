@@ -76,7 +76,7 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
                 .onSelectionAction { selectedText ->
                     if (selectedText.isNotBlank()) chooseColorForSelection(selectedText)
                 }
-                .onDraw { canvas, pageWidth, pageHeight, pageIndex ->
+                .onDrawAll { canvas, pageWidth, pageHeight, pageIndex ->
                     drawSavedHighlights(canvas, pageWidth, pageHeight, pageIndex)
                 }
                 .onPageChange { page, _ -> currentPage = page }
@@ -140,18 +140,31 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
         val sizeMethod = pdfEngine.javaClass.getMethod("getOriginalPageSize", Int::class.javaPrimitiveType)
             .apply { isAccessible = true }
         val size = sizeMethod.invoke(pdfEngine, page)
-        val width = size.javaClass.getMethod("getWidth").invoke(size) as Number
-        val height = size.javaClass.getMethod("getHeight").invoke(size) as Number
-        require(width.toFloat() > 0f && height.toFloat() > 0f)
+        val width = (size.javaClass.getMethod("getWidth").invoke(size) as Number).toInt()
+        val height = (size.javaClass.getMethod("getHeight").invoke(size) as Number).toInt()
+        require(width > 0 && height > 0)
         val charBox = pdfEngine.javaClass.getMethod("getCharBox", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
             .apply { isAccessible = true }
+        val mapRect = pdfEngine.javaClass.getMethod(
+            "mapRectToDevice",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            RectF::class.java
+        ).apply { isAccessible = true }
         val rects = JSONArray()
         for (index in minOf(start, end)..maxOf(start, end)) {
-            val rect = charBox.invoke(pdfEngine, page, index) as? RectF ?: continue
-            val left = (rect.left / width.toFloat()).coerceIn(0f, 1f)
-            val top = (rect.top / height.toFloat()).coerceIn(0f, 1f)
-            val right = (rect.right / width.toFloat()).coerceIn(0f, 1f)
-            val bottom = (rect.bottom / height.toFloat()).coerceIn(0f, 1f)
+            val pageRect = charBox.invoke(pdfEngine, page, index) as? RectF ?: continue
+            // Use the same PDFium page-to-device transform as the viewer's own
+            // selection renderer, then normalize to the page's base dimensions.
+            val mapped = mapRect.invoke(pdfEngine, page, 0, 0, width, height, pageRect) as? RectF ?: continue
+            mapped.sort()
+            val left = (mapped.left / width.toFloat()).coerceIn(0f, 1f)
+            val top = (mapped.top / height.toFloat()).coerceIn(0f, 1f)
+            val right = (mapped.right / width.toFloat()).coerceIn(0f, 1f)
+            val bottom = (mapped.bottom / height.toFloat()).coerceIn(0f, 1f)
             if (right > left && bottom > top) {
                 rects.put(JSONObject().put("l", left).put("t", top).put("r", right).put("b", bottom))
             }
