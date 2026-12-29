@@ -1,0 +1,69 @@
+name: PostgreSQL schema validation (free public runner)
+
+on:
+  push:
+    branches:
+      - test/postgres-free-validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: study_master_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d study_master_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply main schema
+        env:
+          PGPASSWORD: test-only-password
+        run: |
+          psql --host localhost --username postgres --dbname study_master_test \
+            --set ON_ERROR_STOP=1 --file database/postgres/001_main_schema.sql
+
+      - name: Apply database roles and grants
+        env:
+          PGPASSWORD: test-only-password
+        run: |
+          psql --host localhost --username postgres --dbname study_master_test \
+            --set ON_ERROR_STOP=1 --file database/postgres/002_roles_and_grants.sql
+
+      - name: Run pre-deployment security gates
+        env:
+          PGPASSWORD: test-only-password
+        run: |
+          psql --host localhost --username postgres --dbname study_master_test \
+            --set ON_ERROR_STOP=1 --file database/postgres/tests/002_predeployment_security_tests.sql
+
+      - name: Report schema inventory
+        env:
+          PGPASSWORD: test-only-password
+        run: |
+          psql --host localhost --username postgres --dbname study_master_test \
+            --no-align --tuples-only --command \
+            "SELECT 'tables=' || count(*) FROM information_schema.tables WHERE table_schema='study_master' AND table_type='BASE TABLE';"
+          psql --host localhost --username postgres --dbname study_master_test \
+            --no-align --tuples-only --command \
+            "SELECT 'rls_enabled_tables=' || count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='study_master' AND c.relkind='r' AND c.relrowsecurity;"
