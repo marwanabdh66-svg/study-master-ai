@@ -16,6 +16,12 @@ class ReaderRepository(context: Context) {
     fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>> =
         database.bookNoteDao().observeNotes(profileId, bookId)
 
+    suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity? =
+        database.readerProgressDao().getProgress(profileId, bookId)
+
+    suspend fun getPageNote(profileId: String, bookId: String, pageIndex: Int): String =
+        database.bookNoteDao().getPageNote(profileId, bookId, pageIndex)?.noteText.orEmpty()
+
     suspend fun savePage(profileId: String, bookId: String, pageIndex: Int) {
         val now = System.currentTimeMillis()
         database.readerProgressDao().save(
