@@ -95,6 +95,15 @@ fun TeacherWorkspaceScreen() {
                 }
                 Spacer(Modifier.height(10.dp))
                 StaffActionCard("إضافة درس أو ملخص", "إعداد مادة تعليمية للفصل المحدد", Icons.Default.NoteAdd) { showComposer = true }
+                if (draftNotice.isNotBlank()) {
+                    Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.EditNote, null, tint = StaffBlue)
+                            Spacer(Modifier.width(7.dp))
+                            Text(draftNotice, color = StaffBlue, fontSize = 10.sp)
+                        }
+                    }
+                }
                 StaffActionCard("مكتبة المدرسة المشتركة", "تصفح المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { selectedResource = "مكتبة المدرسة المشتركة" }
                 StaffActionCard("موارد المجموعات", "مشاركة مواد تعليمية مع مجموعاتك", Icons.Default.Groups) { selectedResource = "موارد المجموعات" }
                 Text("مواد حديثة", color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp, bottom = 7.dp))
@@ -121,10 +130,20 @@ fun TeacherWorkspaceScreen() {
                                 OutlinedTextField(title, { title = it }, label = { Text("عنوان الدرس أو الملخص") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                 OutlinedTextField(details, { details = it }, label = { Text("وصف مختصر") }, modifier = Modifier.fillMaxWidth())
                                 Text("الفصل المحدد: $selectedClass", color = StaffMuted, fontSize = 11.sp)
-                                Text("ستُحفظ هذه البيانات كمعاينة تصميمية فقط.", color = StaffMuted, fontSize = 10.sp)
+                                Text("أدخل عنوانًا واضحًا قبل حفظ المسودة. الحفظ هنا محلي داخل حالة الشاشة التجريبية ولا ينشر المادة.", color = StaffMuted, fontSize = 10.sp)
                             }
                         },
-                        confirmButton = { TextButton(onClick = { showComposer = false; title = ""; details = "" }) { Text("حفظ كمسودة") } },
+                        confirmButton = {
+                            TextButton(
+                                enabled = title.isNotBlank(),
+                                onClick = {
+                                    draftNotice = "مسودة معاينة: ${title.trim()} • $selectedClass. لم تُنشر أو تُرفع."
+                                    showComposer = false
+                                    title = ""
+                                    details = ""
+                                }
+                            ) { Text("حفظ كمسودة") }
+                        },
                         dismissButton = { TextButton(onClick = { showComposer = false }) { Text("إلغاء") } }
                     )
                 }
@@ -303,7 +322,7 @@ fun SchoolAdministrationScreen() {
                         Text("حسابات المدرسة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("إدارة حسابات الطلاب والأساتذة", color = StaffMuted, fontSize = 10.sp)
                     }
-                    Button(onClick = { showCreate = true }, contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp)) {
+                    Button(onClick = { accountName = ""; showCreate = true }, contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp)) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)); Text("إنشاء", fontSize = 10.sp)
                     }
                 }
@@ -335,9 +354,16 @@ fun SchoolAdministrationScreen() {
                                 }
                             }
                             Text("يمكن للمدرسة إنشاء حساب طالب أو معلم أو مشرف فصل فقط. إنشاء الحساب لا يمنح صلاحيات إدارة المدرسة العليا؛ اعتمادها حصري لفريق STUDY MASTER AI.", color = StaffMuted, fontSize = 10.sp)
+                            if (accountName.isBlank()) Text("أدخل اسم المستخدم للمتابعة.", color = Color(0xFF9B4A36), fontSize = 10.sp)
                         }
                     },
-                    confirmButton = { TextButton(onClick = { showCreate = false; accountName = "" }) { Text("حفظ كمسودة") } },
+                    confirmButton = {
+                        TextButton(enabled = accountName.isNotBlank(), onClick = {
+                            requestNotice = "معاينة إنشاء حساب $accountType باسم ${accountName.trim()} — لم يُنشأ حساب فعلي."
+                            showCreate = false
+                            accountName = ""
+                        }) { Text("معاينة الحساب") }
+                    },
                     dismissButton = { TextButton(onClick = { showCreate = false }) { Text("إلغاء") } }
                 )
             }
