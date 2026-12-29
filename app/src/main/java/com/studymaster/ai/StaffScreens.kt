@@ -231,7 +231,7 @@ fun SchoolAdministrationScreen() {
     var selectedRequest by remember { mutableStateOf<String?>(null) }
     var requestNotice by remember { mutableStateOf("") }
     var selectedAdminItem by remember { mutableStateOf<String?>(null) }
-    val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
+    val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "نطاقات العمل")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -281,7 +281,7 @@ fun SchoolAdministrationScreen() {
                 }
                 Text("الأقسام الإدارية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 7.dp))
                 StaffActionCard("طلبات الانضمام", "مراجعة بيانات الطالب والمرحلة والصف", Icons.Default.PersonAdd) { section = "الانضمام" }
-                StaffActionCard("الحسابات والصلاحيات", "إدارة حسابات الطلاب والأساتذة والمشرفين", Icons.Default.ManageAccounts) { section = "الحسابات" }
+                StaffActionCard("حسابات المدرسة", "إدارة حسابات الطلاب والمعلمين المرتبطة بالمدرسة", Icons.Default.ManageAccounts) { section = "الحسابات" }
                 StaffActionCard("الفصول الدراسية", "تنظيم الفصول وربط الطلاب والمعلمين", Icons.Default.Groups) { section = "الفصول" }
                 StaffActionCard("الجداول الدراسية", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { section = "الجداول" }
                 StaffActionCard("الحضور والغياب", "فتح سجل الحضور وفق صلاحيات الإدارة", Icons.Default.FactCheck) { section = "الحضور" }
@@ -423,21 +423,21 @@ fun SchoolAdministrationScreen() {
                     }
                 }
             }
-            else -> {
-                Text("صلاحيات الوصول", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("اختر دورًا لمراجعة نطاق مسؤولياته.", color = StaffMuted, fontSize = 10.sp)
-                Text("الأدوار والصلاحيات التالية أمثلة قابلة للتهيئة بعد ربط المدرسة.", color = StaffMuted, fontSize = 10.sp)
+            "نطاقات العمل" -> {
+                Text("نطاقات العمل داخل المدرسة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("استعرض نطاقات المسؤولية المعتمدة دون منح أو تعديل صلاحيات الحسابات.", color = StaffMuted, fontSize = 10.sp)
+                Text("صلاحيات إدارة المدرسة العليا يمنحها فريق STUDY MASTER AI حصريًا عبر تطبيق إداري منفصل سيُصمم لاحقًا. هذه الصفحة للعرض فقط.", color = StaffMuted, fontSize = 10.sp)
                 val roles = listOf(
-                    "مدير المدرسة — جميع صلاحيات الإدارة",
-                    "مشرف أكاديمي — المحتوى والفصول",
-                    "مسؤول شؤون الطلاب — الحسابات والطلبات"
+                    "إدارة المدرسة المعتمدة — حسب الصلاحيات الممنوحة",
+                    "الإشراف الأكاديمي — المحتوى والفصول",
+                    "شؤون الطلاب — الحسابات والطلبات"
                 )
                 roles.forEach { role ->
                     StaffActionCard(role, if (selectedAdminItem == role) "تفاصيل الدور معروضة" else "معاينة نطاق الوصول", Icons.Default.AdminPanelSettings) { selectedAdminItem = role }
                 }
                 if (selectedAdminItem in roles) {
                     val scope = when (selectedAdminItem) {
-                        roles[0] -> "إدارة الحسابات، الفصول، الجداول، الحضور، الصلاحيات وطلبات الانضمام."
+                        roles[0] -> "إدارة أقسام المدرسة وفق الصلاحيات التي اعتمدها فريق التطبيق لهذا الحساب."
                         roles[1] -> "متابعة المحتوى التعليمي والفصول ومراجعة نشر المواد."
                         else -> "مراجعة حسابات الطلاب وطلبات الانضمام والتحقق من بيانات الصف."
                     }
@@ -445,7 +445,7 @@ fun SchoolAdministrationScreen() {
                         Column(Modifier.padding(12.dp)) {
                             Text("نطاق الدور", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                             Text(scope, color = StaffInk, fontSize = 10.sp)
-                            Text("المعاينة لا تمنح أو تسحب أي صلاحية فعلية.", color = StaffMuted, fontSize = 10.sp)
+                            Text("لا يمكن منح دور الإدارة أو توسيع صلاحياته من هذه الشاشة؛ اعتمادها وتعديلها وإلغاؤها من اختصاص فريق التطبيق.", color = StaffMuted, fontSize = 10.sp)
                         }
                     }
                 }
