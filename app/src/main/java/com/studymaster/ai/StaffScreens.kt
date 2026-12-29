@@ -24,6 +24,7 @@ private val StaffMuted = Color(0xFF718096)
 private val StaffLine = Color(0xFFE4E9F1)
 private val StaffSoft = Color(0xFFEAF0FA)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeacherWorkspaceScreen() {
     var section by remember { mutableStateOf("المحتوى") }
@@ -100,6 +101,7 @@ fun TeacherWorkspaceScreen() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SchoolAdministrationScreen() {
     var section by remember { mutableStateOf("نظرة عامة") }
