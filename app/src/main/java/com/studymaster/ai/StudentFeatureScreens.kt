@@ -1,0 +1,229 @@
+package com.studymaster.ai
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val FeatureBlue = Color(0xFF173A78)
+private val FeatureGold = Color(0xFFC6A45A)
+private val FeatureInk = Color(0xFF1E2B3D)
+private val FeatureMuted = Color(0xFF718096)
+private val FeatureLine = Color(0xFFE4E9F1)
+private val FeatureSoft = Color(0xFFEAF0FA)
+
+@Composable
+fun StudyGroupsScreen() {
+    var selected by remember { mutableStateOf("مجموعة الصف التاسع") }
+    var detail by remember { mutableStateOf(false) }
+    val groups = listOf(
+        Triple("مجموعة الصف التاسع", "28 عضوًا • أنشأها الأستاذ خالد", "مراجعات الدروس والموارد العامة"),
+        Triple("مجموعة الرياضيات", "16 عضوًا • الأستاذ خالد", "ملخصات وأوراق عمل الرياضيات"),
+        Triple("مجموعة اللغة الإنجليزية", "22 عضوًا • الأستاذة سارة", "مصادر اللغة الإنجليزية والأنشطة")
+    )
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("المجموعات الدراسية", "موارد ومشاركات تعليمية مع زملائك ومعلميك")
+        if (!detail) {
+            groups.forEach { group ->
+                FeatureCard(group.first, group.second, group.third, Icons.Default.Groups) {
+                    selected = group.first
+                    detail = true
+                }
+            }
+        } else {
+            TextButton(onClick = { detail = false }) { Icon(Icons.Default.ArrowForward, null); Text("كل المجموعات") }
+            FeatureHeading(selected, "الموارد التي شاركها أعضاء المجموعة")
+            listOf("ملخص الوحدة الأولى.pdf", "ورقة عمل الدرس الثاني", "رابط شرح من الأستاذ", "ملاحظات الدرس").forEachIndexed { i, item ->
+                FeatureCard(item, listOf("ملف تعليمي", "ورقة عمل", "مورد من الأستاذ", "ملاحظات مشتركة")[i], "متاح لأعضاء المجموعة", Icons.Default.Description) {}
+            }
+        }
+    }
+}
+
+@Composable
+fun SharedSchoolLibraryScreen() {
+    var query by remember { mutableStateOf("") }
+    var stage by remember { mutableStateOf("الكل") }
+    var subject by remember { mutableStateOf("كل المواد") }
+    var selected by remember { mutableStateOf<String?>(null) }
+    val resources = listOf(
+        listOf("ملخص الجبر الأساسي", "الرياضيات", "الصف التاسع", "ملخص معتمد"),
+        listOf("أوراق عمل الخلايا", "العلوم", "الصف التاسع", "رفع الأستاذ"),
+        listOf("قواعد اللغة الإنجليزية", "اللغة الإنجليزية", "الصف التاسع", "ملخص معتمد"),
+        listOf("مراجعة التاريخ اليمني", "الدراسات الاجتماعية", "الصف الثامن", "رفع الأستاذ"),
+        listOf("مهارات القراءة", "اللغة العربية", "الصف السابع", "ملف معتمد")
+    )
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("المكتبة المدرسية المشتركة", "المواد المعتمدة وما يشاركه معلمو المدرسة")
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن مورد أو مادة أو صف") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(13.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("الكل", "الصف السابع", "الصف الثامن", "الصف التاسع").forEach { value ->
+                FilterChip(selected = stage == value, onClick = { stage = value }, label = { Text(value, fontSize = 10.sp) })
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية").forEach { value ->
+                FilterChip(selected = subject == value, onClick = { subject = value }, label = { Text(value, fontSize = 10.sp) })
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (selected != null) {
+            TextButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowForward, null); Text("العودة إلى المكتبة") }
+            FeatureHeading(selected!!, "تفاصيل المورد التعليمي")
+            FeatureCard("معلومات المورد", "الصف والمادة والجهة الناشرة", "مصدر مدرسي • للاستخدام التعليمي", Icons.Default.Info) {}
+            Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Text("إضافة إلى كتبي") }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val filtered = resources.filter {
+                    (stage == "الكل" || it[2] == stage) &&
+                    (subject == "كل المواد" || it[1] == subject) &&
+                    (query.isBlank() || it[0].contains(query, true) || it[1].contains(query, true) || it[2].contains(query, true))
+                }
+                items(filtered) { item ->
+                    FeatureCard(item[0], "${item[1]} • ${item[2]}", item[3], Icons.Default.MenuBook) { selected = item[0] }
+                }
+                if (filtered.isEmpty()) item { FeatureEmpty("لا توجد موارد مطابقة", "غيّر البحث أو المرشحات لعرض موارد أخرى") }
+            }
+        }
+    }
+}
+
+@Composable
+fun StudentAssignmentsScreen() {
+    var selected by remember { mutableStateOf<String?>(null) }
+    var answer by remember { mutableStateOf("") }
+    var submitted by remember { mutableStateOf(false) }
+    var returned by remember { mutableStateOf(false) }
+    val tasks = listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم")
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
+        if (selected == null) {
+            tasks.forEachIndexed { index, task ->
+                FeatureCard(task, listOf("الرياضيات • الدرس الثاني", "اللغة العربية • الدرس الثالث", "العلوم • الوحدة الأولى")[index],
+                    listOf("أُعيد للمراجعة", "بانتظار التسليم", "تم التسليم")[index], Icons.Default.Assignment) {
+                    selected = task
+                    submitted = index == 2
+                    returned = index == 0
+                    answer = ""
+                }
+            }
+        } else {
+            TextButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowForward, null); Text("كل الأنشطة") }
+            FeatureHeading(selected!!, "تعليمات الأستاذ ومرفقات الدرس")
+            FeatureCard("تعليمات النشاط", "أجب مستعينًا بالدرس المرتبط.", "يمكنك كتابة الحل أو إرفاق ملف من داخل التطبيق.", Icons.Default.MenuBook) {}
+            if (returned) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)), shape = RoundedCornerShape(13.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("أُعيد إليك للتعديل", color = FeatureInk, fontWeight = FontWeight.Bold)
+                        Text("يرجى مراجعة خطوات الحل وتوضيح طريقة الوصول إلى الإجابة ثم إعادة الإرسال.", color = FeatureMuted, fontSize = 12.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(answer, { answer = it }, Modifier.fillMaxWidth().heightIn(min = 130.dp), label = { Text("اكتب حلك هنا") }, placeholder = { Text("اكتب خطوات الحل أو ملاحظاتك...") })
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AttachFile, null); Text("إرفاق ملف الحل") }
+            Button(onClick = { submitted = true; returned = false }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank()) {
+                Icon(Icons.Default.Send, null); Text(if (submitted) "إعادة إرسال الحل" else "إرسال إلى الأستاذ")
+            }
+            if (submitted) Text("تم تسجيل حالة الإرسال في هذه المعاينة.", color = FeatureMuted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
+    var query by remember { mutableStateOf("صنعاء") }
+    var requested by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("البحث عن مدرسة", "ابحث بالاسم أو المنطقة ثم راجع بيانات المدرسة")
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("اسم المدرسة أو المنطقة") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
+        Spacer(Modifier.height(12.dp))
+        listOf("مدرسة الرواد", "مدرسة الوحدة", "مدرسة الأمل").filter { query.isBlank() || it.contains(query, true) || "صنعاء".contains(query, true) }.forEachIndexed { i, school ->
+            FeatureCard(school, listOf("شارع حدة • صنعاء", "حي التحرير • صنعاء", "شملان • صنعاء")[i], "مدرسة • معلومات أولية", Icons.Default.School) { onOpenSchool() }
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = { requested = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.PersonAdd, null); Text("طلب الانضمام إلى مدرسة الرواد") }
+        if (requested) Text("حالة الطلب: بانتظار مراجعة إدارة المدرسة.", color = FeatureMuted, fontSize = 12.sp)
+        Text("تُراجع بيانات المدرسة والفصل من الإدارة قبل تأكيد الانضمام.", color = FeatureMuted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+fun SchoolProfileScreen() {
+    var expanded by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("ملف المدرسة", "مدرسة الرواد • صنعاء")
+        FeatureCard("معلومات المدرسة", "الاسم والموقع", "مدرسة تعليم عام • صنعاء، اليمن", Icons.Default.School) {}
+        FeatureCard("الموقع الجغرافي", "العنوان", "شارع حدة، أمانة العاصمة", Icons.Default.LocationOn) {}
+        FeatureCard("المواد والمراحل", "النطاق التعليمي", "الصفوف الأساسية والثانوية", Icons.Default.MenuBook) {}
+        FeatureCard("التواصل", "قنوات المدرسة", "التواصل عبر الرسائل داخل التطبيق", Icons.Default.ContactPhone) {}
+        OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) { Text(if (expanded) "إخفاء حالة الانضمام" else "عرض حالة الانضمام") }
+        if (expanded) Text("حالة الملف: بيانات تعريفية أولية؛ التحقق الرسمي يتم من إدارة المدرسة.", color = FeatureMuted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+fun StudentNotificationsScreen() {
+    val read = remember { mutableStateListOf<Int>() }
+    val notices = listOf(
+        "تحديث متاح لكتاب العلوم" to "تتوفر نسخة أحدث من الكتاب. راجع صفحة الكتب للموافقة على التحديث.",
+        "اكتمل تنزيل كتاب اللغة العربية" to "أصبح الكتاب متاحًا للقراءة دون اتصال بالإنترنت.",
+        "رسالة جديدة من الأستاذ" to "لديك رسالة ضمن محادثة أستاذ الرياضيات."
+    )
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        FeatureHeading("الإشعارات", "تنبيهات الكتب والتحديثات والرسائل")
+        notices.forEachIndexed { index, notice ->
+            FeatureCard(notice.first, notice.second, if (index in read) "تمت القراءة" else "جديد", if (index in read) Icons.Default.Drafts else Icons.Default.Notifications) {
+                if (index !in read) read.add(index)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeatureHeading(title: String, subtitle: String) {
+    Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
+    Text(subtitle, fontSize = 11.sp, color = FeatureMuted)
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+private fun FeatureCard(title: String, subtitle: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(15.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
+        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(39.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = FeatureBlue, modifier = Modifier.size(23.dp)) }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = FeatureInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = FeatureMuted, fontSize = 10.sp)
+                Text(detail, color = FeatureBlue, fontSize = 10.sp)
+            }
+            Icon(Icons.Default.ChevronLeft, null, tint = FeatureMuted)
+        }
+    }
+}
+
+@Composable
+private fun FeatureEmpty(title: String, subtitle: String) {
+    Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(Icons.Default.SearchOff, null, tint = FeatureMuted, modifier = Modifier.size(34.dp))
+        Text(title, color = FeatureInk, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = FeatureMuted, fontSize = 11.sp, textAlign = TextAlign.Center)
+    }
+}
