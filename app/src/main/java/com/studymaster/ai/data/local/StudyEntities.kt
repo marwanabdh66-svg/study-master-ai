@@ -16,6 +16,7 @@ data class StudyBookEntity(
     val localFilePath: String? = null,
     val modelAssetPath: String? = null,
     val isAvailableOffline: Boolean = false,
+    val isCore: Boolean = true,
     val updatedAt: Long = System.currentTimeMillis()
 )
 
