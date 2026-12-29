@@ -1,6 +1,10 @@
 package com.studymaster.ai.reader
 
 import android.os.Bundle
+import android.graphics.Color
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Button
@@ -36,6 +40,9 @@ import java.io.File
 import org.json.JSONObject
 import com.studymaster.ai.data.repository.ReaderRepository
 import com.studymaster.ai.data.local.BookNoteEntity
+import com.studymaster.ai.data.local.ReaderHighlightEntity
+import org.readium.r2.navigator.Decoration
+import org.readium.r2.navigator.html.HtmlDecorationTemplate
 
 /**
  * Native Readium host for already-downloaded EPUB and PDF files.
@@ -49,6 +56,7 @@ class ReadiumBookActivity : FragmentActivity() {
     private var navigateToLocator: ((Locator) -> Boolean)? = null
     private var currentLocator: Locator? = null
     private var searchPublication: Publication? = null
+    private var epubNavigator: EpubNavigatorFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val path = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
@@ -120,15 +128,34 @@ class ReadiumBookActivity : FragmentActivity() {
                 when {
                     publication.conformsTo(Publication.Profile.EPUB) -> {
                         val factory = EpubNavigatorFactory(publication)
+                        val selectionConfiguration = EpubNavigatorFragment.Configuration {
+                            selectionActionModeCallback = createSelectionActionModeCallback(
+                                readerRepository,
+                                profileId,
+                                bookId
+                            )
+                            decorationTemplates[Decoration.Style.Highlight::class] =
+                                HtmlDecorationTemplate.highlight(
+                                    defaultTint = Color.YELLOW,
+                                    lineWeight = 2,
+                                    cornerRadius = 3,
+                                    alpha = 0.30
+                                )
+                        }
                         supportFragmentManager.fragmentFactory =
-                            factory.createFragmentFactory(initialLocator = initialLocator)
+                            factory.createFragmentFactory(
+                                initialLocator = initialLocator,
+                                configuration = selectionConfiguration
+                            )
                         supportFragmentManager.commitNow {
                             add(containerId, EpubNavigatorFragment::class.java, Bundle(), NAVIGATOR_TAG)
                         }
                         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as EpubNavigatorFragment
+                        epubNavigator = navigator
                         navigateToLink = { link -> navigator.go(link) }
                         navigateToLocator = { locator -> navigator.go(locator) }
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
+                        renderSavedHighlights(readerRepository, profileId, bookId)
                     }
                     publication.conformsTo(Publication.Profile.PDF) -> {
                         val factory = PdfNavigatorFactory(publication, PdfiumEngineProvider())
@@ -195,6 +222,12 @@ class ReadiumBookActivity : FragmentActivity() {
             setOnClickListener { showNotes(repository, profileId, bookId) }
         }
         toolbar.addView(notesButton)
+        val highlightsButton = Button(this).apply {
+            text = "تظليلاتي"
+            isAllCaps = false
+            setOnClickListener { showHighlights(repository, profileId, bookId) }
+        }
+        toolbar.addView(highlightsButton)
         root.addView(
             toolbar,
             FrameLayout.LayoutParams(
@@ -466,6 +499,181 @@ class ReadiumBookActivity : FragmentActivity() {
             .show()
     }
 
+
+    private fun createSelectionActionModeCallback(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String
+    ): ActionMode.Callback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            menu.add(Menu.NONE, HIGHLIGHT_YELLOW, 1, "تمييز أصفر")
+            menu.add(Menu.NONE, HIGHLIGHT_GREEN, 2, "تمييز أخضر")
+            menu.add(Menu.NONE, HIGHLIGHT_BLUE, 3, "تمييز أزرق")
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            val color = when (item.itemId) {
+                HIGHLIGHT_YELLOW -> Color.YELLOW
+                HIGHLIGHT_GREEN -> Color.GREEN
+                HIGHLIGHT_BLUE -> Color.CYAN
+                else -> return false
+            }
+            saveCurrentSelectionHighlight(repository, profileId, bookId, color)
+            mode.finish()
+            return true
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) = Unit
+    }
+
+    private fun saveCurrentSelectionHighlight(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String,
+        colorInt: Int
+    ) {
+        val navigator = epubNavigator ?: return
+        if (profileId.isBlank() || bookId.isBlank()) return
+        lifecycleScope.launch {
+            val selection = runCatching { navigator.currentSelection() }.getOrNull()
+            val selectedText = selection?.locator?.text?.highlight.orEmpty()
+            if (selection == null || selectedText.isBlank()) {
+                android.widget.Toast.makeText(this@ReadiumBookActivity, "لم يتم التقاط النص المحدد.", android.widget.Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            runCatching {
+                repository.saveHighlight(profileId, bookId, selection.locator, selectedText, colorInt)
+            }.onSuccess {
+                navigator.clearSelection()
+                renderSavedHighlights(repository, profileId, bookId)
+                android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حفظ التظليل.", android.widget.Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حفظ التظليل.", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun renderSavedHighlights(repository: ReaderRepository, profileId: String, bookId: String) {
+        val navigator = epubNavigator ?: return
+        if (profileId.isBlank() || bookId.isBlank()) return
+        lifecycleScope.launch {
+            val highlights = runCatching { repository.observeHighlights(profileId, bookId).first() }
+                .getOrDefault(emptyList())
+            val decorations = highlights.mapNotNull { highlight ->
+                val locator = runCatching {
+                    Locator.fromJSON(JSONObject(highlight.locatorJson))
+                }.getOrNull() ?: return@mapNotNull null
+                Decoration(
+                    id = "study-master-highlight-\${highlight.highlightId}",
+                    locator = locator,
+                    style = Decoration.Style.Highlight(tint = highlight.colorInt)
+                )
+            }
+            runCatching { navigator.applyDecorations(decorations, HIGHLIGHTS_GROUP) }
+        }
+    }
+
+    private fun showHighlights(repository: ReaderRepository, profileId: String, bookId: String) {
+        if (profileId.isBlank() || bookId.isBlank()) return
+        if (epubNavigator == null) {
+            android.widget.Toast.makeText(this, "تحديد النص والتظليل متاحان حاليًا لكتب EPUB.", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        lifecycleScope.launch {
+            val highlights = repository.observeHighlights(profileId, bookId).first()
+            if (highlights.isEmpty()) {
+                android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                    .setTitle("تظليلاتي")
+                    .setMessage("لا توجد تظليلات محفوظة لهذا الكتاب.")
+                    .setPositiveButton("حسنًا", null)
+                    .show()
+                return@launch
+            }
+            val labels = highlights.mapIndexed { index, highlight ->
+                "\${index + 1}. \${highlight.selectedText.take(100)}"
+            }
+            android.app.AlertDialog.Builder(this@ReadiumBookActivity)
+                .setTitle("تظليلاتي")
+                .setItems(labels.toTypedArray()) { _, index ->
+                    highlights.getOrNull(index)?.let { showHighlightActions(repository, profileId, bookId, it) }
+                }
+                .setNegativeButton("إغلاق", null)
+                .show()
+        }
+    }
+
+    private fun showHighlightActions(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String,
+        highlight: ReaderHighlightEntity
+    ) {
+        val actions = arrayOf("الانتقال إلى النص", "تغيير اللون", "حذف التظليل")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("إدارة التظليل")
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> {
+                        val locator = runCatching {
+                            Locator.fromJSON(JSONObject(highlight.locatorJson))
+                        }.getOrNull()
+                        if (locator != null) navigateToLocator?.invoke(locator)
+                    }
+                    1 -> chooseHighlightColor(repository, profileId, bookId, highlight)
+                    2 -> android.app.AlertDialog.Builder(this)
+                        .setTitle("حذف التظليل")
+                        .setMessage("هل تريد إزالة هذا التظليل؟")
+                        .setPositiveButton("حذف") { _, _ ->
+                            lifecycleScope.launch {
+                                runCatching {
+                                    repository.deleteHighlight(highlight.highlightId, profileId, bookId)
+                                }.onSuccess {
+                                    renderSavedHighlights(repository, profileId, bookId)
+                                    android.widget.Toast.makeText(this@ReadiumBookActivity, "تم حذف التظليل.", android.widget.Toast.LENGTH_SHORT).show()
+                                }.onFailure {
+                                    android.widget.Toast.makeText(this@ReadiumBookActivity, "تعذر حذف التظليل.", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                        .setNegativeButton("إلغاء", null)
+                        .show()
+                }
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
+    private fun chooseHighlightColor(
+        repository: ReaderRepository,
+        profileId: String,
+        bookId: String,
+        highlight: ReaderHighlightEntity
+    ) {
+        val colors = intArrayOf(Color.YELLOW, Color.GREEN, Color.CYAN)
+        val names = arrayOf("أصفر", "أخضر", "أزرق")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("اختر لون التظليل")
+            .setItems(names) { _, index ->
+                lifecycleScope.launch {
+                    runCatching {
+                        repository.updateHighlightColor(
+                            highlight.highlightId,
+                            profileId,
+                            bookId,
+                            colors[index]
+                        )
+                    }.onSuccess {
+                        renderSavedHighlights(repository, profileId, bookId)
+                    }
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
     private fun showTableOfContents() {
         if (tableOfContents.isEmpty()) {
             android.app.AlertDialog.Builder(this)
@@ -526,5 +734,9 @@ class ReadiumBookActivity : FragmentActivity() {
         const val EXTRA_PROFILE_ID = "com.studymaster.ai.reader.PROFILE_ID"
         const val EXTRA_BOOK_ID = "com.studymaster.ai.reader.BOOK_ID"
         private const val NAVIGATOR_TAG = "study_master_readium_navigator"
+        private const val HIGHLIGHTS_GROUP = "study_master_highlights"
+        private const val HIGHLIGHT_YELLOW = 7101
+        private const val HIGHLIGHT_GREEN = 7102
+        private const val HIGHLIGHT_BLUE = 7103
     }
 }
