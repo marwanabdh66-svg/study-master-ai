@@ -50,20 +50,29 @@ class BookDownloadManager(context: Context) {
         return task.taskId
     }
 
-    fun pause(taskId: String) {
+    suspend fun pause(taskId: String) {
         workManager.cancelUniqueWork(taskId)
+        val task = database.downloadTaskDao().getTask(taskId) ?: return
+        val file = File(appContext.filesDir, "books/${task.destinationPath}")
+        val bytes = file.takeIf { it.exists() }?.length() ?: 0L
+        database.downloadTaskDao().updateProgress(
+            taskId, bytes, task.totalBytes, task.etag, task.lastModified, "paused"
+        )
     }
 
     fun resume(taskId: String) {
         schedule(taskId)
     }
 
-    fun cancel(taskId: String, deletePartialFile: Boolean = false) {
+    suspend fun cancel(taskId: String, deletePartialFile: Boolean = false) {
         workManager.cancelUniqueWork(taskId)
-        if (deletePartialFile) {
-            // The persisted task remains available for the UI to show cancellation.
-            // File cleanup is intentionally performed by a later repository operation.
-        }
+        val task = database.downloadTaskDao().getTask(taskId) ?: return
+        val file = File(appContext.filesDir, "books/${task.destinationPath}")
+        if (deletePartialFile) file.delete()
+        val bytes = if (deletePartialFile) 0L else file.takeIf { it.exists() }?.length() ?: 0L
+        database.downloadTaskDao().updateProgress(
+            taskId, bytes, task.totalBytes, task.etag, task.lastModified, "cancelled"
+        )
     }
 
     private fun schedule(taskId: String) {
