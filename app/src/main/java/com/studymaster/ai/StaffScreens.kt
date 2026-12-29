@@ -208,13 +208,26 @@ fun SchoolAdministrationScreen() {
         Spacer(Modifier.height(12.dp))
         when (section) {
             "نظرة عامة" -> {
-                Text("إجراءات الإدارة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("ملخص المدرسة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("نظرة سريعة على أقسام الإدارة والمهام اليومية.", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(9.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StaffMetric("حسابات الطلاب", "—", Modifier.weight(1f))
+                    StaffMetric("الهيئة التعليمية", "—", Modifier.weight(1f))
+                }
                 Spacer(Modifier.height(8.dp))
-                StaffActionCard("طلبات الانضمام", "التحقق من بيانات الطالب والصف قبل الاعتماد", Icons.Default.PersonAdd) { section = "الانضمام" }
-                StaffActionCard("الحسابات والصلاحيات", "إنشاء حسابات الطلاب والأساتذة وتحديد الوصول", Icons.Default.ManageAccounts) { section = "الحسابات" }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StaffMetric("طلبات الانضمام", "—", Modifier.weight(1f))
+                    StaffMetric("الفصول الدراسية", "—", Modifier.weight(1f))
+                }
+                Text("الأقسام الإدارية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 7.dp))
+                StaffActionCard("طلبات الانضمام", "مراجعة بيانات الطالب والمرحلة والصف", Icons.Default.PersonAdd) { section = "الانضمام" }
+                StaffActionCard("الحسابات والصلاحيات", "إدارة حسابات الطلاب والأساتذة والمشرفين", Icons.Default.ManageAccounts) { section = "الحسابات" }
                 StaffActionCard("الفصول الدراسية", "تنظيم الفصول وربط الطلاب والمعلمين", Icons.Default.Groups) { section = "الفصول" }
-                StaffActionCard("الجداول والحضور", "توزيع الحصص ومتابعة سجلات الحضور", Icons.Default.CalendarMonth) { section = "الجداول" }
-                StaffActionCard("مكتبة المدرسة", "مراجعة المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { }
+                StaffActionCard("الجداول الدراسية", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { section = "الجداول" }
+                StaffActionCard("الحضور والغياب", "فتح سجل الحضور وفق صلاحيات الإدارة", Icons.Default.FactCheck) { section = "الحضور" }
+                StaffActionCard("مكتبة المدرسة", "المواد المعتمدة وما ينشره المعلمون", Icons.Default.LocalLibrary) { }
+                Text("الأرقام والبيانات الفعلية ستظهر بعد ربط حسابات المدرسة.", color = StaffMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
             }
             "الحسابات" -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
