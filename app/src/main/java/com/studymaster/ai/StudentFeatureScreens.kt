@@ -87,7 +87,7 @@ fun SharedSchoolLibraryScreen() {
                 FilterChip(selected = stage == value, onClick = { stage = value }, label = { Text(value, fontSize = 10.sp) })
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية").forEach { value ->
                 FilterChip(selected = subject == value, onClick = { subject = value }, label = { Text(value, fontSize = 10.sp) })
             }
