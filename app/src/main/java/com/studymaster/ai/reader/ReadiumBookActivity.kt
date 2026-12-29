@@ -404,7 +404,7 @@ class ReadiumBookActivity : FragmentActivity() {
             }
             val labels = notes.mapIndexed { index, note ->
                 val excerpt = note.noteText.replace("\\s+".toRegex(), " ").take(90)
-                "\${index + 1}. $excerpt"
+                "${index + 1}. $excerpt"
             }
             android.app.AlertDialog.Builder(this@ReadiumBookActivity)
                 .setTitle("ملاحظاتي")
