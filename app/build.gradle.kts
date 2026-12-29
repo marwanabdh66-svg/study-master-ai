@@ -44,8 +44,11 @@ dependencies {
     // Interactive 3D lesson models (GLB/glTF) rendered with Filament.
     implementation("io.github.sceneview:sceneview:2.3.0")
 
-    // Dedicated PDF viewer with drag text selection and page overlays.
-    implementation("com.infomaniak.pdfview:android-pdfview:3.2.18")
+    // Dedicated PDF viewer. Use the Pdfium version already supplied by Readium
+    // to avoid bundling two copies of the same com.shockwave.pdfium classes.
+    implementation("com.infomaniak.pdfview:android-pdfview:3.2.18") {
+        exclude(group = "com.github.marain87", module = "PdfiumAndroid")
+    }
 
     // Readium publication parsing and EPUB navigation foundation.
     implementation("org.readium.kotlin-toolkit:readium-shared:3.1.2")
