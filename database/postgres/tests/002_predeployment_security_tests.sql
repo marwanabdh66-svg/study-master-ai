@@ -111,6 +111,51 @@ BEGIN
     RAISE EXCEPTION 'Runtime role has blanket DELETE privileges';
   END IF;
 
+  -- Teachers may manage only groups they created; school admins retain tenant control.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='study_groups'
+      AND policyname='groups_manage'
+      AND qual ILIKE '%created_by%' AND with_check ILIKE '%created_by%'
+  ) THEN
+    RAISE EXCEPTION 'Teacher group management is not creator-scoped';
+  END IF;
+
+  -- Teachers may publish only their own teacher materials.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='material_publications'
+      AND policyname='publications_manage'
+      AND qual ILIKE '%teacher_materials%' AND with_check ILIKE '%teacher_materials%'
+  ) THEN
+    RAISE EXCEPTION 'Teacher publication management is not material-owner-scoped';
+  END IF;
+
+  -- Teacher submission visibility must follow active class/group assignment.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='assignment_submissions'
+      AND policyname='submissions_read'
+      AND qual ILIKE '%teacher_assignments%' AND qual ILIKE '%class_subjects%'
+  ) THEN
+    RAISE EXCEPTION 'Submission visibility is not limited to assigned teachers';
+  END IF;
+
+  -- A schedule must reference a teacher assignment for its exact class subject,
+  -- and the class must belong to the referenced academic year.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint con
+    JOIN pg_class src ON src.oid=con.conrelid
+    JOIN pg_namespace ns ON ns.oid=src.relnamespace
+    WHERE ns.nspname='study_master' AND src.relname='class_schedules'
+      AND con.contype='f'
+      AND pg_get_constraintdef(con.oid) ILIKE '%teacher_assignment_id%'
+      AND pg_get_constraintdef(con.oid) ILIKE '%class_subject_id%'
+      AND pg_get_constraintdef(con.oid) ILIKE '%school_id%'
+  ) THEN
+    RAISE EXCEPTION 'Schedule teacher assignment is not constrained to its class subject and school';
+  END IF;
+
   -- Review policy must not accept an unconditional WITH CHECK.
   IF EXISTS (
     SELECT 1 FROM pg_policies
