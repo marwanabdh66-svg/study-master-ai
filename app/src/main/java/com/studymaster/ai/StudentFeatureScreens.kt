@@ -42,7 +42,7 @@ fun StudyGroupsScreen() {
         Triple("مجموعة الرياضيات", "16 عضوًا • الأستاذ خالد", "ملخصات وأوراق عمل الرياضيات"),
         Triple("مجموعة اللغة الإنجليزية", "22 عضوًا • الأستاذة سارة", "مصادر اللغة الإنجليزية والأنشطة")
     )
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("المجموعات الدراسية", "موارد ومشاركات تعليمية مع زملائك ومعلميك")
         if (!detail) {
             groups.forEach { group ->
@@ -74,7 +74,7 @@ fun SharedSchoolLibraryScreen() {
         listOf("مراجعة التاريخ اليمني", "الدراسات الاجتماعية", "الصف الثامن", "رفع الأستاذ"),
         listOf("مهارات القراءة", "اللغة العربية", "الصف السابع", "ملف معتمد")
     )
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("المكتبة المدرسية المشتركة", "المواد المعتمدة وما يشاركه معلمو المدرسة")
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن مورد أو مادة أو صف") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(13.dp))
         Spacer(Modifier.height(8.dp))
@@ -117,7 +117,7 @@ fun StudentAssignmentsScreen() {
     var submitted by remember { mutableStateOf(false) }
     var returned by remember { mutableStateOf(false) }
     val tasks = listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم")
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
         if (selected == null) {
             tasks.forEachIndexed { index, task ->
@@ -157,7 +157,7 @@ fun StudentAssignmentsScreen() {
 fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
     var query by remember { mutableStateOf("صنعاء") }
     var requested by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("البحث عن مدرسة", "ابحث بالاسم أو المنطقة ثم راجع بيانات المدرسة")
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("اسم المدرسة أو المنطقة") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
         Spacer(Modifier.height(12.dp))
@@ -174,7 +174,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
 @Composable
 fun SchoolProfileScreen() {
     var expanded by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("ملف المدرسة", "مدرسة الرواد • صنعاء")
         FeatureCard("معلومات المدرسة", "الاسم والموقع", "مدرسة تعليم عام • صنعاء، اليمن", Icons.Default.School) {}
         FeatureCard("الموقع الجغرافي", "العنوان", "شارع حدة، أمانة العاصمة", Icons.Default.LocationOn) {}
@@ -193,7 +193,7 @@ fun StudentNotificationsScreen() {
     val refresh: () -> Unit = { notices = StudyNotificationCenter.all(context) }
     val unreadCount = notices.count { !it.read }
     val visibleNotices = notices.filter { filter == "الكل" || !it.read }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("الإشعارات", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = FeatureInk)

@@ -38,7 +38,7 @@ fun TeacherWorkspaceScreen() {
     var selectedAssignment by remember { mutableStateOf<String?>(null) }
     var reviewNote by remember { mutableStateOf("") }
     val tabs = listOf("المحتوى", "الواجبات", "اطلاع الطلاب", "الرسائل")
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("مساحة الأستاذ", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
@@ -157,7 +157,7 @@ fun TeacherWorkspaceScreen() {
                 Text("قنوات التواصل المرتبطة بفصولك", color = StaffMuted, fontSize = 10.sp)
                 Spacer(Modifier.height(9.dp))
                 StaffActionCard("رسائل $selectedClass", "محادثات نصية ومرفقات الطلاب", Icons.Default.Chat) { }
-                StaffActionCard("رسائل أولياء؟", "هذه المساحة مخصصة للطالب والأستاذ فقط", Icons.Default.Info) { }
+                StaffActionCard("رسائل الطلاب", "محادثات مرتبطة بالفصول والواجبات", Icons.Default.ChatBubbleOutline) { }
             }
         }
     }
@@ -173,7 +173,7 @@ fun SchoolAdministrationScreen() {
     var expanded by remember { mutableStateOf(false) }
     var selectedRequest by remember { mutableStateOf<String?>(null) }
     val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("إدارة المدرسة", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
