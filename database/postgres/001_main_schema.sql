@@ -667,8 +667,16 @@ CREATE POLICY publications_scope ON material_publications FOR SELECT
       WHERE gm.group_id=material_publications.group_id AND gm.student_id=sr.student_id
         AND sm.user_id=current_app_user_id() AND sm.state='active')));
 CREATE POLICY publications_manage ON material_publications FOR ALL
-  USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
-  WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR EXISTS(SELECT 1 FROM teacher_materials tm JOIN teacher_records tr ON tr.teacher_id=tm.teacher_id
+      JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      WHERE tm.material_id=material_publications.material_id AND tm.school_id=material_publications.school_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active'))
+  WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR EXISTS(SELECT 1 FROM teacher_materials tm JOIN teacher_records tr ON tr.teacher_id=tm.teacher_id
+      JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      WHERE tm.material_id=material_publications.material_id AND tm.school_id=material_publications.school_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active'));
 
 ALTER TABLE study_group_members ENABLE ROW LEVEL SECURITY;
 CREATE POLICY groups_read ON study_groups FOR SELECT
@@ -698,8 +706,10 @@ CREATE POLICY group_members_manage ON study_group_members FOR ALL
       WHERE tr.school_id=study_group_members.school_id AND sm.user_id=current_app_user_id()
         AND ta.active AND sce.active)));
 CREATE POLICY groups_manage ON study_groups FOR ALL
-  USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
-  WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND created_by=current_app_user_id()))
+  WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND created_by=current_app_user_id()));
 CREATE POLICY assignments_read ON assignments FOR SELECT
   USING (
     has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[])
@@ -759,9 +769,21 @@ CREATE POLICY assignments_teacher_manage ON assignments FOR ALL
 ALTER TABLE assignment_submissions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY submissions_read ON assignment_submissions FOR SELECT
   USING (EXISTS(SELECT 1 FROM assignments a WHERE a.assignment_id=assignment_submissions.assignment_id
-    AND (has_school_role(a.school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin()))
+    AND (has_school_role(a.school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+      OR (has_school_role(a.school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+        SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+        JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+        JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+        WHERE tr.teacher_id=a.teacher_id AND tr.school_id=a.school_id
+          AND sm.user_id=current_app_user_id() AND sm.state='active' AND ta.active
+          AND ((a.class_id IS NOT NULL AND cs.class_id=a.class_id)
+            OR (a.group_id IS NOT NULL AND EXISTS(
+              SELECT 1 FROM study_group_members gm JOIN student_class_enrollments sce
+                ON sce.student_id=gm.student_id AND sce.school_id=gm.school_id
+              WHERE gm.group_id=a.group_id AND gm.school_id=a.school_id
+                AND sce.class_id=cs.class_id AND sce.active)))))))
     OR EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
-      WHERE sr.student_id=assignment_submissions.student_id AND sm.user_id=current_app_user_id()));
+      WHERE sr.student_id=assignment_submissions.student_id AND sm.user_id=current_app_user_id() AND sm.state='active'));
 CREATE POLICY submissions_student_create ON assignment_submissions FOR INSERT
   WITH CHECK (EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
     JOIN assignments a ON a.assignment_id=assignment_submissions.assignment_id
