@@ -728,16 +728,32 @@ CREATE POLICY assignments_read ON assignments FOR SELECT
             WHERE gm.group_id=assignments.group_id AND sce.class_id=cs.class_id AND sce.active))))
   );
 CREATE POLICY assignments_teacher_manage ON assignments FOR ALL
-  USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR
-    (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+  USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
       SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
-      WHERE tr.teacher_id=assignments.teacher_id AND sm.user_id=current_app_user_id() AND sm.school_id=assignments.school_id))
-    OR is_platform_admin())
-  WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR
-    (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE tr.teacher_id=assignments.teacher_id AND tr.school_id=assignments.school_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active' AND ta.school_id=assignments.school_id
+        AND ta.active AND ((assignments.class_id IS NOT NULL AND cs.class_id=assignments.class_id)
+          OR (assignments.group_id IS NOT NULL AND EXISTS(
+            SELECT 1 FROM study_group_members gm JOIN student_class_enrollments sce
+              ON sce.student_id=gm.student_id AND sce.school_id=gm.school_id
+            WHERE gm.group_id=assignments.group_id AND gm.school_id=assignments.school_id
+              AND sce.class_id=cs.class_id AND sce.active))))))
+  WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
       SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
-      WHERE tr.teacher_id=assignments.teacher_id AND sm.user_id=current_app_user_id() AND sm.school_id=assignments.school_id))
-    OR is_platform_admin());
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE tr.teacher_id=assignments.teacher_id AND tr.school_id=assignments.school_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active' AND ta.school_id=assignments.school_id
+        AND ta.active AND ((assignments.class_id IS NOT NULL AND cs.class_id=assignments.class_id)
+          OR (assignments.group_id IS NOT NULL AND EXISTS(
+            SELECT 1 FROM study_group_members gm JOIN student_class_enrollments sce
+              ON sce.student_id=gm.student_id AND sce.school_id=gm.school_id
+            WHERE gm.group_id=assignments.group_id AND gm.school_id=assignments.school_id
+              AND sce.class_id=cs.class_id AND sce.active))))));
 
 -- Submissions are visible to the submitting student and the assigned teacher/admin.
 ALTER TABLE assignment_submissions ENABLE ROW LEVEL SECURITY;
