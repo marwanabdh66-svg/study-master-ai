@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.studymaster.ai.data.local.DownloadTaskEntity
-import com.studymaster.ai.data.local.StudyBookEntity
 import com.studymaster.ai.data.local.StudyDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,7 +28,7 @@ class BookDownloadWorker(
         val taskId = inputData.getString(KEY_TASK_ID) ?: return@withContext Result.failure()
         val db = StudyDatabase.getInstance(applicationContext)
         val tasks = db.downloadTaskDao()
-        val task = tasks.getRecoverableTasks().firstOrNull { it.taskId == taskId }
+        val task = tasks.getTask(taskId)
             ?: return@withContext Result.success()
 
         try {
@@ -45,7 +44,7 @@ class BookDownloadWorker(
                     return@withContext fail(task, "Insecure redirect rejected", db)
                 }
 
-                if (code == HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE) {
+                if (code == 416) {
                     val total = parseTotal(connection.getHeaderField("Content-Range"))
                     if (total != null && total == partialLength && partialLength > 0L) {
                         complete(task, destination, connection, db)
