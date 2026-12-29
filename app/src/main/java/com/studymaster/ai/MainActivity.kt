@@ -62,7 +62,7 @@ private enum class Screen(val label: String) {
     READER("قارئ الكتاب"), SCHOOL("ملف المدرسة"), TEACHER_PANEL("مساحة الأستاذ"), ADMIN_PANEL("إدارة المدرسة")
 }
 
-data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean)
+data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null)
 private val sampleBooks = listOf(
     Book("اللغة العربية", "اللغة العربية", "الصف التاسع", true, true),
     Book("الرياضيات", "الرياضيات", "الصف التاسع", true, true),
@@ -580,6 +580,7 @@ fun ReaderScreen(book: Book) {
     var showSearch by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     var showTools by remember { mutableStateOf(true) }
+    var showModelViewer by remember(book.title) { mutableStateOf(false) }
     var scale by remember { mutableFloatStateOf(1f) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
     val isWideLayout = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
@@ -627,35 +628,48 @@ fun ReaderScreen(book: Book) {
                     Icon(Icons.Default.EditNote, null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(4.dp)); Text(if (notes) "إخفاء الملاحظات" else "ملاحظات", fontSize = 11.sp)
                 }
+                TextButton(onClick = { showModelViewer = !showModelViewer }) {
+                    Icon(Icons.Default.ViewInAr, null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(4.dp)); Text(if (showModelViewer) "الصفحات" else "مجسم 3D", fontSize = 11.sp)
+                }
             }
         }
-        Row(
-            Modifier.weight(1f).fillMaxWidth()
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .transformable(zoomState)
-                .pointerInput(page, pageStep) {
-                    detectHorizontalDragGestures(
-                        onHorizontalDrag = { change, amount ->
-                            dragTotal += amount
-                            change.consume()
-                        },
-                        onDragEnd = {
-                            if (dragTotal < -45f) page += pageStep
-                            else if (dragTotal > 45f) page = (page - pageStep).coerceAtLeast(1)
-                            dragTotal = 0f
-                        }
-                    )
-                },
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (isWideLayout) {
-                PagePaper(book.title, page + 1, Modifier.weight(1f))
-                Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
-                PagePaper(book.title, page, Modifier.weight(1f))
-            } else {
-                PagePaper(book.title, page, Modifier.fillMaxWidth(.96f))
+        if (showModelViewer) {
+            BookModelViewerPanel(
+                modelAssetPath = book.modelAssetPath,
+                bookTitle = book.title,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
+        } else {
+            Row(
+                Modifier.weight(1f).fillMaxWidth()
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .transformable(zoomState)
+                    .pointerInput(page, pageStep) {
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, amount ->
+                                dragTotal += amount
+                                change.consume()
+                            },
+                            onDragEnd = {
+                                if (dragTotal < -45f) page += pageStep
+                                else if (dragTotal > 45f) page = (page - pageStep).coerceAtLeast(1)
+                                dragTotal = 0f
+                            }
+                        )
+                    },
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isWideLayout) {
+                    PagePaper(book.title, page + 1, Modifier.weight(1f))
+                    Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
+                    PagePaper(book.title, page, Modifier.weight(1f))
+                } else {
+                    PagePaper(book.title, page, Modifier.fillMaxWidth(.96f))
+                }
             }
+    
         }
         if (notes) {
             Spacer(Modifier.height(7.dp))
