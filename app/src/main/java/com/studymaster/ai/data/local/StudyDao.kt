@@ -77,3 +77,16 @@ interface BookNoteDao {
     @Query("DELETE FROM book_notes WHERE noteId = :noteId AND profileId = :profileId")
     suspend fun delete(noteId: Long, profileId: String)
 }
+
+
+@Dao
+interface ReaderBookmarkDao {
+    @Query("SELECT * FROM reader_bookmarks WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
+    fun observeBookmarks(profileId: String, bookId: String): Flow<List<ReaderBookmarkEntity>>
+
+    @Insert
+    suspend fun insert(bookmark: ReaderBookmarkEntity): Long
+
+    @Query("DELETE FROM reader_bookmarks WHERE bookmarkId = :bookmarkId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun delete(bookmarkId: Long, profileId: String, bookId: String)
+}
