@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import com.studymaster.ai.data.local.StudentProfileEntity
 
 private val ProfileBlue = Color(0xFF173A78)
 private val ProfileDeep = Color(0xFF102B5C)
@@ -35,25 +36,15 @@ private val ProfileCanvas = Color(0xFFF5F7FB)
 
 @Composable
 fun StudentProfilesScreen(
-    currentProfile: String,
+    studentProfiles: List<StudentProfileEntity>,
+    activeProfileId: String,
     onSelectProfile: (String) -> Unit,
+    onAddProfile: () -> Unit,
     language: String,
     onLanguage: (String) -> Unit,
     onNavigate: (String) -> Unit
 ) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("study_master_profiles", Context.MODE_PRIVATE) }
-    val profiles = remember {
-        mutableStateListOf<String>().apply {
-            val saved = prefs.getString("names", null)
-            if (saved.isNullOrBlank()) add("مروان")
-            else addAll(saved.split("|").filter { it.isNotBlank() })
-            if (isEmpty()) add("مروان")
-        }
-    }
-    var showAdd by remember { mutableStateOf(false) }
-    var newName by remember { mutableStateOf("") }
-    var profileMessage by remember { mutableStateOf("") }
+    val currentProfile = studentProfiles.firstOrNull { it.studentId == activeProfileId }
     var showDetails by remember { mutableStateOf(false) }
 
     Column(
@@ -90,7 +81,7 @@ fun StudentProfilesScreen(
                     Column(Modifier.weight(1f)) {
                         Text("الملف النشط", color = Color.White.copy(alpha = .75f), fontSize = 10.sp)
                         Text(currentProfile, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        Text("الصف التاسع • المنهج اليمني", color = Color.White.copy(alpha = .78f), fontSize = 10.sp)
+                        Text("${currentProfile?.educationStage.orEmpty()} • ${currentProfile?.gradeLevel.orEmpty()}", color = Color.White.copy(alpha = .78f), fontSize = 10.sp)
                     }
                     Surface(shape = RoundedCornerShape(9.dp), color = Color.White.copy(alpha = .13f)) {
                         Text("نشط", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = Color.White, fontSize = 10.sp)
@@ -102,7 +93,7 @@ fun StudentProfilesScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("بيانات المدرسة والصف", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        Text("بيانات نموذجية قابلة للتخصيص لاحقًا", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+                        Text("البيانات المسجلة في ملف الطالب", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
                     }
                     TextButton(onClick = { showDetails = !showDetails }) {
                         Text(if (showDetails) "إخفاء" else "عرض", color = Color.White, fontSize = 11.sp)
@@ -111,9 +102,10 @@ fun StudentProfilesScreen(
                 }
                 if (showDetails) {
                     Spacer(Modifier.height(5.dp))
-                    ProfileDetail("المرحلة والصف", "بيانات نموذجية", true)
-                    ProfileDetail("المنهج", "غير مربوط بملف منهج فعلي", true)
-                    ProfileDetail("المدرسة", "غير موثقة حاليًا", true)
+                    ProfileDetail("المرحلة والصف", "${currentProfile?.educationStage.orEmpty()} • ${currentProfile?.gradeLevel.orEmpty()}", true)
+                    ProfileDetail("المحافظة", currentProfile?.governorate ?: "غير محددة", true)
+                    ProfileDetail("المنهج", currentProfile?.curriculumId ?: "غير محدد", true)
+                    ProfileDetail("المدرسة / الجامعة", currentProfile?.schoolName ?: currentProfile?.universityName ?: "غير محددة", true)
                 }
             }
         }
@@ -121,10 +113,10 @@ fun StudentProfilesScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("ملفات الطلاب", color = ProfileInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text("${profiles.size} ملفات على هذا الجهاز • اختر الملف النشط", color = ProfileMuted, fontSize = 10.sp)
+                Text("${studentProfiles.size} ملفات على هذا الجهاز • اختر الملف النشط", color = ProfileMuted, fontSize = 10.sp)
             }
             FilledTonalButton(
-                onClick = { newName = ""; profileMessage = ""; showAdd = true },
+                onClick = onAddProfile,
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = ProfileSoft, contentColor = ProfileBlue)
@@ -136,8 +128,9 @@ fun StudentProfilesScreen(
         }
         Spacer(Modifier.height(9.dp))
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            profiles.forEach { name ->
-                val selected = name == currentProfile
+            studentProfiles.forEach { profile ->
+                val name = profile.displayName
+                val selected = profile.studentId == activeProfileId
                 Card(
                     Modifier.fillMaxWidth().clickable { onSelectProfile(name) },
                     shape = RoundedCornerShape(14.dp),
@@ -175,48 +168,7 @@ fun StudentProfilesScreen(
         ProfileLink("النسخ الاحتياطي المحلي", "حفظ نسخة على هذا الجهاز", Icons.Default.FolderZip) { onNavigate("backup") }
     }
 
-    if (showAdd) AlertDialog(
-        onDismissRequest = { showAdd = false; newName = "" },
-        shape = RoundedCornerShape(20.dp),
-        title = { Text("إضافة ملف طالب", color = ProfileInk, fontWeight = FontWeight.Bold) },
-        text = {
-            Column {
-                Text("أدخل اسم الطالب للملف الجديد.", color = ProfileMuted, fontSize = 11.sp)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it; profileMessage = "" },
-                    label = { Text("اسم الطالب") },
-                    singleLine = true,
-                    isError = profileMessage.isNotBlank(),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (profileMessage.isNotBlank()) {
-                    Text(profileMessage, color = Color(0xFFB3261E), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val name = newName.trim()
-                when {
-                    name.isBlank() -> profileMessage = "اكتب اسم الطالب أولًا."
-                    profiles.any { it.equals(name, ignoreCase = true) } -> profileMessage = "يوجد ملف بهذا الاسم بالفعل."
-                    profiles.size >= 8 -> profileMessage = "وصلت إلى الحد الأقصى: 8 ملفات على هذا الجهاز."
-                    else -> {
-                        profiles.add(name)
-                        prefs.edit().putString("names", profiles.joinToString("|")).apply()
-                        onSelectProfile(name)
-                        showAdd = false
-                        newName = ""
-                        profileMessage = ""
-                    }
-                }
-            }, enabled = newName.isNotBlank()) { Text("إضافة", color = ProfileBlue) }
-        },
-        dismissButton = { TextButton(onClick = { showAdd = false; newName = ""; profileMessage = "" }) { Text("إلغاء", color = ProfileMuted) } }
-    )
+
 }
 
 @Composable
