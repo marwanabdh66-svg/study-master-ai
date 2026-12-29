@@ -500,13 +500,26 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
             }
         }
         if (books.isEmpty()) item {
-            EmptyState(
-                if (!online && !downloadedOnly) "لا توجد كتب متاحة دون اتصال" else "لا توجد كتب مطابقة",
-                if (!online && !downloadedOnly)
-                    "اتصل بالإنترنت لعرض الكتب المتاحة للتنزيل، أو افتح «كتبي» للوصول إلى نسخك المحفوظة."
-                else
-                    "جرّب تغيير عبارة البحث أو إزالة أحد المرشحات لعرض كتب أخرى."
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                EmptyState(
+                    if (!online && !downloadedOnly) "لا توجد كتب متاحة دون اتصال" else "لا توجد كتب مطابقة",
+                    if (!online && !downloadedOnly)
+                        "اتصل بالإنترنت لعرض الكتب المتاحة للتنزيل، أو افتح «كتبي» للوصول إلى نسخك المحفوظة."
+                    else
+                        "جرّب تغيير عبارة البحث أو إزالة أحد المرشحات لعرض كتب أخرى."
+                )
+                if (query.isNotBlank() || filter != if (downloadedOnly) "المنزّلة" else "الكل" || subject != "كل المواد") {
+                    TextButton(onClick = {
+                        query = ""
+                        filter = if (downloadedOnly) "المنزّلة" else "الكل"
+                        subject = "كل المواد"
+                    }) {
+                        Icon(Icons.Default.FilterAltOff, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("إزالة جميع المرشحات")
+                    }
+                }
+            }
         }
         item {
             OutlinedButton(
