@@ -222,58 +222,116 @@ private fun ScreenContent(
 
 @Composable
 private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -> Unit, onBook: (Book) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("ماذا ستتعلم اليوم؟", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-                    Text("تابع كتبك وتواصل مع معلمك", fontSize = 12.sp, color = Muted)
+                    Text("مساحتك للتعلّم", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("كتبك ومواردك وتواصلك مع الأستاذ في مكان واحد", fontSize = 11.sp, color = Muted)
                 }
-                AssistChip(onClick = toggleOnline, label = { Text(if (online) "متصل" else "غير متصل", fontSize = 11.sp) }, leadingIcon = {
-                    Icon(if (online) Icons.Default.Wifi else Icons.Default.WifiOff, null, modifier = Modifier.size(16.dp))
-                })
+                Surface(shape = RoundedCornerShape(13.dp), color = if (online) Color(0xFFEAF5EF) else Color(0xFFFFF3DF)) {
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (online) Icons.Default.Wifi else Icons.Default.WifiOff, null,
+                            tint = if (online) Color(0xFF28734B) else Color(0xFF94651D), modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(if (online) "متصل" else "دون اتصال", fontSize = 10.sp,
+                            color = if (online) Color(0xFF28734B) else Color(0xFF94651D), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Royal)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("أهلاً بك في STUDY MASTER", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("تابع دروسك من كتب المنهج، واسأل معلمك عند الحاجة.", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
+                        TextButton(onClick = { go(Screen.BOOKS) }, contentPadding = PaddingValues(0.dp)) {
+                            Text("استكشف الكتب", color = Color(0xFFFFD98A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.ChevronLeft, null, tint = Color(0xFFFFD98A), modifier = Modifier.size(17.dp))
+                        }
+                    }
+                    Box(Modifier.size(62.dp).clip(RoundedCornerShape(19.dp)).background(Color.White.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.MenuBook, null, tint = Color(0xFFFFD98A), modifier = Modifier.size(37.dp))
+                    }
+                }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickTile("الكتب", "تصفح المنهج", Icons.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
-                QuickTile("المعلم الذكي", "اسأل وافهم", Icons.Default.AutoAwesome, Modifier.weight(1f)) { go(Screen.TUTOR) }
+                QuickTile("الكتب", "مناهجك الدراسية", Icons.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
+                QuickTile("المعلم الذكي", "اسأل عن دروسك", Icons.Default.AutoAwesome, Modifier.weight(1f)) { go(Screen.TUTOR) }
             }
         }
         item {
-            SectionTitle("موادك الدراسية", "عرض الكل") { go(Screen.BOOKS) }
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                listOf("رياضيات" to "∑", "علوم" to "⚛", "عربي" to "أ").forEach { (name, symbol) ->
-                    Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(16.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(symbol, color = Royal, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                            Text(name, fontSize = 11.sp, color = Ink)
+            SectionTitle("موادك الدراسية", "كل المواد") { go(Screen.BOOKS) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(Triple("الرياضيات", "∑", Color(0xFFEAF0FA)), Triple("العلوم", "⚛", Color(0xFFEAF5F0)), Triple("العربية", "أ", Color(0xFFFFF4E5))).forEach { (name, symbol, tint) ->
+                    Card(
+                        Modifier.weight(1f).clickable { go(Screen.BOOKS) },
+                        shape = RoundedCornerShape(15.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Line)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(37.dp).clip(RoundedCornerShape(12.dp)).background(tint), contentAlignment = Alignment.Center) {
+                                Text(symbol, color = Royal, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Text(name, fontSize = 10.sp, color = Ink, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
         }
         item {
-            SectionTitle("آخر كتاب فتحته", "متابعة القراءة") { onBook(sampleBooks[0]) }
-            Card(Modifier.fillMaxWidth().clickable { onBook(sampleBooks[0]) }, colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(18.dp)) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookCover("ع", Royal, Modifier.size(width = 55.dp, height = 72.dp))
-                    Spacer(Modifier.width(13.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("اللغة العربية", fontWeight = FontWeight.Bold, color = Ink)
-                        Text("الصف التاسع • آخر قراءة", color = Muted, fontSize = 11.sp)
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(progress = { .42f }, modifier = Modifier.fillMaxWidth(), color = Royal, trackColor = SoftBlue)
+            SectionTitle("متابعة القراءة", "فتح كتبي") { go(Screen.MY_BOOKS) }
+            Card(
+                Modifier.fillMaxWidth().clickable { onBook(sampleBooks[0]) },
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Line),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BookCover("ع", Royal, Modifier.size(width = 53.dp, height = 69.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("اللغة العربية", fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
+                        Text("الصف التاسع • آخر كتاب مفتوح", color = Muted, fontSize = 10.sp)
+                        Text("متابعة من موضع القراءة السابق", color = Royal, fontSize = 10.sp)
                     }
                     Icon(Icons.Default.ChevronLeft, null, tint = Muted)
                 }
             }
         }
         item {
-            SectionTitle("الواجبات والأنشطة", "عرض الكل") { go(Screen.ASSIGNMENTS) }
-            InfoRow(Icons.Default.Assignment, "نشاط مرتبط بدرس الرياضيات", "بانتظار مراجعة الأستاذ") { go(Screen.ASSIGNMENTS) }
+            SectionTitle("التواصل والأنشطة", "عرض الكل") { go(Screen.ASSIGNMENTS) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                InfoRow(Icons.Default.Assignment, "الواجبات والأنشطة", "تابع ملاحظات الأستاذ وحالة الإرسال") { go(Screen.ASSIGNMENTS) }
+                InfoRow(Icons.Default.Chat, "الرسائل مع الأستاذ", "افتح محادثاتك المدرسية") { go(Screen.MESSAGES) }
+            }
         }
-        item { InfoRow(Icons.Default.CloudDownload, "التنزيلات", "لا توجد تنزيلات نشطة حاليًا") { go(Screen.DOWNLOADS) } }
+        item {
+            Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+                Row(Modifier.fillMaxWidth().clickable { go(Screen.DOWNLOADS) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.CloudDownload, null, tint = Royal)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("إدارة تنزيلات الكتب", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (online) "تابع التنزيلات والكتب المتاحة دون اتصال" else "يمكنك فتح الكتب التي سبق تنزيلها", color = Muted, fontSize = 10.sp)
+                    }
+                    Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+                }
+            }
+        }
     }
 }
 
