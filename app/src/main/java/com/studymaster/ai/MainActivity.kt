@@ -151,13 +151,9 @@ private fun StudyMasterApp() {
                                 item {
                                     NavigationRow(Screen.BACKUP.label, iconFor(Screen.BACKUP), screen == Screen.BACKUP) { go(Screen.BACKUP) }
                                 }
-                                if (screen in listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL) ||
-                                    true
-                                ) {
-                                    item { DrawerSectionTitle("مساحات العمل") }
-                                    items(listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL)) { item ->
-                                        NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
-                                    }
+                                item { DrawerSectionTitle("مساحات العمل") }
+                                items(listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL)) { item ->
+                                    NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
                                 }
                             }
                         }
