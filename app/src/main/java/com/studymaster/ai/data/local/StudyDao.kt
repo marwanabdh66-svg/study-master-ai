@@ -86,6 +86,21 @@ interface BookNoteDao {
 
 
 @Dao
+interface ReaderHighlightDao {
+    @Query("SELECT * FROM reader_highlights WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
+    fun observeHighlights(profileId: String, bookId: String): Flow<List<ReaderHighlightEntity>>
+
+    @Insert
+    suspend fun insert(highlight: ReaderHighlightEntity): Long
+
+    @Query("UPDATE reader_highlights SET colorInt = :colorInt WHERE highlightId = :highlightId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun updateColor(highlightId: Long, profileId: String, bookId: String, colorInt: Int)
+
+    @Query("DELETE FROM reader_highlights WHERE highlightId = :highlightId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun delete(highlightId: Long, profileId: String, bookId: String)
+}
+
+@Dao
 interface ReaderBookmarkDao {
     @Query("SELECT * FROM reader_bookmarks WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
     fun observeBookmarks(profileId: String, bookId: String): Flow<List<ReaderBookmarkEntity>>
