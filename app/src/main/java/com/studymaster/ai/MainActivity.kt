@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -427,16 +428,30 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
             )
             Spacer(Modifier.height(8.dp))
             Text("نوع الكتاب", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf("الكل", "الأساسية", "الإضافية", "المنزّلة").forEach { value ->
-                    FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 10.sp) })
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                contentPadding = PaddingValues(end = 2.dp)
+            ) {
+                items(listOf("الكل", "الأساسية", "الإضافية", "المنزّلة")) { value ->
+                    FilterChip(
+                        selected = filter == value,
+                        onClick = { filter = value },
+                        label = { Text(value, fontSize = 10.sp) }
+                    )
                 }
             }
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(5.dp))
             Text("المادة الدراسية", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية").forEach { value ->
-                    FilterChip(selected = subject == value, onClick = { subject = value }, label = { Text(value, fontSize = 9.sp) })
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(end = 2.dp)
+            ) {
+                items(listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية")) { value ->
+                    FilterChip(
+                        selected = subject == value,
+                        onClick = { subject = value },
+                        label = { Text(value, fontSize = 9.sp) }
+                    )
                 }
             }
         }
@@ -484,7 +499,15 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
                 }
             }
         }
-        if (books.isEmpty()) item { EmptyState("لا توجد كتب مطابقة", "جرّب تغيير البحث أو المرشحات، أو اتصل بالإنترنت لعرض الكتب المتاحة") }
+        if (books.isEmpty()) item {
+            EmptyState(
+                if (!online && !downloadedOnly) "لا توجد كتب متاحة دون اتصال" else "لا توجد كتب مطابقة",
+                if (!online && !downloadedOnly)
+                    "اتصل بالإنترنت لعرض الكتب المتاحة للتنزيل، أو افتح «كتبي» للوصول إلى نسخك المحفوظة."
+                else
+                    "جرّب تغيير عبارة البحث أو إزالة أحد المرشحات لعرض كتب أخرى."
+            )
+        }
         item {
             OutlinedButton(
                 onClick = { actionBook = sampleBooks.firstOrNull { !it.downloaded }; actionType = "updates" },
