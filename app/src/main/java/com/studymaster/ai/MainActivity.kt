@@ -379,10 +379,14 @@ private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun ReaderScreen(book: Book) {
+fun ReaderScreen(book: Book) {
     val context = LocalContext.current
-    val readerPrefs = remember(book.title) { context.getSharedPreferences("reader_${book.title.hashCode()}", android.content.Context.MODE_PRIVATE) }
-    var page by remember(book.title) { mutableIntStateOf(readerPrefs.getInt("last_page", 12).coerceAtLeast(1)) }
+    val readerPrefs = remember(book.title) {
+        context.getSharedPreferences("reader_${book.title.hashCode()}", android.content.Context.MODE_PRIVATE)
+    }
+    var page by remember(book.title) {
+        mutableIntStateOf(readerPrefs.getInt("last_page", 12).coerceAtLeast(1))
+    }
     var notes by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
     var showIndex by remember { mutableStateOf(false) }
@@ -390,32 +394,62 @@ private fun ReaderScreen(book: Book) {
     var searchText by remember { mutableStateOf("") }
     var showTools by remember { mutableStateOf(true) }
     var scale by remember { mutableFloatStateOf(1f) }
+    var dragTotal by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(page) {
         readerPrefs.edit().putInt("last_page", page).apply()
         noteText = readerPrefs.getString("note_$page", "") ?: ""
     }
-    var dragTotal by remember { mutableFloatStateOf(0f) }
     val zoomState = rememberTransformableState { zoomChange, _, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFFECEFF4)).padding(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(book.title, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Ink)
-            IconButton(onClick = { showTools = !showTools }) { Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = Royal) }
+    Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F6)).padding(horizontal = 12.dp, vertical = 9.dp)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(15.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, Line)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 5.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(book.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                    Text("قارئ الكتاب • متابعة من الصفحة $page", color = Muted, fontSize = 10.sp)
+                }
+                IconButton(onClick = { showTools = !showTools }) {
+                    Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = Royal)
+                }
+            }
         }
-        if (showTools) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = { showIndex = true }) { Icon(Icons.Default.FormatListBulleted, "الفهرس", tint = Royal) }
-            IconButton(onClick = { showSearch = true }) { Icon(Icons.Default.Search, "بحث داخل الكتاب", tint = Royal) }
-            IconButton(onClick = { notes = !notes }) { Icon(Icons.Default.EditNote, "ملاحظات الصفحة", tint = Royal) }
+        if (showTools) {
+            Spacer(Modifier.height(7.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = { showIndex = true }) {
+                    Icon(Icons.Default.FormatListBulleted, null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(4.dp)); Text("الفهرس", fontSize = 11.sp)
+                }
+                TextButton(onClick = { showSearch = true }) {
+                    Icon(Icons.Default.Search, null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(4.dp)); Text("بحث", fontSize = 11.sp)
+                }
+                TextButton(onClick = { notes = !notes }) {
+                    Icon(Icons.Default.EditNote, null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(4.dp)); Text(if (notes) "إخفاء الملاحظات" else "ملاحظات", fontSize = 11.sp)
+                }
+            }
         }
         Row(
-            Modifier.weight(1f)
+            Modifier.weight(1f).fillMaxWidth()
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .transformable(zoomState)
                 .pointerInput(page) {
                     detectHorizontalDragGestures(
-                        onHorizontalDrag = { change, amount -> dragTotal += amount; change.consume() },
+                        onHorizontalDrag = { change, amount ->
+                            dragTotal += amount
+                            change.consume()
+                        },
                         onDragEnd = {
                             if (dragTotal < -45f) page += 2
                             else if (dragTotal > 45f) page = (page - 2).coerceAtLeast(1)
@@ -423,42 +457,103 @@ private fun ReaderScreen(book: Book) {
                         }
                     )
                 },
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             PagePaper(page + 1, Modifier.weight(1f))
+            Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
             PagePaper(page, Modifier.weight(1f))
         }
         if (notes) {
-            OutlinedTextField(noteText, { value -> noteText = value; readerPrefs.edit().putString("note_$page", value).apply() }, Modifier.fillMaxWidth(),
-                placeholder = { Text("ملاحظات هذه الصفحة أو الدرس") },
-                shape = RoundedCornerShape(12.dp), maxLines = 3)
-        }
-        if (showTools) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { page = (page - 2).coerceAtLeast(1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "السابق", tint = Royal) }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("صفحة $page", color = Ink, fontWeight = FontWeight.Medium)
-                Text("تكبير ${(scale * 100).toInt()}٪", color = Muted, fontSize = 10.sp)
+            Spacer(Modifier.height(7.dp))
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(13.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Line)
+            ) {
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    Text("ملاحظات الصفحة $page", color = Royal, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                    OutlinedTextField(
+                        noteText,
+                        { value ->
+                            noteText = value
+                            readerPrefs.edit().putString("note_$page", value).apply()
+                        },
+                        Modifier.fillMaxWidth(),
+                        placeholder = { Text("اكتب ملاحظتك لهذا الدرس...", fontSize = 11.sp) },
+                        shape = RoundedCornerShape(11.dp),
+                        maxLines = 2
+                    )
+                }
             }
-            IconButton(onClick = { page += 2 }) { Icon(Icons.Default.ArrowForward, "التالي", tint = Royal) }
+        }
+        if (showTools) {
+            Spacer(Modifier.height(6.dp))
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Line)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 3.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { page = (page - 2).coerceAtLeast(1) }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "الصفحتان السابقتان", tint = Royal)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("صفحتا $page و${page + 1}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                        Text("التكبير ${(scale * 100).toInt()}٪", color = Muted, fontSize = 9.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { scale = (scale - .15f).coerceAtLeast(.8f) }) { Text("−", fontSize = 18.sp) }
+                        TextButton(onClick = { scale = 1f }) { Text("100٪", fontSize = 10.sp) }
+                        TextButton(onClick = { scale = (scale + .15f).coerceAtMost(2.5f) }) { Text("+", fontSize = 18.sp) }
+                    }
+                    IconButton(onClick = { page += 2 }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, "الصفحتان التاليتان", tint = Royal)
+                    }
+                }
+            }
         }
     }
     if (showIndex) AlertDialog(
         onDismissRequest = { showIndex = false },
         title = { Text("فهرس الكتاب") },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("مقدمة الكتاب — صفحة 1", "الوحدة الأولى — صفحة 5", "الدرس الأول — صفحة 12", "الدرس الثاني — صفحة 24").forEach { entry ->
-                Text(entry, Modifier.fillMaxWidth().clickable {
-                    page = entry.substringAfter("صفحة ").toIntOrNull() ?: page
-                    showIndex = false
-                }.padding(6.dp), color = Ink, fontSize = 13.sp)
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf("مقدمة الكتاب — صفحة 1", "الوحدة الأولى — صفحة 5", "الدرس الأول — صفحة 12", "الدرس الثاني — صفحة 24").forEach { entry ->
+                    Text(
+                        entry,
+                        Modifier.fillMaxWidth().clickable {
+                            page = entry.substringAfter("صفحة ").toIntOrNull() ?: page
+                            showIndex = false
+                        }.padding(9.dp),
+                        color = Ink, fontSize = 12.sp
+                    )
+                }
             }
-        } },
+        },
         confirmButton = { TextButton(onClick = { showIndex = false }) { Text("إغلاق") } }
     )
     if (showSearch) AlertDialog(
         onDismissRequest = { showSearch = false },
         title = { Text("بحث داخل الكتاب") },
-        text = { OutlinedTextField(searchText, { searchText = it }, label = { Text("كلمة أو عبارة") }, singleLine = true) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    searchText, { searchText = it },
+                    label = { Text("كلمة أو عبارة") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                Spacer(Modifier.height(5.dp))
+                Text("يُعرض البحث داخل الكتاب المفتوح فقط.", color = Muted, fontSize = 10.sp)
+            }
+        },
         confirmButton = { TextButton(onClick = { showSearch = false }) { Text("بحث") } },
         dismissButton = { TextButton(onClick = { showSearch = false }) { Text("إلغاء") } }
     )
