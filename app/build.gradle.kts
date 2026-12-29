@@ -8,7 +8,7 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "com.studymaster.ai"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
@@ -17,6 +17,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions { jvmTarget = "17" }
 }
@@ -30,5 +31,5 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    // Interactive 3D lesson models (GLB/glTF) rendered with Filament.\n    implementation("io.github.sceneview:sceneview:2.3.0")\n\n    // Readium publication parsing and EPUB/PDF navigation foundation.\n    implementation("org.readium.kotlin-toolkit:readium-shared:3.1.2")\n    implementation("org.readium.kotlin-toolkit:readium-streamer:3.1.2")\n    implementation("org.readium.kotlin-toolkit:readium-navigator:3.1.2")\n    implementation("org.readium.kotlin-toolkit:readium-adapter-pdfium:3.1.2")\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\n\n    debugImplementation("androidx.compose.ui:ui-tooling")
 }
