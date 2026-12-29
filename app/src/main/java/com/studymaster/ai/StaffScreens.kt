@@ -278,8 +278,19 @@ fun SchoolAdministrationScreen() {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                listOf("أحمد محمد — طالب — الصف التاسع", "سارة علي — طالبة — الصف الثامن", "أ. خالد — معلم رياضيات").forEach {
-                    StaffActionCard(it, "إدارة ربط الحساب بالفصل والصلاحيات", Icons.Default.AccountCircle) { }
+                Text("الحسابات المعروضة أمثلة تصميمية وليست حسابات مرتبطة.", color = StaffMuted, fontSize = 10.sp)
+                listOf("أحمد محمد — طالب — الصف التاسع", "سارة علي — طالبة — الصف الثامن", "أ. خالد — معلم رياضيات").forEach { account ->
+                    StaffActionCard(account, if (selectedAdminItem == account) "تم تحديد الحساب للمعاينة" else "عرض بيانات الربط ونطاق الوصول", Icons.Default.AccountCircle) { selectedAdminItem = account }
+                }
+                if (selectedAdminItem in listOf("أحمد محمد — طالب — الصف التاسع", "سارة علي — طالبة — الصف الثامن", "أ. خالد — معلم رياضيات")) {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(selectedAdminItem ?: "", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text("معاينة بيانات الحساب", color = StaffInk, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            Text("الفصل والمواد والصلاحيات ستُعرض من سجل المدرسة بعد ربط الحسابات.", color = StaffMuted, fontSize = 10.sp)
+                            Text("لا يمكن تعديل حساب فعلي من هذه الشاشة التجريبية.", color = StaffMuted, fontSize = 10.sp)
+                        }
+                    }
                 }
                 if (showCreate) AlertDialog(
                     onDismissRequest = { showCreate = false },
@@ -384,8 +395,29 @@ fun SchoolAdministrationScreen() {
             }
             else -> {
                 Text("صلاحيات الوصول", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                listOf("مدير المدرسة — جميع صلاحيات الإدارة", "مشرف أكاديمي — المحتوى والفصول", "مسؤول شؤون الطلاب — الحسابات والطلبات").forEach {
-                    StaffActionCard(it, "تحديد نطاق الوصول المسموح", Icons.Default.AdminPanelSettings) { }
+                Text("اختر دورًا لمراجعة نطاق مسؤولياته.", color = StaffMuted, fontSize = 10.sp)
+                Text("الأدوار والصلاحيات التالية أمثلة قابلة للتهيئة بعد ربط المدرسة.", color = StaffMuted, fontSize = 10.sp)
+                val roles = listOf(
+                    "مدير المدرسة — جميع صلاحيات الإدارة",
+                    "مشرف أكاديمي — المحتوى والفصول",
+                    "مسؤول شؤون الطلاب — الحسابات والطلبات"
+                )
+                roles.forEach { role ->
+                    StaffActionCard(role, if (selectedAdminItem == role) "تفاصيل الدور معروضة" else "معاينة نطاق الوصول", Icons.Default.AdminPanelSettings) { selectedAdminItem = role }
+                }
+                if (selectedAdminItem in roles) {
+                    val scope = when (selectedAdminItem) {
+                        roles[0] -> "إدارة الحسابات، الفصول، الجداول، الحضور، الصلاحيات وطلبات الانضمام."
+                        roles[1] -> "متابعة المحتوى التعليمي والفصول ومراجعة نشر المواد."
+                        else -> "مراجعة حسابات الطلاب وطلبات الانضمام والتحقق من بيانات الصف."
+                    }
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("نطاق الدور", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text(scope, color = StaffInk, fontSize = 10.sp)
+                            Text("المعاينة لا تمنح أو تسحب أي صلاحية فعلية.", color = StaffMuted, fontSize = 10.sp)
+                        }
+                    }
                 }
             }
         }
