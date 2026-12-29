@@ -202,6 +202,11 @@ CREATE TABLE school_classes (
   UNIQUE(academic_year_id,school_id),
   FOREIGN KEY(academic_year_id,school_id) REFERENCES academic_years(academic_year_id,school_id) ON DELETE RESTRICT
 );
+ALTER TABLE school_join_requests
+  ADD CONSTRAINT school_join_requests_requested_class_school_fk
+  FOREIGN KEY(requested_class_id,school_id)
+  REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT;
+
 CREATE TABLE class_subjects (
   class_subject_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
