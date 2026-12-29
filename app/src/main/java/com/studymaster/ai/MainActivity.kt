@@ -57,7 +57,7 @@ private enum class Screen(val label: String) {
     READER("قارئ الكتاب"), SCHOOL("ملف المدرسة"), TEACHER_PANEL("مساحة الأستاذ"), ADMIN_PANEL("إدارة المدرسة")
 }
 
-private data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean)
+data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean)
 private val sampleBooks = listOf(
     Book("اللغة العربية", "اللغة العربية", "الصف التاسع", true, true),
     Book("الرياضيات", "الرياضيات", "الصف التاسع", true, true),
