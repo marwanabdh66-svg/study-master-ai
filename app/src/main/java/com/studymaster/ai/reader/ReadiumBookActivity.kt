@@ -97,6 +97,16 @@ class ReadiumBookActivity : FragmentActivity() {
                     return@launch
                 }
 
+                if (isPdf) {
+                    startActivity(android.content.Intent(this@ReadiumBookActivity, PdfAnnotationReaderActivity::class.java).apply {
+                        putExtra(EXTRA_FILE_PATH, file.path)
+                        putExtra(EXTRA_PROFILE_ID, profileId)
+                        putExtra(EXTRA_BOOK_ID, bookId)
+                    })
+                    finish()
+                    return@launch
+                }
+
                 val httpClient = DefaultHttpClient()
                 val assetRetriever = AssetRetriever(contentResolver, httpClient)
                 val asset = assetRetriever.retrieve(file.toUrl()).getOrElse {
