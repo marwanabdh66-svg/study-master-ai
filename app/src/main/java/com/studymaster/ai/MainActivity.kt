@@ -443,15 +443,61 @@ private fun ProfileScreen(language: String, onLanguage: (String) -> Unit, go: (S
 @Composable
 private fun DownloadsScreen() {
     var tab by remember { mutableStateOf("جارية") }
+    var paused by remember { mutableStateOf(false) }
+    var cancelled by remember { mutableStateOf(false) }
+    var showStorage by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("إدارة التنزيلات", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("جارية", "مكتملة", "فاشلة").forEach { FilterChip(selected = tab == it, onClick = { tab = it }, label = { Text(it) }) } }
+        Text("التحكم في التنزيلات واستكمالها عند عودة الاتصال", color = Muted, fontSize = 11.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("جارية", "مكتملة", "فاشلة").forEach { value ->
+                FilterChip(selected = tab == value, onClick = { tab = value }, label = { Text(value, fontSize = 11.sp) })
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        if (tab == "جارية") EmptyState("لا توجد تنزيلات جارية", "ستظهر هنا الكتب التي يجري تنزيلها أو إيقافها مؤقتًا")
-        else if (tab == "مكتملة") InfoRow(Icons.Default.CheckCircle, "اللغة العربية", "تم التنزيل") {}
-        else EmptyState("لا توجد تنزيلات فاشلة", "ستظهر هنا الكتب التي تحتاج إلى إعادة محاولة")
+        when (tab) {
+            "جارية" -> if (cancelled) {
+                EmptyState("لا توجد تنزيلات جارية", "يمكنك طلب تنزيل الكتاب من صفحة الكتب")
+            } else {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BookCover("ع", Royal, Modifier.size(width = 42.dp, height = 55.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("كتاب اللغة العربية", fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
+                                Text(if (paused) "متوقف مؤقتًا" else "جارٍ التنزيل", color = Muted, fontSize = 11.sp)
+                            }
+                            Text("42%", color = Royal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        LinearProgressIndicator(progress = { 0.42f }, modifier = Modifier.fillMaxWidth(), color = Royal, trackColor = SoftBlue)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(onClick = { paused = !paused }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                Icon(if (paused) Icons.Default.PlayArrow else Icons.Default.Pause, null, modifier = Modifier.size(15.dp))
+                                Text(if (paused) "استئناف" else "إيقاف مؤقت", fontSize = 10.sp)
+                            }
+                            OutlinedButton(onClick = { cancelled = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                Icon(Icons.Default.Close, null, modifier = Modifier.size(15.dp))
+                                Text("إلغاء", fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            "مكتملة" -> InfoRow(Icons.Default.CheckCircle, "اللغة الإنجليزية", "تم التنزيل — متاح دون إنترنت") {}
+            else -> EmptyState("لا توجد تنزيلات فاشلة", "ستظهر هنا الكتب التي تحتاج إلى إعادة محاولة")
+        }
         Spacer(Modifier.height(12.dp))
-        InfoRow(Icons.Default.Storage, "المساحة المتاحة", "تظهر تفاصيل المساحة عند بدء التنزيل") {}
+        InfoRow(Icons.Default.Storage, "فحص مساحة التخزين", "عرض المساحة المطلوبة والمتاحة قبل التنزيل") { showStorage = true }
+        if (showStorage) AlertDialog(
+            onDismissRequest = { showStorage = false },
+            title = { Text("فحص مساحة التخزين") },
+            text = { Text("يعرض التنبيه عند فشل الفحص المساحة المطلوبة فعليًا والمساحة المتاحة على الجهاز، مع اقتراح تحرير مساحة ثم إعادة المحاولة.") },
+            confirmButton = { TextButton(onClick = { showStorage = false }) { Text("حسنًا") } }
+        )
     }
 }
 
