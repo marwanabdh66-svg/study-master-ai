@@ -800,9 +800,17 @@ CREATE POLICY conversations_admin_create ON conversations FOR INSERT
 CREATE POLICY conversation_members_read ON conversation_members FOR SELECT
   USING (user_id=current_app_user_id() OR EXISTS(SELECT 1 FROM conversations c
     WHERE c.conversation_id=conversation_members.conversation_id AND has_school_role(c.school_id,ARRAY['school_admin']::school_member_role[])));
+-- Only the conversation creator or a school administrator may add members.
+-- Every target must already be an active member of the same school.
 CREATE POLICY conversation_members_manage ON conversation_members FOR INSERT
-  WITH CHECK (EXISTS(SELECT 1 FROM conversations c WHERE c.conversation_id=conversation_members.conversation_id
-    AND is_school_member(c.school_id)));
+  WITH CHECK (EXISTS(SELECT 1 FROM conversations c
+    JOIN school_memberships target_membership
+      ON target_membership.school_id=c.school_id
+     AND target_membership.user_id=conversation_members.user_id
+     AND target_membership.state='active'
+    WHERE c.conversation_id=conversation_members.conversation_id
+      AND (c.created_by=current_app_user_id()
+        OR has_school_role(c.school_id,ARRAY['school_admin']::school_member_role[]))));
 CREATE POLICY messages_member_read ON messages FOR SELECT
   USING (EXISTS(SELECT 1 FROM conversation_members cm WHERE cm.conversation_id=messages.conversation_id
     AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL) OR is_platform_admin());
