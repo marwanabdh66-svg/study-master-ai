@@ -71,7 +71,7 @@ fun TeacherWorkspaceScreen() {
         Spacer(Modifier.height(12.dp))
         ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent, divider = {}) {
             tabs.forEach { tab ->
-                Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 11.sp, maxLines = 1) })
+                Tab(selected = section == tab, onClick = { section = tab; selectedAssignment = null; selectedResource = null; reviewNote = ""; assignmentNotice = "" }, text = { Text(tab, fontSize = 11.sp, maxLines = 1) })
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -89,7 +89,7 @@ fun TeacherWorkspaceScreen() {
                         }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             listOf("الصف السابع", "الصف الثامن", "الصف التاسع").forEach { value ->
-                                DropdownMenuItem(text = { Text(value) }, onClick = { selectedClass = value; expanded = false })
+                                DropdownMenuItem(text = { Text(value) }, onClick = { selectedClass = value; selectedResource = null; expanded = false })
                             }
                         }
                     }
@@ -124,7 +124,7 @@ fun TeacherWorkspaceScreen() {
                 Text("المواد الظاهرة أمثلة توضيحية وليست منشورات فعلية.", color = StaffMuted, fontSize = 10.sp)
                 if (showComposer) {
                     AlertDialog(
-                        onDismissRequest = { showComposer = false },
+                        onDismissRequest = { showComposer = false; title = ""; details = "" },
                         title = { Text("إضافة مادة تعليمية") },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -145,7 +145,7 @@ fun TeacherWorkspaceScreen() {
                                 }
                             ) { Text("حفظ كمسودة") }
                         },
-                        dismissButton = { TextButton(onClick = { showComposer = false }) { Text("إلغاء") } }
+                        dismissButton = { TextButton(onClick = { showComposer = false; title = ""; details = "" }) { Text("إلغاء") } }
                     )
                 }
             }
