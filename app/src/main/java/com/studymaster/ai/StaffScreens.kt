@@ -205,3 +205,100 @@ private fun StaffActionCard(title: String, subtitle: String, icon: androidx.comp
         }
     }
 }
+
+@Composable
+fun DownloadQueueScreen() {
+    var tab by remember { mutableStateOf("الكل") }
+    var active by remember { mutableStateOf("جاري التنزيل") }
+    var failed by remember { mutableStateOf(true) }
+    var completed by remember { mutableStateOf(true) }
+    var showStorage by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val stats = remember { android.os.StatFs(context.filesDir.path) }
+    val available = stats.availableBytes
+    val required = 180L * 1024L * 1024L
+    val fmt: (Long) -> String = { bytes -> String.format(java.util.Locale.US, "%.0f MB", bytes / 1024.0 / 1024.0) }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("إدارة التنزيلات", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+        Text("حالة الكتب وإدارة الطابور على هذا الجهاز", fontSize = 12.sp, color = StaffMuted)
+        Spacer(Modifier.height(12.dp))
+        Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
+            Column(Modifier.padding(13.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Storage, null, tint = StaffBlue)
+                    Spacer(Modifier.width(8.dp))
+                    Text("مساحة التخزين", color = StaffInk, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(fmt(available), color = StaffBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                Spacer(Modifier.height(7.dp))
+                LinearProgressIndicator(progress = { (available.toDouble() / (available + required).toDouble()).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = StaffBlue, trackColor = StaffSoft)
+                Text("المتاح " + fmt(available) + " • المطلوب التقديري " + fmt(required), color = StaffMuted, fontSize = 10.sp)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("الكل", "قيد الانتظار", "مكتملة", "فاشلة").forEach { value ->
+                FilterChip(selected = tab == value, onClick = { tab = value }, label = { Text(value, fontSize = 10.sp) })
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (tab == "الكل" || tab == "قيد الانتظار") item {
+                Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
+                    Column(Modifier.padding(13.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.MenuBook, null, tint = StaffBlue, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.width(9.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("كتاب اللغة العربية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("الصف التاسع • المهمة 1 من 2 بالتوازي", color = StaffMuted, fontSize = 10.sp)
+                            }
+                            Text(if (active == "متوقف مؤقتًا") "متوقف" else if (active == "أُلغي") "أُلغي" else "42٪", color = StaffBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(progress = { .42f }, modifier = Modifier.fillMaxWidth(), color = StaffBlue, trackColor = StaffSoft)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(onClick = { active = if (active == "متوقف مؤقتًا") "جاري التنزيل" else "متوقف مؤقتًا" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp), enabled = active != "أُلغي") {
+                                Icon(if (active == "متوقف مؤقتًا") Icons.Default.PlayArrow else Icons.Default.Pause, null, modifier = Modifier.size(15.dp))
+                                Text(if (active == "متوقف مؤقتًا") "استئناف" else "إيقاف", fontSize = 10.sp)
+                            }
+                            OutlinedButton(onClick = { active = "أُلغي" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp), enabled = active != "أُلغي") {
+                                Icon(Icons.Default.Close, null, modifier = Modifier.size(15.dp)); Text("إلغاء", fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            if ((tab == "الكل" || tab == "فاشلة") && failed) item {
+                Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
+                    Column(Modifier.padding(13.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.ErrorOutline, null, tint = Color(0xFFB45C36))
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("كتاب العلوم", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("تعذر اكتمال التنزيل — تحقق من الاتصال", color = StaffMuted, fontSize = 10.sp)
+                            }
+                            Text("فشل", color = Color(0xFFB45C36), fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { failed = false }) { Icon(Icons.Default.Refresh, null); Text("إعادة المحاولة") }
+                    }
+                }
+            }
+            if ((tab == "الكل" || tab == "مكتملة") && completed) item {
+                StaffActionCard("كتاب اللغة الإنجليزية", "مكتمل • متاح دون اتصال", Icons.Default.CheckCircle) { completed = false }
+            }
+            if ((tab == "فاشلة" && !failed) || (tab == "مكتملة" && !completed) || (tab == "قيد الانتظار" && active == "أُلغي")) item {
+                Text("لا توجد عناصر في هذه الحالة حاليًا.", color = StaffMuted, fontSize = 12.sp, modifier = Modifier.padding(18.dp))
+            }
+        }
+        OutlinedButton(onClick = { showStorage = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Info, null); Text("تفاصيل المساحة المطلوبة والمتاحة") }
+    }
+    if (showStorage) AlertDialog(
+        onDismissRequest = { showStorage = false },
+        title = { Text("مساحة التخزين") },
+        text = { Text("المساحة المتاحة في مساحة التطبيق: " + fmt(available) + "\\nالمساحة التقديرية المطلوبة للكتاب التالي: " + fmt(required) + "\\nهذه بيانات معاينة؛ فحص التنزيل النهائي يجب أن يعتمد حجم ملف المنهج الفعلي.") },
+        confirmButton = { TextButton(onClick = { showStorage = false }) { Text("إغلاق") } }
+    )
+}

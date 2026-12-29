@@ -13,7 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.transformable
-import androidx.compose.foundation.rememberTransformableState
+import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
@@ -206,7 +206,7 @@ private fun ScreenContent(
         Screen.READER -> ReaderScreen(selectedBook)
         Screen.TUTOR -> TutorScreen(online)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
-        Screen.DOWNLOADS -> DownloadsScreen()
+        Screen.DOWNLOADS -> DownloadQueueScreen()
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
         Screen.GROUPS -> StudyGroupsScreen()
         Screen.LIBRARY -> SharedSchoolLibraryScreen()
