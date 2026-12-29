@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.studymaster.ai.data.local.DownloadTaskEntity
 import com.studymaster.ai.data.local.StudyDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -37,7 +38,9 @@ class BookDownloadWorker(
             destination.parentFile?.mkdirs()
 
             val partialLength = if (destination.exists()) destination.length() else 0L
-            val connection = openConnection(task, partialLength)
+            val hasValidator = !task.etag.isNullOrBlank() || !task.lastModified.isNullOrBlank()
+            val requestedOffset = if (partialLength > 0L && hasValidator) partialLength else 0L
+            val connection = openConnection(task, requestedOffset)
             try {
                 val code = connection.responseCode
                 if (connection.url.protocol != "https") {
@@ -63,15 +66,15 @@ class BookDownloadWorker(
                     return@withContext if (retryable) Result.retry() else Result.failure()
                 }
 
-                val append = code == HttpURLConnection.HTTP_PARTIAL && partialLength > 0L
+                val append = code == HttpURLConnection.HTTP_PARTIAL && requestedOffset > 0L
                 if (append) {
                     val range = connection.getHeaderField("Content-Range")
-                    if (!range.orEmpty().startsWith("bytes $partialLength-")) {
+                    if (!range.orEmpty().startsWith("bytes $requestedOffset-")) {
                         return@withContext fail(task, "Invalid Content-Range response", db)
                     }
                 }
 
-                val startBytes = if (append) partialLength else 0L
+                val startBytes = if (append) requestedOffset else 0L
                 val responseLength = connection.getHeaderFieldLong("Content-Length", -1L)
                 val totalBytes = if (code == HttpURLConnection.HTTP_PARTIAL) {
                     parseTotal(connection.getHeaderField("Content-Range"))
@@ -132,6 +135,8 @@ class BookDownloadWorker(
             } finally {
                 connection.disconnect()
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             val current = destinationFileOrNull(task.destinationPath)
             val bytes = current?.takeIf { it.exists() }?.length() ?: 0L
