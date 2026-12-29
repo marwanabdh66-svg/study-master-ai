@@ -179,17 +179,37 @@ fun SchoolProfileScreen() {
 
 @Composable
 fun StudentNotificationsScreen() {
-    val read = remember { mutableStateListOf<Int>() }
-    val notices = listOf(
-        "تحديث متاح لكتاب العلوم" to "تتوفر نسخة أحدث من الكتاب. راجع صفحة الكتب للموافقة على التحديث.",
-        "اكتمل تنزيل كتاب اللغة العربية" to "أصبح الكتاب متاحًا للقراءة دون اتصال بالإنترنت.",
-        "رسالة جديدة من الأستاذ" to "لديك رسالة ضمن محادثة أستاذ الرياضيات."
-    )
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var notices by remember { mutableStateOf(StudyNotificationCenter.all(context)) }
+    val refresh: () -> Unit = { notices = StudyNotificationCenter.all(context) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        FeatureHeading("الإشعارات", "تنبيهات الكتب والتحديثات والرسائل")
-        notices.forEachIndexed { index, notice ->
-            FeatureCard(notice.first, notice.second, if (index in read) "تمت القراءة" else "جديد", if (index in read) Icons.Default.Drafts else Icons.Default.Notifications) {
-                if (index !in read) read.add(index)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                FeatureHeading("الإشعارات", "تنبيهات الكتب والتحديثات والرسائل")
+            }
+            TextButton(
+                onClick = {
+                    StudyNotificationCenter.markAllRead(context)
+                    refresh()
+                },
+                enabled = notices.any { !it.read }
+            ) { Text("قراءة الكل", fontSize = 11.sp) }
+        }
+        if (notices.isEmpty()) {
+            FeatureEmpty("لا توجد إشعارات بعد", "ستظهر هنا تنبيهات الكتب والتحديثات والرسائل الواردة.")
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                items(notices, key = { it.id }) { notice ->
+                    FeatureCard(
+                        notice.title,
+                        notice.message,
+                        if (notice.read) "تمت القراءة" else "جديد",
+                        if (notice.read) Icons.Default.Drafts else Icons.Default.Notifications
+                    ) {
+                        StudyNotificationCenter.markRead(context, notice.id)
+                        refresh()
+                    }
+                }
             }
         }
     }
