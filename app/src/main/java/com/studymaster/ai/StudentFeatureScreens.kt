@@ -273,12 +273,28 @@ fun SchoolProfileScreen() {
     var expanded by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("ملف المدرسة", "مدرسة الرواد • صنعاء")
-        FeatureCard("معلومات المدرسة", "الاسم والموقع", "مدرسة تعليم عام • صنعاء، اليمن", Icons.Default.School) {}
-        FeatureCard("الموقع الجغرافي", "العنوان", "شارع حدة، أمانة العاصمة", Icons.Default.LocationOn) {}
-        FeatureCard("المواد والمراحل", "النطاق التعليمي", "الصفوف الأساسية والثانوية", Icons.Default.MenuBook) {}
-        FeatureCard("التواصل", "قنوات المدرسة", "التواصل عبر الرسائل داخل التطبيق", Icons.Default.ContactPhone) {}
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)), border = BorderStroke(1.dp, Color(0xFFF0D9AE))) {
+            Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Info, null, tint = Color(0xFF98651D))
+                Spacer(Modifier.width(8.dp))
+                Text("هذا ملف تعريفي تجريبي. ظهور المدرسة في البحث لا يثبت اعتمادها أو صحة بياناتها.", color = Color(0xFF805316), fontSize = 10.sp)
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        FeatureCard("معلومات المدرسة", "الاسم والنوع", "مدرسة تعليم عام • صنعاء، اليمن • غير موثقة", Icons.Default.School) {}
+        FeatureCard("الموقع الجغرافي", "العنوان المسجل في المثال", "شارع حدة، أمانة العاصمة", Icons.Default.LocationOn) {}
+        FeatureCard("المواد والمراحل", "النطاق التعليمي المعلن", "الصفوف الأساسية والثانوية • يحتاج إلى تحقق", Icons.Default.MenuBook) {}
+        FeatureCard("التواصل", "قنوات المدرسة", "الرسائل داخل التطبيق بعد اعتماد الربط", Icons.Default.ContactPhone) {}
         OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) { Text(if (expanded) "إخفاء حالة الانضمام" else "عرض حالة الانضمام") }
-        if (expanded) Text("حالة الملف: بيانات تعريفية أولية؛ التحقق الرسمي يتم من إدارة المدرسة.", color = FeatureMuted, fontSize = 12.sp)
+        if (expanded) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("حالة الارتباط بالمدرسة", color = FeatureInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("غير مرتبط — لم يُرسل طلب انضمام فعلي.", color = FeatureBlue, fontSize = 11.sp)
+                    Text("بعد تقديم الطلب، تتحقق إدارة المدرسة من بيانات الطالب والمرحلة والصف. لا تصبح العضوية معتمدة إلا بعد الموافقة.", color = FeatureMuted, fontSize = 10.sp)
+                }
+            }
+        }
     }
 }
 
