@@ -589,31 +589,74 @@ private fun DownloadsScreen() {
 
 @Composable
 private fun MessagesScreen() {
+    val messages = remember { mutableStateListOf("مرحبًا، أرسل لي سؤالك في درس الرياضيات." to false) }
+    var text by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("الرسائل مع الأستاذ", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("أستاذ الرياضيات • مدرسة الرواد", color = Muted, fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
-        InfoRow(Icons.Default.Person, "أستاذ الرياضيات", "مدرسة الرواد") {}
-        Spacer(Modifier.weight(1f))
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(messages) { message ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.second) Arrangement.Start else Arrangement.End) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (message.second) Color.White else SoftBlue),
+                        border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
+                        Text(message.first, Modifier.padding(12.dp), color = Ink, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+        notice?.let { Text(it, color = Muted, fontSize = 10.sp) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = {}) { Icon(Icons.Default.Mic, "رسالة صوتية") }
-            IconButton(onClick = {}) { Icon(Icons.Default.Image, "إرفاق صورة") }
-            var text by remember { mutableStateOf("") }
-            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("اكتب رسالة") })
-            IconButton(onClick = { text = "" }) { Icon(Icons.AutoMirrored.Filled.Send, "إرسال") }
+            IconButton(onClick = { notice = "إرسال الرسائل الصوتية يحتاج إلى تفعيل صلاحية الميكروفون." }) { Icon(Icons.Default.Mic, "رسالة صوتية", tint = Royal) }
+            IconButton(onClick = { notice = "إرفاق الصور سيُتاح عند ربط منتقي الملفات." }) { Icon(Icons.Default.Image, "إرفاق صورة", tint = Royal) }
+            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("اكتب رسالة") }, shape = RoundedCornerShape(13.dp), maxLines = 3)
+            IconButton(onClick = {
+                if (text.isNotBlank()) {
+                    messages.add(text.trim() to true)
+                    text = ""
+                    notice = null
+                }
+            }, enabled = text.isNotBlank()) { Icon(Icons.AutoMirrored.Filled.Send, "إرسال", tint = Royal) }
         }
     }
 }
 
 @Composable
 private fun BackupScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var status by remember { mutableStateOf("لم يتم إنشاء نسخة احتياطية بعد.") }
+    var savedAt by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("النسخ الاحتياطي المحلي", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
-        Text("احتفظ بنسخة من بيانات ملفات الطلاب على هذا الجهاز.", color = Muted, fontSize = 12.sp)
+        Text("إنشاء ملف محلي على هذا الجهاز يتضمن بيانات ملف الطالب الأساسية.", color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
-        InfoRow(Icons.Default.Storage, "مكان النسخة", "تخزين محلي على الجهاز") {}
+        InfoRow(Icons.Default.Storage, "مكان النسخة", "مساحة التطبيق الداخلية على هذا الجهاز") {}
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
+            Column(Modifier.padding(13.dp)) {
+                Text(status, color = Ink, fontSize = 12.sp)
+                if (savedAt.isNotBlank()) Text(savedAt, color = Muted, fontSize = 10.sp)
+            }
+        }
         Spacer(Modifier.height(14.dp))
-        Button(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("إنشاء نسخة احتياطية") }
+        Button(onClick = {
+            try {
+                val payload = """{"app":"STUDY MASTER AI","profile":{"student":"مروان","grade":"الصف التاسع","school":"مدرسة الرواد","curriculum":"المنهج اليمني"},"createdAt":${System.currentTimeMillis()}}"""
+                context.openFileOutput("study-master-local-backup.json", android.content.Context.MODE_PRIVATE).use {
+                    it.write(payload.toByteArray(Charsets.UTF_8))
+                }
+                status = "تم إنشاء ملف النسخة الاحتياطية محليًا."
+                savedAt = "الملف: study-master-local-backup.json"
+            } catch (error: Exception) {
+                status = "تعذر إنشاء النسخة. تحقق من مساحة الجهاز ثم أعد المحاولة."
+                savedAt = ""
+            }
+        }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+            Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("إنشاء نسخة احتياطية")
+        }
+        Text("هذه النسخة محلية على الجهاز الحالي؛ لا تتضمن نقلًا إلى جهاز آخر أو مزامنة سحابية.", color = Muted, fontSize = 10.sp)
     }
 }
 
