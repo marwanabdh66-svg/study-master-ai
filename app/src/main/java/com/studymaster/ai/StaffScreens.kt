@@ -40,6 +40,8 @@ fun TeacherWorkspaceScreen() {
     var showComposer by remember { mutableStateOf(false) }
     var selectedAssignment by remember { mutableStateOf<String?>(null) }
     var reviewNote by remember { mutableStateOf("") }
+    var selectedResource by remember { mutableStateOf<String?>(null) }
+    var assignmentNotice by remember { mutableStateOf("") }
     val tabs = listOf("المحتوى", "الواجبات", "اطلاع الطلاب", "الرسائل")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -96,8 +98,20 @@ fun TeacherWorkspaceScreen() {
                 StaffActionCard("مكتبة المدرسة المشتركة", "تصفح المواد المعتمدة والمنشورة", Icons.Default.LocalLibrary) { }
                 StaffActionCard("موارد المجموعات", "مشاركة مواد تعليمية مع مجموعاتك", Icons.Default.Groups) { }
                 Text("مواد حديثة", color = StaffInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp, bottom = 7.dp))
-                StaffActionCard("ملخص الوحدة الثانية", "رياضيات • $selectedClass • مسودة", Icons.Default.Description) { }
-                StaffActionCard("شرح الدرس الرابع", "علوم • $selectedClass • منشور للمكتبة", Icons.Default.MenuBook) { }
+                StaffActionCard("ملخص الوحدة الثانية", "رياضيات • $selectedClass • مسودة", Icons.Default.Description) { selectedResource = "ملخص الوحدة الثانية" }
+                StaffActionCard("شرح الدرس الرابع", "علوم • $selectedClass • منشور للمكتبة", Icons.Default.MenuBook) { selectedResource = "شرح الدرس الرابع" }
+                if (selectedResource != null) {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(selectedResource ?: "", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text("الفصل: $selectedClass", color = StaffInk, fontSize = 10.sp)
+                            Text("معاينة حالة المادة ومكان مشاركتها في المكتبة أو المجموعة.", color = StaffMuted, fontSize = 10.sp)
+                            Text("هذه المادة مثال تصميمي؛ لا يوجد نشر أو رفع فعلي حتى ربط خدمة المحتوى.", color = StaffMuted, fontSize = 10.sp)
+                            TextButton(onClick = { selectedResource = null }) { Text("إغلاق التفاصيل", fontSize = 10.sp) }
+                        }
+                    }
+                }
+                Text("المواد الظاهرة أمثلة توضيحية وليست منشورات فعلية.", color = StaffMuted, fontSize = 10.sp) { }
                 if (showComposer) {
                     AlertDialog(
                         onDismissRequest = { showComposer = false },
@@ -117,7 +131,13 @@ fun TeacherWorkspaceScreen() {
             }
             "الواجبات" -> {
                 Text("مراجعة أعمال الطلاب", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("يمكنك توضيح الأخطاء وإعادة الواجب ليعدّله الطالب.", color = StaffMuted, fontSize = 10.sp)
+                Text("يمكنك توضيح الأخطاء وإعداد إعادة الواجب ليعدّله الطالب.", color = StaffMuted, fontSize = 10.sp)
+                if (assignmentNotice.isNotBlank()) {
+                    Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Text(assignmentNotice, color = StaffBlue, fontSize = 10.sp, modifier = Modifier.padding(11.dp))
+                    }
+                }
+                Text("التسليمات المعروضة أمثلة تصميمية وليست أعمال طلاب فعلية.", color = StaffMuted, fontSize = 10.sp)
                 Spacer(Modifier.height(9.dp))
                 listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم").forEach { task ->
                     StaffActionCard(task, if (selectedAssignment == task) "قيد المراجعة" else "تسليم بانتظار مراجعة الأستاذ", Icons.Default.AssignmentTurnedIn) { selectedAssignment = task }
@@ -128,7 +148,7 @@ fun TeacherWorkspaceScreen() {
                                 OutlinedTextField(reviewNote, { reviewNote = it }, label = { Text("ملاحظات التصحيح وإعادة الواجب") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                     OutlinedButton(onClick = { selectedAssignment = null; reviewNote = "" }, modifier = Modifier.weight(1f)) { Text("إغلاق", fontSize = 10.sp) }
-                                    Button(onClick = { selectedAssignment = null; reviewNote = "" }, modifier = Modifier.weight(1f)) { Text("إعادة للطالب", fontSize = 10.sp) }
+                                    Button(onClick = { assignmentNotice = if (reviewNote.isBlank()) "أضف ملاحظة توضح ما يحتاج الطالب إلى مراجعته قبل إعادة الواجب." else "تمت معاينة إعادة الواجب مع الملاحظات؛ لم يُرسل شيء إلى الطالب." }, modifier = Modifier.weight(1f)) { Text("معاينة الإعادة", fontSize = 10.sp) }
                                 }
                             }
                         }
@@ -139,6 +159,7 @@ fun TeacherWorkspaceScreen() {
             "اطلاع الطلاب" -> {
                 Text("متابعة الاطلاع على الدروس", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("مؤشرات اطلاع فقط لمساعدتك على معرفة ما تم فتحه.", color = StaffMuted, fontSize = 10.sp)
+                Text("أرقام الاطلاع المعروضة تجريبية وليست إحصاءات فعلية.", color = StaffMuted, fontSize = 10.sp)
                 Spacer(Modifier.height(9.dp))
                 listOf("الدرس الأول", "ملخص الوحدة", "النشاط التطبيقي").forEachIndexed { index, item ->
                     Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
