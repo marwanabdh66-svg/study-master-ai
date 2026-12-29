@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import com.studymaster.ai.data.repository.StudyBookRepository
 import com.studymaster.ai.data.repository.ReaderRepository
+import com.studymaster.ai.data.repository.DownloadQueueRepository
+import com.studymaster.ai.data.local.DownloadTaskEntity
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 private val Royal = Color(0xFF173A78)
@@ -235,7 +238,7 @@ private fun ScreenContent(
         Screen.READER -> ReaderScreen(selectedBook, profileId)
         Screen.TUTOR -> TutorScreen(online, selectedBook.title)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
-        Screen.DOWNLOADS -> DownloadQueueScreen()
+        Screen.DOWNLOADS -> DownloadQueueScreen(profileId)
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
         Screen.GROUPS -> StudyGroupsScreen()
         Screen.LIBRARY -> SharedSchoolLibraryScreen()
@@ -1218,6 +1221,110 @@ private fun DownloadsScreen() {
             title = { Text("مساحة التخزين") },
             text = { Text("في هذه المعاينة التصميمية لا تُقرأ مساحة الجهاز الفعلية بعد. ستظهر هنا المساحة المطلوبة والمتاحة عند تنفيذ الوظيفة لاحقًا.") },
             confirmButton = { TextButton(onClick = { showStorage = false }) { Text("حسنًا") } }
+        )
+    }
+}
+
+
+@Composable
+private fun DownloadQueueScreen(profileId: String) {
+    val context = LocalContext.current
+    val repository = remember(context) { DownloadQueueRepository(context) }
+    val tasks by remember(repository, profileId) { repository.observe(profileId) }
+        .collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var selectedTab by remember { mutableStateOf("الكل") }
+    var pendingDelete by remember { mutableStateOf<DownloadTaskEntity?>(null) }
+    val tabs = listOf("الكل", "قيد التنزيل", "مكتملة", "متوقفة")
+    val visible = tasks.filter { task ->
+        when (selectedTab) {
+            "قيد التنزيل" -> task.status == "queued" || task.status == "downloading"
+            "مكتملة" -> task.status == "completed"
+            "متوقفة" -> task.status == "paused" || task.status == "failed" || task.status == "cancelled"
+            else -> true
+        }
+    }
+    Column(Modifier.fillMaxSize().background(Canvas).padding(horizontal = 15.dp, vertical = 13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("إدارة التنزيلات", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("حالة تنزيلات كتب هذا الملف الدراسي", color = Muted, fontSize = 11.sp)
+            }
+            Surface(color = SoftBlue, shape = RoundedCornerShape(12.dp)) {
+                Text("\${tasks.size} مهمة", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Royal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            tabs.forEach { tab -> FilterChip(selected = selectedTab == tab, onClick = { selectedTab = tab }, label = { Text(tab, fontSize = 10.sp) }) }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (visible.isEmpty()) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(16.dp)) {
+                EmptyState("لا توجد تنزيلات هنا", "ستظهر مهام الكتب عند إضافة مصادر الكتب المعتمدة.")
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+                items(visible, key = { it.taskId }) { task ->
+                    val percent = if (task.totalBytes != null && task.totalBytes > 0L) (task.downloadedBytes.toFloat() / task.totalBytes.toFloat()).coerceIn(0f, 1f) else 0f
+                    val statusLabel = when (task.status) {
+                        "queued" -> "في قائمة الانتظار"
+                        "downloading" -> "جارٍ التنزيل"
+                        "paused" -> "متوقف مؤقتًا"
+                        "completed" -> "اكتمل التنزيل"
+                        "failed" -> "تعذر التنزيل"
+                        "cancelled" -> "أُلغي التنزيل"
+                        else -> task.status
+                    }
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(15.dp)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                BookCover("ك", Royal, Modifier.size(width = 42.dp, height = 54.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                                    Text(statusLabel, color = if (task.status == "failed") Color(0xFFB7791F) else Royal, fontSize = 10.sp)
+                                    Text("\${task.downloadedBytes / 1024} KB" + (task.totalBytes?.let { " من \${it / 1024} KB" } ?: ""), color = Muted, fontSize = 9.sp)
+                                }
+                                Text(if (task.status == "completed") "100%" else if (task.totalBytes != null && task.totalBytes > 0L) "\${(percent * 100).toInt()}%" else "—", color = Royal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(progress = { if (task.status == "completed") 1f else percent }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Royal, trackColor = SoftBlue)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                when (task.status) {
+                                    "downloading", "queued" -> OutlinedButton(onClick = { scope.launch { repository.pause(task.taskId) } }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(5.dp)) {
+                                        Icon(Icons.Default.Pause, null, modifier = Modifier.size(14.dp)); Text("إيقاف", fontSize = 10.sp)
+                                    }
+                                    "paused", "failed" -> Button(onClick = { repository.resume(task.taskId) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(5.dp)) {
+                                        Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(14.dp)); Text("استئناف", fontSize = 10.sp)
+                                    }
+                                    else -> Spacer(Modifier.weight(1f))
+                                }
+                                if (task.status != "completed" && task.status != "cancelled") {
+                                    OutlinedButton(onClick = { pendingDelete = task }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(5.dp)) {
+                                        Icon(Icons.Default.Close, null, modifier = Modifier.size(14.dp)); Text("إلغاء", fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    pendingDelete?.let { task ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("إلغاء التنزيل") },
+            text = { Text("هل تريد إلغاء تنزيل \${task.bookId} وحذف الملف الجزئي؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch { repository.cancel(task.taskId, deletePartialFile = true) }
+                    pendingDelete = null
+                }) { Text("إلغاء وحذف") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("رجوع") } }
         )
     }
 }
