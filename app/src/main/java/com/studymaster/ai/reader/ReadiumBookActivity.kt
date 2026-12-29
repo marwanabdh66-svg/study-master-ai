@@ -23,7 +23,7 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Link
-import org.readium.r2.shared.publication.ServicesBuilder.searchServiceFactory
+import org.readium.r2.shared.publication.Publication.ServicesBuilder.searchServiceFactory
 import org.readium.r2.shared.publication.services.search.StringSearchService
 import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.asset.AssetRetriever
