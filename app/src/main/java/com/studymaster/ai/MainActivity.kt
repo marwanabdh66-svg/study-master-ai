@@ -51,14 +51,14 @@ import com.studymaster.ai.data.local.DownloadTaskEntity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-private val Royal = Color(0xFF173A78)
-private val RoyalDeep = Color(0xFF102B5C)
-private val Gold = Color(0xFFC6A45A)
+private val Royal = Color(0xFF246BDE)
+private val RoyalDeep = Color(0xFF174FAE)
+private val Gold = Color(0xFFE6A020)
 private val Ink = Color(0xFF1E2B3D)
 private val Muted = Color(0xFF718096)
 private val Canvas = Color(0xFFF5F7FB)
 private val Line = Color(0xFFE4E9F1)
-private val SoftBlue = Color(0xFFEAF0FA)
+private val SoftBlue = Color(0xFFE8F1FF)
 
 private enum class Screen(val label: String) {
     HOME("الرئيسية"), BOOKS("الكتب"), TUTOR("المعلم الذكي"), PROFILE("حساب الطالب"),
@@ -159,7 +159,7 @@ private fun StudyMasterApp() {
                         ) {
                             Row(Modifier.fillMaxWidth().background(Royal).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.MenuBook, null, tint = Royal, modifier = Modifier.size(27.dp))
+                                    BrandMark(size = 42.dp)
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 Column {
@@ -197,6 +197,46 @@ private fun StudyMasterApp() {
 }
 
 @Composable
+private fun BrandMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 38.dp) {
+    androidx.compose.foundation.Canvas(modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val blue = Color(0xFF246BDE)
+        val orange = Color(0xFFE6A020)
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = w * 0.075f,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+        // Graduation cap
+        val cap = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.12f, h * 0.27f)
+            lineTo(w * 0.50f, h * 0.10f)
+            lineTo(w * 0.88f, h * 0.27f)
+            lineTo(w * 0.50f, h * 0.43f)
+            close()
+        }
+        drawPath(cap, blue)
+        drawArc(blue, 8f, 164f, false,
+            androidx.compose.ui.geometry.Offset(w * 0.28f, h * 0.30f),
+            androidx.compose.ui.geometry.Size(w * 0.44f, h * 0.31f),
+            style = stroke)
+        drawLine(blue, androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.27f),
+            androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.51f), stroke.width * 0.55f)
+        drawCircle(blue, stroke.width * 0.8f, androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.55f))
+        // Friendly eyes and smile
+        drawArc(orange, 205f, 130f, false,
+            androidx.compose.ui.geometry.Offset(w * 0.08f, h * 0.43f),
+            androidx.compose.ui.geometry.Size(w * 0.25f, h * 0.19f), style = stroke)
+        drawArc(orange, 205f, 130f, false,
+            androidx.compose.ui.geometry.Offset(w * 0.67f, h * 0.43f),
+            androidx.compose.ui.geometry.Size(w * 0.25f, h * 0.19f), style = stroke)
+        drawArc(orange, 18f, 144f, false,
+            androidx.compose.ui.geometry.Offset(w * 0.13f, h * 0.48f),
+            androidx.compose.ui.geometry.Size(w * 0.74f, h * 0.43f), style = stroke)
+    }
+}
+
+@Composable
 private fun RoyalHeader(title: String, subtitle: String, showMenu: Boolean, onMenu: () -> Unit, onProfile: () -> Unit) {
     Column {
         Row(
@@ -205,9 +245,13 @@ private fun RoyalHeader(title: String, subtitle: String, showMenu: Boolean, onMe
         ) {
             if (showMenu) IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, "القائمة", tint = Color.White) }
             else IconButton(onClick = onProfile) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "رجوع", tint = Color.White) }
-            Column(Modifier.weight(1f)) {
-                Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = Color.White.copy(.78f), fontSize = 11.sp)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                BrandMark(size = 35.dp)
+                Spacer(Modifier.width(9.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(subtitle, color = Color.White.copy(.78f), fontSize = 11.sp)
+                }
             }
             Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(.14f)).clickable { onProfile() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Person, null, tint = Color.White)
