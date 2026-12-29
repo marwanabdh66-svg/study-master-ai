@@ -45,6 +45,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import com.studymaster.ai.data.repository.StudyBookRepository
+import com.studymaster.ai.data.repository.ReaderRepository
+import kotlinx.coroutines.delay
 
 private val Royal = Color(0xFF173A78)
 private val RoyalDeep = Color(0xFF102B5C)
@@ -128,7 +130,7 @@ private fun StudyMasterApp() {
                     }
                     AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { target ->
                         ScreenContent(
-                            target, online, { online = !online }, selectedBook, catalogBooks,
+                            target, online, { online = !online }, selectedBook, catalogBooks, activeProfileId,
                             onBook = { selectedBook = it; go(Screen.READER) },
                             onNavigate = go, language = language, onLanguage = { language = it }, profileName = profileName, onProfileSelect = { profileName = it }
                         )
@@ -222,7 +224,7 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
 
 @Composable
 private fun ScreenContent(
-    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book, catalogBooks: List<Book>,
+    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book, catalogBooks: List<Book>, profileId: String,
     onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit,
     profileName: String, onProfileSelect: (String) -> Unit
 ) {
@@ -230,7 +232,7 @@ private fun ScreenContent(
         Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook)
         Screen.BOOKS -> BooksScreen(false, online, catalogBooks, onBook)
         Screen.MY_BOOKS -> BooksScreen(true, online, catalogBooks, onBook)
-        Screen.READER -> ReaderScreen(selectedBook)
+        Screen.READER -> ReaderScreen(selectedBook, profileId)
         Screen.TUTOR -> TutorScreen(online, selectedBook.title)
         Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
         Screen.DOWNLOADS -> DownloadQueueScreen()
@@ -576,16 +578,19 @@ private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifie
 }
 
 @Composable
-fun ReaderScreen(book: Book) {
+fun ReaderScreen(book: Book, profileId: String) {
     val context = LocalContext.current
-    val readerPrefs = remember(book.title) {
-        context.getSharedPreferences("reader_${book.title.hashCode()}", android.content.Context.MODE_PRIVATE)
-    }
-    var page by remember(book.title) {
-        mutableIntStateOf(readerPrefs.getInt("last_page", 1).coerceAtLeast(1))
-    }
+    val readerRepository = remember(context) { ReaderRepository(context) }
+    val savedProgress by remember(readerRepository, profileId, book.bookId) {
+        readerRepository.observeProgress(profileId, book.bookId)
+    }.collectAsState(initial = null)
+    val savedNotes by remember(readerRepository, profileId, book.bookId) {
+        readerRepository.observeNotes(profileId, book.bookId)
+    }.collectAsState(initial = null)
+    var page by remember(profileId, book.bookId) { mutableIntStateOf(1) }
     var notes by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
+    var noteReady by remember(profileId, book.bookId, page) { mutableStateOf(false) }
     var showIndex by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
@@ -595,9 +600,22 @@ fun ReaderScreen(book: Book) {
     var dragTotal by remember { mutableFloatStateOf(0f) }
     val isWideLayout = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val pageStep = if (isWideLayout) 2 else 1
-    LaunchedEffect(page) {
-        readerPrefs.edit().putInt("last_page", page).apply()
-        noteText = readerPrefs.getString("note_$page", "") ?: ""
+    LaunchedEffect(savedProgress, profileId, book.bookId) {
+        savedProgress?.let { page = it.pageIndex.coerceAtLeast(1) }
+    }
+    LaunchedEffect(page, profileId, book.bookId) {
+        readerRepository.savePage(profileId, book.bookId, page)
+    }
+    LaunchedEffect(page, savedNotes) {
+        val notesForBook = savedNotes ?: return@LaunchedEffect
+        noteText = notesForBook.firstOrNull { it.pageIndex == page }?.noteText.orEmpty()
+        noteReady = true
+    }
+    LaunchedEffect(noteText, page, noteReady) {
+        if (noteReady) {
+            delay(500)
+            readerRepository.saveNote(profileId, book.bookId, page, noteText)
+        }
     }
     val zoomState = rememberTransformableState { zoomChange, _, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
@@ -695,7 +713,6 @@ fun ReaderScreen(book: Book) {
                         noteText,
                         { value ->
                             noteText = value
-                            readerPrefs.edit().putString("note_$page", value).apply()
                         },
                         Modifier.fillMaxWidth(),
                         placeholder = { Text("اكتب ملاحظتك لهذا الدرس...", fontSize = 11.sp) },
