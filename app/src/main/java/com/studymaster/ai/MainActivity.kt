@@ -152,10 +152,7 @@ private fun StudyMasterApp() {
                                 item {
                                     NavigationRow(Screen.BACKUP.label, iconFor(Screen.BACKUP), screen == Screen.BACKUP) { go(Screen.BACKUP) }
                                 }
-                                item { DrawerSectionTitle("مساحات العمل") }
-                                items(listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL)) { item ->
-                                    NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
-                                }
+                                // Staff workspaces remain available for verified teacher/admin role routing only.
                             }
                         }
                         Spacer(Modifier.fillMaxSize().clickable { drawerOpen = false })
