@@ -22,6 +22,13 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+// Readium supplies the maintained Infomaniak Pdfium artifact. Exclude the
+// older fork globally because another transitive dependency can reintroduce it.
+configurations.configureEach {
+    exclude(group = "com.github.marain87", module = "PdfiumAndroid")
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.08.00"))
     implementation("androidx.core:core-ktx:1.17.0")
@@ -44,11 +51,8 @@ dependencies {
     // Interactive 3D lesson models (GLB/glTF) rendered with Filament.
     implementation("io.github.sceneview:sceneview:2.3.0")
 
-    // Dedicated PDF viewer. Use the Pdfium version already supplied by Readium
-    // to avoid bundling two copies of the same com.shockwave.pdfium classes.
-    implementation("com.infomaniak.pdfview:android-pdfview:3.2.18") {
-        exclude(group = "com.github.marain87", module = "PdfiumAndroid")
-    }
+    // Dedicated PDF viewer with drag selection and page overlays.
+    implementation("com.infomaniak.pdfview:android-pdfview:3.2.18")
 
     // Readium publication parsing and EPUB navigation foundation.
     implementation("org.readium.kotlin-toolkit:readium-shared:3.1.2")
