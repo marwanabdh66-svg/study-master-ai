@@ -74,7 +74,8 @@ CREATE TABLE school_memberships (
   ended_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK ((state='active' AND joined_at IS NOT NULL AND ended_at IS NULL)
-      OR state<>'active')
+      OR state<>'active'),
+  UNIQUE(membership_id,school_id)
 );
 CREATE UNIQUE INDEX one_active_school_per_student
   ON school_memberships(user_id) WHERE role='student' AND state='active';
@@ -86,20 +87,26 @@ CREATE INDEX school_memberships_user_idx ON school_memberships(user_id,state);
 CREATE TABLE student_records (
   student_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   membership_id uuid NOT NULL UNIQUE REFERENCES school_memberships(membership_id) ON DELETE RESTRICT,
+  school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
   student_code text,
   date_of_birth date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(membership_id,student_code)
+  UNIQUE(membership_id,student_code),
+  UNIQUE(student_id,school_id),
+  FOREIGN KEY(membership_id,school_id) REFERENCES school_memberships(membership_id,school_id) ON DELETE RESTRICT
 );
 CREATE TABLE teacher_records (
   teacher_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   membership_id uuid NOT NULL UNIQUE REFERENCES school_memberships(membership_id) ON DELETE RESTRICT,
+  school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
   staff_code text,
   specialization text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(membership_id,staff_code)
+  UNIQUE(membership_id,staff_code),
+  UNIQUE(teacher_id,school_id),
+  FOREIGN KEY(membership_id,school_id) REFERENCES school_memberships(membership_id,school_id) ON DELETE RESTRICT
 );
 CREATE TABLE school_join_requests (
   request_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -176,6 +183,7 @@ CREATE TABLE academic_years (
   ends_on date NOT NULL,
   state text NOT NULL DEFAULT 'planned' CHECK(state IN ('planned','active','closed')),
   UNIQUE(school_id,label),
+  UNIQUE(academic_year_id,school_id),
   CHECK(ends_on > starts_on)
 );
 CREATE UNIQUE INDEX one_active_academic_year_per_school
@@ -190,7 +198,9 @@ CREATE TABLE school_classes (
   capacity integer CHECK(capacity IS NULL OR capacity > 0),
   state text NOT NULL DEFAULT 'active' CHECK(state IN ('active','inactive')),
   UNIQUE(school_id,academic_year_id,class_code),
-  UNIQUE(class_id,school_id)
+  UNIQUE(class_id,school_id),
+  UNIQUE(academic_year_id,school_id),
+  FOREIGN KEY(academic_year_id,school_id) REFERENCES academic_years(academic_year_id,school_id) ON DELETE RESTRICT
 );
 CREATE TABLE class_subjects (
   class_subject_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -211,18 +221,20 @@ CREATE TABLE teacher_assignments (
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY(class_subject_id,school_id) REFERENCES class_subjects(class_subject_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(teacher_id,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT,
   CHECK(ends_on IS NULL OR ends_on >= starts_on)
 );
 CREATE INDEX teacher_assignments_teacher_idx ON teacher_assignments(teacher_id,active);
 CREATE TABLE student_class_enrollments (
   enrollment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
-  student_id uuid NOT NULL REFERENCES student_records(student_id) ON DELETE RESTRICT,
+  student_id uuid NOT NULL,
   class_id uuid NOT NULL,
   enrolled_at timestamptz NOT NULL DEFAULT now(),
   ended_at timestamptz,
   active boolean NOT NULL DEFAULT true,
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT,
   CHECK(ended_at IS NULL OR ended_at >= enrolled_at)
 );
 CREATE UNIQUE INDEX one_active_class_per_student_school
@@ -349,17 +361,20 @@ CREATE TABLE study_groups (
 ALTER TABLE material_publications ADD CONSTRAINT material_publications_group_school_fk
   FOREIGN KEY(group_id,school_id) REFERENCES study_groups(group_id,school_id) ON DELETE RESTRICT;
 CREATE TABLE study_group_members (
-  group_id uuid NOT NULL REFERENCES study_groups(group_id) ON DELETE CASCADE,
-  student_id uuid NOT NULL REFERENCES student_records(student_id) ON DELETE CASCADE,
+  group_id uuid NOT NULL,
+  school_id uuid NOT NULL,
+  student_id uuid NOT NULL,
   added_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY(group_id,student_id)
+  PRIMARY KEY(group_id,student_id),
+  FOREIGN KEY(group_id,school_id) REFERENCES study_groups(group_id,school_id) ON DELETE CASCADE,
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE CASCADE
 );
 CREATE TABLE assignments (
   assignment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
-  teacher_id uuid NOT NULL REFERENCES teacher_records(teacher_id) ON DELETE RESTRICT,
-  class_id uuid REFERENCES school_classes(class_id) ON DELETE RESTRICT,
-  group_id uuid REFERENCES study_groups(group_id) ON DELETE RESTRICT,
+  teacher_id uuid NOT NULL,
+  class_id uuid,
+  group_id uuid,
   subject_id uuid NOT NULL REFERENCES subjects(subject_id) ON DELETE RESTRICT,
   lesson_id uuid REFERENCES book_lessons(lesson_id) ON DELETE RESTRICT,
   title text NOT NULL,
@@ -367,7 +382,10 @@ CREATE TABLE assignments (
   due_at timestamptz,
   state publication_state NOT NULL DEFAULT 'draft',
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK(num_nonnulls(class_id,group_id)=1)
+  CHECK(num_nonnulls(class_id,group_id)=1),
+  FOREIGN KEY(teacher_id,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(group_id,school_id) REFERENCES study_groups(group_id,school_id) ON DELETE RESTRICT
 );
 CREATE INDEX assignments_target_idx ON assignments(school_id,class_id,group_id,state);
 CREATE TABLE assignment_submissions (
@@ -383,7 +401,8 @@ CREATE TABLE assignment_submissions (
   reviewed_by uuid REFERENCES teacher_records(teacher_id) ON DELETE SET NULL,
   reviewed_at timestamptz,
   CHECK(response_text IS NOT NULL OR storage_key IS NOT NULL),
-  UNIQUE(assignment_id,student_id,revision_number)
+  UNIQUE(assignment_id,student_id,revision_number),
+  FOREIGN KEY(student_id) REFERENCES student_records(student_id) ON DELETE RESTRICT
 );
 CREATE INDEX assignment_submissions_teacher_idx ON assignment_submissions(assignment_id,state,submitted_at);
 
@@ -448,6 +467,7 @@ CREATE TABLE class_schedules (
   active boolean NOT NULL DEFAULT true,
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
   FOREIGN KEY(class_subject_id,school_id) REFERENCES class_subjects(class_subject_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(academic_year_id,school_id) REFERENCES academic_years(academic_year_id,school_id) ON DELETE RESTRICT,
   CHECK(ends_at > starts_at)
 );
 CREATE INDEX class_schedules_class_idx ON class_schedules(school_id,class_id,weekday,starts_at) WHERE active;
@@ -462,6 +482,7 @@ CREATE TABLE attendance_records (
   note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT,
   UNIQUE(class_id,student_id,attendance_date)
 );
 CREATE INDEX attendance_student_date_idx ON attendance_records(student_id,attendance_date DESC);
@@ -625,7 +646,16 @@ CREATE POLICY materials_teacher_manage ON teacher_materials FOR ALL
       WHERE tr.teacher_id=teacher_materials.teacher_id AND sm.user_id=current_app_user_id() AND sm.school_id=teacher_materials.school_id))
     OR is_platform_admin());
 CREATE POLICY publications_scope ON material_publications FOR SELECT
-  USING (is_school_member(school_id) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin()
+    OR (student_id IS NOT NULL AND EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      WHERE sr.student_id=material_publications.student_id AND sm.user_id=current_app_user_id() AND sm.state='active'))
+    OR (class_id IS NOT NULL AND EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      JOIN student_class_enrollments sce ON sce.student_id=sr.student_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active' AND sce.class_id=material_publications.class_id AND sce.active))
+    OR (group_id IS NOT NULL AND EXISTS(SELECT 1 FROM study_group_members gm JOIN student_records sr ON sr.student_id=gm.student_id
+      JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      WHERE gm.group_id=material_publications.group_id AND gm.student_id=sr.student_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active')));
 CREATE POLICY publications_manage ON material_publications FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
@@ -636,7 +666,32 @@ CREATE POLICY groups_manage ON study_groups FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
 CREATE POLICY assignments_read ON assignments FOR SELECT
-  USING (is_school_member(school_id) OR is_platform_admin());
+  USING (
+    has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[])
+    OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['student']::school_member_role[]) AND (
+      (class_id IS NOT NULL AND EXISTS(
+        SELECT 1 FROM student_records sr JOIN student_class_enrollments sce ON sce.student_id=sr.student_id
+        WHERE sr.school_id=assignments.school_id AND sr.student_id IN (
+          SELECT sr2.student_id FROM student_records sr2 JOIN school_memberships sm ON sm.membership_id=sr2.membership_id
+          WHERE sm.user_id=current_app_user_id() AND sm.state='active')
+          AND sce.class_id=assignments.class_id AND sce.active))
+      OR (group_id IS NOT NULL AND EXISTS(
+        SELECT 1 FROM study_group_members gm JOIN student_records sr ON sr.student_id=gm.student_id
+        JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+        WHERE gm.group_id=assignments.group_id AND gm.school_id=assignments.school_id
+          AND sm.user_id=current_app_user_id() AND sm.state='active'))
+    ))
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE tr.school_id=assignments.school_id AND sm.user_id=current_app_user_id()
+        AND ta.active AND ((assignments.class_id IS NOT NULL AND cs.class_id=assignments.class_id)
+          OR (assignments.group_id IS NOT NULL AND EXISTS(
+            SELECT 1 FROM study_group_members gm JOIN student_class_enrollments sce ON sce.student_id=gm.student_id
+            WHERE gm.group_id=assignments.group_id AND sce.class_id=cs.class_id AND sce.active))))
+  );
 CREATE POLICY assignments_teacher_manage ON assignments FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR
     (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
@@ -658,15 +713,28 @@ CREATE POLICY submissions_read ON assignment_submissions FOR SELECT
       WHERE sr.student_id=assignment_submissions.student_id AND sm.user_id=current_app_user_id()));
 CREATE POLICY submissions_student_create ON assignment_submissions FOR INSERT
   WITH CHECK (EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
-    WHERE sr.student_id=assignment_submissions.student_id AND sm.user_id=current_app_user_id() AND sm.state='active'));
+    JOIN assignments a ON a.assignment_id=assignment_submissions.assignment_id
+    WHERE sr.student_id=assignment_submissions.student_id AND sr.school_id=a.school_id
+      AND sm.user_id=current_app_user_id() AND sm.state='active'
+      AND ((a.class_id IS NOT NULL AND EXISTS(SELECT 1 FROM student_class_enrollments sce
+        WHERE sce.student_id=sr.student_id AND sce.class_id=a.class_id AND sce.school_id=a.school_id AND sce.active))
+        OR (a.group_id IS NOT NULL AND EXISTS(SELECT 1 FROM study_group_members gm
+          WHERE gm.student_id=sr.student_id AND gm.group_id=a.group_id)))));
 CREATE POLICY submissions_teacher_review ON assignment_submissions FOR UPDATE
   USING (EXISTS(SELECT 1 FROM assignments a WHERE a.assignment_id=assignment_submissions.assignment_id
     AND (has_school_role(a.school_id,ARRAY['school_admin']::school_member_role[]) OR
       (has_school_role(a.school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
         SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
-        WHERE tr.teacher_id=a.teacher_id AND sm.user_id=current_app_user_id()))))
+        WHERE tr.teacher_id=a.teacher_id AND tr.school_id=a.school_id
+          AND sm.user_id=current_app_user_id() AND sm.state='active'))))
     OR is_platform_admin())
-  WITH CHECK (true);
+  WITH CHECK (EXISTS(SELECT 1 FROM assignments a WHERE a.assignment_id=assignment_submissions.assignment_id
+    AND (has_school_role(a.school_id,ARRAY['school_admin']::school_member_role[]) OR
+      (has_school_role(a.school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+        SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+        WHERE tr.teacher_id=a.teacher_id AND tr.school_id=a.school_id
+          AND sm.user_id=current_app_user_id() AND sm.state='active'))))
+    OR is_platform_admin());
 
 -- Conversation membership gates message access.
 ALTER TABLE conversations ENABLE ROW LEVEL SECURITY;
@@ -712,18 +780,48 @@ CREATE POLICY lesson_views_student_create ON lesson_view_events FOR INSERT
     WHERE sr.student_id=lesson_view_events.student_id AND sm.user_id=current_app_user_id() AND sm.school_id=lesson_view_events.school_id));
 
 CREATE POLICY schedules_read ON class_schedules FOR SELECT
-  USING (is_school_member(school_id) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['student']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      JOIN student_class_enrollments sce ON sce.student_id=sr.student_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active'
+        AND sr.school_id=class_schedules.school_id AND sce.school_id=class_schedules.school_id
+        AND sce.class_id=class_schedules.class_id AND sce.active))
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active'
+        AND tr.school_id=class_schedules.school_id AND ta.school_id=class_schedules.school_id
+        AND ta.assignment_id=class_schedules.teacher_assignment_id AND ta.active))
+  );
 CREATE POLICY schedules_admin_manage ON class_schedules FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin());
 CREATE POLICY attendance_read ON attendance_records FOR SELECT
-  USING (has_school_role(school_id,ARRAY['school_admin','supervisor','teacher']::school_member_role[]) OR
-    EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+  USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR
+    (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active' AND ta.active
+        AND tr.school_id=attendance_records.school_id AND cs.class_id=attendance_records.class_id))
+    OR EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
       WHERE sr.student_id=attendance_records.student_id AND sm.user_id=current_app_user_id())
     OR is_platform_admin());
 CREATE POLICY attendance_staff_manage ON attendance_records FOR ALL
-  USING (has_school_role(school_id,ARRAY['school_admin','supervisor','teacher']::school_member_role[]) OR is_platform_admin())
-  WITH CHECK (has_school_role(school_id,ARRAY['school_admin','supervisor','teacher']::school_member_role[]) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active' AND tr.school_id=attendance_records.school_id
+        AND ta.school_id=attendance_records.school_id AND ta.active AND cs.class_id=attendance_records.class_id)))
+  WITH CHECK (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id
+      JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      WHERE sm.user_id=current_app_user_id() AND sm.state='active' AND tr.school_id=attendance_records.school_id
+        AND ta.school_id=attendance_records.school_id AND ta.active AND cs.class_id=attendance_records.class_id)));
 
 CREATE POLICY notifications_recipient_read ON notifications FOR SELECT
   USING (recipient_user_id=current_app_user_id() OR is_platform_admin());
@@ -764,6 +862,9 @@ ALTER TABLE system_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_system_roles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY system_roles_platform_read ON system_roles FOR SELECT USING (is_platform_admin());
 CREATE POLICY user_system_roles_platform_read ON user_system_roles FOR SELECT USING (is_platform_admin());
+
+-- Prevent a client session from granting itself platform roles through normal table access.
+REVOKE ALL ON system_roles, user_system_roles FROM PUBLIC;
 
 COMMIT;
 
