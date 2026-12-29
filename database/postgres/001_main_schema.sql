@@ -742,7 +742,7 @@ CREATE POLICY assignments_read ON assignments FOR SELECT
         AND ta.active AND ((assignments.class_id IS NOT NULL AND cs.class_id=assignments.class_id)
           OR (assignments.group_id IS NOT NULL AND EXISTS(
             SELECT 1 FROM study_group_members gm JOIN student_class_enrollments sce ON sce.student_id=gm.student_id
-            WHERE gm.group_id=assignments.group_id AND sce.class_id=cs.class_id AND sce.active)))))
+            WHERE gm.group_id=assignments.group_id AND sce.class_id=cs.class_id AND sce.active))))
   ));
 CREATE POLICY assignments_teacher_manage ON assignments FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
