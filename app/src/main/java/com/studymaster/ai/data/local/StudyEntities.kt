@@ -62,6 +62,17 @@ data class BookNoteEntity(
 )
 
 
+@Entity(tableName = "reader_highlights", indices = [Index("profileId"), Index("bookId")])
+data class ReaderHighlightEntity(
+    @PrimaryKey(autoGenerate = true) val highlightId: Long = 0L,
+    val profileId: String,
+    val bookId: String,
+    val locatorJson: String,
+    val selectedText: String,
+    val colorInt: Int,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
 @Entity(tableName = "reader_bookmarks", indices = [Index("profileId"), Index("bookId")])
 data class ReaderBookmarkEntity(
     @PrimaryKey(autoGenerate = true) val bookmarkId: Long = 0L,
