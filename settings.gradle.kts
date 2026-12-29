@@ -7,6 +7,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven(url = "https://maven.infomaniak.app/releases")
+        maven(url = "https://jitpack.io")
     }
 }
 rootProject.name = "STUDY MASTER AI"
