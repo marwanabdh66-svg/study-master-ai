@@ -209,6 +209,7 @@ fun SchoolAdministrationScreen() {
     var expanded by remember { mutableStateOf(false) }
     var selectedRequest by remember { mutableStateOf<String?>(null) }
     var requestNotice by remember { mutableStateOf("") }
+    var selectedAdminItem by remember { mutableStateOf<String?>(null) }
     val tabs = listOf("نظرة عامة", "الحسابات", "الانضمام", "الفصول", "الجداول", "الحضور", "الصلاحيات")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -338,20 +339,48 @@ fun SchoolAdministrationScreen() {
             }
             "الفصول" -> {
                 Text("الفصول الدراسية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                listOf("الصف السابع • الفصل أ", "الصف الثامن • الفصل أ", "الصف الثامن • الفصل ب", "الصف التاسع • الفصل أ").forEach {
-                    StaffActionCard(it, "قائمة الطلاب وتكليف المعلمين", Icons.Default.Groups) { }
+                Text("اختر فصلًا لمعاينة تفاصيله وربط الطلاب والمعلمين.", color = StaffMuted, fontSize = 10.sp)
+                Text("بيانات الفصول المعروضة أمثلة تصميمية.", color = StaffMuted, fontSize = 10.sp)
+                Spacer(Modifier.height(7.dp))
+                listOf("الصف السابع • الفصل أ", "الصف الثامن • الفصل أ", "الصف الثامن • الفصل ب", "الصف التاسع • الفصل أ").forEach { classroom ->
+                    StaffActionCard(classroom, if (selectedAdminItem == classroom) "تم تحديد الفصل" else "قائمة الطلاب وتكليف المعلمين", Icons.Default.Groups) { selectedAdminItem = classroom }
+                }
+                if (selectedAdminItem != null) {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(selectedAdminItem ?: "", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text("تظهر هنا قائمة الطلاب والمعلمون والمواد بعد ربط بيانات المدرسة.", color = StaffInk, fontSize = 10.sp)
+                        }
+                    }
                 }
             }
             "الجداول" -> {
                 Text("الجداول الدراسية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                StaffActionCard("جدول الصف التاسع", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { }
-                StaffActionCard("تعارضات الجدول", "مراجعة الأوقات والتكليفات", Icons.Default.EventNote) { }
-                StaffActionCard("توزيع المعلمين", "مراجعة تغطية المواد والفصول", Icons.Default.CoPresent) { }
+                Text("اختر عنصرًا لمعاينة تفاصيل تنظيم الجدول.", color = StaffMuted, fontSize = 10.sp)
+                Text("الجداول والتكليفات الحالية أمثلة غير معتمدة.", color = StaffMuted, fontSize = 10.sp)
+                StaffActionCard("جدول الصف التاسع", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { selectedAdminItem = "جدول الصف التاسع" }
+                StaffActionCard("تعارضات الجدول", "مراجعة الأوقات والتكليفات", Icons.Default.EventNote) { selectedAdminItem = "تعارضات الجدول" }
+                StaffActionCard("توزيع المعلمين", "مراجعة تغطية المواد والفصول", Icons.Default.CoPresent) { selectedAdminItem = "توزيع المعلمين" }
+                if (selectedAdminItem in listOf("جدول الصف التاسع", "تعارضات الجدول", "توزيع المعلمين")) {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Text("معاينة: $selectedAdminItem\nستظهر تفاصيل الحصص والمعلمين بعد إدخال جدول المدرسة المعتمد.", color = StaffBlue, fontSize = 10.sp, modifier = Modifier.padding(12.dp))
+                    }
+                }
             }
             "الحضور" -> {
                 Text("الحضور والغياب", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                StaffActionCard("تسجيل حضور اليوم", "حسب صلاحيات المعلم أو الإدارة", Icons.Default.FactCheck) { }
-                StaffActionCard("سجل الحضور", "عرض السجل اليومي للفصول", Icons.Default.History) { }
+                Text("تسجيل الحضور متاح حسب صلاحيات المستخدم.", color = StaffMuted, fontSize = 10.sp)
+                Text("لا توجد سجلات فعلية مرتبطة حاليًا؛ العناصر التالية للمعاينة.", color = StaffMuted, fontSize = 10.sp)
+                StaffActionCard("تسجيل حضور اليوم", "معاينة واجهة تسجيل الحضور للفصل", Icons.Default.FactCheck) { selectedAdminItem = "تسجيل حضور اليوم" }
+                StaffActionCard("سجل الحضور", "معاينة سجل الحضور اليومي للفصول", Icons.Default.History) { selectedAdminItem = "سجل الحضور" }
+                if (selectedAdminItem in listOf("تسجيل حضور اليوم", "سجل الحضور")) {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(selectedAdminItem ?: "", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text("سيظهر هنا اختيار الفصل والتاريخ وقائمة الطلاب عند ربط سجلات المدرسة. لا يتم تسجيل حضور فعلي من هذه المعاينة.", color = StaffInk, fontSize = 10.sp)
+                        }
+                    }
+                }
             }
             else -> {
                 Text("صلاحيات الوصول", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
