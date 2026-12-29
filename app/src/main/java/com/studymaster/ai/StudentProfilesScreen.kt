@@ -53,6 +53,7 @@ fun StudentProfilesScreen(
     }
     var showAdd by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    var profileMessage by remember { mutableStateOf("") }
     var showDetails by remember { mutableStateOf(false) }
 
     Column(
@@ -120,10 +121,10 @@ fun StudentProfilesScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("ملفات الطلاب", color = ProfileInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text("اختر الملف الذي تريد استخدامه", color = ProfileMuted, fontSize = 10.sp)
+                Text("${profiles.size} ملفات على هذا الجهاز • اختر الملف النشط", color = ProfileMuted, fontSize = 10.sp)
             }
             FilledTonalButton(
-                onClick = { showAdd = true },
+                onClick = { newName = ""; profileMessage = ""; showAdd = true },
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = ProfileSoft, contentColor = ProfileBlue)
@@ -182,22 +183,39 @@ fun StudentProfilesScreen(
             Column {
                 Text("أدخل اسم الطالب للملف الجديد.", color = ProfileMuted, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(newName, { newName = it }, label = { Text("اسم الطالب") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it; profileMessage = "" },
+                    label = { Text("اسم الطالب") },
+                    singleLine = true,
+                    isError = profileMessage.isNotBlank(),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (profileMessage.isNotBlank()) {
+                    Text(profileMessage, color = Color(0xFFB3261E), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 val name = newName.trim()
-                if (name.isNotBlank() && name !in profiles) {
-                    profiles.add(name)
-                    prefs.edit().putString("names", profiles.joinToString("|")).apply()
-                    onSelectProfile(name)
+                when {
+                    name.isBlank() -> profileMessage = "اكتب اسم الطالب أولًا."
+                    profiles.any { it.equals(name, ignoreCase = true) } -> profileMessage = "يوجد ملف بهذا الاسم بالفعل."
+                    profiles.size >= 8 -> profileMessage = "وصلت إلى الحد الأقصى: 8 ملفات على هذا الجهاز."
+                    else -> {
+                        profiles.add(name)
+                        prefs.edit().putString("names", profiles.joinToString("|")).apply()
+                        onSelectProfile(name)
+                        showAdd = false
+                        newName = ""
+                        profileMessage = ""
+                    }
                 }
-                showAdd = false
-                newName = ""
             }, enabled = newName.isNotBlank()) { Text("إضافة", color = ProfileBlue) }
         },
-        dismissButton = { TextButton(onClick = { showAdd = false; newName = "" }) { Text("إلغاء", color = ProfileMuted) } }
+        dismissButton = { TextButton(onClick = { showAdd = false; newName = ""; profileMessage = "" }) { Text("إلغاء", color = ProfileMuted) } }
     )
 }
 
