@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -118,7 +118,7 @@ private fun StudyMasterApp() {
                         ) {
                             Row(Modifier.fillMaxWidth().background(Royal).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = Royal, modifier = Modifier.size(27.dp))
+                                    Icon(Icons.Filled.MenuBook, null, tint = Royal, modifier = Modifier.size(27.dp))
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 Column {
