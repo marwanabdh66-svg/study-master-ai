@@ -257,10 +257,10 @@ class ReadiumBookActivity : FragmentActivity() {
                             .replace("\\s+".toRegex(), " ")
                             .trim()
                     }.orEmpty()
-                    "\${index + 1}. \${locator.title.orEmpty()}\${if (snippet.isNotBlank()) "\n$snippet" else ""}"
+                    "${index + 1}. ${locator.title.orEmpty()}${if (snippet.isNotBlank()) "\n$snippet" else ""}"
                 }
                 android.app.AlertDialog.Builder(this@ReadiumBookActivity)
-                    .setTitle("نتائج البحث (\${results.size})")
+                    .setTitle("نتائج البحث (${results.size})")
                     .setItems(labels.toTypedArray()) { _, index ->
                         results.getOrNull(index)?.let { navigateToLocator?.invoke(it) }
                     }
@@ -301,7 +301,7 @@ class ReadiumBookActivity : FragmentActivity() {
                     .show()
                 return@launch
             }
-            val labels = bookmarks.mapIndexed { index, bookmark -> "\${index + 1}. \${bookmark.label}" }
+            val labels = bookmarks.mapIndexed { index, bookmark -> "${index + 1}. ${bookmark.label}" }
             android.app.AlertDialog.Builder(this@ReadiumBookActivity)
                 .setTitle("علاماتي المرجعية")
                 .setItems(labels.toTypedArray()) { _, index ->
