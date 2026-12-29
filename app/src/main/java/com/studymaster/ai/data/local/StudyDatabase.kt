@@ -13,9 +13,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DownloadTaskEntity::class,
         ReaderProgressEntity::class,
         BookNoteEntity::class,
-        ReaderBookmarkEntity::class
+        ReaderBookmarkEntity::class,
+        ReaderHighlightEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class StudyDatabase : RoomDatabase() {
     abstract fun readerProgressDao(): ReaderProgressDao
     abstract fun bookNoteDao(): BookNoteDao
     abstract fun readerBookmarkDao(): ReaderBookmarkDao
+    abstract fun readerHighlightDao(): ReaderHighlightDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -46,6 +48,14 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE IF NOT EXISTS reader_highlights (highlightId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, profileId TEXT NOT NULL, bookId TEXT NOT NULL, locatorJson TEXT NOT NULL, selectedText TEXT NOT NULL, colorInt INTEGER NOT NULL, createdAt INTEGER NOT NULL)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_reader_highlights_profileId ON reader_highlights(profileId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_reader_highlights_bookId ON reader_highlights(bookId)")
+            }
+        }
+
         @Volatile
         private var instance: StudyDatabase? = null
 
@@ -55,7 +65,7 @@ abstract class StudyDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
             }
     }
 }
