@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
@@ -152,18 +153,38 @@ class BookDownloadWorker(
         require(task.sourceUrl.startsWith("https://", ignoreCase = true)) {
             "Book sources must use HTTPS"
         }
-        return (URL(task.sourceUrl).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-            setRequestProperty("Accept-Encoding", "identity")
-            if (offset > 0L) {
-                setRequestProperty("Range", "bytes=$offset-")
-                (task.etag ?: task.lastModified)?.let { setRequestProperty("If-Range", it) }
+        var url = URL(task.sourceUrl)
+        var redirects = 0
+        while (redirects <= MAX_REDIRECTS) {
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                instanceFollowRedirects = false
+                setRequestProperty("Accept-Encoding", "identity")
+                if (offset > 0L) {
+                    setRequestProperty("Range", "bytes=$offset-")
+                    (task.etag ?: task.lastModified)?.takeIf { it.isNotBlank() }
+                        ?.let { setRequestProperty("If-Range", it) }
+                }
+                connect()
             }
-            connect()
+            val code = connection.responseCode
+            if (code !in 300..399) return connection
+            val location = connection.getHeaderField("Location")
+                ?: run {
+                    connection.disconnect()
+                    throw IOException("Redirect without a Location header")
+                }
+            val nextUrl = URL(url, location)
+            connection.disconnect()
+            if (!nextUrl.protocol.equals("https", ignoreCase = true)) {
+                throw IOException("Insecure redirect rejected")
+            }
+            url = nextUrl
+            redirects++
         }
+        throw IOException("Too many redirects")
     }
 
     private suspend fun complete(
@@ -216,5 +237,6 @@ class BookDownloadWorker(
         private const val READ_TIMEOUT_MS = 30_000
         private const val PROGRESS_STEP_BYTES = 512L * 1024L
         private const val MAX_RETRIES = 5
+        private const val MAX_REDIRECTS = 5
     }
 }
