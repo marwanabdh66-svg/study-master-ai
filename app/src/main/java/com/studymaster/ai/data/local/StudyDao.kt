@@ -21,6 +21,9 @@ interface StudyBookDao {
 
 @Dao
 interface DownloadTaskDao {
+    @Query("SELECT * FROM download_tasks WHERE taskId = :taskId LIMIT 1")
+    suspend fun getTask(taskId: String): DownloadTaskEntity?
+
     @Query("SELECT * FROM download_tasks WHERE profileId = :profileId ORDER BY updatedAt DESC")
     fun observeTasks(profileId: String): Flow<List<DownloadTaskEntity>>
 
