@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import com.studymaster.ai.data.repository.StudyBookRepository
+import com.studymaster.ai.data.repository.StudentProfileRepository
 import com.studymaster.ai.data.repository.ReaderRepository
 import com.studymaster.ai.data.repository.DownloadQueueRepository
 import com.studymaster.ai.data.local.DownloadTaskEntity
@@ -90,13 +91,26 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun StudyMasterApp() {
+    val appContext = LocalContext.current
+    val studentRepository = remember(appContext) { StudentProfileRepository(appContext) }
+    val storedProfiles by studentRepository.observeProfiles().collectAsState(initial = null)
+    if (storedProfiles == null) {
+        Box(Modifier.fillMaxSize().background(Color(0xFFEAF7FF)), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = Color(0xFF1760D8))
+        }
+        return
+    }
+    if (storedProfiles!!.isEmpty()) {
+        StudentOnboardingFlow(studentRepository) { _, _ -> }
+        return
+    }
+    val activeStoredProfile = storedProfiles!!.first()
     var screen by remember { mutableStateOf(Screen.HOME) }
     var drawerOpen by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(true) }
     var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
-    val appContext = LocalContext.current
     val bookRepository = remember(appContext) { StudyBookRepository(appContext) }
-    val activeProfileId = "default-student-profile"
+    val activeProfileId = activeStoredProfile.studentId
     val catalogBooks by remember(bookRepository, activeProfileId) {
         bookRepository.observeBooks(activeProfileId)
     }.collectAsState(initial = emptyList())
@@ -104,7 +118,7 @@ private fun StudyMasterApp() {
         bookRepository.seedDefaultCatalog(activeProfileId, sampleBooks)
     }
     var language by remember { mutableStateOf("العربية") }
-    var profileName by remember { mutableStateOf("مروان") }
+    var profileName by remember(activeStoredProfile.studentId) { mutableStateOf(activeStoredProfile.displayName) }
     val go: (Screen) -> Unit = { screen = it; drawerOpen = false }
     BackHandler(screen != Screen.HOME || drawerOpen) {
         if (drawerOpen) drawerOpen = false
