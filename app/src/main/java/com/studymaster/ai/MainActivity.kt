@@ -134,13 +134,30 @@ private fun StudyMasterApp() {
                                 }
                             }
                             LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+                                item { DrawerSectionTitle("التعلّم والموارد") }
                                 items(listOf(
                                     Screen.MY_BOOKS, Screen.DOWNLOADS, Screen.GROUPS, Screen.LIBRARY,
-                                    Screen.ASSIGNMENTS, Screen.MESSAGES, Screen.SCHOOL_SEARCH,
-                                    Screen.NOTIFICATIONS, Screen.BACKUP, Screen.SCHOOL,
-                                    Screen.TEACHER_PANEL, Screen.ADMIN_PANEL
+                                    Screen.ASSIGNMENTS, Screen.MESSAGES
                                 )) { item ->
-                                    NavigationRow(item.label, iconFor(item), { go(item) })
+                                    NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
+                                }
+                                item { DrawerSectionTitle("المدرسة والتنبيهات") }
+                                items(listOf(
+                                    Screen.SCHOOL_SEARCH, Screen.SCHOOL, Screen.NOTIFICATIONS
+                                )) { item ->
+                                    NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
+                                }
+                                item { DrawerSectionTitle("إعدادات ونسخ محلي") }
+                                item {
+                                    NavigationRow(Screen.BACKUP.label, iconFor(Screen.BACKUP), screen == Screen.BACKUP) { go(Screen.BACKUP) }
+                                }
+                                if (screen in listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL) ||
+                                    true
+                                ) {
+                                    item { DrawerSectionTitle("مساحات العمل") }
+                                    items(listOf(Screen.TEACHER_PANEL, Screen.ADMIN_PANEL)) { item ->
+                                        NavigationRow(item.label, iconFor(item), screen == item) { go(item) }
+                                    }
                                 }
                             }
                         }
@@ -1289,11 +1306,40 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 }
 
 @Composable
-private fun NavigationRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Royal, modifier = Modifier.size(21.dp))
-        Spacer(Modifier.width(15.dp))
-        Text(title, color = Ink, fontSize = 13.sp)
+@Composable
+private fun DrawerSectionTitle(title: String) {
+    Text(
+        title,
+        color = Muted,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 13.dp, bottom = 5.dp)
+    )
+}
+
+@Composable
+private fun NavigationRow(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) SoftBlue else Color.Transparent)
+            .clickable { onClick() }
+            .padding(horizontal = 11.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = if (selected) Royal else Muted, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(13.dp))
+        Text(title, color = if (selected) Royal else Ink, fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        if (selected) {
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(6.dp).clip(CircleShape).background(Gold))
+        }
     }
 }
 
