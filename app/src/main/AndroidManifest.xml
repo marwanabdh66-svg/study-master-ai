@@ -7,8 +7,10 @@
     <application
         android:allowBackup="false"
         android:label="STUDY MASTER AI"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/StudyMasterTheme">
+        android:theme="@style/StudyMasterSplashTheme">
         <activity android:name=".reader.ReadiumBookActivity" android:exported="false" />
         <activity android:name=".reader.PdfAnnotationReaderActivity" android:exported="false" />
         <activity
