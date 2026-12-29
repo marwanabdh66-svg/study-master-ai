@@ -80,6 +80,7 @@ private val sampleBooks = listOf(
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.StudyMasterTheme)
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView)
             .hide(WindowInsetsCompat.Type.statusBars())
