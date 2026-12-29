@@ -1,0 +1,59 @@
+package com.studymaster.ai.data.local
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "study_books", primaryKeys = ["profileId", "bookId"], indices = [Index("profileId"), Index("curriculumId"), Index("subjectId")])
+data class StudyBookEntity(
+    val profileId: String,
+    val bookId: String,
+    val curriculumId: String,
+    val subjectId: String,
+    val title: String,
+    val stage: String,
+    val format: String,
+    val localFilePath: String? = null,
+    val modelAssetPath: String? = null,
+    val isAvailableOffline: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "download_tasks", indices = [Index("profileId"), Index("bookId"), Index("status")])
+data class DownloadTaskEntity(
+    @PrimaryKey val taskId: String,
+    val profileId: String,
+    val bookId: String,
+    val sourceUrl: String,
+    val destinationPath: String,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long? = null,
+    val etag: String? = null,
+    val lastModified: String? = null,
+    val status: String = "queued",
+    val retryCount: Int = 0,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "reader_progress")
+data class ReaderProgressEntity(
+    @PrimaryKey val progressId: String,
+    val profileId: String,
+    val bookId: String,
+    val pageIndex: Int = 0,
+    val locatorJson: String? = null,
+    val progressPercent: Float = 0f,
+    val lastOpenedAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "book_notes", indices = [Index("profileId"), Index("bookId"), Index("pageIndex")])
+data class BookNoteEntity(
+    @PrimaryKey(autoGenerate = true) val noteId: Long = 0L,
+    val profileId: String,
+    val bookId: String,
+    val pageIndex: Int,
+    val noteText: String,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
