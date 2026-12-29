@@ -14,9 +14,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ReaderProgressEntity::class,
         BookNoteEntity::class,
         ReaderBookmarkEntity::class,
-        ReaderHighlightEntity::class
+        ReaderHighlightEntity::class,
+        PdfHighlightEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -26,6 +27,7 @@ abstract class StudyDatabase : RoomDatabase() {
     abstract fun bookNoteDao(): BookNoteDao
     abstract fun readerBookmarkDao(): ReaderBookmarkDao
     abstract fun readerHighlightDao(): ReaderHighlightDao
+    abstract fun pdfHighlightDao(): PdfHighlightDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -56,6 +58,15 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE IF NOT EXISTS pdf_highlights (highlightId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, profileId TEXT NOT NULL, bookId TEXT NOT NULL, pageIndex INTEGER NOT NULL, selectedText TEXT NOT NULL, rectsJson TEXT NOT NULL, colorInt INTEGER NOT NULL, createdAt INTEGER NOT NULL)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_pdf_highlights_profileId ON pdf_highlights(profileId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_pdf_highlights_bookId ON pdf_highlights(bookId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_pdf_highlights_pageIndex ON pdf_highlights(pageIndex)")
+            }
+        }
+
         @Volatile
         private var instance: StudyDatabase? = null
 
@@ -65,7 +76,13 @@ abstract class StudyDatabase : RoomDatabase() {
                     context.applicationContext,
                     StudyDatabase::class.java,
                     "study_master_local.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
+                ).addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6
+                ).build().also { instance = it }
             }
     }
 }
