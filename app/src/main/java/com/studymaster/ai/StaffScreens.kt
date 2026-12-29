@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -381,9 +382,17 @@ fun DownloadQueueScreen() {
             }
         }
         Spacer(Modifier.height(11.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+        ) {
             listOf("الكل", "قيد الانتظار", "مكتملة", "فاشلة").forEach { value ->
-                FilterChip(selected = tab == value, onClick = { tab = value }, label = { Text(value, fontSize = 10.sp) }, shape = RoundedCornerShape(12.dp))
+                FilterChip(
+                    selected = tab == value,
+                    onClick = { tab = value },
+                    label = { Text(value, fontSize = 10.sp, maxLines = 1) },
+                    shape = RoundedCornerShape(12.dp)
+                )
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -436,7 +445,7 @@ fun DownloadQueueScreen() {
             }
             if ((tab == "الكل" || tab == "مكتملة") && completed) item {
                 Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
-                    Row(Modifier.fillMaxWidth().clickable { completed = false }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEAF5EF)), contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF28734B))
                         }
@@ -444,6 +453,7 @@ fun DownloadQueueScreen() {
                         Column(Modifier.weight(1f)) {
                             Text("كتاب اللغة الإنجليزية", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             Text("مكتمل • متاح دون اتصال — عنصر توضيحي", color = StaffMuted, fontSize = 10.sp)
+                            Text("يمكن فتحه من صفحة كتبي عند ربط مكتبة الكتب.", color = StaffBlue, fontSize = 9.sp)
                         }
                         Icon(Icons.Default.ChevronLeft, null, tint = StaffMuted)
                     }
