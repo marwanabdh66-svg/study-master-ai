@@ -331,10 +331,10 @@ fun SchoolAdministrationScreen() {
                             Box {
                                 OutlinedButton(onClick = { expanded = true }) { Text("نوع الحساب: $accountType", fontSize = 11.sp); Icon(Icons.Default.ArrowDropDown, null) }
                                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                    listOf("طالب", "معلم", "مشرف").forEach { type -> DropdownMenuItem(text = { Text(type) }, onClick = { accountType = type; expanded = false }) }
+                                    listOf("طالب", "معلم", "مشرف فصل").forEach { type -> DropdownMenuItem(text = { Text(type) }, onClick = { accountType = type; expanded = false }) }
                                 }
                             }
-                            Text("هذه معاينة للواجهة؛ لا يتم إنشاء حساب حقيقي في هذه المرحلة.", color = StaffMuted, fontSize = 10.sp)
+                            Text("يمكن للمدرسة إنشاء حساب طالب أو معلم أو مشرف فصل فقط. إنشاء الحساب لا يمنح صلاحيات إدارة المدرسة العليا؛ اعتمادها حصري لفريق STUDY MASTER AI.", color = StaffMuted, fontSize = 10.sp)
                         }
                     },
                     confirmButton = { TextButton(onClick = { showCreate = false; accountName = "" }) { Text("حفظ كمسودة") } },
