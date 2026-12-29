@@ -97,7 +97,7 @@ private fun StudyMasterApp() {
                 Column(Modifier.fillMaxSize()) {
                     RoyalHeader(
                         title = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "مرحباً، $profileName" else screen.label,
-                        subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "الصف التاسع  •  مدرسة الرواد" else "STUDY MASTER AI",
+                        subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "بيانات ملف تجريبي  •  الصف التاسع  •  مدرسة الرواد" else "STUDY MASTER AI",
                         showMenu = screen != Screen.READER,
                         onMenu = { drawerOpen = true },
                         onProfile = { go(Screen.PROFILE) }
@@ -265,9 +265,15 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickTile("الكتب", "مناهجك الدراسية", Icons.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
-                QuickTile("المعلم الذكي", "اسأل عن دروسك", Icons.Default.AutoAwesome, Modifier.weight(1f)) { go(Screen.TUTOR) }
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    QuickTile("الكتب", "مناهجك الدراسية", Icons.Filled.MenuBook, Modifier.weight(1f)) { go(Screen.BOOKS) }
+                    QuickTile("المعلم الذكي", "اسأل عن دروسك", Icons.Default.AutoAwesome, Modifier.weight(1f)) { go(Screen.TUTOR) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    QuickTile("الواجبات", "ملاحظات الأستاذ", Icons.Default.Assignment, Modifier.weight(1f)) { go(Screen.ASSIGNMENTS) }
+                    QuickTile("مكتبة المدرسة", "الموارد المشتركة", Icons.Default.LocalLibrary, Modifier.weight(1f)) { go(Screen.LIBRARY) }
+                }
             }
         }
         item {
