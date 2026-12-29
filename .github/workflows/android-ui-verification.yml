@@ -1,4 +1,4 @@
-name: Android verification
+name: Android verification and Appetize preview
 on:
   push:
     branches:
@@ -10,7 +10,7 @@ concurrency:
   group: android-ui-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  assemble:
+  assemble-and-preview:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +30,46 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Upload APK to Appetize
+        id: appetize
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN || secrets.APPETIZE_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APPETIZE_API_TOKEN:-}" ]; then
+            echo "::error::Missing Appetize API token. Add it to repository Actions secrets as APPETIZE_API_TOKEN (or APPETIZE_API_KEY)."
+            exit 1
+          fi
+
+          response_file="$(mktemp)"
+          http_code="$(curl --silent --show-error --output "$response_file" --write-out "%{http_code}" \
+            --request POST "https://api.appetize.io/v1/apps" \
+            --header "X-API-KEY: $APPETIZE_API_TOKEN" \
+            --form "file=@app/build/outputs/apk/debug/app-debug.apk" \
+            --form "platform=android" \
+            --form "note=STUDY MASTER AI preview - ${GITHUB_SHA:0:7}")"
+
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "::error::Appetize upload failed (HTTP $http_code). Check the API token and Appetize account permissions."
+            # Do not print the response body because API responses may contain private app credentials.
+            rm -f "$response_file"
+            exit 1
+          fi
+
+          public_key="$(jq -r '.publicKey // .public_key // empty' "$response_file")"
+          rm -f "$response_file"
+          if [ -z "$public_key" ]; then
+            echo "::error::Appetize accepted the request but did not return a publicKey; check the Appetize API response in the account dashboard."
+            exit 1
+          fi
+
+          preview_url="https://appetize.io/app/$public_key"
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Appetize preview"
+            echo ""
+            echo "The latest Android debug build was uploaded successfully."
+            echo ""
+            echo "[Open STUDY MASTER AI preview]($preview_url)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Appetize preview uploaded successfully: $preview_url"
