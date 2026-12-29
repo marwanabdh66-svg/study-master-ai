@@ -708,35 +708,147 @@ private fun PagePaper(number: Int, modifier: Modifier) {
 private fun TutorScreen(online: Boolean) {
     var message by remember { mutableStateOf("") }
     var general by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("المعلم الذكي", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text("اسأل عن دروسك من المنهج المدرسي", fontSize = 12.sp, color = Muted)
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !general, onClick = { general = false }, label = { Text("كتاب محدد") })
-            FilterChip(selected = general, onClick = { general = true }, label = { Text("كل المواد") })
+    var attachmentNotice by remember { mutableStateOf<String?>(null) }
+    val sentMessages = remember { mutableStateListOf<String>() }
+    Column(Modifier.fillMaxSize().background(Canvas).padding(horizontal = 15.dp, vertical = 13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("المعلم الذكي", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("مساعدة تعليمية مرتبطة بالمنهج", fontSize = 11.sp, color = Muted)
+            }
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.AutoAwesome, null, tint = Royal, modifier = Modifier.size(23.dp))
+            }
         }
+        Spacer(Modifier.height(12.dp))
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, Line)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("نطاق المحادثة", color = Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                FilterChip(selected = !general, onClick = { general = false }, label = { Text("كتاب محدد", fontSize = 10.sp) })
+                Spacer(Modifier.width(5.dp))
+                FilterChip(selected = general, onClick = { general = true }, label = { Text("كل المواد", fontSize = 10.sp) })
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         if (!online) {
-            Spacer(Modifier.height(24.dp))
-            EmptyState("يلزم الاتصال بالإنترنت", "اتصل بالإنترنت لاستخدام المعلم الذكي")
-        } else {
-            Card(Modifier.weight(1f).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(if (general) "محادثة عامة لجميع المواد" else "محادثة كتاب الرياضيات", color = Royal, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    Text("مرحباً! أرسل سؤالك وسأساعدك في فهم الدرس خطوة بخطوة.", color = Ink, fontSize = 13.sp)
-                    Spacer(Modifier.height(12.dp))
-                    Text("يعتمد الشرح على المنهج المدرسي أولاً.", color = Muted, fontSize = 11.sp)
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E9)),
+                border = BorderStroke(1.dp, Color(0xFFF0D9AE))
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.WifiOff, null, tint = Color(0xFF98651D), modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("المعلم الذكي يحتاج إلى اتصال", color = Color(0xFF805316), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("اتصل بالإنترنت ثم أعد فتح المحادثة لإرسال سؤالك.", color = Color(0xFF805316), fontSize = 10.sp)
+                    }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {}) { Icon(Icons.Default.Mic, "تسجيل صوتي", tint = Royal) }
-                IconButton(onClick = {}) { Icon(Icons.Default.PhotoCamera, "تصوير جزء من الكتاب", tint = Royal) }
-                OutlinedTextField(message, { message = it }, Modifier.weight(1f), placeholder = { Text("اكتب سؤالك") }, shape = RoundedCornerShape(14.dp), maxLines = 3)
-                IconButton(onClick = { message = "" }) { Icon(Icons.AutoMirrored.Filled.Send, "إرسال", tint = Royal) }
+            Spacer(Modifier.height(18.dp))
+            EmptyState("المحادثة غير متاحة الآن", "يمكنك متابعة قراءة الكتب التي نزلتها مسبقًا.")
+        } else {
+            Card(
+                Modifier.weight(1f).fillMaxWidth(),
+                shape = RoundedCornerShape(17.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Line)
+            ) {
+                Column(Modifier.fillMaxSize().padding(13.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(SoftBlue), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.School, null, tint = Royal, modifier = Modifier.size(19.dp))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(if (general) "محادثة جميع المواد" else "محادثة كتاب الرياضيات", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("المنهج المدرسي أولًا", color = Muted, fontSize = 9.sp)
+                        }
+                        Surface(shape = RoundedCornerShape(20.dp), color = SoftBlue) {
+                            Text("متصل", Modifier.padding(horizontal = 9.dp, vertical = 4.dp), color = Royal, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp), color = Line)
+                    if (sentMessages.isEmpty()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.AutoAwesome, null, tint = Royal, modifier = Modifier.size(29.dp))
+                                }
+                                Text("ابدأ بسؤالك عن الدرس", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text("اكتب السؤال في الأسفل، وستظهر رسائلك هنا.", color = Muted, fontSize = 10.sp)
+                            }
+                        }
+                    } else {
+                        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            items(sentMessages) { item ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                                    Surface(shape = RoundedCornerShape(topStart = 13.dp, topEnd = 13.dp, bottomEnd = 13.dp), color = SoftBlue) {
+                                        Text(item, Modifier.widthIn(max = 270.dp).padding(11.dp), color = Ink, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                            item {
+                                Text("تم حفظ الرسالة في معاينة المحادثة فقط؛ لم يتم إرسالها إلى خدمة ذكاء اصطناعي.", color = Muted, fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(9.dp))
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Line)
+            ) {
+                Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        IconButton(onClick = { attachmentNotice = "تسجيل الصوت غير مفعّل في هذه النسخة التصميمية." }) {
+                            Icon(Icons.Default.Mic, "تسجيل صوتي", tint = Royal)
+                        }
+                        IconButton(onClick = { attachmentNotice = "تصوير جزء من الكتاب غير مفعّل في هذه النسخة التصميمية." }) {
+                            Icon(Icons.Default.PhotoCamera, "تصوير جزء من الكتاب", tint = Royal)
+                        }
+                        OutlinedTextField(
+                            message,
+                            { message = it },
+                            Modifier.weight(1f),
+                            placeholder = { Text("اكتب سؤالك هنا...", fontSize = 11.sp) },
+                            shape = RoundedCornerShape(13.dp),
+                            maxLines = 4
+                        )
+                        IconButton(
+                            onClick = {
+                                val clean = message.trim()
+                                if (clean.isNotEmpty()) {
+                                    sentMessages.add(clean)
+                                    message = ""
+                                }
+                            },
+                            enabled = message.isNotBlank()
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة للمعاينة", tint = if (message.isBlank()) Muted else Royal)
+                        }
+                    }
+                    Text("لا تُعرض أسئلة مقترحة؛ اكتب سؤالك مباشرة.", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(start = 7.dp, top = 3.dp))
+                }
             }
         }
+    }
+    if (attachmentNotice != null) {
+        AlertDialog(
+            onDismissRequest = { attachmentNotice = null },
+            title = { Text("الميزة غير مفعّلة بعد") },
+            text = { Text(attachmentNotice ?: "") },
+            confirmButton = { TextButton(onClick = { attachmentNotice = null }) { Text("حسنًا") } }
+        )
     }
 }
 
