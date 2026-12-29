@@ -62,8 +62,14 @@ interface BookNoteDao {
     @Query("SELECT * FROM book_notes WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, createdAt")
     fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>>
 
+    @Query("SELECT * FROM book_notes WHERE profileId = :profileId AND bookId = :bookId AND pageIndex = :pageIndex LIMIT 1")
+    suspend fun getPageNote(profileId: String, bookId: String, pageIndex: Int): BookNoteEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(note: BookNoteEntity): Long
+
+    @Query("DELETE FROM book_notes WHERE profileId = :profileId AND bookId = :bookId AND pageIndex = :pageIndex")
+    suspend fun deletePageNote(profileId: String, bookId: String, pageIndex: Int)
 
     @Query("DELETE FROM book_notes WHERE noteId = :noteId AND profileId = :profileId")
     suspend fun delete(noteId: Long, profileId: String)
