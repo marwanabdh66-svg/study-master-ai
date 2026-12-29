@@ -80,6 +80,7 @@ private fun StudyMasterApp() {
     var online by remember { mutableStateOf(true) }
     var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
     var language by remember { mutableStateOf("العربية") }
+    var profileName by remember { mutableStateOf("مروان") }
     val go: (Screen) -> Unit = { screen = it; drawerOpen = false }
     BackHandler(screen != Screen.HOME || drawerOpen) {
         if (drawerOpen) drawerOpen = false else screen = Screen.HOME
@@ -93,7 +94,7 @@ private fun StudyMasterApp() {
             Box(Modifier.fillMaxSize().background(Canvas)) {
                 Column(Modifier.fillMaxSize()) {
                     RoyalHeader(
-                        title = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "مرحباً، مروان" else screen.label,
+                        title = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "مرحباً، $profileName" else screen.label,
                         subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "الصف التاسع  •  مدرسة الرواد" else "STUDY MASTER AI",
                         showMenu = screen != Screen.READER,
                         onMenu = { drawerOpen = true },
@@ -110,7 +111,7 @@ private fun StudyMasterApp() {
                         ScreenContent(
                             target, online, { online = !online }, selectedBook,
                             onBook = { selectedBook = it; go(Screen.READER) },
-                            onNavigate = go, language = language, onLanguage = { language = it }
+                            onNavigate = go, language = language, onLanguage = { language = it }, profileName = profileName, onProfileSelect = { profileName = it }
                         )
                     }
                     if (screen != Screen.READER) BottomNavigation(screen, go)
@@ -193,7 +194,8 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
 @Composable
 private fun ScreenContent(
     screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book,
-    onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit
+    onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit,
+    profileName: String, onProfileSelect: (String) -> Unit
 ) {
     when (screen) {
         Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook)
@@ -201,7 +203,7 @@ private fun ScreenContent(
         Screen.MY_BOOKS -> BooksScreen(true, online, onBook)
         Screen.READER -> ReaderScreen(selectedBook)
         Screen.TUTOR -> TutorScreen(online)
-        Screen.PROFILE -> ProfileScreen(language, onLanguage, onNavigate)
+        Screen.PROFILE -> StudentProfilesScreen(profileName, onProfileSelect, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
         Screen.DOWNLOADS -> DownloadsScreen()
         Screen.ASSIGNMENTS -> StudentAssignmentsScreen()
         Screen.GROUPS -> StudyGroupsScreen()
