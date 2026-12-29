@@ -1357,7 +1357,6 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 }
 
 @Composable
-@Composable
 private fun DrawerSectionTitle(title: String) {
     Text(
         title,
