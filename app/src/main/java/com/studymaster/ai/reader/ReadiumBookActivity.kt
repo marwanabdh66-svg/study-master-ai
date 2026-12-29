@@ -573,6 +573,7 @@ class ReadiumBookActivity : FragmentActivity() {
     private fun renderSavedHighlights(repository: ReaderRepository, profileId: String, bookId: String) {
         val navigator = epubNavigator ?: return
         if (profileId.isBlank() || bookId.isBlank()) return
+        if (!navigator.supportsDecorationStyle(Decoration.Style.Highlight::class)) return
         lifecycleScope.launch {
             val highlights = runCatching { repository.observeHighlights(profileId, bookId).first() }
                 .getOrDefault(emptyList())
