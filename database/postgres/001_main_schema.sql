@@ -199,6 +199,7 @@ CREATE TABLE school_classes (
   state text NOT NULL DEFAULT 'active' CHECK(state IN ('active','inactive')),
   UNIQUE(school_id,academic_year_id,class_code),
   UNIQUE(class_id,school_id),
+  UNIQUE(class_id,school_id,academic_year_id),
   UNIQUE(academic_year_id,school_id),
   FOREIGN KEY(academic_year_id,school_id) REFERENCES academic_years(academic_year_id,school_id) ON DELETE RESTRICT
 );
@@ -214,6 +215,7 @@ CREATE TABLE class_subjects (
   subject_id uuid NOT NULL REFERENCES subjects(subject_id) ON DELETE RESTRICT,
   UNIQUE(class_id,subject_id),
   UNIQUE(class_subject_id,school_id),
+  UNIQUE(class_subject_id,school_id,class_id),
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT
 );
 CREATE TABLE teacher_assignments (
@@ -227,6 +229,7 @@ CREATE TABLE teacher_assignments (
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY(class_subject_id,school_id) REFERENCES class_subjects(class_subject_id,school_id) ON DELETE RESTRICT,
   FOREIGN KEY(teacher_id,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT,
+  UNIQUE(assignment_id,school_id,class_subject_id),
   CHECK(ends_on IS NULL OR ends_on >= starts_on)
 );
 CREATE INDEX teacher_assignments_teacher_idx ON teacher_assignments(teacher_id,active);
@@ -469,7 +472,7 @@ CREATE TABLE class_schedules (
   academic_year_id uuid NOT NULL REFERENCES academic_years(academic_year_id) ON DELETE RESTRICT,
   class_id uuid NOT NULL,
   class_subject_id uuid NOT NULL,
-  teacher_assignment_id uuid NOT NULL REFERENCES teacher_assignments(assignment_id) ON DELETE RESTRICT,
+  teacher_assignment_id uuid NOT NULL,
   weekday smallint NOT NULL CHECK(weekday BETWEEN 0 AND 6),
   starts_at time NOT NULL,
   ends_at time NOT NULL,
@@ -477,7 +480,11 @@ CREATE TABLE class_schedules (
   active boolean NOT NULL DEFAULT true,
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
   FOREIGN KEY(class_subject_id,school_id) REFERENCES class_subjects(class_subject_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(class_subject_id,school_id,class_id) REFERENCES class_subjects(class_subject_id,school_id,class_id) ON DELETE RESTRICT,
   FOREIGN KEY(academic_year_id,school_id) REFERENCES academic_years(academic_year_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(class_id,school_id,academic_year_id) REFERENCES school_classes(class_id,school_id,academic_year_id) ON DELETE RESTRICT,
+  FOREIGN KEY(teacher_assignment_id,school_id,class_subject_id)
+    REFERENCES teacher_assignments(assignment_id,school_id,class_subject_id) ON DELETE RESTRICT,
   CHECK(ends_at > starts_at)
 );
 CREATE INDEX class_schedules_class_idx ON class_schedules(school_id,class_id,weekday,starts_at) WHERE active;
