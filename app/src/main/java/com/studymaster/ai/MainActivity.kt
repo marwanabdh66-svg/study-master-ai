@@ -514,7 +514,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, onBook: (Book) -> Unit
                         filter = if (downloadedOnly) "المنزّلة" else "الكل"
                         subject = "كل المواد"
                     }) {
-                        Icon(Icons.Default.FilterAltOff, null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
                         Text("إزالة جميع المرشحات")
                     }
