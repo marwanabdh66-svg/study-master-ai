@@ -34,7 +34,7 @@ class BookDownloadWorker(
 
         try {
             val destination = resolvePrivateDestination(task.destinationPath)
-                ?: return@withContext fail(task, "Invalid destination path", db)
+                ?: return@withContext fail(task, db)
             destination.parentFile?.mkdirs()
 
             val partialLength = if (destination.exists()) destination.length() else 0L
@@ -44,7 +44,7 @@ class BookDownloadWorker(
             try {
                 val code = connection.responseCode
                 if (connection.url.protocol != "https") {
-                    return@withContext fail(task, "Insecure redirect rejected", db)
+                    return@withContext fail(task, db)
                 }
 
                 if (code == 416) {
@@ -53,7 +53,7 @@ class BookDownloadWorker(
                         complete(task, destination, connection, db)
                         return@withContext Result.success()
                     }
-                    return@withContext fail(task, "Server rejected the resume offset", db)
+                    return@withContext fail(task, db)
                 }
 
                 if (code !in listOf(HttpURLConnection.HTTP_OK, HttpURLConnection.HTTP_PARTIAL)) {
@@ -70,7 +70,7 @@ class BookDownloadWorker(
                 if (append) {
                     val range = connection.getHeaderField("Content-Range")
                     if (!range.orEmpty().startsWith("bytes $requestedOffset-")) {
-                        return@withContext fail(task, "Invalid Content-Range response", db)
+                        return@withContext fail(task, db)
                     }
                 }
 
@@ -138,10 +138,11 @@ class BookDownloadWorker(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            val current = destinationFileOrNull(task.destinationPath)
+            val latest = tasks.getTask(taskId) ?: task
+            val current = destinationFileOrNull(latest.destinationPath)
             val bytes = current?.takeIf { it.exists() }?.length() ?: 0L
             tasks.updateProgress(
-                task.taskId, bytes, task.totalBytes, task.etag, task.lastModified, "queued"
+                task.taskId, bytes, latest.totalBytes, latest.etag, latest.lastModified, "queued"
             )
             if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         }
@@ -189,7 +190,7 @@ class BookDownloadWorker(
         )
     }
 
-    private suspend fun fail(task: DownloadTaskEntity, reason: String, db: StudyDatabase): Result {
+    private suspend fun fail(task: DownloadTaskEntity, db: StudyDatabase): Result {
         db.downloadTaskDao().updateProgress(
             task.taskId, task.downloadedBytes, task.totalBytes,
             task.etag, task.lastModified, "failed"
