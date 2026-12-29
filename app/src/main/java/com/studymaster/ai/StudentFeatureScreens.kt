@@ -159,18 +159,42 @@ fun StudentAssignmentsScreen() {
 
 @Composable
 fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
-    var query by remember { mutableStateOf("صنعاء") }
+    var query by remember { mutableStateOf("") }
     var requested by remember { mutableStateOf(false) }
+    val schools = listOf(
+        Triple("مدرسة الرواد", "شارع حدة • صنعاء", "تعليم عام"),
+        Triple("مدرسة الوحدة", "حي التحرير • صنعاء", "تعليم عام"),
+        Triple("مدرسة الأمل", "شملان • صنعاء", "تعليم عام")
+    )
+    val filtered = schools.filter { school ->
+        query.isBlank() || school.any { field -> field.contains(query.trim(), ignoreCase = true) }
+    }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        FeatureHeading("البحث عن مدرسة", "ابحث بالاسم أو المنطقة ثم راجع بيانات المدرسة")
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("اسم المدرسة أو المنطقة") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
+        FeatureHeading("البحث عن مدرسة", "ابحث باسم المدرسة أو الحي أو المنطقة")
+        Text("النتائج المعروضة بيانات تجريبية للمعاينة وليست دليلًا على وجود المدرسة أو اعتمادها.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 9.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it; requested = false },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("اسم المدرسة أو المنطقة") },
+            leadingIcon = { Icon(Icons.Default.Search, null) },
+            singleLine = true,
+            shape = RoundedCornerShape(13.dp)
+        )
         Spacer(Modifier.height(12.dp))
-        listOf("مدرسة الرواد", "مدرسة الوحدة", "مدرسة الأمل").filter { query.isBlank() || it.contains(query, true) || "صنعاء".contains(query, true) }.forEachIndexed { i, school ->
-            FeatureCard(school, listOf("شارع حدة • صنعاء", "حي التحرير • صنعاء", "شملان • صنعاء")[i], "مدرسة • معلومات أولية", Icons.Default.School) { onOpenSchool() }
+        if (filtered.isEmpty()) {
+            FeatureEmpty("لا توجد نتائج مطابقة", "جرّب اسمًا آخر أو اكتب اسم الحي أو المنطقة.")
+        } else {
+            filtered.forEach { school ->
+                FeatureCard(school.first, school.second, school.third + " • نتيجة تجريبية", Icons.Default.School) { onOpenSchool() }
+            }
         }
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { requested = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.PersonAdd, null); Text("طلب الانضمام إلى مدرسة الرواد") }
-        if (requested) Text("حالة الطلب: بانتظار مراجعة إدارة المدرسة.", color = FeatureMuted, fontSize = 12.sp)
+        Button(onClick = { requested = true }, modifier = Modifier.fillMaxWidth(), enabled = query.isNotBlank()) {
+            Icon(Icons.Default.PersonAdd, null)
+            Text("طلب الانضمام إلى مدرسة")
+        }
+        if (requested) Text("هذا نموذج توضيحي؛ لا يُرسل طلب فعلي قبل ربط حساب المدرسة.", color = FeatureMuted, fontSize = 11.sp)
         Text("تُراجع بيانات المدرسة والفصل من الإدارة قبل تأكيد الانضمام.", color = FeatureMuted, fontSize = 11.sp)
     }
 }
