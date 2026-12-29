@@ -3,6 +3,9 @@ package com.studymaster.ai.reader
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
@@ -18,6 +21,7 @@ import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
+import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.http.DefaultHttpClient
 import org.readium.r2.shared.util.getOrElse
@@ -35,6 +39,8 @@ import com.studymaster.ai.data.repository.ReaderRepository
 @OptIn(ExperimentalReadiumApi::class)
 class ReadiumBookActivity : FragmentActivity() {
     private val containerId = View.generateViewId()
+    private var tableOfContents: List<Link> = emptyList()
+    private var navigateToLink: ((Link) -> Boolean)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val path = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
@@ -92,6 +98,7 @@ class ReadiumBookActivity : FragmentActivity() {
                     return@launch
                 }
 
+                tableOfContents = publication.tableOfContents
                 val readerRepository = ReaderRepository(this@ReadiumBookActivity)
                 val initialLocator = if (profileId.isNotBlank() && bookId.isNotBlank()) {
                     readerRepository.getProgress(profileId, bookId)?.locatorJson
@@ -107,6 +114,7 @@ class ReadiumBookActivity : FragmentActivity() {
                             add(containerId, EpubNavigatorFragment::class.java, Bundle(), NAVIGATOR_TAG)
                         }
                         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as EpubNavigatorFragment
+                        navigateToLink = { link -> navigator.go(link) }
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
                     }
                     publication.conformsTo(Publication.Profile.PDF) -> {
@@ -117,14 +125,69 @@ class ReadiumBookActivity : FragmentActivity() {
                             add(containerId, PdfNavigatorFragment::class.java, Bundle(), NAVIGATOR_TAG)
                         }
                         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as PdfNavigatorFragment
+                        navigateToLink = { link -> navigator.go(link) }
                         observeReadingPosition(navigator.currentLocator, readerRepository, profileId, bookId)
                     }
                     else -> showError("هذه الصيغة لا يدعمها قارئ الكتب الحالي.")
                 }
+                addReaderToolbar(root)
             } catch (_: Exception) {
                 showError("حدث خطأ أثناء تجهيز الكتاب للقراءة.")
             }
         }
+    }
+
+    private fun addReaderToolbar(root: FrameLayout) {
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(12, 10, 12, 10)
+        }
+        val tocButton = Button(this).apply {
+            text = "فهرس الكتاب"
+            isAllCaps = false
+            setOnClickListener { showTableOfContents() }
+        }
+        toolbar.addView(tocButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(
+            toolbar,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP or android.view.Gravity.END
+            )
+        )
+    }
+
+    private fun showTableOfContents() {
+        if (tableOfContents.isEmpty()) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("فهرس الكتاب")
+                .setMessage("لا يحتوي هذا الملف على فهرس تنقل.")
+                .setPositiveButton("حسنًا", null)
+                .show()
+            return
+        }
+
+        val entries = mutableListOf<Pair<Link, String>>()
+        fun append(links: List<Link>, depth: Int) {
+            links.forEach { link ->
+                val label = link.title?.takeIf { it.isNotBlank() } ?: link.href.toString()
+                entries += link to ("　".repeat(depth.coerceAtMost(4)) + label)
+                append(link.children, depth + 1)
+            }
+        }
+        append(tableOfContents, 0)
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("فهرس الكتاب")
+            .setItems(entries.map { it.second }.toTypedArray()) { _, index ->
+                entries.getOrNull(index)?.first?.let { link -> navigateToLink?.invoke(link) }
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
     }
 
     private fun observeReadingPosition(
