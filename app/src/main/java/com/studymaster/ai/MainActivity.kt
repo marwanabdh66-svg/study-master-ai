@@ -566,6 +566,8 @@ fun ReaderScreen(book: Book) {
     var showTools by remember { mutableStateOf(true) }
     var scale by remember { mutableFloatStateOf(1f) }
     var dragTotal by remember { mutableFloatStateOf(0f) }
+    val isWideLayout = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val pageStep = if (isWideLayout) 2 else 1
     LaunchedEffect(page) {
         readerPrefs.edit().putInt("last_page", page).apply()
         noteText = readerPrefs.getString("note_$page", "") ?: ""
@@ -615,25 +617,29 @@ fun ReaderScreen(book: Book) {
             Modifier.weight(1f).fillMaxWidth()
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .transformable(zoomState)
-                .pointerInput(page) {
+                .pointerInput(page, pageStep) {
                     detectHorizontalDragGestures(
                         onHorizontalDrag = { change, amount ->
                             dragTotal += amount
                             change.consume()
                         },
                         onDragEnd = {
-                            if (dragTotal < -45f) page += 2
-                            else if (dragTotal > 45f) page = (page - 2).coerceAtLeast(1)
+                            if (dragTotal < -45f) page += pageStep
+                            else if (dragTotal > 45f) page = (page - pageStep).coerceAtLeast(1)
                             dragTotal = 0f
                         }
                     )
                 },
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PagePaper(book.title, page + 1, Modifier.weight(1f))
-            Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
-            PagePaper(book.title, page, Modifier.weight(1f))
+            if (isWideLayout) {
+                PagePaper(book.title, page + 1, Modifier.weight(1f))
+                Box(Modifier.width(2.dp).fillMaxHeight(.94f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD4D8DF)))
+                PagePaper(book.title, page, Modifier.weight(1f))
+            } else {
+                PagePaper(book.title, page, Modifier.fillMaxWidth(.96f))
+            }
         }
         if (notes) {
             Spacer(Modifier.height(7.dp))
@@ -672,11 +678,11 @@ fun ReaderScreen(book: Book) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { page = (page - 2).coerceAtLeast(1) }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "الصفحتان السابقتان", tint = Royal)
+                    IconButton(onClick = { page = (page - pageStep).coerceAtLeast(1) }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "الصفحات السابقة", tint = Royal)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("صفحتا $page و${page + 1}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                        Text(if (isWideLayout) "صفحتا $page و${page + 1}" else "الصفحة $page", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                         Text("التكبير ${(scale * 100).toInt()}٪", color = Muted, fontSize = 9.sp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -684,8 +690,8 @@ fun ReaderScreen(book: Book) {
                         TextButton(onClick = { scale = 1f }) { Text("100٪", fontSize = 10.sp) }
                         TextButton(onClick = { scale = (scale + .15f).coerceAtMost(2.5f) }) { Text("+", fontSize = 18.sp) }
                     }
-                    IconButton(onClick = { page += 2 }) {
-                        Icon(Icons.Default.ArrowForward, "الصفحتان التاليتان", tint = Royal)
+                    IconButton(onClick = { page += pageStep }) {
+                        Icon(Icons.Default.ArrowForward, "الصفحات التالية", tint = Royal)
                     }
                 }
             }
