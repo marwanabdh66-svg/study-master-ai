@@ -13,7 +13,7 @@
 |---|---|---|---|
 | Local data / sync | [UstadMobile Door](https://github.com/UstadMobile/door) | Offline-first repository and later sync patterns | Room foundation added; Door itself not yet integrated |
 | Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager and profile-scoped queue UI added; no approved curriculum URLs wired yet; not build-tested; XDM code not copied |
-| EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Open and render local EPUB/PDF publications with native navigators | Readium host Activity and EPUB/PDF navigator factories added; catalog launches it for completed local files; unbuilt/unverified |
+| EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Open and render local EPUB/PDF publications with native navigators | Host Activity opens local EPUB/PDF; Readium Locator JSON is saved per student/book and restored on reopen; unbuilt/unverified |
 | Question extraction | QuizBase | Extract question candidates from permitted book files | Exact repository not identified |
 | 3D lessons | [SceneView](https://github.com/sceneview/sceneview) | Offline GLB/glTF models inside lessons | Viewer shell present; real model and lesson hotspots remain |
 | Interactive lessons | [Oppia Android](https://github.com/oppia/oppia-android) | Offline interactive lesson patterns/content | Compatibility review pending |
@@ -29,12 +29,12 @@
 Room entities, DAOs and repositories now cover:
 - Student-profile-scoped book catalog entries; the current Books screen observes this Room catalog, seeded with demo metadata under a temporary profile ID.
 - Durable download task records with byte counts, ETag and Last-Modified fields.
-- Reader page position, restored before subsequent page saves.
+- Reader page position and Readium Locator JSON, restored before the navigator is displayed and updated from the navigator's current-location flow.
 - Notes attached to a student profile, book and page, saved locally after a short debounce.
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. No real curriculum source URL is wired into the book catalog yet, so the screen remains empty until approved sources are supplied. The code has not been build-tested. Checksum/signature verification is not implemented.
 
-This remains local persistence only: no sync service or real curriculum feed is connected. A native Readium host now opens EPUB and PDF files already stored under the app-private books directory. The download worker writes the completed file path into the matching profile-scoped book record, and the catalog passes that path to the Readium host. No actual curriculum file has yet been supplied, and this integration has not been built or runtime-tested.
+This remains local persistence only: no sync service or real curriculum feed is connected. A native Readium host opens EPUB and PDF files already stored under the app-private books directory. The catalog passes the local path, active profile ID and book ID to the reader. The reader loads the saved Readium Locator JSON as the navigator's initial location, then observes `currentLocator` and persists each update with total progression. A dummy fragment factory is installed before `super.onCreate()` for safe process-restoration handling; the activity exits if Android is restoring a previous navigator instance without its Publication. No actual curriculum file has yet been supplied, and this integration has not been built or runtime-tested.
 
 ## Upstream cautions
 
@@ -46,7 +46,7 @@ This remains local persistence only: no sync service or real curriculum feed is 
 ## Next sequence
 
 1. Connect real curriculum metadata and approved HTTPS file URLs to the Room catalog and enqueue flow; validate downloaded file integrity and map task book IDs to student-facing titles.
-2. Persist and restore Readium publication locators, add navigator controls/TOC and validate EPUB/PDF behavior using licensed sample files.
+2. Add Readium navigator controls and table of contents, then validate locator restoration and EPUB/PDF behavior using licensed sample files.
 3. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
 4. Add file integrity checks and robust recovery tests for downloads.
 5. Add OCR, question extraction, speech and translation as isolated modules.
