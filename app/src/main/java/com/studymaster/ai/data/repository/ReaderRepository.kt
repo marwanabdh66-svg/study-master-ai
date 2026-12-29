@@ -2,6 +2,7 @@ package com.studymaster.ai.data.repository
 
 import android.content.Context
 import com.studymaster.ai.data.local.BookNoteEntity
+import com.studymaster.ai.data.local.PdfHighlightEntity
 import com.studymaster.ai.data.local.ReaderProgressEntity
 import com.studymaster.ai.data.local.ReaderBookmarkEntity
 import com.studymaster.ai.data.local.ReaderHighlightEntity
@@ -9,7 +10,7 @@ import com.studymaster.ai.data.local.StudyDatabase
 import org.readium.r2.shared.publication.Locator
 import kotlinx.coroutines.flow.Flow
 
-/** Profile-scoped reading position and page-note persistence. */
+/** Profile-scoped reading position, notes and annotations. */
 class ReaderRepository(context: Context) {
     private val database = StudyDatabase.getInstance(context.applicationContext)
 
@@ -71,6 +72,50 @@ class ReaderRepository(context: Context) {
         database.readerHighlightDao().delete(highlightId, profileId, bookId)
     }
 
+    fun observePdfHighlights(profileId: String, bookId: String): Flow<List<PdfHighlightEntity>> =
+        database.pdfHighlightDao().observeHighlights(profileId, bookId)
+
+    /**
+     * rectsJson must contain page-relative normalized rectangles (0..1), not screen pixels.
+     * A single selection may produce multiple rectangles when text wraps across lines.
+     */
+    suspend fun savePdfHighlight(
+        profileId: String,
+        bookId: String,
+        pageIndex: Int,
+        selectedText: String,
+        rectsJson: String,
+        colorInt: Int
+    ): Long {
+        require(profileId.isNotBlank() && bookId.isNotBlank())
+        require(pageIndex >= 0)
+        require(selectedText.isNotBlank())
+        require(rectsJson.isNotBlank())
+        return database.pdfHighlightDao().insert(
+            PdfHighlightEntity(
+                profileId = profileId,
+                bookId = bookId,
+                pageIndex = pageIndex,
+                selectedText = selectedText.trim(),
+                rectsJson = rectsJson,
+                colorInt = colorInt
+            )
+        )
+    }
+
+    suspend fun updatePdfHighlightColor(
+        highlightId: Long,
+        profileId: String,
+        bookId: String,
+        colorInt: Int
+    ) {
+        database.pdfHighlightDao().updateColor(highlightId, profileId, bookId, colorInt)
+    }
+
+    suspend fun deletePdfHighlight(highlightId: Long, profileId: String, bookId: String) {
+        database.pdfHighlightDao().delete(highlightId, profileId, bookId)
+    }
+
     suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity? =
         database.readerProgressDao().getProgress(profileId, bookId)
 
@@ -101,10 +146,6 @@ class ReaderRepository(context: Context) {
         database.bookNoteDao().delete(noteId, profileId, bookId)
     }
 
-    /**
-     * Persists Readium's stable locator so EPUB and PDF positions survive
-     * activity recreation, process death, and changes in screen/font size.
-     */
     suspend fun saveLocator(profileId: String, bookId: String, locator: Locator) {
         val now = System.currentTimeMillis()
         val dao = database.readerProgressDao()
