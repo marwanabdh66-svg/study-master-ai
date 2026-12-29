@@ -254,24 +254,33 @@ fun StudentNotificationsScreen() {
 
 @Composable
 private fun FeatureHeading(title: String, subtitle: String) {
-    Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
-    Text(subtitle, fontSize = 11.sp, color = FeatureMuted)
-    Spacer(Modifier.height(12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(3.dp)).background(FeatureGold))
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, fontSize = 11.sp, color = FeatureMuted)
+        }
+    }
+    Spacer(Modifier.height(13.dp))
 }
 
 @Composable
 private fun FeatureCard(title: String, subtitle: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(15.dp),
+    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
-        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(39.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = FeatureBlue, modifier = Modifier.size(23.dp)) }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
+        Row(Modifier.padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(FeatureSoft), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = FeatureBlue, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, color = FeatureInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, color = FeatureMuted, fontSize = 10.sp)
-                Text(detail, color = FeatureBlue, fontSize = 10.sp)
+                Text(detail, color = FeatureBlue, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
-            Icon(Icons.Default.ChevronLeft, null, tint = FeatureMuted)
+            Icon(Icons.Default.ChevronLeft, null, tint = FeatureMuted, modifier = Modifier.size(19.dp))
         }
     }
 }

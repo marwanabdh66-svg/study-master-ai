@@ -306,15 +306,17 @@ private fun StaffMetric(label: String, value: String, modifier: Modifier) {
 
 @Composable
 private fun StaffActionCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
-        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = StaffBlue, modifier = Modifier.size(23.dp))
+    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
+        Row(Modifier.padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(StaffSoft), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = StaffBlue, modifier = Modifier.size(22.dp))
+            }
             Spacer(Modifier.width(11.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, color = StaffInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, color = StaffMuted, fontSize = 10.sp)
             }
-            Icon(Icons.Default.ChevronLeft, null, tint = StaffMuted)
+            Icon(Icons.Default.ChevronLeft, null, tint = StaffMuted, modifier = Modifier.size(19.dp))
         }
     }
 }
