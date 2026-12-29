@@ -10,7 +10,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
-import org.readium.adapter.pdfium.navigator.PdfiumNavigatorFragment
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.pdf.PdfNavigatorFactory
@@ -37,13 +36,15 @@ class ReadiumBookActivity : FragmentActivity() {
         val path = intent.getStringExtra(EXTRA_FILE_PATH).orEmpty()
         val isPdf = path.endsWith(".pdf", ignoreCase = true)
 
-        // Readium needs a FragmentFactory even when Android restores a previous process.
+        super.onCreate(savedInstanceState)
+
+        // Install the factory after FragmentActivity initialization and before
+        // any navigator fragment is restored or added.
         supportFragmentManager.fragmentFactory = if (isPdf) {
             PdfNavigatorFragment.createDummyFactory(PdfiumEngineProvider())
         } else {
             EpubNavigatorFragment.createDummyFactory()
         }
-        super.onCreate(savedInstanceState)
 
         if (savedInstanceState != null) {
             finish()
