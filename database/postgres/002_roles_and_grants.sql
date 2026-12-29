@@ -19,7 +19,9 @@ END $$;
 
 -- Run this file as the designated schema owner/migration administrator.
 GRANT USAGE ON SCHEMA study_master TO study_master_runtime;
-GRANT SELECT, INSERT, DELETE ON ALL TABLES IN SCHEMA study_master TO study_master_runtime;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA study_master TO study_master_runtime;
+-- DELETE is intentionally not granted globally. Add table-specific DELETE only after
+-- an endpoint and its RLS policy have been reviewed and tested.
 
 -- Default-deny writes; explicitly grant only the operations required by API routes.
 -- UPDATE is deliberately column-limited on submissions so runtime cannot rewrite
