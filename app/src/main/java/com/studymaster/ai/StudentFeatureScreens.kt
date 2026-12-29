@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -42,7 +44,7 @@ fun StudyGroupsScreen() {
         Triple("مجموعة الرياضيات", "16 عضوًا • الأستاذ خالد", "ملخصات وأوراق عمل الرياضيات"),
         Triple("مجموعة اللغة الإنجليزية", "22 عضوًا • الأستاذة سارة", "مصادر اللغة الإنجليزية والأنشطة")
     )
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("المجموعات الدراسية", "موارد ومشاركات تعليمية مع زملائك ومعلميك")
         if (!detail) {
             groups.forEach { group ->
@@ -117,7 +119,7 @@ fun StudentAssignmentsScreen() {
     var submitted by remember { mutableStateOf(false) }
     var returned by remember { mutableStateOf(false) }
     val tasks = listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم")
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
         if (selected == null) {
             tasks.forEachIndexed { index, task ->
@@ -157,7 +159,7 @@ fun StudentAssignmentsScreen() {
 fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
     var query by remember { mutableStateOf("صنعاء") }
     var requested by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("البحث عن مدرسة", "ابحث بالاسم أو المنطقة ثم راجع بيانات المدرسة")
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("اسم المدرسة أو المنطقة") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
         Spacer(Modifier.height(12.dp))
@@ -174,7 +176,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
 @Composable
 fun SchoolProfileScreen() {
     var expanded by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("ملف المدرسة", "مدرسة الرواد • صنعاء")
         FeatureCard("معلومات المدرسة", "الاسم والموقع", "مدرسة تعليم عام • صنعاء، اليمن", Icons.Default.School) {}
         FeatureCard("الموقع الجغرافي", "العنوان", "شارع حدة، أمانة العاصمة", Icons.Default.LocationOn) {}
