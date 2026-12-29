@@ -47,6 +47,7 @@ fun StudyGroupsScreen() {
     )
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("المجموعات الدراسية", "موارد ومشاركات تعليمية مع زملائك ومعلميك")
+        Text("المجموعات والموارد المعروضة أمثلة تصميمية وليست مجموعات مرتبطة فعليًا.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         if (!detail) {
             groups.forEach { group ->
                 FeatureCard(group.first, group.second, group.third, Icons.Default.Groups) {
@@ -57,6 +58,7 @@ fun StudyGroupsScreen() {
         } else {
             TextButton(onClick = { detail = false }) { Icon(Icons.Default.ArrowForward, null); Text("كل المجموعات") }
             FeatureHeading(selected, "الموارد التي شاركها أعضاء المجموعة")
+            Text("هذه موارد توضيحية؛ لا يتم تنزيلها أو مشاركتها فعليًا من هذه المعاينة.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
             listOf("ملخص الوحدة الأولى.pdf", "ورقة عمل الدرس الثاني", "رابط شرح من الأستاذ", "ملاحظات الدرس").forEachIndexed { i, item ->
                 FeatureCard(item, listOf("ملف تعليمي", "ورقة عمل", "مورد من الأستاذ", "ملاحظات مشتركة")[i], "متاح لأعضاء المجموعة", Icons.Default.Description) {}
             }
@@ -120,9 +122,11 @@ fun StudentAssignmentsScreen() {
     var answer by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
     var returned by remember { mutableStateOf(false) }
+    var previewNotice by remember { mutableStateOf("") }
     val tasks = listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
+        Text("الأنشطة المعروضة أمثلة تصميمية وليست تكليفات واردة من مدرسة مرتبطة.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         if (selected == null) {
             tasks.forEachIndexed { index, task ->
                 FeatureCard(task, listOf("الرياضيات • الدرس الثاني", "اللغة العربية • الدرس الثالث", "العلوم • الوحدة الأولى")[index],
@@ -148,11 +152,12 @@ fun StudentAssignmentsScreen() {
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(answer, { answer = it }, Modifier.fillMaxWidth().heightIn(min = 130.dp), label = { Text("اكتب حلك هنا") }, placeholder = { Text("اكتب خطوات الحل أو ملاحظاتك...") })
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AttachFile, null); Text("إرفاق ملف الحل") }
-            Button(onClick = { submitted = true; returned = false }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank()) {
-                Icon(Icons.Default.Send, null); Text(if (submitted) "إعادة إرسال الحل" else "إرسال إلى الأستاذ")
+            OutlinedButton(onClick = { previewNotice = "إرفاق الملفات غير متاح قبل ربط خدمة الواجبات؛ يمكنك معاينة كتابة الحل هنا." }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AttachFile, null); Text("معاينة إرفاق ملف الحل") }
+            Button(onClick = { previewNotice = "تمت معاينة تجهيز الحل للإرسال؛ لم يُرسل إلى الأستاذ ولم تُحفظ تسليمات فعلية." }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank()) {
+                Icon(Icons.Default.Visibility, null); Text("معاينة الإرسال")
             }
-            if (submitted) Text("تم تسجيل حالة الإرسال في هذه المعاينة.", color = FeatureMuted, fontSize = 11.sp)
+            if (previewNotice.isNotBlank()) Text(previewNotice, color = FeatureBlue, fontSize = 11.sp)
+            if (submitted) Text("حالة توضيحية سابقة؛ لا يوجد إرسال فعلي.", color = FeatureMuted, fontSize = 10.sp)
         }
     }
 }
