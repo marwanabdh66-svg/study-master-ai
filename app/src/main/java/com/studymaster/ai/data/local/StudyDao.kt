@@ -84,7 +84,6 @@ interface BookNoteDao {
     suspend fun delete(noteId: Long, profileId: String, bookId: String)
 }
 
-
 @Dao
 interface ReaderHighlightDao {
     @Query("SELECT * FROM reader_highlights WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
@@ -97,6 +96,21 @@ interface ReaderHighlightDao {
     suspend fun updateColor(highlightId: Long, profileId: String, bookId: String, colorInt: Int)
 
     @Query("DELETE FROM reader_highlights WHERE highlightId = :highlightId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun delete(highlightId: Long, profileId: String, bookId: String)
+}
+
+@Dao
+interface PdfHighlightDao {
+    @Query("SELECT * FROM pdf_highlights WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, createdAt")
+    fun observeHighlights(profileId: String, bookId: String): Flow<List<PdfHighlightEntity>>
+
+    @Insert
+    suspend fun insert(highlight: PdfHighlightEntity): Long
+
+    @Query("UPDATE pdf_highlights SET colorInt = :colorInt WHERE highlightId = :highlightId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun updateColor(highlightId: Long, profileId: String, bookId: String, colorInt: Int)
+
+    @Query("DELETE FROM pdf_highlights WHERE highlightId = :highlightId AND profileId = :profileId AND bookId = :bookId")
     suspend fun delete(highlightId: Long, profileId: String, bookId: String)
 }
 
