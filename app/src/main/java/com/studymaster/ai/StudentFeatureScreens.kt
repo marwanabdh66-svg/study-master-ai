@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,9 +79,10 @@ fun SharedSchoolLibraryScreen() {
     )
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
         FeatureHeading("المكتبة المدرسية المشتركة", "المواد المعتمدة وما يشاركه معلمو المدرسة")
+        Text("بيانات توضيحية للمعاينة؛ ستظهر موارد المدرسة الفعلية بعد ربط حسابها.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن مورد أو مادة أو صف") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(13.dp))
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("الكل", "الصف السابع", "الصف الثامن", "الصف التاسع").forEach { value ->
                 FilterChip(selected = stage == value, onClick = { stage = value }, label = { Text(value, fontSize = 10.sp) })
             }
@@ -95,7 +97,7 @@ fun SharedSchoolLibraryScreen() {
             TextButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowForward, null); Text("العودة إلى المكتبة") }
             FeatureHeading(selected!!, "تفاصيل المورد التعليمي")
             FeatureCard("معلومات المورد", "الصف والمادة والجهة الناشرة", "مصدر مدرسي • للاستخدام التعليمي", Icons.Default.Info) {}
-            Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Text("إضافة إلى كتبي") }
+            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Text("الإضافة غير متاحة في المعاينة") }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val filtered = resources.filter {
