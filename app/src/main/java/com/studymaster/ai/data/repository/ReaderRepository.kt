@@ -45,6 +45,30 @@ class ReaderRepository(context: Context) {
     suspend fun getPageNote(profileId: String, bookId: String, pageIndex: Int): String =
         database.bookNoteDao().getPageNote(profileId, bookId, pageIndex)?.noteText.orEmpty()
 
+    suspend fun saveLocatorNote(profileId: String, bookId: String, locator: Locator, text: String): Long {
+        require(profileId.isNotBlank() && bookId.isNotBlank())
+        require(text.isNotBlank())
+        val position = locator.locations.position ?: 0
+        return database.bookNoteDao().insert(
+            BookNoteEntity(
+                profileId = profileId,
+                bookId = bookId,
+                pageIndex = position,
+                noteText = text.trim(),
+                locatorJson = locator.toJSON().toString()
+            )
+        )
+    }
+
+    suspend fun updateNote(noteId: Long, profileId: String, bookId: String, text: String) {
+        require(text.isNotBlank())
+        database.bookNoteDao().updateNote(noteId, profileId, bookId, text.trim())
+    }
+
+    suspend fun deleteNote(noteId: Long, profileId: String, bookId: String) {
+        database.bookNoteDao().delete(noteId, profileId, bookId)
+    }
+
     /**
      * Persists Readium's stable locator so EPUB and PDF positions survive
      * activity recreation, process death, and changes in screen/font size.
