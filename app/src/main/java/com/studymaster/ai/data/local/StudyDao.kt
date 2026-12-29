@@ -1,0 +1,67 @@
+package com.studymaster.ai.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface StudyBookDao {
+    @Query("SELECT * FROM study_books WHERE profileId = :profileId ORDER BY title COLLATE NOCASE")
+    fun observeBooks(profileId: String): Flow<List<StudyBookEntity>>
+
+    @Query("SELECT * FROM study_books WHERE profileId = :profileId AND bookId = :bookId LIMIT 1")
+    suspend fun getBook(profileId: String, bookId: String): StudyBookEntity?
+
+    @Upsert
+    suspend fun upsert(book: StudyBookEntity)
+}
+
+@Dao
+interface DownloadTaskDao {
+    @Query("SELECT * FROM download_tasks WHERE profileId = :profileId ORDER BY updatedAt DESC")
+    fun observeTasks(profileId: String): Flow<List<DownloadTaskEntity>>
+
+    @Query("SELECT * FROM download_tasks WHERE status IN ('queued', 'downloading', 'paused', 'failed') ORDER BY updatedAt ASC")
+    suspend fun getRecoverableTasks(): List<DownloadTaskEntity>
+
+    @Upsert
+    suspend fun upsert(task: DownloadTaskEntity)
+
+    @Query("UPDATE download_tasks SET downloadedBytes = :downloadedBytes, totalBytes = :totalBytes, etag = :etag, lastModified = :lastModified, status = :status, updatedAt = :updatedAt WHERE taskId = :taskId")
+    suspend fun updateProgress(
+        taskId: String,
+        downloadedBytes: Long,
+        totalBytes: Long?,
+        etag: String?,
+        lastModified: String?,
+        status: String,
+        updatedAt: Long = System.currentTimeMillis()
+    )
+
+    @Query("DELETE FROM download_tasks WHERE taskId = :taskId")
+    suspend fun delete(taskId: String)
+}
+
+@Dao
+interface ReaderProgressDao {
+    @Query("SELECT * FROM reader_progress WHERE profileId = :profileId AND bookId = :bookId LIMIT 1")
+    fun observeProgress(profileId: String, bookId: String): Flow<ReaderProgressEntity?>
+
+    @Upsert
+    suspend fun save(progress: ReaderProgressEntity)
+}
+
+@Dao
+interface BookNoteDao {
+    @Query("SELECT * FROM book_notes WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, createdAt")
+    fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(note: BookNoteEntity): Long
+
+    @Query("DELETE FROM book_notes WHERE noteId = :noteId AND profileId = :profileId")
+    suspend fun delete(noteId: Long, profileId: String)
+}
