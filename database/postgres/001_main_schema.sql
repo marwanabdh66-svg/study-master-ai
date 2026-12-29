@@ -559,7 +559,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'schools','school_memberships','student_records','teacher_records','school_join_requests',
     'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
-    'school_library_items','teacher_materials','material_publications','study_groups','assignments',
+    'school_library_items','teacher_materials','material_publications','study_groups','study_group_members','assignments',
     'conversations','lesson_view_events','class_schedules','attendance_records','school_audit_events'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);
@@ -665,8 +665,33 @@ CREATE POLICY publications_manage ON material_publications FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
 
+ALTER TABLE study_group_members ENABLE ROW LEVEL SECURITY;
 CREATE POLICY groups_read ON study_groups FOR SELECT
-  USING (is_school_member(school_id) OR is_platform_admin());
+  USING (has_school_role(school_id,ARRAY['school_admin','supervisor','teacher']::school_member_role[])
+    OR is_platform_admin()
+    OR EXISTS(SELECT 1 FROM study_group_members gm JOIN student_records sr ON sr.student_id=gm.student_id
+      JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      WHERE gm.group_id=study_groups.group_id AND gm.school_id=study_groups.school_id
+        AND sm.user_id=current_app_user_id() AND sm.state='active'));
+CREATE POLICY group_members_read ON study_group_members FOR SELECT
+  USING (EXISTS(SELECT 1 FROM student_records sr JOIN school_memberships sm ON sm.membership_id=sr.membership_id
+      WHERE sr.student_id=study_group_members.student_id AND sm.user_id=current_app_user_id() AND sm.state='active')
+    OR has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR is_platform_admin());
+CREATE POLICY group_members_manage ON study_group_members FOR ALL
+  USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      JOIN student_class_enrollments sce ON sce.class_id=cs.class_id AND sce.student_id=study_group_members.student_id
+      WHERE tr.school_id=study_group_members.school_id AND sm.user_id=current_app_user_id()
+        AND ta.active AND sce.active)))
+  WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin()
+    OR (has_school_role(school_id,ARRAY['teacher']::school_member_role[]) AND EXISTS(
+      SELECT 1 FROM teacher_records tr JOIN school_memberships sm ON sm.membership_id=tr.membership_id
+      JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id
+      JOIN student_class_enrollments sce ON sce.class_id=cs.class_id AND sce.student_id=study_group_members.student_id
+      WHERE tr.school_id=study_group_members.school_id AND sm.user_id=current_app_user_id()
+        AND ta.active AND sce.active)));
 CREATE POLICY groups_manage ON study_groups FOR ALL
   USING (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin','teacher']::school_member_role[]) OR is_platform_admin());
