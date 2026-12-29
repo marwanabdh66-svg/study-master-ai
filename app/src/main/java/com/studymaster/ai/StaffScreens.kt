@@ -120,10 +120,11 @@ fun SchoolAdministrationScreen() {
         Spacer(Modifier.height(12.dp))
         when (section) {
             "نظرة عامة" -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StaffMetric("الفصول", "12", Modifier.weight(1f))
-                    StaffMetric("المعلمون", "24", Modifier.weight(1f))
-                    StaffMetric("الطلاب", "360", Modifier.weight(1f))
+                Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, StaffLine)) {
+                    Column(Modifier.padding(13.dp)) {
+                        Text("مدرسة الرواد • صنعاء", color = StaffInk, fontWeight = FontWeight.SemiBold)
+                        Text("إدارة حسابات المدرسة والفصول والموارد التعليمية من الأقسام أدناه.", color = StaffMuted, fontSize = 11.sp)
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 StaffActionCard("طلبات الانضمام", "مراجعة بيانات الطالب والتحقق من فصله", Icons.Default.PersonAdd) { section = "الانضمام" }
