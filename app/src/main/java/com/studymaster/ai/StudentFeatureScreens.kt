@@ -123,22 +123,38 @@ fun StudentAssignmentsScreen() {
     var submitted by remember { mutableStateOf(false) }
     var returned by remember { mutableStateOf(false) }
     var previewNotice by remember { mutableStateOf("") }
-    val tasks = listOf("نشاط العمليات على الكسور", "واجب قراءة الدرس الثالث", "تطبيق مفاهيم العلوم")
+    var filter by remember { mutableStateOf("الكل") }
+    val tasks = listOf(
+        Triple("نشاط العمليات على الكسور", "الرياضيات • الدرس الثاني", "أُعيد للمراجعة"),
+        Triple("واجب قراءة الدرس الثالث", "اللغة العربية • الدرس الثالث", "بانتظار التسليم"),
+        Triple("تطبيق مفاهيم العلوم", "العلوم • الوحدة الأولى", "تم التسليم")
+    )
+    val visibleTasks = tasks.filter { filter == "الكل" || it.third == filter }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
         Text("الأنشطة المعروضة أمثلة تصميمية وليست تكليفات واردة من مدرسة مرتبطة.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         if (selected == null) {
-            tasks.forEachIndexed { index, task ->
-                FeatureCard(task, listOf("الرياضيات • الدرس الثاني", "اللغة العربية • الدرس الثالث", "العلوم • الوحدة الأولى")[index],
-                    listOf("أُعيد للمراجعة", "بانتظار التسليم", "تم التسليم")[index], Icons.Default.Assignment) {
-                    selected = task
-                    submitted = index == 2
-                    returned = index == 0
-                    answer = ""
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("الكل", "بانتظار التسليم", "أُعيد للمراجعة", "تم التسليم").forEach { value ->
+                    FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 10.sp) })
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (visibleTasks.isEmpty()) {
+                FeatureEmpty("لا توجد أنشطة في هذا القسم", "ستظهر هنا الأنشطة المطابقة للحالة المحددة.")
+            } else {
+                visibleTasks.forEach { task ->
+                    FeatureCard(task.first, task.second, task.third, Icons.Default.Assignment) {
+                        selected = task.first
+                        submitted = task.third == "تم التسليم"
+                        returned = task.third == "أُعيد للمراجعة"
+                        answer = ""
+                        previewNotice = ""
+                    }
                 }
             }
         } else {
-            TextButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowForward, null); Text("كل الأنشطة") }
+            TextButton(onClick = { selected = null; previewNotice = "" }) { Icon(Icons.Default.ArrowForward, null); Text("كل الأنشطة") }
             FeatureHeading(selected!!, "تعليمات الأستاذ ومرفقات الدرس")
             FeatureCard("تعليمات النشاط", "أجب مستعينًا بالدرس المرتبط.", "يمكنك كتابة الحل أو إرفاق ملف من داخل التطبيق.", Icons.Default.MenuBook) {}
             if (returned) {
@@ -153,8 +169,8 @@ fun StudentAssignmentsScreen() {
             OutlinedTextField(answer, { answer = it }, Modifier.fillMaxWidth().heightIn(min = 130.dp), label = { Text("اكتب حلك هنا") }, placeholder = { Text("اكتب خطوات الحل أو ملاحظاتك...") })
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { previewNotice = "إرفاق الملفات غير متاح قبل ربط خدمة الواجبات؛ يمكنك معاينة كتابة الحل هنا." }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AttachFile, null); Text("معاينة إرفاق ملف الحل") }
-            Button(onClick = { previewNotice = "تمت معاينة تجهيز الحل للإرسال؛ لم يُرسل إلى الأستاذ ولم تُحفظ تسليمات فعلية." }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank()) {
-                Icon(Icons.Default.Visibility, null); Text("معاينة الإرسال")
+            Button(onClick = { previewNotice = "تمت معاينة تجهيز الحل للإرسال؛ لم يُرسل إلى الأستاذ ولم تُحفظ تسليمات فعلية." }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank() && !submitted) {
+                Icon(Icons.Default.Visibility, null); Text(if (submitted) "تم التسليم في المثال" else "معاينة الإرسال")
             }
             if (previewNotice.isNotBlank()) Text(previewNotice, color = FeatureBlue, fontSize = 11.sp)
             if (submitted) Text("حالة توضيحية سابقة؛ لا يوجد إرسال فعلي.", color = FeatureMuted, fontSize = 10.sp)
