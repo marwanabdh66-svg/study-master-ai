@@ -12,7 +12,7 @@
 | Capability | Upstream | Planned use | Status |
 |---|---|---|---|
 | Local data / sync | [UstadMobile Door](https://github.com/UstadMobile/door) | Offline-first repository and later sync patterns | Room foundation added; Door itself not yet integrated |
-| Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager added; not UI-connected or build-tested; XDM code not copied |
+| Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager and profile-scoped queue UI added; no approved curriculum URLs wired yet; not build-tested; XDM code not copied |
 | EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Real publication parsing and navigation | Dependencies present; real navigator integration remains |
 | Question extraction | QuizBase | Extract question candidates from permitted book files | Exact repository not identified |
 | 3D lessons | [SceneView](https://github.com/sceneview/sceneview) | Offline GLB/glTF models inside lessons | Viewer shell present; real model and lesson hotspots remain |
@@ -32,7 +32,7 @@ Room entities, DAOs and repositories now cover:
 - Reader page position, restored before subsequent page saves.
 - Notes attached to a student profile, book and page, saved locally after a short debounce.
 
-A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. It has not been connected to a real curriculum source URL or download UI, and it has not been build-tested. Checksum/signature verification is not implemented.
+A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. No real curriculum source URL is wired into the book catalog yet, so the screen remains empty until approved sources are supplied. The code has not been build-tested. Checksum/signature verification is not implemented.
 
 This remains local persistence only: no sync service, no real curriculum feed, and no complete Readium reader yet. The current catalog contains demonstration metadata, not actual textbook files.
 
@@ -45,7 +45,7 @@ This remains local persistence only: no sync service, no real curriculum feed, a
 
 ## Next sequence
 
-1. Connect real curriculum metadata and approved HTTPS file URLs to the Room catalog and download manager; expose queue pause/resume/cancel in the UI.
+1. Connect real curriculum metadata and approved HTTPS file URLs to the Room catalog and enqueue flow; validate downloaded file integrity and map task book IDs to student-facing titles.
 2. Integrate Readium EPUB/PDF navigators, real publication files and publication locators; replace placeholder page rendering.
 3. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
 4. Add file integrity checks and robust recovery tests for downloads.
