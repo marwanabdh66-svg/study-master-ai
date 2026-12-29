@@ -556,7 +556,7 @@ fun ReaderScreen(book: Book) {
         context.getSharedPreferences("reader_${book.title.hashCode()}", android.content.Context.MODE_PRIVATE)
     }
     var page by remember(book.title) {
-        mutableIntStateOf(readerPrefs.getInt("last_page", 12).coerceAtLeast(1))
+        mutableIntStateOf(readerPrefs.getInt("last_page", 1).coerceAtLeast(1))
     }
     var notes by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
@@ -765,52 +765,84 @@ private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
         border = BorderStroke(1.dp, Color(0xFFD9D5C9))
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(SoftBlue),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(Icons.Default.MenuBook, null, tint = Royal, modifier = Modifier.size(12.dp))
                 }
                 Spacer(Modifier.width(5.dp))
                 Text(bookTitle, color = Muted, fontSize = 7.sp, maxLines = 1)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(9.dp))
             Text(
                 if (number <= 5) "مقدمة الوحدة" else if (number <= 12) "المفاهيم الأساسية" else "الدرس والتطبيق",
                 color = Royal, fontWeight = FontWeight.Bold, fontSize = 12.sp
             )
+            Spacer(Modifier.height(4.dp))
+            Box(Modifier.width(35.dp).height(2.dp).clip(CircleShape).background(Gold))
+            Spacer(Modifier.height(9.dp))
+            Text(
+                if (number <= 5) "أهداف التعلّم" else "الفكرة الرئيسة",
+                color = Ink, fontWeight = FontWeight.Bold, fontSize = 8.sp
+            )
             Spacer(Modifier.height(5.dp))
-            Box(Modifier.width(34.dp).height(2.dp).clip(CircleShape).background(Gold))
-            Spacer(Modifier.height(12.dp))
             repeat(3) { index ->
                 Box(
-                    Modifier.fillMaxWidth(if (index == 1) .76f else .96f).height(4.dp)
+                    Modifier.fillMaxWidth(if (index == 1) .76f else .96f).height(3.dp)
                         .clip(CircleShape).background(Color(0xFFD9DEE7))
                 )
-                Spacer(Modifier.height(7.dp))
+                Spacer(Modifier.height(5.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            Card(
+                Modifier.fillMaxWidth().height(66.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F4FA)),
+                border = BorderStroke(1.dp, Color(0xFFDCE5F2))
+            ) {
+                Column(
+                    Modifier.fillMaxSize().padding(7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFFDCE7F5)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Lightbulb, null, tint = Royal, modifier = Modifier.size(15.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text("رسم توضيحي للدرس", color = Muted, fontSize = 7.sp)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("شرح مبسّط", color = Ink, fontWeight = FontWeight.Bold, fontSize = 8.sp)
+            Spacer(Modifier.height(5.dp))
+            repeat(4) { index ->
+                Box(
+                    Modifier.fillMaxWidth(if (index == 3) .68f else .94f).height(3.dp)
+                        .clip(CircleShape).background(Color(0xFFD9DEE7))
+                )
+                Spacer(Modifier.height(5.dp))
             }
             Spacer(Modifier.height(5.dp))
             Card(
-                Modifier.fillMaxWidth().height(58.dp),
-                shape = RoundedCornerShape(8.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF3FA)),
-                border = BorderStroke(1.dp, Color(0xFFDCE5F2))
+                Modifier.fillMaxWidth().height(43.dp),
+                shape = RoundedCornerShape(7.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)),
+                border = BorderStroke(1.dp, Color(0xFFEADBB8))
             ) {
-                Column(Modifier.fillMaxSize().padding(7.dp), verticalArrangement = Arrangement.Center) {
-                    Text("تذكّر", color = Royal, fontWeight = FontWeight.Bold, fontSize = 8.sp)
+                Column(Modifier.fillMaxSize().padding(6.dp), verticalArrangement = Arrangement.Center) {
+                    Text("تذكّر", color = Color(0xFF87651F), fontWeight = FontWeight.Bold, fontSize = 8.sp)
                     Spacer(Modifier.height(4.dp))
-                    repeat(2) {
-                        Box(Modifier.fillMaxWidth(if (it == 0) .9f else .65f).height(3.dp).clip(CircleShape).background(Color(0xFFBFCBDD)))
-                        Spacer(Modifier.height(4.dp))
+                    repeat(2) { index ->
+                        Box(
+                            Modifier.fillMaxWidth(if (index == 0) .9f else .65f).height(3.dp)
+                                .clip(CircleShape).background(Color(0xFFE4D7B9))
+                        )
+                        Spacer(Modifier.height(3.dp))
                     }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            repeat(4) { index ->
-                Box(
-                    Modifier.fillMaxWidth(if (index == 3) .68f else .94f).height(4.dp)
-                        .clip(CircleShape).background(Color(0xFFD9DEE7))
-                )
-                Spacer(Modifier.height(7.dp))
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE7E2D7)))
