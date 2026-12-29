@@ -61,6 +61,34 @@ BEGIN
     RAISE EXCEPTION 'Missing composite same-school FK for teacher_assignments.teacher_id';
   END IF;
 
+  -- Students must not receive school-wide group visibility.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='study_groups'
+      AND policyname='groups_read' AND qual ILIKE '%study_group_members%'
+  ) THEN
+    RAISE EXCEPTION 'Study group SELECT policy is not membership-scoped';
+  END IF;
+
+  -- Teacher attendance management must be bound to active class assignments.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='attendance_records'
+      AND policyname='attendance_staff_manage'
+      AND qual ILIKE '%teacher_assignments%' AND qual ILIKE '%class_subjects%'
+  ) THEN
+    RAISE EXCEPTION 'Attendance teacher policy is not assignment-scoped';
+  END IF;
+
+  -- Teacher schedule reads must be limited to assigned schedules.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='class_schedules'
+      AND policyname='schedules_read' AND qual ILIKE '%teacher_assignments%'
+  ) THEN
+    RAISE EXCEPTION 'Schedule read policy is not assignment-scoped';
+  END IF;
+
   -- Review policy must not accept an unconditional WITH CHECK.
   IF EXISTS (
     SELECT 1 FROM pg_policies
