@@ -282,7 +282,7 @@ fun SchoolAdministrationScreen() {
         }
         Spacer(Modifier.height(10.dp))
         ScrollableTabRow(selectedTabIndex = tabs.indexOf(section), edgePadding = 0.dp, containerColor = Color.Transparent, divider = {}) {
-            tabs.forEach { tab -> Tab(selected = section == tab, onClick = { section = tab }, text = { Text(tab, fontSize = 10.sp, maxLines = 1) }) }
+            tabs.forEach { tab -> Tab(selected = section == tab, onClick = { section = tab; selectedAdminItem = null; selectedRequest = null }, text = { Text(tab, fontSize = 10.sp, maxLines = 1) }) }
         }
         Spacer(Modifier.height(12.dp))
         when (section) {
