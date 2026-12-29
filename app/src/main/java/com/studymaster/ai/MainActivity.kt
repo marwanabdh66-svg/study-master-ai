@@ -486,14 +486,10 @@ private fun BackupScreen() {
 }
 
 @Composable
-private fun TeacherPanel() {
-    SimpleListScreen("مساحة الأستاذ", "إدارة المحتوى والتواصل مع الطلاب", listOf("رفع درس أو ملخص", "مراجعة الواجبات وإعادتها", "متابعة اطلاع الطلاب على الدرس", "الرسائل مع الطلاب"))
-}
+private fun TeacherPanel() { TeacherWorkspaceScreen() }
 
 @Composable
-private fun AdminPanel() {
-    SimpleListScreen("إدارة المدرسة", "إدارة الفصول والمعلمين والطلاب والصلاحيات", listOf("إدارة حسابات الطلاب والأساتذة", "طلبات الانضمام والتحقق من الصف", "الفصول وتوزيع المعلمين", "إنشاء الجداول", "الحضور والغياب", "إدارة المشرفين والصلاحيات"))
-}
+private fun AdminPanel() { SchoolAdministrationScreen() }
 
 @Composable
 private fun SimpleListScreen(title: String, subtitle: String, rows: List<String>) {
