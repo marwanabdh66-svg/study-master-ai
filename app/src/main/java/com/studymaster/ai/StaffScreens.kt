@@ -285,7 +285,16 @@ fun SchoolAdministrationScreen() {
                 StaffActionCard("الفصول الدراسية", "تنظيم الفصول وربط الطلاب والمعلمين", Icons.Default.Groups) { section = "الفصول" }
                 StaffActionCard("الجداول الدراسية", "توزيع الحصص على المعلمين والفصول", Icons.Default.CalendarMonth) { section = "الجداول" }
                 StaffActionCard("الحضور والغياب", "فتح سجل الحضور وفق صلاحيات الإدارة", Icons.Default.FactCheck) { section = "الحضور" }
-                StaffActionCard("مكتبة المدرسة", "المواد المعتمدة وما ينشره المعلمون", Icons.Default.LocalLibrary) { }
+                StaffActionCard("مكتبة المدرسة", "المواد المعتمدة وما ينشره المعلمون", Icons.Default.LocalLibrary) { selectedAdminItem = "مكتبة المدرسة" }
+                if (selectedAdminItem == "مكتبة المدرسة") {
+                    Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = StaffSoft)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("مكتبة المدرسة المشتركة", color = StaffBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text("معاينة المواد المعتمدة حسب المرحلة والصف والمادة، مع توضيح حالة النشر ومصدر المادة.", color = StaffInk, fontSize = 10.sp)
+                            Text("لا توجد مواد فعلية مرتبطة في هذه المعاينة.", color = StaffMuted, fontSize = 10.sp)
+                        }
+                    }
+                }
                 Text("الأرقام والبيانات الفعلية ستظهر بعد ربط حسابات المدرسة.", color = StaffMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
             }
             "الحسابات" -> {
