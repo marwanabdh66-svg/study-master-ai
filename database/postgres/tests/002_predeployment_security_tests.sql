@@ -1,0 +1,101 @@
+-- STUDY MASTER AI — pre-deployment schema/security gate
+-- PostgreSQL 15+. Run ONLY in a disposable database after 001_main_schema.sql.
+-- This file intentionally raises exceptions when required safeguards are absent.
+-- It does not create or modify application data.
+BEGIN;
+
+DO $$
+DECLARE
+  missing text;
+  tbl text;
+BEGIN
+  -- Every tenant-sensitive table must have RLS enabled.
+  FOREACH tbl IN ARRAY ARRAY[
+    'schools','school_memberships','student_records','teacher_records','school_join_requests',
+    'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
+    'school_library_items','teacher_materials','material_publications','study_groups','study_group_members',
+    'assignments','assignment_submissions','conversations','conversation_members','messages',
+    'message_attachments','lesson_view_events','class_schedules','attendance_records',
+    'notifications','school_audit_events'
+  ] LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='study_master' AND c.relname=tbl AND c.relrowsecurity
+    ) THEN
+      RAISE EXCEPTION 'RLS is not enabled on study_master.%', tbl;
+    END IF;
+  END LOOP;
+
+  -- Do not accidentally introduce prohibited exam/grade subsystems.
+  SELECT string_agg(c.relname, ', ') INTO missing
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='study_master' AND c.relkind='r'
+    AND c.relname ~* '(exam|quiz|grade_result|score|assessment_result)';
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION 'Out-of-scope exam/grade tables found: %', missing;
+  END IF;
+
+  -- A pending school join request must not point to an unrelated school class.
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint con
+    JOIN pg_class src ON src.oid=con.conrelid
+    JOIN pg_namespace ns ON ns.oid=src.relnamespace
+    WHERE ns.nspname='study_master' AND src.relname='school_join_requests'
+      AND con.contype='f'
+      AND pg_get_constraintdef(con.oid) ILIKE '%requested_class_id%'
+  ) THEN
+    RAISE EXCEPTION 'Missing FK for school_join_requests.requested_class_id';
+  END IF;
+
+  -- Enforce same-school relationship for teacher assignment.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint con
+    JOIN pg_class src ON src.oid=con.conrelid
+    JOIN pg_namespace ns ON ns.oid=src.relnamespace
+    WHERE ns.nspname='study_master' AND src.relname='teacher_assignments'
+      AND con.contype='f'
+      AND pg_get_constraintdef(con.oid) ILIKE '%teacher_id%'
+      AND pg_get_constraintdef(con.oid) ILIKE '%school_id%'
+  ) THEN
+    RAISE EXCEPTION 'Missing composite same-school FK for teacher_assignments.teacher_id';
+  END IF;
+
+  -- Review policy must not accept an unconditional WITH CHECK.
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master'
+      AND tablename='assignment_submissions'
+      AND policyname='submissions_teacher_review'
+      AND (with_check IS NULL OR regexp_replace(lower(with_check), '[()[:space:]]', '', 'g')='true')
+  ) THEN
+    RAISE EXCEPTION 'Unsafe unconditional WITH CHECK on submissions_teacher_review';
+  END IF;
+
+  -- These tables must have policies that scope student reads beyond school membership.
+  FOREACH tbl IN ARRAY ARRAY['class_schedules','assignments','material_publications'] LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_policies
+      WHERE schemaname='study_master' AND tablename=tbl AND cmd='SELECT'
+        AND (qual ILIKE '%student_class_enrollments%' OR qual ILIKE '%study_group_members%'
+             OR qual ILIKE '%student_id%')
+    ) THEN
+      RAISE EXCEPTION 'No visible student-targeting SELECT policy found for %', tbl;
+    END IF;
+  END LOOP;
+END $$;
+
+ROLLBACK;
+
+-- Manual integration test plan (requires two schools, two students, two teachers,
+-- an admin, classes, group, assignments, and a non-owner runtime role):
+-- 1. Student A cannot SELECT schedules/assignments/publications for Student B's class.
+-- 2. Student A cannot read or submit to an assignment not targeting their class/group.
+-- 3. Teacher A cannot manage attendance or review submissions outside assigned classes.
+-- 4. Teacher A cannot insert teacher_materials with a teacher_id from School B.
+-- 5. A School A admin cannot SELECT or mutate School B memberships, classes, messages, or audit rows.
+-- 6. A member cannot add arbitrary users to a conversation they do not administer.
+-- 7. A student cannot alter reviewed_by, teacher_feedback, or assignment/student identity in a submission.
+-- 8. A normal runtime role cannot grant platform roles, disable RLS, create objects, or call privileged functions.
+-- 9. Missing/invalid app.user_id yields no tenant data; the API sets it transaction-locally only.
+-- 10. Cross-school composite FK violations are rejected for every tenant-owned relationship.
