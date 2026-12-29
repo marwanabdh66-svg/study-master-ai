@@ -138,11 +138,13 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
         require(page >= 0 && start >= 0 && end >= 0)
         val pdfEngine = privateField("pdfFile")
         val sizeMethod = pdfEngine.javaClass.getMethod("getOriginalPageSize", Int::class.javaPrimitiveType)
+            .apply { isAccessible = true }
         val size = sizeMethod.invoke(pdfEngine, page)
         val width = size.javaClass.getMethod("getWidth").invoke(size) as Number
         val height = size.javaClass.getMethod("getHeight").invoke(size) as Number
         require(width.toFloat() > 0f && height.toFloat() > 0f)
         val charBox = pdfEngine.javaClass.getMethod("getCharBox", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
+            .apply { isAccessible = true }
         val rects = JSONArray()
         for (index in minOf(start, end)..maxOf(start, end)) {
             val rect = charBox.invoke(pdfEngine, page, index) as? RectF ?: continue
