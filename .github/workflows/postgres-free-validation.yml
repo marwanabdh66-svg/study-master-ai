@@ -1,4 +1,5 @@
 name: PostgreSQL schema validation (free public runner)
+# Triggered on the isolated test branch only; no paid database service is used.
 
 on:
   push:
