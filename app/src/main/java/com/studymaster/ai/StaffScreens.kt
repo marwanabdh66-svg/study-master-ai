@@ -42,6 +42,7 @@ fun TeacherWorkspaceScreen() {
     var reviewNote by remember { mutableStateOf("") }
     var selectedResource by remember { mutableStateOf<String?>(null) }
     var assignmentNotice by remember { mutableStateOf("") }
+    var draftNotice by remember { mutableStateOf("") }
     val tabs = listOf("المحتوى", "الواجبات", "اطلاع الطلاب", "الرسائل")
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
