@@ -1,0 +1,53 @@
+package com.studymaster.ai.data.repository
+
+import android.content.Context
+import com.studymaster.ai.data.local.BookNoteEntity
+import com.studymaster.ai.data.local.ReaderProgressEntity
+import com.studymaster.ai.data.local.StudyDatabase
+import kotlinx.coroutines.flow.Flow
+
+/** Profile-scoped reading position and page-note persistence. */
+class ReaderRepository(context: Context) {
+    private val database = StudyDatabase.getInstance(context.applicationContext)
+
+    fun observeProgress(profileId: String, bookId: String): Flow<ReaderProgressEntity?> =
+        database.readerProgressDao().observeProgress(profileId, bookId)
+
+    fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>> =
+        database.bookNoteDao().observeNotes(profileId, bookId)
+
+    suspend fun savePage(profileId: String, bookId: String, pageIndex: Int) {
+        val now = System.currentTimeMillis()
+        database.readerProgressDao().save(
+            ReaderProgressEntity(
+                progressId = "$profileId:$bookId",
+                profileId = profileId,
+                bookId = bookId,
+                pageIndex = pageIndex.coerceAtLeast(1),
+                progressPercent = 0f,
+                lastOpenedAt = now,
+                updatedAt = now
+            )
+        )
+    }
+
+    suspend fun saveNote(profileId: String, bookId: String, pageIndex: Int, text: String) {
+        val dao = database.bookNoteDao()
+        if (text.isBlank()) {
+            dao.deletePageNote(profileId, bookId, pageIndex)
+            return
+        }
+        val existing = dao.getPageNote(profileId, bookId, pageIndex)
+        dao.insert(
+            BookNoteEntity(
+                noteId = existing?.noteId ?: 0L,
+                profileId = profileId,
+                bookId = bookId,
+                pageIndex = pageIndex,
+                noteText = text,
+                createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            )
+        )
+    }
+}
