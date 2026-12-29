@@ -542,7 +542,7 @@ END $$;
 
 -- School administrators/supervisors can manage their own tenant. Members can read their school.
 CREATE POLICY schools_read_member ON schools FOR SELECT
-  USING (is_school_member(school_id) OR is_platform_admin());
+  USING (state='active' OR is_school_member(school_id) OR is_platform_admin());
 CREATE POLICY schools_admin_update ON schools FOR UPDATE
   USING (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin())
   WITH CHECK (has_school_role(school_id,ARRAY['school_admin']::school_member_role[]) OR is_platform_admin());
