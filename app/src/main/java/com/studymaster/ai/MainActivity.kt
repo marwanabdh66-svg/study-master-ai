@@ -227,7 +227,7 @@ private fun ScreenContent(
         Screen.MESSAGES -> MessagesScreen()
         Screen.SCHOOL_SEARCH -> SchoolDirectoryScreen { onNavigate(Screen.SCHOOL) }
         Screen.NOTIFICATIONS -> StudentNotificationsScreen()
-        Screen.BACKUP -> BackupScreen()
+        Screen.BACKUP -> BackupScreen(profileName)
         Screen.SCHOOL -> SchoolProfileScreen()
         Screen.TEACHER_PANEL -> TeacherPanel()
         Screen.ADMIN_PANEL -> AdminPanel()
@@ -1285,15 +1285,23 @@ private fun MessagesScreen() {
 }
 
 @Composable
-private fun BackupScreen() {
+private fun BackupScreen(profileName: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var status by remember { mutableStateOf("لم يتم إنشاء نسخة احتياطية بعد.") }
     var savedAt by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text("النسخ الاحتياطي المحلي", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
-        Text("إنشاء ملف محلي على هذا الجهاز يتضمن بيانات ملف الطالب الأساسية.", color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.height(18.dp))
+        Text("إنشاء ملف محلي على هذا الجهاز يتضمن ملخص بيانات ملف الطالب النشط.", color = Muted, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
+            Column(Modifier.padding(13.dp)) {
+                Text("الملف الذي ستُحفظ بياناته", color = Muted, fontSize = 10.sp)
+                Text(profileName, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("الصف التاسع • المنهج اليمني • بيانات مدرسية نموذجية", color = Muted, fontSize = 10.sp)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         InfoRow(Icons.Default.Storage, "مكان النسخة", "مساحة التطبيق الداخلية على هذا الجهاز") {}
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
@@ -1305,11 +1313,19 @@ private fun BackupScreen() {
         Spacer(Modifier.height(14.dp))
         Button(onClick = {
             try {
-                val payload = """{"app":"STUDY MASTER AI","profile":{"student":"مروان","grade":"الصف التاسع","school":"مدرسة الرواد","curriculum":"المنهج اليمني"},"createdAt":${System.currentTimeMillis()}}"""
+                val payload = org.json.JSONObject()
+                    .put("app", "STUDY MASTER AI")
+                    .put("profile", org.json.JSONObject()
+                        .put("student", profileName)
+                        .put("grade", "الصف التاسع")
+                        .put("school", "مدرسة الرواد")
+                        .put("curriculum", "المنهج اليمني"))
+                    .put("createdAt", System.currentTimeMillis())
+                    .toString()
                 context.openFileOutput("study-master-local-backup.json", android.content.Context.MODE_PRIVATE).use {
                     it.write(payload.toByteArray(Charsets.UTF_8))
                 }
-                status = "تم إنشاء ملف النسخة الاحتياطية محليًا."
+                status = "تم إنشاء ملف النسخة الاحتياطية المحلي لملف $profileName."
                 savedAt = "الملف: study-master-local-backup.json"
             } catch (error: Exception) {
                 status = "تعذر إنشاء النسخة. تحقق من مساحة الجهاز ثم أعد المحاولة."
@@ -1318,7 +1334,7 @@ private fun BackupScreen() {
         }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
             Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("إنشاء نسخة احتياطية")
         }
-        Text("هذه النسخة محلية على الجهاز الحالي؛ لا تتضمن نقلًا إلى جهاز آخر أو مزامنة سحابية.", color = Muted, fontSize = 10.sp)
+        Text("هذه نسخة محلية لملخص بيانات الملف النشط على الجهاز الحالي؛ لا تتضمن نقلًا إلى جهاز آخر أو مزامنة سحابية أو استعادة تلقائية.", color = Muted, fontSize = 10.sp)
     }
 }
 
