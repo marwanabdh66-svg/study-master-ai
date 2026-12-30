@@ -28,7 +28,7 @@ class LocalDataIntegrityInstrumentedTest {
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun everySupportedRoomStartingVersionMigratesToVersionEightWithoutLosingRows() {
+    fun everySupportedRoomStartingVersionMigratesToVersionNineWithoutLosingRows() {
         for (startingVersion in 1..7) {
             val databaseName = "migration-v$startingVersion-${System.nanoTime()}.db"
             val databaseFile = context.getDatabasePath(databaseName)
@@ -56,12 +56,14 @@ class LocalDataIntegrityInstrumentedTest {
                 assertEquals(if (startingVersion >= 7) 1 else 0, scalar(migrated, "SELECT COUNT(*) FROM student_profiles"))
                 assertEquals(if (startingVersion >= 7) 1 else 0, scalar(migrated, "SELECT COUNT(*) FROM student_preferences"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM educational_institutions"))
+                assertTrue(hasColumn(migrated, "educational_institutions", "sourceId"))
+                assertTrue(hasColumn(migrated, "educational_institutions", "sourcePublishedAt"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM education_curricula"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM education_subjects"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM curriculum_subjects"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM catalog_books"))
                 assertEquals(0, scalar(migrated, "SELECT COUNT(*) FROM catalog_state"))
-                assertEquals(8, migrated.openHelper.readableDatabase.version)
+                assertEquals(9, migrated.openHelper.readableDatabase.version)
                 assertEquals(1, scalar(migrated, "SELECT isCore FROM study_books WHERE bookId='book-1'"))
                 assertEquals("note survives", stringValue(migrated, "SELECT noteText FROM book_notes WHERE noteId=1"))
                 if (startingVersion >= 3) assertEquals("bookmark survives", stringValue(migrated, "SELECT label FROM reader_bookmarks WHERE bookmarkId=1"))
@@ -193,6 +195,15 @@ class LocalDataIntegrityInstrumentedTest {
         stage = "secondary",
         format = "pdf"
     )
+
+
+    private fun hasColumn(database: StudyDatabase, table: String, column: String): Boolean =
+        database.openHelper.readableDatabase.query("PRAGMA table_info($table)").use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            var found = false
+            while (cursor.moveToNext()) if (cursor.getString(nameIndex) == column) found = true
+            found
+        }
 
     private fun scalar(database: StudyDatabase, sql: String): Int =
         database.openHelper.readableDatabase.query(sql).use {
