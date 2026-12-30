@@ -233,6 +233,24 @@ abstract class StudyDatabase : RoomDatabase() {
         @Volatile
         private var instance: StudyDatabase? = null
 
+        /**
+         * Closes Room before a consistent database file export or replacement.
+         * The next getInstance call creates a fresh connection.
+         */
+        fun closeForMaintenance(context: Context) {
+            synchronized(this) {
+                instance?.let { database ->
+                    database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { cursor ->
+                        if (cursor.moveToFirst() && cursor.getInt(0) != 0) {
+                            throw IllegalStateException("Database checkpoint is busy")
+                        }
+                    }
+                    database.close()
+                    instance = null
+                }
+            }
+        }
+
         fun getInstance(context: Context): StudyDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
