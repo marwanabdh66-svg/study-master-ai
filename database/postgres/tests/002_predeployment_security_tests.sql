@@ -11,7 +11,7 @@ DECLARE
 BEGIN
   -- Every tenant-sensitive table must have RLS enabled.
   FOREACH tbl IN ARRAY ARRAY[
-    'schools','school_memberships','student_records','teacher_records','school_join_requests',
+    'system_roles','user_system_roles','schools','school_memberships','student_records','teacher_records','school_join_requests',
     'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
     'school_library_items','teacher_materials','material_publications','study_groups','study_group_members',
     'assignments','assignment_submissions','conversations','conversation_members','messages',
@@ -239,6 +239,47 @@ BEGIN
       AND (with_check IS NULL OR regexp_replace(lower(with_check), '[()[:space:]]', '', 'g')='true')
   ) THEN
     RAISE EXCEPTION 'Unsafe unconditional WITH CHECK on submissions_teacher_review';
+  END IF;
+
+  -- System role catalog and assignments must be protected by RLS.
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='user_system_roles'
+      AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
+  ) THEN
+    RAISE EXCEPTION 'Unexpected write policy on user_system_roles; role grants must be platform-controlled';
+  END IF;
+
+  -- Conversation policies must use non-recursive SECURITY DEFINER membership helpers.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='study_master' AND p.proname='is_active_conversation_member'
+      AND p.prosecdef AND pg_get_functiondef(p.oid) ILIKE '%conversation_members%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='study_master' AND p.proname='is_conversation_school_admin'
+      AND p.prosecdef AND pg_get_functiondef(p.oid) ILIKE '%school_memberships%'
+  ) THEN
+    RAISE EXCEPTION 'Non-recursive conversation authorization helpers are missing';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='conversations'
+      AND policyname='conversations_member_read'
+      AND qual ILIKE '%is_active_conversation_member%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='conversation_members'
+      AND policyname='conversation_members_read'
+      AND qual ILIKE '%is_conversation_school_admin%'
+  ) THEN
+    RAISE EXCEPTION 'Conversation read policies do not use the non-recursive helpers';
+  END IF;
+  IF NOT has_function_privilege('study_master_runtime',
+       'study_master.is_active_conversation_member(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('study_master_runtime',
+       'study_master.is_conversation_school_admin(uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Runtime role lacks required conversation helper EXECUTE grants';
   END IF;
 
   -- These tables must have policies that scope student reads beyond school membership.
