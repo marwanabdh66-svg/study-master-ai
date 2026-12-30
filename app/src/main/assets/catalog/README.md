@@ -4,8 +4,9 @@ The app installs `yemen-initial-v3.json` by default. Versions 1 and 2 are retain
 
 ## Version 3 contents
 
-- 38 educational institution records in total: the 28 institution records from v2 plus 10 school records with direct source references.
+- 45 educational institution records in total: the 28 institution records from v2 plus 17 school records with direct source references.
 - 4 schools in Sana'a Governorate (Sana'a Al-Jadidah district) named in the official education-media report for the 1448 AH school-year launch.
+- 7 schools in Amanat Al-Asimah named in education-media reports for the 1448 AH / 2026–2027 school-year launch.
 - 6 schools in Aden named in Ministry of Education reports for the 2025–2026 and 2026–2027 school years.
 - 12 general-education grade records for basic and secondary education (grades 1–12), referenced to the 1448 AH / 2026–2027 school year.
 - 21 undergraduate program directory records for Sana'a University, linked to the university's official Academic Development and Quality Assurance Center PDF.
@@ -25,6 +26,11 @@ General education:
 Sana'a Governorate schools:
 - https://t.me/yemeneducation2/43832 — education-media report naming Al-Nasr/Bait Bous, Al-Karshami, Sayyida Zainab, and Al-Rowad schools for the 1448 AH school-year launch in Sana'a Al-Jadidah district.
 
+Amanat Al-Asimah schools:
+- https://t.me/yemeneducation2/43826 — Al-Furat Girls and 26 September Basic Boys schools in Al-Tahrir district.
+- https://t.me/yemeneducation2/43828 — Omar Al-Mukhtar, Qutaiba bin Muslim, and 7 July schools in Shu'ub district.
+- https://t.me/yemeneducation2/43830 — Nusaiba and Muadh bin Jabal schools in Ma'een district.
+
 Aden schools:
 - https://moe-ye.net/37532 — official Ministry report naming Abdullah Khalifa and Al-Jalaa schools in Khormaksar during the 2026–2027 school-year launch.
 - https://moe-ye.net/37442 — official Ministry report identifying Aden Model Girls School in Al-Mansoura.
@@ -38,9 +44,9 @@ The 21 university records are program-directory labels only. They do not contain
 
 ## Limitations and data quality
 
-- This is a starter directory, not a comprehensive list of all schools in Sana'a and Aden. It includes only schools explicitly named in the cited official education reports.
+- This is a starter directory, not a comprehensive list of all schools in Amanat Al-Asimah, Sana'a Governorate, and Aden. It includes only schools explicitly named in the cited official education reports.
 - A report confirming a school's participation in a school-year launch or official activity is evidence that the school was named in that report; it is not a current licensing certificate, a complete address, or a guarantee that it remains open when a student uses the app.
-- District and governorate are included only where the cited source supports them. The four Sana'a Governorate records refer to Sana'a Al-Jadidah district and must not be confused with Amanat Al-Asimah (Sana'a city).
+- District and governorate are included only where the cited source supports them. The four Sana'a Governorate records refer to Sana'a Al-Jadidah district; seven Amanat Al-Asimah records refer to Al-Tahrir, Shu'ub, and Ma'een districts and must not be confused with Amanat Al-Asimah (Sana'a city).
 - The catalog does not include a comprehensive current school registry, school coordinates, telephone numbers, detailed curricula by school, or book files.
 - Student-entered school names remain available when a school is absent from the starter directory and must not be presented as verified.
 - The Ministry institution directory does not independently certify current operation, licensing, or accreditation of every listed university.
