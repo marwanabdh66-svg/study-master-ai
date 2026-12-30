@@ -564,7 +564,7 @@ AS $$ SELECT EXISTS (
 -- depends on active class enrollment and teacher assignment.
 CREATE FUNCTION is_teacher_assigned_to_student(p_student_id uuid, p_school_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
-AS $ SELECT EXISTS (
+AS $$ SELECT EXISTS (
   SELECT 1
   FROM student_class_enrollments sce
   JOIN class_subjects cs
@@ -578,7 +578,7 @@ AS $ SELECT EXISTS (
     AND sce.active AND ta.active
     AND tm.user_id=current_app_user_id()
     AND tm.state='active' AND tm.role='teacher'
-) $;
+) $$;
 
 CREATE FUNCTION is_platform_admin() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
