@@ -58,3 +58,6 @@ jobs:
 
       - name: Run two-school tenant isolation integration test
         run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/tests/003_tenant_isolation_integration.sql
+
+      - name: Run write, admin and conversation security integration tests
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/tests/004_write_admin_conversation_security.sql
