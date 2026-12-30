@@ -180,6 +180,58 @@ BEGIN
   END LOOP;
 END $$;
 
+
+-- Runtime privilege boundaries: identity and platform-role fields are not writable.
+DO $
+BEGIN
+  IF has_table_privilege('study_master_runtime','study_master.user_system_roles','INSERT')
+     OR has_table_privilege('study_master_runtime','study_master.user_system_roles','UPDATE')
+     OR has_table_privilege('study_master_runtime','study_master.user_system_roles','DELETE')
+     OR has_table_privilege('study_master_runtime','study_master.system_roles','INSERT')
+     OR has_table_privilege('study_master_runtime','study_master.system_roles','UPDATE')
+     OR has_table_privilege('study_master_runtime','study_master.system_roles','DELETE') THEN
+    RAISE EXCEPTION 'Runtime role can mutate platform role tables';
+  END IF;
+
+  IF NOT has_column_privilege('study_master_runtime','study_master.assignment_submissions','teacher_feedback','UPDATE')
+     OR NOT has_column_privilege('study_master_runtime','study_master.assignment_submissions','reviewed_by','UPDATE') THEN
+    RAISE EXCEPTION 'Runtime role is missing intended submission review column grants';
+  END IF;
+
+  IF has_column_privilege('study_master_runtime','study_master.assignment_submissions','student_id','UPDATE')
+     OR has_column_privilege('study_master_runtime','study_master.assignment_submissions','assignment_id','UPDATE')
+     OR has_column_privilege('study_master_runtime','study_master.assignment_submissions','response_text','UPDATE')
+     OR has_column_privilege('study_master_runtime','study_master.assignment_submissions','storage_key','UPDATE') THEN
+    RAISE EXCEPTION 'Runtime role can rewrite protected submission identity/content fields';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='messages'
+      AND policyname='messages_member_send' AND cmd='INSERT'
+      AND with_check ILIKE '%sender_id%' AND with_check ILIKE '%conversation_members%'
+  ) THEN
+    RAISE EXCEPTION 'Message creation is not restricted to the authenticated conversation member';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='messages'
+      AND policyname='messages_member_read' AND cmd='SELECT'
+      AND qual ILIKE '%conversation_members%'
+  ) THEN
+    RAISE EXCEPTION 'Message reads are not restricted to conversation membership';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='user_system_roles'
+      AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
+  ) THEN
+    RAISE EXCEPTION 'Client-facing write policy exists for user_system_roles';
+  END IF;
+END $;
+
 ROLLBACK;
 
 -- Manual integration test plan (requires two schools, two students, two teachers,
