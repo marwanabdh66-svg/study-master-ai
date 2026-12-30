@@ -7,7 +7,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
@@ -21,8 +20,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.studymaster.ai.data.local.EducationCurriculumEntity
-import com.studymaster.ai.data.local.EducationalInstitutionEntity
 import com.studymaster.ai.data.local.StudentProfileEntity
 import com.studymaster.ai.data.repository.EducationCatalogRepository
 import com.studymaster.ai.data.repository.StudentProfileRepository
@@ -106,7 +103,6 @@ fun StudentOnboardingFlow(
     val gradeOptions = when (draft.stage) {
         "basic" -> (1..9).map { it.toString() to "الصف ${it} الأساسي" }
         "secondary" -> (10..12).map { it.toString() to "الصف ${it - 9} الثانوي" }
-        "university" -> listOf("level-1" to "المستوى الأول", "level-2" to "المستوى الثاني", "level-3" to "المستوى الثالث", "level-4" to "المستوى الرابع")
         else -> emptyList()
     }
     val isUniversity = draft.stage == "university"
@@ -151,9 +147,13 @@ fun StudentOnboardingFlow(
                             CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
                                 update(draft.copy(stage = value, grade = "", curriculum = "", institutionId = "", university = ""))
                             })
-                            CatalogDropdown("الصف أو المستوى", draft.grade, gradeOptions, { value ->
-                                update(draft.copy(grade = value, curriculum = ""))
-                            })
+                            if (draft.stage == "university") {
+                                DraftField("المستوى الأكاديمي (اكتب المستوى المعتمد في جامعتك)", draft.grade, { update(draft.copy(grade = it, academicLevel = it, curriculum = "")) })
+                            } else {
+                                CatalogDropdown("الصف أو المستوى", draft.grade, gradeOptions, { value ->
+                                    update(draft.copy(grade = value, curriculum = ""))
+                                })
+                            }
                             CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) })
                         }
                         2 -> {
