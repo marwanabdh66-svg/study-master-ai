@@ -37,7 +37,7 @@ class BookDownloadManager(context: Context) {
         val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .ifBlank { "book.bin" }
-        val relativePath = "$safeProfile/$safeBook-$safeName"
+        val relativePath = "student-data/$safeProfile/books/$safeBook/$safeName"
         val task = DownloadTaskEntity(
             taskId = UUID.randomUUID().toString(),
             profileId = profileId,
@@ -53,7 +53,7 @@ class BookDownloadManager(context: Context) {
     suspend fun pause(taskId: String) {
         workManager.cancelUniqueWork(taskId)
         val task = database.downloadTaskDao().getTask(taskId) ?: return
-        val file = File(appContext.filesDir, "books/${task.destinationPath}")
+        val file = resolveTaskFile(task.destinationPath)
         val bytes = file.takeIf { it.exists() }?.length() ?: 0L
         database.downloadTaskDao().updateProgress(
             taskId, bytes, task.totalBytes, task.etag, task.lastModified, "paused"
@@ -73,6 +73,16 @@ class BookDownloadManager(context: Context) {
         database.downloadTaskDao().updateProgress(
             taskId, bytes, task.totalBytes, task.etag, task.lastModified, "cancelled"
         )
+    }
+
+    private fun resolveTaskFile(destinationPath: String): File {
+        val usesStudentStorage = destinationPath.startsWith("student-data/")
+        val root = if (usesStudentStorage) appContext.filesDir else File(appContext.filesDir, "books")
+        val target = File(root, destinationPath).canonicalFile
+        require(target.path.startsWith(root.canonicalPath + File.separator)) {
+            "Invalid private download destination"
+        }
+        return target
     }
 
     private fun schedule(taskId: String) {
