@@ -78,7 +78,7 @@
       {
         "id": "amanat-schools-tahrir-2026",
         "title": "الإعلام التربوي – تدشين العام الدراسي بمدارس مديرية التحرير بأمانة العاصمة",
-        "url": "https://t.me/yemeneducation2/43824",
+        "url": "https://t.me/yemeneducation2/43826",
         "accessedAt": "2026-12-30"
       },
       {
@@ -92,21 +92,15 @@
         "title": "الإعلام التربوي – تدشين العام الدراسي في مدارس مديرية معين بأمانة العاصمة",
         "url": "https://t.me/yemeneducation2/43830",
         "accessedAt": "2026-12-30"
-      },
-      {
-        "id": "amanat-schools-shuoub-event-2026",
-        "title": "الإدارة العامة للإعلام التربوي – مدارس التواصل في شعوب",
-        "url": "https://t.me/yemeneducation2/28086",
-        "accessedAt": "2026-12-30"
       }
     ],
     "limitations": [
       "دليل الجامعات سجل مؤسسات منشور في صفحة الوزارة؛ لا يثبت هذا الملف وحده استمرار التشغيل أو الترخيص أو الاعتماد لكل مؤسسة.",
       "سجلات المناهج الاثنا عشر فهرسة للصفوف فقط؛ لم تدرج أسماء المواد أو ملفات الكتب أو حقوق إعادة نشرها.",
       "أضيفت 21 تسمية لبرامج بكالوريوس بجامعة صنعاء من دليل البرامج المنشور؛ هذه فهرسة للبرامج وليست الخطط الدراسية التفصيلية أو قوائم المقررات أو دليلاً على فتح القبول في العام الحالي.",
-      "دليل المدارس في الإصدار 3 هو دفعة أولية من 18 مدرسة وردت أسماؤها صراحة في أخبار/إعلانات تعليمية رسمية للعامين 2025–2026 و2026–2027؛ لا يمثل قائمة شاملة لجميع مدارس أمانة العاصمة ومحافظة صنعاء وعدن ولا يثبت وحده استمرار الترخيص أو القيد وقت الاستخدام. لم يُسند نوع حكومي/أهلي إلا حيث ورد صراحة في المصدر."
+      "دليل المدارس في الإصدار 3 هو دفعة أولية من 17 مدرسة وردت أسماؤها صراحة في أخبار/إعلانات تعليمية رسمية للعامين 2025–2026 و2026–2027؛ لا يمثل قائمة شاملة لجميع مدارس أمانة العاصمة ومحافظة صنعاء وعدن ولا يثبت وحده استمرار الترخيص أو القيد وقت الاستخدام. لم يُسند نوع حكومي/أهلي إلا حيث ورد صراحة في المصدر."
     ],
-    "payloadChecksum": "crc32:9be51a7e"
+    "payloadChecksum": "crc32:e01278ef"
   },
   "payload": {
     "institutions": [
@@ -652,7 +646,7 @@
         "district": "التحرير",
         "address": "التحرير، أمانة العاصمة، اليمن",
         "isActive": true,
-        "sourceReference": "https://t.me/yemeneducation2/43824",
+        "sourceReference": "https://t.me/yemeneducation2/43826",
         "catalogVersion": 3,
         "updatedAt": 1798650000000
       },
@@ -666,7 +660,7 @@
         "district": "التحرير",
         "address": "التحرير، أمانة العاصمة، اليمن",
         "isActive": true,
-        "sourceReference": "https://t.me/yemeneducation2/43824",
+        "sourceReference": "https://t.me/yemeneducation2/43826",
         "catalogVersion": 3,
         "updatedAt": 1798650000000
       },
@@ -737,20 +731,6 @@
         "address": "معين، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43830",
-        "catalogVersion": 3,
-        "updatedAt": 1798650000000
-      },
-      {
-        "institutionId": "ye-sch-amanat-shuoub-tawasul",
-        "name": "مدارس التواصل",
-        "normalizedName": "مدارس التواصل",
-        "institutionType": "school",
-        "countryCode": "YE",
-        "governorate": "أمانة العاصمة",
-        "district": "شعوب",
-        "address": "شعوب، أمانة العاصمة، اليمن",
-        "isActive": true,
-        "sourceReference": "https://t.me/yemeneducation2/28086",
         "catalogVersion": 3,
         "updatedAt": 1798650000000
       }
