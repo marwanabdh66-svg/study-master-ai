@@ -31,11 +31,16 @@ class LocalBackupManager(private val context: Context) {
         require(database.exists()) { "Student database does not exist yet" }
         StudyDatabase.closeForMaintenance(context)
 
-        val dataRoot = File(context.filesDir, "student-data")
+        val managedRoots = listOf(
+            File(context.filesDir, "student-data"),
+            File(context.filesDir, "books")
+        )
         val sources = mutableListOf<Pair<String, File>>()
         sources += "database/$DATABASE_NAME" to database
-        if (dataRoot.exists()) dataRoot.walkTopDown().filter { it.isFile }.forEach { file ->
-            sources += file.relativeTo(context.filesDir).invariantSeparatorsPath to file
+        managedRoots.filter { it.exists() }.forEach { root ->
+            root.walkTopDown().filter { it.isFile }.forEach { file ->
+                sources += file.relativeTo(context.filesDir).invariantSeparatorsPath to file
+            }
         }
         require(sources.size <= MAX_ENTRIES) { "Too many files for backup" }
 
@@ -137,16 +142,21 @@ class LocalBackupManager(private val context: Context) {
             }
 
             val databaseSource = extracted.getValue("database/$DATABASE_NAME")
-            val studentFiles = extracted.filterKeys { it.startsWith("student-data/") }
+            val managedFiles = extracted.filterKeys {
+                it.startsWith("student-data/") || it.startsWith("books/")
+            }
             val liveDatabase = context.getDatabasePath(DATABASE_NAME)
-            val liveFiles = File(context.filesDir, "student-data")
+            val liveStudentFiles = File(context.filesDir, "student-data")
+            val liveBooks = File(context.filesDir, "books")
             val rollback = File(context.cacheDir, "restore-rollback-" + System.currentTimeMillis())
             check(rollback.mkdirs())
             StudyDatabase.closeForMaintenance(context)
             val oldDatabase = File(rollback, DATABASE_NAME)
-            val oldFiles = File(rollback, "student-data")
+            val oldStudentFiles = File(rollback, "student-data")
+            val oldBooks = File(rollback, "books")
             var databaseMoved = false
-            var filesMoved = false
+            var studentFilesMoved = false
+            var booksMoved = false
             try {
                 if (liveDatabase.exists()) {
                     check(liveDatabase.renameTo(oldDatabase)) { "Could not preserve current database" }
@@ -154,26 +164,35 @@ class LocalBackupManager(private val context: Context) {
                 }
                 File(liveDatabase.parentFile, "$DATABASE_NAME-wal").delete()
                 File(liveDatabase.parentFile, "$DATABASE_NAME-shm").delete()
-                if (liveFiles.exists()) {
-                    check(liveFiles.renameTo(oldFiles)) { "Could not preserve current student files" }
-                    filesMoved = true
+                if (liveStudentFiles.exists()) {
+                    check(liveStudentFiles.renameTo(oldStudentFiles)) { "Could not preserve student files" }
+                    studentFilesMoved = true
+                }
+                if (liveBooks.exists()) {
+                    check(liveBooks.renameTo(oldBooks)) { "Could not preserve downloaded books" }
+                    booksMoved = true
                 }
                 check(liveDatabase.parentFile?.mkdirs() != false)
                 databaseSource.copyTo(liveDatabase, overwrite = true)
-                if (studentFiles.isNotEmpty()) {
-                    check(liveFiles.mkdirs() || liveFiles.isDirectory)
-                    studentFiles.forEach { (path, file) ->
-                        val target = safeChild(liveFiles, path.removePrefix("student-data/"))
-                        check(target.parentFile?.mkdirs() != false)
-                        file.copyTo(target, overwrite = true)
+                managedFiles.forEach { (path, file) ->
+                    val root = if (path.startsWith("student-data/")) liveStudentFiles else liveBooks
+                    val relative = if (path.startsWith("student-data/")) {
+                        path.removePrefix("student-data/")
+                    } else {
+                        path.removePrefix("books/")
                     }
+                    val target = safeChild(root, relative)
+                    check(target.parentFile?.mkdirs() != false)
+                    file.copyTo(target, overwrite = true)
                 }
                 BackupResult(extracted.size, totalBytes)
             } catch (failure: Throwable) {
                 liveDatabase.delete()
                 if (databaseMoved) oldDatabase.renameTo(liveDatabase)
-                liveFiles.deleteRecursively()
-                if (filesMoved) oldFiles.renameTo(liveFiles)
+                liveStudentFiles.deleteRecursively()
+                liveBooks.deleteRecursively()
+                if (studentFilesMoved) oldStudentFiles.renameTo(liveStudentFiles)
+                if (booksMoved) oldBooks.renameTo(liveBooks)
                 throw failure
             } finally {
                 rollback.deleteRecursively()
@@ -187,7 +206,10 @@ class LocalBackupManager(private val context: Context) {
         if (path.isBlank() || path.startsWith("/") || '\\' in path) return false
         val parts = path.split('/')
         if (parts.any { it.isBlank() || it == "." || it == ".." }) return false
-        return path == MANIFEST_NAME || path == "database/$DATABASE_NAME" || path.startsWith("student-data/")
+        return path == MANIFEST_NAME ||
+            path == "database/$DATABASE_NAME" ||
+            path.startsWith("student-data/") ||
+            path.startsWith("books/")
     }
 
     private fun safeChild(root: File, relative: String): File {
