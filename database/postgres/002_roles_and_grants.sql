@@ -42,6 +42,7 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA study_master FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION study_master.current_app_user_id() TO study_master_runtime;
 GRANT EXECUTE ON FUNCTION study_master.is_school_member(uuid) TO study_master_runtime;
 GRANT EXECUTE ON FUNCTION study_master.has_school_role(uuid,study_master.school_member_role[]) TO study_master_runtime;
+GRANT EXECUTE ON FUNCTION study_master.is_teacher_assigned_to_student(uuid,uuid) TO study_master_runtime;
 GRANT EXECUTE ON FUNCTION study_master.is_platform_admin() TO study_master_runtime;
 
 -- Future objects must not become runtime-writable by default.
