@@ -29,6 +29,8 @@ data class EducationalInstitutionEntity(
     val address: String?,
     val isActive: Boolean = true,
     val sourceReference: String?,
+    val sourceId: String? = null,
+    val sourcePublishedAt: String? = null,
     val catalogVersion: Long,
     val updatedAt: Long = System.currentTimeMillis()
 )
