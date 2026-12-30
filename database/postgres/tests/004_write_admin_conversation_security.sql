@@ -71,7 +71,7 @@ INSERT INTO study_master.messages (message_id,conversation_id,sender_id,body) VA
 INSERT INTO study_master.school_audit_events
   (audit_id,school_id,actor_user_id,action_key,target_type) VALUES
 ('c5000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','test.school_a','test'),
-('c5000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','test.school_b','test');
+('c5000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','test.school_b','test');
 
 -- 1. Student A cannot create a message as another user.
 SET LOCAL ROLE study_master_runtime;
