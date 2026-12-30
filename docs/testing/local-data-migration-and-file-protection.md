@@ -54,3 +54,15 @@ For each transition, seed representative rows in all tables available at the sta
 - Add/run end-to-end backup/restore instrumentation tests, including rollback and corrupt archive cases.
 - Add/run student-file repository isolation tests against temporary app storage.
 - Run the tests on an Android test environment and record the exact command, environment, and result. Do not report success until those tests actually run.
+
+
+## Education catalog and onboarding integration cases
+
+- Install catalog version 2 into a fresh Room database and verify 28 institutions, 12 national grade records, and 21 Sana'a University undergraduate program-directory records are observable offline.
+- Reinstall version 2 and verify idempotency; then install a lower version and verify it is rejected without changing catalog or student rows.
+- Select each basic/secondary grade and verify the selected curriculum ID resolves to the matching national record.
+- Select Sana'a University and verify only its 21 sourced program records appear for the undergraduate level.
+- Select another listed university and verify the UI reports that no academic program records are present rather than borrowing Sana'a University programs.
+- Verify a school name typed manually is labelled as unverified and is never inserted into the verified institution directory.
+- Verify changing governorate clears or invalidates a previously selected university that is not in the new governorate.
+- Verify a selected university can still see national school curricula only when the selected stage/grade matches; university program rows must not be mixed with basic/secondary choices.
