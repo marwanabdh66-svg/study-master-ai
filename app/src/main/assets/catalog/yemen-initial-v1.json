@@ -2,7 +2,7 @@
   "manifest": {
     "formatVersion": 1,
     "catalogId": "yemen-initial",
-    "datasetVersion": 1,
+    "datasetVersion": 2,
     "minSchemaVersion": 8,
     "maxSchemaVersion": 8,
     "generatedAt": "2026-12-30",
@@ -38,14 +38,21 @@
         "title": "إعلان المناهج الرسمية للعام 1448هـ",
         "url": "https://t.me/Books_Yemen_new/1316",
         "accessedAt": "2026-12-30"
+      },
+      {
+        "id": "sanaa-undergraduate-programs",
+        "title": "جامعة صنعاء – مركز التطوير الأكاديمي وضمان الجودة: دليل البرامج الجامعية",
+        "url": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "limitations": [
       "دليل الجامعات سجل مؤسسات منشور في صفحة الوزارة؛ لا يثبت هذا الملف وحده استمرار التشغيل أو الترخيص أو الاعتماد لكل مؤسسة.",
       "لم تدرج المدارس لعدم التحقق من دليل مدارس عام حديث وشامل.",
-      "سجلات المناهج الاثنا عشر فهرسة للصفوف فقط؛ لم تدرج أسماء المواد أو ملفات الكتب أو حقوق إعادة نشرها."
+      "سجلات المناهج الاثنا عشر فهرسة للصفوف فقط؛ لم تدرج أسماء المواد أو ملفات الكتب أو حقوق إعادة نشرها.",
+      "أضيفت 21 تسمية لبرامج بكالوريوس بجامعة صنعاء من دليل البرامج المنشور؛ هذه فهرسة للبرامج وليست الخطط الدراسية التفصيلية أو قوائم المقررات أو دليلاً على فتح القبول في العام الحالي."
     ],
-    "payloadChecksum": "crc32:78c43090"
+    "payloadChecksum": "crc32:3cef5484"
   },
   "payload": {
     "institutions": [
@@ -60,7 +67,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -74,7 +81,7 @@
         "address": "عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://www.aden-univ.net/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -88,7 +95,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://hu.edu.ye",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -102,7 +109,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "http://taiz.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -116,7 +123,7 @@
         "address": "مأرب، اليمن",
         "isActive": true,
         "sourceReference": "http://www.usr.ac/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -130,7 +137,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "http://seiyunu.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -144,7 +151,7 @@
         "address": "شبوة، اليمن",
         "isActive": true,
         "sourceReference": "https://shu.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -158,7 +165,7 @@
         "address": "أبين، اليمن",
         "isActive": true,
         "sourceReference": "https://www.abyan-univ.net/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -172,7 +179,7 @@
         "address": "لحج، اليمن",
         "isActive": true,
         "sourceReference": "https://www.moheye.net/public-universities/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -186,7 +193,7 @@
         "address": "المهرة، اليمن",
         "isActive": true,
         "sourceReference": "https://mhru.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -200,7 +207,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://ums.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -214,7 +221,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yuniv.net/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -228,7 +235,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.dsuye.education/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -242,7 +249,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://futureuniversity.com/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -256,7 +263,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://alraziuni.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -270,7 +277,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.nu.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -284,7 +291,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://eiu.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -298,7 +305,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.auhd.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -312,7 +319,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.iutt.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -326,7 +333,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://qau.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -340,7 +347,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yemenuniversity.com/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -354,7 +361,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yju.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -368,7 +375,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.saba.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -382,7 +389,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "http://www.ar-rasheed.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -396,7 +403,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "https://just.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -410,7 +417,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "http://alrowaduni.edu.ye/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -424,7 +431,7 @@
         "address": "عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://ust.edu/",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -438,7 +445,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://alrayan-university.edu.ye",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       }
     ],
@@ -455,7 +462,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -470,7 +477,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -485,7 +492,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -500,7 +507,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -515,7 +522,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -530,7 +537,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -545,7 +552,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -560,7 +567,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -575,7 +582,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -590,7 +597,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -605,7 +612,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
       },
       {
@@ -620,8 +627,323 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 1,
+        "catalogVersion": 2,
         "updatedAt": 1798650000000
+      },
+      {
+        "curriculumId": "sanaa-bsc-medicine",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الطب والجراحة — كلية الطب والعلوم الصحية",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-medical-labs",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس المختبرات الطبية — كلية الطب والعلوم الصحية",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-nursing",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس التمريض العالي — كلية الطب والعلوم الصحية",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-pharmacy",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الصيدلة — كلية الصيدلة",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-clinical-pharmacy",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الصيدلة السريرية — كلية الصيدلة",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-veterinary",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الطب البيطري — كلية الطب البيطري",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-dentistry",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس طب وجراحة الفم والأسنان — كلية طب الأسنان",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-civil-engineering",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الهندسة المدنية — كلية الهندسة",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-architecture",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الهندسة المعمارية — كلية الهندسة",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-computer-science",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس علوم الحاسوب — كلية الحاسوب وتقنية المعلومات",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-information-systems",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس نظم المعلومات — كلية الحاسوب وتقنية المعلومات",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-information-technology",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس تقنية المعلومات — كلية الحاسوب وتقنية المعلومات",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-cybersecurity",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الأمن السيبراني — كلية الحاسوب وتقنية المعلومات",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-chemistry",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الكيمياء — كلية العلوم",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-physics",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الفيزياء — كلية العلوم",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-biology",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الأحياء — كلية العلوم",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-mathematics",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس الرياضيات البحتة — كلية العلوم",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-accounting",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس المحاسبة — كلية التجارة والاقتصاد",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-business",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس إدارة الأعمال — كلية التجارة والاقتصاد",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-marketing",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس التسويق — كلية التجارة والاقتصاد",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
+      },
+      {
+        "curriculumId": "sanaa-bsc-english",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس اللغة الإنجليزية — كلية اللغات",
+        "countryCode": "YE",
+        "educationType": "university_program",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": null,
+        "languageCode": "ar",
+        "isActive": true,
+        "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
+        "catalogVersion": 2,
+        "updatedAt": 1798588800000
       }
     ],
     "subjects": [],
