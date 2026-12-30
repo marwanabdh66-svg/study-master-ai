@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.map
  * it never marks a book offline until a verified file has been downloaded.
  */
 class StudyBookRepository(context: Context) {
-    private val dao = StudyDatabase.getInstance(context.applicationContext).studyBookDao()
+    private val database = StudyDatabase.getInstance(context.applicationContext)
+    private val dao = database.studyBookDao()
 
     fun observeBooks(profileId: String): Flow<List<Book>> =
         dao.observeBooks(profileId).map { rows ->
@@ -31,13 +32,17 @@ class StudyBookRepository(context: Context) {
         }
 
     suspend fun seedDefaultCatalog(profileId: String, defaults: List<Book>) {
+        require(profileId.isNotBlank())
+        val profile = requireNotNull(database.studentProfileDao().getProfile(profileId)) {
+            "Student profile does not exist"
+        }
         defaults.forEach { book ->
             if (dao.getBook(profileId, book.bookId) == null) {
                 dao.upsert(
                     StudyBookEntity(
                         profileId = profileId,
                         bookId = book.bookId,
-                        curriculumId = "yemen-national",
+                        curriculumId = profile.curriculumId,
                         subjectId = book.subject,
                         title = book.title,
                         stage = book.grade,
