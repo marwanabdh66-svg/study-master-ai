@@ -220,9 +220,10 @@ class BookDownloadWorker(
     }
 
     private fun resolvePrivateDestination(relativePath: String): File? {
-        val root = File(applicationContext.filesDir, "books").canonicalFile
-        val target = File(root, relativePath.removePrefix("books/")).canonicalFile
-        return target.takeIf { it.path.startsWith(root.path + File.separator) }
+        val usesStudentStorage = relativePath.startsWith("student-data/")
+        val root = if (usesStudentStorage) applicationContext.filesDir else File(applicationContext.filesDir, "books")
+        val target = File(root, relativePath).canonicalFile
+        return target.takeIf { it.path.startsWith(root.canonicalPath + File.separator) }
     }
 
     private fun destinationFileOrNull(relativePath: String): File? =
