@@ -1,0 +1,57 @@
+name: PostgreSQL security gate
+
+on:
+  push:
+    branches:
+      - work/books-download-reader-3d-engineering
+    paths:
+      - "database/postgres/**"
+      - ".github/workflows/postgres-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-security:
+    name: PostgreSQL ${{ matrix.postgres }} schema and security gate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["15", "16", "17"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: study_master_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d study_master_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: study_master_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show PostgreSQL version
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -c "SELECT version();"
+
+      - name: Apply main schema
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/001_main_schema.sql
+
+      - name: Apply runtime roles and grants
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/002_roles_and_grants.sql
+
+      - name: Run pre-deployment security gate
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/tests/002_predeployment_security_tests.sql
