@@ -922,7 +922,7 @@ ALTER TABLE conversation_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_attachments ENABLE ROW LEVEL SECURITY;
 CREATE POLICY conversations_member_read ON conversations FOR SELECT
-  USING (is_active_conversation_member(conversation_id,current_app_user_id()) OR is_platform_admin());
+  USING (is_active_conversation_member(conversation_id,current_app_user_id()) OR is_conversation_school_admin(conversation_id) OR is_platform_admin());
 CREATE POLICY conversations_admin_create ON conversations FOR INSERT
   WITH CHECK (is_school_member(school_id) AND created_by=current_app_user_id());
 CREATE POLICY conversation_members_read ON conversation_members FOR SELECT
