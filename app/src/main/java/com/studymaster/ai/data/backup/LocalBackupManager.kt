@@ -218,22 +218,11 @@ class LocalBackupManager(private val context: Context) {
         }
     }
 
-    private fun isAllowedArchivePath(path: String): Boolean {
-        if (path.isBlank() || path.startsWith("/") || '\\' in path) return false
-        val parts = path.split('/')
-        if (parts.any { it.isBlank() || it == "." || it == ".." }) return false
-        return path == MANIFEST_NAME ||
-            path == "database/$DATABASE_NAME" ||
-            path.startsWith("student-data/") ||
-            path.startsWith("books/")
-    }
+    private fun isAllowedArchivePath(path: String): Boolean =
+        BackupArchivePathPolicy.isAllowed(path, DATABASE_NAME, MANIFEST_NAME)
 
-    private fun safeChild(root: File, relative: String): File {
-        require(relative.isNotBlank() && '\\' !in relative)
-        val child = File(root, relative).canonicalFile
-        require(child.path.startsWith(root.canonicalPath + File.separator)) { "Unsafe restore path" }
-        return child
-    }
+    private fun safeChild(root: File, relative: String): File =
+        BackupArchivePathPolicy.resolveChild(root, relative)
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -264,3 +253,25 @@ class LocalBackupManager(private val context: Context) {
 }
 
 data class BackupResult(val fileCount: Int, val totalBytes: Long)
+
+
+/** Centralized archive path policy so traversal protection can be unit-tested without Android. */
+internal object BackupArchivePathPolicy {
+    fun isAllowed(path: String, databaseName: String, manifestName: String): Boolean {
+        if (path.isBlank() || path.startsWith("/") || '\\' in path) return false
+        val parts = path.split('/')
+        if (parts.any { it.isBlank() || it == "." || it == ".." }) return false
+        return path == manifestName ||
+            path == "database/$databaseName" ||
+            path.startsWith("student-data/") ||
+            path.startsWith("books/")
+    }
+
+    fun resolveChild(root: File, relative: String): File {
+        require(relative.isNotBlank() && '\\' !in relative)
+        val canonicalRoot = root.canonicalFile
+        val child = File(canonicalRoot, relative).canonicalFile
+        require(child.path.startsWith(canonicalRoot.path + File.separator)) { "Unsafe restore path" }
+        return child
+    }
+}
