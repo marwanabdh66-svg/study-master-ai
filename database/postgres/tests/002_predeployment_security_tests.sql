@@ -61,6 +61,30 @@ BEGIN
     RAISE EXCEPTION 'Missing composite same-school FK for teacher_assignments.teacher_id';
   END IF;
 
+  -- A submission must reference an assignment and student in the same school.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint con
+    JOIN pg_class src ON src.oid=con.conrelid
+    JOIN pg_namespace ns ON ns.oid=src.relnamespace
+    WHERE ns.nspname='study_master' AND src.relname='assignment_submissions'
+      AND con.contype='f'
+      AND pg_get_constraintdef(con.oid) ILIKE '%assignment_id%'
+      AND pg_get_constraintdef(con.oid) ILIKE '%school_id%'
+  ) THEN
+    RAISE EXCEPTION 'Submission assignment relationship is not school-scoped';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint con
+    JOIN pg_class src ON src.oid=con.conrelid
+    JOIN pg_namespace ns ON ns.oid=src.relnamespace
+    WHERE ns.nspname='study_master' AND src.relname='assignment_submissions'
+      AND con.contype='f'
+      AND pg_get_constraintdef(con.oid) ILIKE '%student_id%'
+      AND pg_get_constraintdef(con.oid) ILIKE '%school_id%'
+  ) THEN
+    RAISE EXCEPTION 'Submission student relationship is not school-scoped';
+  END IF;
+
   -- Students must not receive school-wide group visibility.
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
