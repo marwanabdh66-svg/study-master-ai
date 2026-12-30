@@ -12,14 +12,14 @@ import java.util.zip.CRC32
 @RunWith(AndroidJUnit4::class)
 class YemenSchoolCatalogInstrumentedTest {
     @Test
-    fun versionEightSchoolRecordsHaveUniqueIdsAndDatedSourceProvenance() {
+    fun versionNineSchoolRecordsHaveUniqueIdsAndDatedSourceProvenance() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val json = context.assets.open("catalog/yemen-initial-v8.json")
+        val json = context.assets.open("catalog/yemen-initial-v9.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(json)
         val manifest = root.getJSONObject("manifest")
         val payload = root.getJSONObject("payload")
-        assertEquals(8, manifest.getInt("datasetVersion"))
+        assertEquals(9, manifest.getInt("datasetVersion"))
         assertEquals(9, manifest.getInt("minSchemaVersion"))
         assertEquals(9, manifest.getInt("maxSchemaVersion"))
 
@@ -34,10 +34,10 @@ class YemenSchoolCatalogInstrumentedTest {
         val schools = (0 until institutions.length()).map { institutions.getJSONObject(it) }
             .filter { it.getString("institutionType") == "school" }
 
-        assertEquals(98, schools.size)
+        assertEquals(106, schools.size)
         schools.forEach { school ->
             assertTrue(ids.add(school.getString("institutionId")))
-            assertEquals(8, school.getInt("catalogVersion"))
+            assertEquals(9, school.getInt("catalogVersion"))
             assertEquals("YE", school.getString("countryCode"))
             assertTrue(school.getBoolean("isActive"))
             val sourceId = school.getString("sourceId")
@@ -69,6 +69,7 @@ class YemenSchoolCatalogInstrumentedTest {
         assertEquals(3, schools.count { it.getString("governorate") == "المحويت" })
         assertEquals(2, schools.count { it.getString("governorate") == "ريمة" })
         assertEquals(2, schools.count { it.getString("governorate") == "صعدة" })
+        assertEquals(13, schools.count { it.getString("governorate") == "مأرب" })
 
         val crc = CRC32().apply {
             update(payload.toString().toByteArray(Charsets.UTF_8))
