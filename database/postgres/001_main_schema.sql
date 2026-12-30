@@ -550,19 +550,32 @@ AS $$ SELECT EXISTS (
 
 CREATE FUNCTION has_school_role(p_school_id uuid, p_roles school_member_role[]) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
-AS $$ SELECT EXISTS (
+AS $ SELECT EXISTS (
   SELECT 1 FROM school_memberships m
+  JOIN users u ON u.user_id=m.user_id
   WHERE m.school_id=p_school_id AND m.user_id=current_app_user_id()
-    AND m.state='active' AND m.role=ANY(p_roles)
-) $$;
+    AND m.state='active' AND u.state='active' AND m.role=ANY(p_roles)
+) $;
 
 CREATE FUNCTION is_platform_admin() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
 AS $$ SELECT EXISTS (
   SELECT 1 FROM user_system_roles ur
   JOIN system_roles sr ON sr.role_id=ur.role_id
-  WHERE ur.user_id=current_app_user_id() AND sr.role_key='platform_admin'
+  JOIN users u ON u.user_id=ur.user_id
+  WHERE ur.user_id=current_app_user_id() AND u.state='active' AND sr.role_key='platform_admin'
 ) $$;
+
+-- Account profiles: each signed-in user sees and edits only their own profile.
+-- Platform administration is granted only by the separate trusted admin service.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+CREATE POLICY users_self_read ON users FOR SELECT
+  USING (user_id=current_app_user_id() OR is_platform_admin());
+CREATE POLICY users_self_insert ON users FOR INSERT
+  WITH CHECK (user_id=current_app_user_id());
+CREATE POLICY users_self_update ON users FOR UPDATE
+  USING (user_id=current_app_user_id() AND state='active')
+  WITH CHECK (user_id=current_app_user_id() AND state='active');
 
 -- RLS: deny by default, then grant scoped access.
 DO $$

@@ -20,6 +20,9 @@ END $$;
 -- Run this file as the designated schema owner/migration administrator.
 GRANT USAGE ON SCHEMA study_master TO study_master_runtime;
 GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA study_master TO study_master_runtime;
+-- Users may update only their own non-security profile fields; account state and auth subject remain protected.
+GRANT UPDATE (display_name, email, phone_e164, preferred_language)
+  ON study_master.users TO study_master_runtime;
 -- Platform role assignment is controlled only by the separate STUDY MASTER AI admin app.
 -- Runtime may read role metadata, but cannot grant or revoke platform roles.
 REVOKE INSERT, UPDATE, DELETE ON study_master.system_roles, study_master.user_system_roles

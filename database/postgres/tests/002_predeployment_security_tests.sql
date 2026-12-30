@@ -232,6 +232,82 @@ BEGIN
   END IF;
 END $$;
 
+
+-- Runtime-facing account isolation and tenant isolation checks.
+INSERT INTO study_master.users(user_id,auth_subject,display_name,state)
+VALUES
+ ('10000000-0000-0000-0000-000000000001','security-test-user-a','Security Test A','active'),
+ ('10000000-0000-0000-0000-000000000002','security-test-user-b','Security Test B','active'),
+ ('10000000-0000-0000-0000-000000000003','security-test-user-suspended','Security Test Suspended','suspended');
+INSERT INTO study_master.schools(school_id,slug,name,school_type,governorate)
+VALUES
+ ('20000000-0000-0000-0000-000000000001','security-school-a','Security School A','government','Sana''a'),
+ ('20000000-0000-0000-0000-000000000002','security-school-b','Security School B','government','Aden');
+INSERT INTO study_master.school_memberships(membership_id,school_id,user_id,role,state,joined_at)
+VALUES
+ ('30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','student','active',now()),
+ ('30000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','student','active',now()),
+ ('30000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000003','school_admin','active',now());
+INSERT INTO study_master.schools(school_id,slug,name,school_type,governorate)
+VALUES ('20000000-0000-0000-0000-000000000003','security-school-c','Security School C','government','Taiz');
+INSERT INTO study_master.student_records(student_id,membership_id,school_id)
+VALUES
+ ('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001'),
+ ('40000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002');
+INSERT INTO study_master.system_roles(role_key,title)
+VALUES ('platform_admin','Platform Administrator')
+ON CONFLICT(role_key) DO NOTHING;
+INSERT INTO study_master.user_system_roles(user_id,role_id)
+SELECT '10000000-0000-0000-0000-000000000003',role_id
+FROM study_master.system_roles WHERE role_key='platform_admin'
+ON CONFLICT DO NOTHING;
+SET LOCAL ROLE study_master_runtime;
+SELECT set_config('app.user_id','10000000-0000-0000-0000-000000000001',true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM study_master.users) <> 1 THEN
+    RAISE EXCEPTION 'User A can read another user profile';
+  END IF;
+  IF (SELECT count(*) FROM study_master.school_memberships) <> 1 THEN
+    RAISE EXCEPTION 'User A can read another school membership';
+  END IF;
+  IF (SELECT count(*) FROM study_master.student_records) <> 1 THEN
+    RAISE EXCEPTION 'User A can read another school student record';
+  END IF;
+  IF has_school_role('20000000-0000-0000-0000-000000000002',
+      ARRAY['school_admin']::study_master.school_member_role[]) THEN
+    RAISE EXCEPTION 'User A has an administrative role in School B';
+  END IF;
+  IF is_platform_admin() THEN
+    RAISE EXCEPTION 'User A unexpectedly has platform administrator access';
+  END IF;
+END $;
+UPDATE study_master.users SET display_name='Security Test A Updated'
+WHERE user_id='10000000-0000-0000-0000-000000000001';
+DO $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM study_master.users
+    WHERE user_id='10000000-0000-0000-0000-000000000001'
+      AND display_name='Security Test A Updated') THEN
+    RAISE EXCEPTION 'User A cannot update own permitted profile field';
+  END IF;
+END $;
+SELECT set_config('app.user_id','10000000-0000-0000-0000-000000000003',true);
+DO $
+BEGIN
+  IF is_school_member('20000000-0000-0000-0000-000000000003') THEN
+    RAISE EXCEPTION 'Suspended user is treated as an active school member';
+  END IF;
+  IF has_school_role('20000000-0000-0000-0000-000000000003',
+      ARRAY['school_admin']::study_master.school_member_role[]) THEN
+    RAISE EXCEPTION 'Suspended user retains school administrator role';
+  END IF;
+  IF is_platform_admin() THEN
+    RAISE EXCEPTION 'Suspended user retains platform administrator role';
+  END IF;
+END $;
+RESET ROLE;
+
 ROLLBACK;
 
 -- Manual integration test plan (requires two schools, two students, two teachers,
