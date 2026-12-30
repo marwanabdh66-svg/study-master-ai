@@ -1,8 +1,14 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v4.json` by default. Versions 1, 2, and 3 are retained unchanged as historical releases.
+The app installs `yemen-initial-v5.json` by default. Versions 1, 2, 3, and 4 are retained unchanged as historical releases.
 
-## Version 4 contents
+## Version 4 historical contents
+
+## Version 5 contents
+
+- 72 educational institution records in total: 28 earlier institution records plus 44 sourced school records.
+- 14 schools in Amanat Al-Asimah, 4 in Sana'a Governorate, 9 in Aden, 4 in Al-Dhalea, 1 in Lahj, 7 in Hadramout, 2 in Taiz, 2 in Dhamar, and 1 in Al-Hodeidah.
+- v5 additions are based on 2026 school-year launches, official school visits, current-year academic competitions, or recent school activities.
 
 - 63 educational institution records in total: the 28 institution records from v2 plus 35 school records with source references.
 - 4 schools in Sana'a Governorate (Sana'a Al-Jadidah district), named in the official education-media report for the 1448 AH school-year launch.
@@ -68,6 +74,11 @@ The 21 university records are program-directory labels only. They do not contain
 - The catalog does not include a comprehensive current school registry, school coordinates, telephone numbers, detailed curricula by school, or book files.
 - Student-entered school names remain available when a school is absent from the starter directory and must not be presented as verified.
 - The Ministry institution directory does not independently certify current operation, licensing, or accreditation of every listed university.
+
+## Version 5 evidence limitations
+
+- No new Ibb school was added in v5 because the recent material reviewed did not provide a sufficiently clear school name plus directorate and current-year evidence. This is an evidence gap, not an assertion that Ibb has no schools.
+- These sources confirm a recent school mention, visit, activity, or competition, not a live licensing check or guarantee of current operation.
 
 ## Adding a future release
 
