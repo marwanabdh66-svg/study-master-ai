@@ -560,6 +560,26 @@ AS $$ SELECT EXISTS (
     AND m.state='active' AND m.role=ANY(p_roles)
 ) $$;
 
+-- SECURITY DEFINER avoids recursive RLS evaluation when student visibility
+-- depends on active class enrollment and teacher assignment.
+CREATE FUNCTION is_teacher_assigned_to_student(p_student_id uuid, p_school_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
+AS $ SELECT EXISTS (
+  SELECT 1
+  FROM student_class_enrollments sce
+  JOIN class_subjects cs
+    ON cs.class_id=sce.class_id AND cs.school_id=sce.school_id
+  JOIN teacher_assignments ta
+    ON ta.class_subject_id=cs.class_subject_id AND ta.school_id=cs.school_id
+  JOIN teacher_records tr
+    ON tr.teacher_id=ta.teacher_id AND tr.school_id=ta.school_id
+  JOIN school_memberships tm ON tm.membership_id=tr.membership_id
+  WHERE sce.student_id=p_student_id AND sce.school_id=p_school_id
+    AND sce.active AND ta.active
+    AND tm.user_id=current_app_user_id()
+    AND tm.state='active' AND tm.role='teacher'
+) $;
+
 CREATE FUNCTION is_platform_admin() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
 AS $$ SELECT EXISTS (
@@ -604,19 +624,7 @@ CREATE POLICY student_records_read ON student_records FOR SELECT
         AND (m.user_id=current_app_user_id()
           OR has_school_role(m.school_id,ARRAY['school_admin','supervisor']::school_member_role[]))
     )
-    OR EXISTS (
-      SELECT 1
-      FROM student_class_enrollments sce
-      JOIN class_subjects cs ON cs.class_id=sce.class_id AND cs.school_id=sce.school_id
-      JOIN teacher_assignments ta ON ta.class_subject_id=cs.class_subject_id AND ta.school_id=cs.school_id
-      JOIN teacher_records tr ON tr.teacher_id=ta.teacher_id AND tr.school_id=ta.school_id
-      JOIN school_memberships tm ON tm.membership_id=tr.membership_id
-      WHERE sce.student_id=student_records.student_id
-        AND sce.school_id=student_records.school_id
-        AND sce.active AND ta.active
-        AND tm.user_id=current_app_user_id() AND tm.state='active'
-        AND has_school_role(student_records.school_id,ARRAY['teacher']::school_member_role[])
-    )
+    OR is_teacher_assigned_to_student(student_records.student_id,student_records.school_id)
   );
 CREATE POLICY student_records_admin_manage ON student_records FOR ALL
   USING (EXISTS (SELECT 1 FROM school_memberships m WHERE m.membership_id=student_records.membership_id
