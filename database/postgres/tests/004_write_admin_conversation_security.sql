@@ -53,7 +53,7 @@ INSERT INTO study_master.class_subjects (class_subject_id,school_id,class_id,sub
 INSERT INTO study_master.teacher_assignments
   (assignment_id,school_id,teacher_id,class_subject_id,starts_on,active) VALUES
 ('a8000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','a3000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000001',current_date,true),
-('b8000000-0000-4000-8000-000000000001','b00000000-0000-4000-8000-000000000001','b3000000-0000-4000-8000-000000000001','b7000000-0000-4000-8000-000000000001',current_date,true);
+('b8000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001','b3000000-0000-4000-8000-000000000001','b7000000-0000-4000-8000-000000000001',current_date,true);
 
 INSERT INTO study_master.system_roles (role_id,role_key,title) VALUES
 ('c2000000-0000-4000-8000-000000000001','platform_admin','Platform administrator test role');
