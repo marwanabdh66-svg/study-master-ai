@@ -541,7 +541,7 @@ CREATE INDEX school_audit_timeline_idx ON school_audit_events(school_id,created_
 -- after validating the authentication token. Never accept this setting from an untrusted client.
 CREATE FUNCTION current_app_user_id() RETURNS uuid
 LANGUAGE sql STABLE
-AS $ SELECT nullif(current_setting('app.user_id', true),'')::uuid $;
+AS $$ SELECT nullif(current_setting('app.user_id', true),'')::uuid $$;
 
 CREATE FUNCTION is_school_member(p_school_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
