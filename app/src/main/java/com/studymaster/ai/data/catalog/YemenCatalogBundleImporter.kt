@@ -267,9 +267,9 @@ class YemenCatalogBundleImporter(context: Context) {
         }) { "Book record references a missing curriculum or subject" }
     }
 
-    private fun JSONArray.toEntities(
-        mapper: (JSONObject) -> Any
-    ): List<Any> = (0 until length()).map { index -> mapper(getJSONObject(index)) }
+    private fun <T> JSONArray.toEntities(
+        mapper: (JSONObject) -> T
+    ): List<T> = (0 until length()).map { index -> mapper(getJSONObject(index)) }
 
     private fun JSONObject.nullableString(key: String): String? =
         if (isNull(key)) null else getString(key)
