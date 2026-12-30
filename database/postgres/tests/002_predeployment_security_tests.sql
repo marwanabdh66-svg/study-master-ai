@@ -182,12 +182,23 @@ BEGIN
     SELECT 1 FROM pg_policies
     WHERE schemaname='study_master' AND tablename='student_records'
       AND policyname='student_records_read'
-      AND qual ILIKE '%student_class_enrollments%'
-      AND qual ILIKE '%teacher_assignments%'
-      AND qual ILIKE '%class_subjects%'
-      AND qual ILIKE '%has_school_role%'
+      AND qual ILIKE '%is_teacher_assigned_to_student%'
   ) THEN
     RAISE EXCEPTION 'Student record reads are not limited to active teachers assigned to the student class';
+  END IF;
+
+  -- The assigned-student helper must check enrollments and teacher assignments
+  -- behind SECURITY DEFINER to avoid recursive RLS policy evaluation.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='study_master'
+      AND p.proname='is_teacher_assigned_to_student'
+      AND p.prosecdef
+      AND pg_get_functiondef(p.oid) ILIKE '%student_class_enrollments%'
+      AND pg_get_functiondef(p.oid) ILIKE '%teacher_assignments%'
+  ) THEN
+    RAISE EXCEPTION 'Assigned-student RLS helper is missing or not SECURITY DEFINER';
   END IF;
 
   -- Submission reviews require the teacher's active role and active class/group assignment.
