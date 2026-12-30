@@ -25,7 +25,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CatalogBookEntity::class,
         CatalogStateEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -231,6 +231,14 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE educational_institutions ADD COLUMN sourceId TEXT")
+                database.execSQL("ALTER TABLE educational_institutions ADD COLUMN sourcePublishedAt TEXT")
+            }
+        }
+
         /** Exposes the production migration chain to Android instrumentation tests. */
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2,
@@ -239,7 +247,8 @@ abstract class StudyDatabase : RoomDatabase() {
             MIGRATION_4_5,
             MIGRATION_5_6,
             MIGRATION_6_7,
-            MIGRATION_7_8
+            MIGRATION_7_8,
+            MIGRATION_8_9
         )
 
         @Volatile
