@@ -20,6 +20,8 @@ class YemenSchoolCatalogInstrumentedTest {
         val manifest = root.getJSONObject("manifest")
         val payload = root.getJSONObject("payload")
         assertEquals(6, manifest.getInt("datasetVersion"))
+        assertEquals(9, manifest.getInt("minSchemaVersion"))
+        assertEquals(9, manifest.getInt("maxSchemaVersion"))
 
         val sources = manifest.getJSONArray("sources")
         val sourceById = (0 until sources.length()).associate {
