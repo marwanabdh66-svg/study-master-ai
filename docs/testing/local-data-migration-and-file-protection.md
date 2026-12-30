@@ -4,7 +4,7 @@
 
 These tests cover the Room database migrations (schema 1 through 8), backup/restore integrity, and student-file isolation. They must run only against disposable test contexts and temporary directories. Never point a test at a real student's live app data.
 
-No Gradle, CI, APK build, or test execution was performed as part of this change.
+The earlier implementation pass did not execute Gradle, CI, or Android tests. A dedicated Android emulator workflow and instrumentation suite have since been added; the run result is recorded below after GitHub Actions completes.
 
 ## Room migration matrix
 
@@ -55,6 +55,15 @@ For each transition, seed representative rows in all tables available at the sta
 - Add/run student-file repository isolation tests against temporary app storage.
 - Run the tests on an Android test environment and record the exact command, environment, and result. Do not report success until those tests actually run.
 
+
+
+## Android instrumentation implementation
+
+- `LocalDataIntegrityInstrumentedTest` creates disposable historical SQLite fixtures for starting schema versions 1 through 7, opens each through the production Room migration chain, and checks schema version 8, SQLite integrity, and preservation of existing student/reader rows.
+- The student isolation test uses two independent profile IDs, identical book IDs, separate notes, and separate app-private file roots. It verifies profile-scoped DAO reads and deletion of one profile's files without affecting the other.
+- The full backup/restore test exports the database and managed student files, changes the live data, restores the archive, and verifies the saved profile, note, and file bytes.
+- `android-local-data-instrumentation.yml` runs ` :app:connectedDebugAndroidTest ` on a disposable API 35 Android emulator. It does not publish an APK or upload the app to Appetize.
+- Tests that reset the app's default database and managed file directories must run only in the isolated CI emulator, never against a student's daily-use installation.
 
 ## Education catalog and onboarding integration cases
 
