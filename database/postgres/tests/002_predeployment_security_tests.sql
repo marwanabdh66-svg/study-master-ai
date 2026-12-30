@@ -287,7 +287,7 @@ BEGIN
     RAISE EXCEPTION 'User A unexpectedly has platform administrator access';
   END IF;
 END $$;
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO study_master.users(user_id,auth_subject,display_name,state)
@@ -296,7 +296,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
-END $;
+END $$;
 UPDATE study_master.users SET display_name='Security Test A Updated'
 WHERE user_id='10000000-0000-0000-0000-000000000001';
 DO $$
