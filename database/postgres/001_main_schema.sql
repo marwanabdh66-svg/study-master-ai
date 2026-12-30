@@ -611,6 +611,7 @@ CREATE POLICY student_records_read ON student_records FOR SELECT
         AND sce.school_id=student_records.school_id
         AND sce.active AND ta.active
         AND tm.user_id=current_app_user_id() AND tm.state='active'
+        AND has_school_role(student_records.school_id,ARRAY['teacher']::school_member_role[])
     )
   );
 CREATE POLICY student_records_admin_manage ON student_records FOR ALL
