@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalContext
+import com.studymaster.ai.data.catalog.YemenCatalogBundleImporter
 import com.studymaster.ai.data.repository.StudyBookRepository
 import com.studymaster.ai.data.repository.StudentProfileRepository
 import com.studymaster.ai.data.repository.ReaderRepository
@@ -92,6 +93,53 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun StudyMasterApp() {
     val appContext = LocalContext.current
+    var catalogReady by remember { mutableStateOf(false) }
+    var catalogRetry by remember { mutableIntStateOf(0) }
+    var catalogInstallError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(appContext, catalogRetry) {
+        catalogReady = false
+        catalogInstallError = null
+        try {
+            YemenCatalogBundleImporter(appContext).installBundledCatalog()
+        } catch (error: Exception) {
+            catalogInstallError = error.message ?: "تعذر تثبيت دليل المناهج"
+        } finally {
+            catalogReady = true
+        }
+    }
+
+    if (!catalogReady) {
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFFEAF7FF)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            CircularProgressIndicator(color = Color(0xFF1760D8))
+            Spacer(Modifier.height(12.dp))
+            Text("تهيئة دليل المؤسسات والمناهج اليمنية...", color = Ink, fontSize = 13.sp)
+        }
+        return
+    }
+
+    if (catalogInstallError != null) {
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFFEAF7FF)).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(Icons.Default.WarningAmber, null, tint = Color(0xFFB7791F), modifier = Modifier.size(36.dp))
+            Spacer(Modifier.height(10.dp))
+            Text("تعذر تثبيت دليل المؤسسات والمناهج.", color = Ink, fontWeight = FontWeight.Bold)
+            Text(catalogInstallError.orEmpty(), color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(14.dp))
+            Button(onClick = { catalogRetry++ }) {
+                Text("إعادة المحاولة")
+            }
+        }
+        return
+    }
+
     val studentRepository = remember(appContext) { StudentProfileRepository(appContext) }
     val storedProfiles by studentRepository.observeProfiles().collectAsState(initial = null)
     if (storedProfiles == null) {
