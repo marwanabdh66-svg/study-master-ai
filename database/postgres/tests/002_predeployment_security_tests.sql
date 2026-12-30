@@ -279,11 +279,11 @@ BEGIN
   IF (SELECT count(*) FROM study_master.student_records) <> 1 THEN
     RAISE EXCEPTION 'User A can read another school student record';
   END IF;
-  IF has_school_role('20000000-0000-0000-0000-000000000002',
+  IF study_master.has_school_role('20000000-0000-0000-0000-000000000002',
       ARRAY['school_admin']::study_master.school_member_role[]) THEN
     RAISE EXCEPTION 'User A has an administrative role in School B';
   END IF;
-  IF is_platform_admin() THEN
+  IF study_master.is_platform_admin() THEN
     RAISE EXCEPTION 'User A unexpectedly has platform administrator access';
   END IF;
 END $$;
@@ -310,14 +310,14 @@ END $$;
 SELECT set_config('app.user_id','10000000-0000-0000-0000-000000000003',true);
 DO $$
 BEGIN
-  IF is_school_member('20000000-0000-0000-0000-000000000003') THEN
+  IF study_master.is_school_member('20000000-0000-0000-0000-000000000003') THEN
     RAISE EXCEPTION 'Suspended user is treated as an active school member';
   END IF;
-  IF has_school_role('20000000-0000-0000-0000-000000000003',
+  IF study_master.has_school_role('20000000-0000-0000-0000-000000000003',
       ARRAY['school_admin']::study_master.school_member_role[]) THEN
     RAISE EXCEPTION 'Suspended user retains school administrator role';
   END IF;
-  IF is_platform_admin() THEN
+  IF study_master.is_platform_admin() THEN
     RAISE EXCEPTION 'Suspended user retains platform administrator role';
   END IF;
 END $$;
