@@ -588,6 +588,27 @@ AS $$ SELECT EXISTS (
   WHERE ur.user_id=current_app_user_id() AND sr.role_key='platform_admin'
 ) $$;
 
+-- Conversation membership predicates use SECURITY DEFINER to avoid policy recursion.
+CREATE FUNCTION is_active_conversation_member(p_conversation_id uuid, p_user_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
+AS $$ SELECT EXISTS (
+  SELECT 1 FROM conversation_members cm
+  WHERE cm.conversation_id=p_conversation_id
+    AND cm.user_id=p_user_id AND cm.left_at IS NULL
+) $$;
+
+CREATE FUNCTION is_conversation_school_admin(p_conversation_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
+AS $$ SELECT EXISTS (
+  SELECT 1
+  FROM conversations c
+  JOIN school_memberships sm ON sm.school_id=c.school_id
+  JOIN users u ON u.user_id=sm.user_id
+  WHERE c.conversation_id=p_conversation_id
+    AND sm.user_id=current_app_user_id()
+    AND sm.role='school_admin' AND sm.state='active' AND u.state='active'
+) $$;
+
 -- RLS: deny by default, then grant scoped access.
 DO $$
 DECLARE t text;
@@ -901,13 +922,11 @@ ALTER TABLE conversation_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_attachments ENABLE ROW LEVEL SECURITY;
 CREATE POLICY conversations_member_read ON conversations FOR SELECT
-  USING (EXISTS(SELECT 1 FROM conversation_members cm WHERE cm.conversation_id=conversations.conversation_id
-    AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL) OR is_platform_admin());
+  USING (is_active_conversation_member(conversation_id,current_app_user_id()) OR is_platform_admin());
 CREATE POLICY conversations_admin_create ON conversations FOR INSERT
   WITH CHECK (is_school_member(school_id) AND created_by=current_app_user_id());
 CREATE POLICY conversation_members_read ON conversation_members FOR SELECT
-  USING (user_id=current_app_user_id() OR EXISTS(SELECT 1 FROM conversations c
-    WHERE c.conversation_id=conversation_members.conversation_id AND has_school_role(c.school_id,ARRAY['school_admin']::school_member_role[])));
+  USING (user_id=current_app_user_id() OR is_conversation_school_admin(conversation_id));
 -- Only the conversation creator or a school administrator may add members.
 -- Every target must already be an active member of the same school.
 CREATE POLICY conversation_members_manage ON conversation_members FOR INSERT
@@ -920,18 +939,19 @@ CREATE POLICY conversation_members_manage ON conversation_members FOR INSERT
       AND (c.created_by=current_app_user_id()
         OR has_school_role(c.school_id,ARRAY['school_admin']::school_member_role[]))));
 CREATE POLICY messages_member_read ON messages FOR SELECT
-  USING (EXISTS(SELECT 1 FROM conversation_members cm WHERE cm.conversation_id=messages.conversation_id
-    AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL) OR is_platform_admin());
+  USING (is_active_conversation_member(conversation_id,current_app_user_id()) OR is_platform_admin());
 CREATE POLICY messages_member_send ON messages FOR INSERT
-  WITH CHECK (sender_id=current_app_user_id() AND EXISTS(SELECT 1 FROM conversation_members cm
-    WHERE cm.conversation_id=messages.conversation_id AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL));
+  WITH CHECK (sender_id=current_app_user_id()
+    AND is_active_conversation_member(conversation_id,current_app_user_id()));
 CREATE POLICY attachments_member_read ON message_attachments FOR SELECT
-  USING (EXISTS(SELECT 1 FROM messages msg JOIN conversation_members cm ON cm.conversation_id=msg.conversation_id
-    WHERE msg.message_id=message_attachments.message_id AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL));
+  USING (EXISTS(SELECT 1 FROM messages msg
+    WHERE msg.message_id=message_attachments.message_id
+      AND is_active_conversation_member(msg.conversation_id,current_app_user_id())));
 CREATE POLICY attachments_member_create ON message_attachments FOR INSERT
-  WITH CHECK (EXISTS(SELECT 1 FROM messages msg JOIN conversation_members cm ON cm.conversation_id=msg.conversation_id
-    WHERE msg.message_id=message_attachments.message_id AND cm.user_id=current_app_user_id() AND cm.left_at IS NULL
-      AND msg.sender_id=current_app_user_id()));
+  WITH CHECK (EXISTS(SELECT 1 FROM messages msg
+    WHERE msg.message_id=message_attachments.message_id
+      AND msg.sender_id=current_app_user_id()
+      AND is_active_conversation_member(msg.conversation_id,current_app_user_id())));
 
 CREATE POLICY lesson_views_teacher_read ON lesson_view_events FOR SELECT
   USING (has_school_role(school_id,ARRAY['school_admin','supervisor']::school_member_role[]) OR
