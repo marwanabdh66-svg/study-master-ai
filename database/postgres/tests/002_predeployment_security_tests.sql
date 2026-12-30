@@ -243,13 +243,13 @@ INSERT INTO study_master.schools(school_id,slug,name,school_type,governorate)
 VALUES
  ('20000000-0000-0000-0000-000000000001','security-school-a','Security School A','government','Sana''a'),
  ('20000000-0000-0000-0000-000000000002','security-school-b','Security School B','government','Aden');
+INSERT INTO study_master.schools(school_id,slug,name,school_type,governorate)
+VALUES ('20000000-0000-0000-0000-000000000003','security-school-c','Security School C','government','Taiz');
 INSERT INTO study_master.school_memberships(membership_id,school_id,user_id,role,state,joined_at)
 VALUES
  ('30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','student','active',now()),
  ('30000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','student','active',now()),
  ('30000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000003','school_admin','active',now());
-INSERT INTO study_master.schools(school_id,slug,name,school_type,governorate)
-VALUES ('20000000-0000-0000-0000-000000000003','security-school-c','Security School C','government','Taiz');
 INSERT INTO study_master.student_records(student_id,membership_id,school_id)
 VALUES
  ('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001'),
