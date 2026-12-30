@@ -32,7 +32,7 @@ class YemenSchoolCatalogInstrumentedTest {
         val schools = (0 until institutions.length()).map { institutions.getJSONObject(it) }
             .filter { it.getString("institutionType") == "school" }
 
-        assertEquals(10, schools.size)
+        assertEquals(17, schools.size)
         schools.forEach { school ->
             assertTrue(ids.add(school.getString("institutionId")))
             assertEquals(3, school.getInt("catalogVersion"))
@@ -47,6 +47,7 @@ class YemenSchoolCatalogInstrumentedTest {
         }
 
         assertEquals(4, schools.count { it.getString("governorate") == "صنعاء" })
+        assertEquals(7, schools.count { it.getString("governorate") == "أمانة العاصمة" })
         assertEquals(6, schools.count { it.getString("governorate") == "عدن" })
 
         val crc = CRC32().apply {
