@@ -182,7 +182,7 @@ END $$;
 
 
 -- Runtime privilege boundaries: identity and platform-role fields are not writable.
-DO $
+DO $$
 BEGIN
   IF has_table_privilege('study_master_runtime','study_master.user_system_roles','INSERT')
      OR has_table_privilege('study_master_runtime','study_master.user_system_roles','UPDATE')
@@ -230,7 +230,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Client-facing write policy exists for user_system_roles';
   END IF;
-END $;
+END $$;
 
 ROLLBACK;
 
