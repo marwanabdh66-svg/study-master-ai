@@ -75,3 +75,11 @@ For each transition, seed representative rows in all tables available at the sta
 - Verify a school name typed manually is labelled as unverified and is never inserted into the verified institution directory.
 - Verify changing governorate clears or invalidates a previously selected university that is not in the new governorate.
 - Verify a selected university can still see national school curricula only when the selected stage/grade matches; university program rows must not be mixed with basic/secondary choices.
+
+
+## Yemen school catalog v3 checks
+
+- The v3 asset contains a starter set of 10 named schools: four in Sana'a Governorate (Sana'a Al-Jadidah) and six in Aden.
+- Each school has a stable ID, governorate, district, and a direct source URL; the source URL must also appear in the manifest source list.
+- The Android instrumentation test `YemenSchoolCatalogInstrumentedTest` checks the school count, governorate split, unique IDs, country/version fields, HTTPS provenance, source-manifest membership, and payload CRC-32.
+- These checks validate data integrity and provenance metadata. They do not independently certify current licensing, operation, or completeness of the school directory.
