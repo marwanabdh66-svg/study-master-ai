@@ -79,6 +79,9 @@ fun StudentOnboardingFlow(
     val universityInstitutions = remember(allInstitutions) {
         allInstitutions.filter { it.institutionType == "public_university" || it.institutionType == "private_university" }
     }
+    val schoolInstitutions = remember(allInstitutions) {
+        allInstitutions.filter { it.institutionType == "school" }
+    }
     val selectedInstitution = universityInstitutions.firstOrNull { it.institutionId == draft.institutionId }
     val availableCurricula by remember(catalog, draft.institutionId, draft.stage) {
         catalog.observeCurricula(
@@ -190,8 +193,23 @@ fun StudentOnboardingFlow(
                                 DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) })
                                 DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) })
                             } else {
-                                Text("لم تُضف المدارس إلى الدليل بعد لعدم توفر قائمة رسمية شاملة موثقة. يمكنك كتابة اسم مدرستك، ولن نعرضه على أنه مؤسسة متحققة.", color = Color(0xFF62758F), fontSize = 11.sp)
-                                DraftField("اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) })
+                                val filteredSchools = schoolInstitutions.filter { it.governorate == draft.governorate }
+                                Text("اختر مدرستك إذا كانت ضمن الأسماء الموثقة في الدليل. القائمة أولية وليست شاملة، ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF62758F), fontSize = 11.sp)
+                                if (filteredSchools.isNotEmpty()) {
+                                    CatalogDropdown(
+                                        "المدرسة المسجلة في الدليل",
+                                        filteredSchools.firstOrNull { it.name == draft.school }?.institutionId.orEmpty(),
+                                        filteredSchools.map { it.institutionId to it.name },
+                                        { id ->
+                                            val school = filteredSchools.firstOrNull { it.institutionId == id }
+                                            update(draft.copy(school = school?.name.orEmpty()))
+                                        }
+                                    )
+                                    Text("المديرية: " + (filteredSchools.firstOrNull { it.name == draft.school }?.district ?: "غير محددة"), color = Color(0xFF62758F), fontSize = 10.sp)
+                                } else {
+                                    Text("لا توجد أسماء مدارس موثقة لهذه المحافظة في الحزمة الحالية.", color = Color(0xFF9A6414), fontSize = 11.sp)
+                                }
+                                DraftField("أو اكتب اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) })
                             }
                         }
                         else -> {
