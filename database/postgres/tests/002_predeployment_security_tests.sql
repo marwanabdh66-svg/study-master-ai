@@ -263,7 +263,7 @@ FROM study_master.system_roles WHERE role_key='platform_admin'
 ON CONFLICT DO NOTHING;
 SET LOCAL ROLE study_master_runtime;
 SELECT set_config('app.user_id','10000000-0000-0000-0000-000000000001',true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM study_master.users) <> 1 THEN
     RAISE EXCEPTION 'User A can read another user profile';
@@ -281,19 +281,19 @@ BEGIN
   IF is_platform_admin() THEN
     RAISE EXCEPTION 'User A unexpectedly has platform administrator access';
   END IF;
-END $;
+END $$;
 UPDATE study_master.users SET display_name='Security Test A Updated'
 WHERE user_id='10000000-0000-0000-0000-000000000001';
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM study_master.users
     WHERE user_id='10000000-0000-0000-0000-000000000001'
       AND display_name='Security Test A Updated') THEN
     RAISE EXCEPTION 'User A cannot update own permitted profile field';
   END IF;
-END $;
+END $$;
 SELECT set_config('app.user_id','10000000-0000-0000-0000-000000000003',true);
-DO $
+DO $$
 BEGIN
   IF is_school_member('20000000-0000-0000-0000-000000000003') THEN
     RAISE EXCEPTION 'Suspended user is treated as an active school member';
@@ -305,7 +305,7 @@ BEGIN
   IF is_platform_admin() THEN
     RAISE EXCEPTION 'Suspended user retains platform administrator role';
   END IF;
-END $;
+END $$;
 RESET ROLE;
 
 ROLLBACK;
