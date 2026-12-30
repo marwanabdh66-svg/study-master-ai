@@ -1,6 +1,16 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v9.json` by default. Versions 1–8 are retained unchanged as historical releases.
+The app's bundled catalog must be kept in sync with the importer asset constant. Version 10 is the latest prepared bundle; verify importer/test wiring before treating it as the app default. Versions 1–9 are retained unchanged as historical releases.
+
+## Version 10 contents
+
+- 146 educational institution records in total, including 118 sourced school records.
+- v10 adds 12 schools: four in central Hajjah (Umm Al-Mu'minin Khadija, Al-Shaheed Al-Sammad, Al-Shaheed Taha Al-Madani for Outstanding Students, and Al-Thawra Educational Complex); five additional schools in Hauf, Al-Mahrah (Hauf Secondary, Makkah Girls Secondary, Al-Hurriya, Al-Farouq, and Al-Shuhada Al-Sab'a; 14 October School was already present in v9); and three schools in Al-Dhalea (Al-Faqidain Qarawa in Qataba, Dhahirat Al-Sharaf in Al-Shu'ayb, and Al-Abbas in Jihaf).
+- Hajjah entries are based on the governorate website report dated 2026-06-20 naming the schools during the 1448 AH school-year launch.
+- Hauf entries are based on the Ministry of Education field-inspection report dated 2026-04-23 naming schools in the district.
+- Al-Dhalea entries are based on the Ministry of Education project report dated 2026-08-09 naming schools targeted for construction or rehabilitation in Qataba, Al-Shu'ayb, and Jihaf.
+- Al-Jawf, Amran, and Al-Bayda remain unresolved: this review found broad school-year launch coverage but no sufficiently specific recent report naming both schools and their directorates. Do not treat the word “Al-Jawf” in the Loder district report as Al-Jawf Governorate; it refers to a locality in Abyan.
+- The directory remains partial and is not a complete registry or licensing audit.
 
 ## Version 9 contents
 
