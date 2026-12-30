@@ -8,7 +8,7 @@ The earlier implementation pass did not execute Gradle, CI, or Android tests. A 
 
 ## Room migration matrix
 
-For every supported starting schema, open a database using the complete migration chain and verify the final schema is version 8:
+For every supported starting schema, open a database using the complete migration chain and verify the final schema is version 9:
 
 - 1 → 2: `study_books.isCore` exists, is NOT NULL, and defaults to 1.
 - 2 → 3: `reader_bookmarks` and its profile/book indexes exist.
@@ -59,7 +59,7 @@ For each transition, seed representative rows in all tables available at the sta
 
 ## Android instrumentation implementation
 
-- `LocalDataIntegrityInstrumentedTest` creates disposable historical SQLite fixtures for starting schema versions 1 through 7, opens each through the production Room migration chain, and checks schema version 8, SQLite integrity, and preservation of existing student/reader rows.
+- `LocalDataIntegrityInstrumentedTest` creates disposable historical SQLite fixtures for starting schema versions 1 through 7, opens each through the production Room migration chain, and checks schema version 9, SQLite integrity, and preservation of existing student/reader rows.
 - The student isolation test uses two independent profile IDs, identical book IDs, separate notes, and separate app-private file roots. It verifies profile-scoped DAO reads and deletion of one profile's files without affecting the other.
 - The full backup/restore test exports the database and managed student files, changes the live data, restores the archive, and verifies the saved profile, note, and file bytes.
 - `android-local-data-instrumentation.yml` runs ` :app:connectedDebugAndroidTest ` on a disposable API 35 Android emulator. It does not publish an APK or upload the app to Appetize.
