@@ -911,6 +911,7 @@ CREATE POLICY attendance_staff_manage ON attendance_records FOR ALL
       WHERE sm.user_id=current_app_user_id() AND sm.state='active' AND tr.school_id=attendance_records.school_id
         AND ta.school_id=attendance_records.school_id AND ta.active AND cs.class_id=attendance_records.class_id)));
 
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 CREATE POLICY notifications_recipient_read ON notifications FOR SELECT
   USING (recipient_user_id=current_app_user_id() OR is_platform_admin());
 CREATE POLICY notifications_recipient_update ON notifications FOR UPDATE
