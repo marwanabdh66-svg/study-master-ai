@@ -126,3 +126,13 @@ Local persistence remains the source of truth. If synchronization is approved la
 - Backup archives are local files chosen by the user. They are not uploaded to a cloud service.
 
 The backup/restore code is an implementation foundation, not yet runtime-verified. A successful Android build and device-level tests are still required, including export/import through the system file picker, restore failure rollback, and migration from older database versions. The current app manifest keeps Android automatic cloud backup disabled.
+
+## Yemen education catalog seed
+
+The first offline catalog bundle is stored at `app/src/main/assets/catalog/yemen-initial-v1.json` and installed on application startup before student onboarding. It contains 28 sourced institution directory entries and 12 grade-level curriculum index entries for 1448 AH / 2026–2027 (nine basic grades and three secondary grades). Sana'a University is included from its official website; public and private institution entries are also drawn from the cited Ministry of Higher Education directory pages.
+
+The initial bundle intentionally does not invent school names, subject lists, university program structures, or book records. No school-level directory was included because a complete current authoritative public list was not verified. Subjects and book rows are empty until individual official sources, editions, files, and usage rights can be checked.
+
+`YemenCatalogBundleImporter` validates the format version, Room schema compatibility, payload CRC-32 checksum, duplicate IDs, record versions, provenance, and foreign-key-like references before installation. It installs through one Room transaction using upserts only. New catalog releases must increment the dataset version; older releases and changed payloads reusing the same version are rejected. No catalog release operation deletes student or reading data. CRC-32 is an accidental-corruption check, not a publisher signature.
+
+The importer has both a bundled-asset entry point and an InputStream entry point for future offline file-picker integration. The future file-picker UI is not yet implemented.
