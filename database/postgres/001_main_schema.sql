@@ -588,16 +588,6 @@ AS $$ SELECT EXISTS (
   WHERE ur.user_id=current_app_user_id() AND sr.role_key='platform_admin'
 ) $$;
 
--- System role assignments are security-sensitive. Runtime users may read their own
--- assignments, but only an existing platform administrator may grant/revoke roles.
-CREATE POLICY system_roles_platform_read ON system_roles FOR SELECT
-  USING (is_platform_admin());
-CREATE POLICY user_system_roles_read ON user_system_roles FOR SELECT
-  USING (user_id=current_app_user_id() OR is_platform_admin());
-CREATE POLICY user_system_roles_platform_manage ON user_system_roles FOR ALL
-  USING (is_platform_admin())
-  WITH CHECK (is_platform_admin());
-
 -- RLS: deny by default, then grant scoped access.
 DO $$
 DECLARE t text;
