@@ -37,6 +37,7 @@ abstract class StudyDatabase : RoomDatabase() {
     abstract fun readerHighlightDao(): ReaderHighlightDao
     abstract fun pdfHighlightDao(): PdfHighlightDao
     abstract fun studentProfileDao(): StudentProfileDao
+    abstract fun educationCatalogDao(): EducationCatalogDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
