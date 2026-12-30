@@ -12,14 +12,14 @@ import java.util.zip.CRC32
 @RunWith(AndroidJUnit4::class)
 class YemenSchoolCatalogInstrumentedTest {
     @Test
-    fun versionFourSchoolRecordsHaveUniqueIdsAndDirectSourceProvenance() {
+    fun versionFiveSchoolRecordsHaveUniqueIdsAndDirectSourceProvenance() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val json = context.assets.open("catalog/yemen-initial-v4.json")
+        val json = context.assets.open("catalog/yemen-initial-v5.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(json)
         val manifest = root.getJSONObject("manifest")
         val payload = root.getJSONObject("payload")
-        assertEquals(4, manifest.getInt("datasetVersion"))
+        assertEquals(5, manifest.getInt("datasetVersion"))
 
         val sources = manifest.getJSONArray("sources")
         val sourceUrls = (0 until sources.length()).map {
@@ -31,10 +31,10 @@ class YemenSchoolCatalogInstrumentedTest {
         val schools = (0 until institutions.length()).map { institutions.getJSONObject(it) }
             .filter { it.getString("institutionType") == "school" }
 
-        assertEquals(35, schools.size)
+        assertEquals(44, schools.size)
         schools.forEach { school ->
             assertTrue(ids.add(school.getString("institutionId")))
-            assertEquals(4, school.getInt("catalogVersion"))
+            assertEquals(5, school.getInt("catalogVersion"))
             assertEquals("YE", school.getString("countryCode"))
             assertTrue(school.getBoolean("isActive"))
             val source = school.getString("sourceReference")
@@ -51,6 +51,9 @@ class YemenSchoolCatalogInstrumentedTest {
         assertEquals(4, schools.count { it.getString("governorate") == "الضالع" })
         assertEquals(1, schools.count { it.getString("governorate") == "لحج" })
         assertEquals(7, schools.count { it.getString("governorate") == "حضرموت" })
+        assertEquals(2, schools.count { it.getString("governorate") == "تعز" })
+        assertEquals(2, schools.count { it.getString("governorate") == "ذمار" })
+        assertEquals(1, schools.count { it.getString("governorate") == "الحديدة" })
 
         val crc = CRC32().apply {
             update(payload.toString().toByteArray(Charsets.UTF_8))
