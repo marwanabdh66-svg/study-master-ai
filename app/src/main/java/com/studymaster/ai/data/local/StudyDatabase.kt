@@ -26,7 +26,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CatalogStateEntity::class
     ],
     version = 8,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class StudyDatabase : RoomDatabase() {
     abstract fun studyBookDao(): StudyBookDao
