@@ -197,18 +197,18 @@ fun StudentOnboardingFlow(
                         else -> {
                             if (curricula.isEmpty()) {
                                 Text(
-                                    if (isUniversity) "لا توجد مناهج جامعية موثقة في الدليل حالياً. لن نختلق منهجاً أو برنامجاً جامعياً." else "لا يوجد سجل منهج مطابق للمرحلة والصف المختارين في قاعدة البيانات المحلية.",
+                                    if (isUniversity) "لا توجد برامج أكاديمية موثقة لهذه الجامعة في الدليل حالياً. لن نختلق برنامجاً أو خطة دراسية." else "لا يوجد سجل منهج مطابق للمرحلة والصف المختارين في قاعدة البيانات المحلية.",
                                     color = Color(0xFF9A6414), fontSize = 12.sp
                                 )
                             } else {
-                                CatalogDropdown("المنهج المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) })
+                                CatalogDropdown(if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) })
                                 selectedCurriculum?.academicYear?.let { Text("العام الدراسي: $it", color = Color(0xFF62758F), fontSize = 10.sp) }
                             }
                             Spacer(Modifier.height(7.dp))
                             Text("مراجعة البيانات", color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text("الاسم: ${draft.name} • المرحلة: ${stageOptions.firstOrNull { it.first == draft.stage }?.second.orEmpty()} • الصف/المستوى: ${gradeOptions.firstOrNull { it.first == draft.grade }?.second.orEmpty()}", color = Color(0xFF62758F), fontSize = 11.sp)
                             Text("المحافظة: ${draft.governorate} • المؤسسة: ${selectedInstitution?.name ?: draft.school.ifBlank { "غير محددة" }}", color = Color(0xFF62758F), fontSize = 11.sp)
-                            selectedCurriculum?.let { Text("المنهج: ${it.name}", color = Color(0xFF62758F), fontSize = 11.sp) }
+                            selectedCurriculum?.let { Text((if (isUniversity) "البرنامج: " else "المنهج: ") + it.name, color = Color(0xFF62758F), fontSize = 11.sp) }
                         }
                     }
                     if (error.isNotBlank()) {
