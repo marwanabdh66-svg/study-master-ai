@@ -1,0 +1,56 @@
+# Local data migration and file-protection test plan
+
+## Scope and safety
+
+These tests cover the Room database migrations (schema 1 through 8), backup/restore integrity, and student-file isolation. They must run only against disposable test contexts and temporary directories. Never point a test at a real student's live app data.
+
+No Gradle, CI, APK build, or test execution was performed as part of this change.
+
+## Room migration matrix
+
+For every supported starting schema, open a database using the complete migration chain and verify the final schema is version 8:
+
+- 1 → 2: `study_books.isCore` exists, is NOT NULL, and defaults to 1.
+- 2 → 3: `reader_bookmarks` and its profile/book indexes exist.
+- 3 → 4: `book_notes.locatorJson` exists and existing notes remain.
+- 4 → 5: `reader_highlights` and its profile/book indexes exist.
+- 5 → 6: `pdf_highlights` and profile/book/page indexes exist.
+- 6 → 7: `student_profiles` and `student_preferences` exist; pre-existing study data remains.
+- 7 → 8: all six education-catalog tables and their declared indexes exist; student profiles and reader data remain unchanged.
+
+For each transition, seed representative rows in all tables available at the starting version, migrate, then assert:
+1. `PRAGMA integrity_check` returns `ok`.
+2. Existing primary keys and row values are unchanged.
+3. New columns have the expected defaults/nullability.
+4. No table is dropped or recreated in a way that loses student data.
+5. Room's exported schema matches the version-8 entity definitions.
+
+## Backup and restore cases
+
+1. Export an empty-but-created database and restore it into a disposable context.
+2. Export multiple student profiles, notes, bookmarks, highlights, and downloaded book files; restore and compare row counts, identifiers, file lengths, and SHA-256 values.
+3. Restore a backup with a mismatched checksum; expect rejection and verify the current database/files are unchanged.
+4. Restore a backup with a missing manifest, duplicate ZIP entry, duplicate manifest path, unsupported format, future schema, or inconsistent declared database version; expect rejection.
+5. Restore an archive containing absolute paths, `..`, dot segments, empty path segments, backslashes, or an unapproved root; expect rejection.
+6. Force a copy failure during replacement; verify rollback restores the prior database and both managed file roots.
+7. Verify ZIP entry count and expanded byte limits are enforced.
+8. Verify a successful restore reopens Room cleanly and all student profiles and downloaded files remain readable.
+
+## Student-file isolation cases
+
+- Create two student IDs with distinct files and verify resolving a file for one ID cannot read, overwrite, or delete the other's file.
+- Reject absolute paths, traversal segments, encoded traversal after URI decoding, and symlink escapes at every file-import boundary.
+- Verify backup includes only the app-managed `student-data/` and `books/` roots.
+- Verify deleting one student's managed directory does not affect another student's directory or shared catalog data.
+- Verify failed imports leave no partial file and clean temporary files.
+
+## Current automated coverage
+
+`BackupArchivePathPolicyTest` adds JVM tests for allowed archive roots, traversal rejection, canonical child resolution, and canonical path escape rejection.
+
+## Remaining before declaring verified
+
+- Add/run Room migration instrumentation tests for every starting schema from 1 through 7.
+- Add/run end-to-end backup/restore instrumentation tests, including rollback and corrupt archive cases.
+- Add/run student-file repository isolation tests against temporary app storage.
+- Run the tests on an Android test environment and record the exact command, environment, and result. Do not report success until those tests actually run.
