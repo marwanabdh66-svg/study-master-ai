@@ -834,6 +834,7 @@ CREATE POLICY submissions_teacher_review ON assignment_submissions FOR UPDATE
       JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id AND ta.school_id=tr.school_id
       JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id AND cs.school_id=ta.school_id
       WHERE a.assignment_id=assignment_submissions.assignment_id
+        AND has_school_role(a.school_id,ARRAY['teacher']::school_member_role[])
         AND sm.user_id=current_app_user_id() AND sm.state='active'
         AND ta.active
         AND (
@@ -864,6 +865,7 @@ CREATE POLICY submissions_teacher_review ON assignment_submissions FOR UPDATE
       JOIN teacher_assignments ta ON ta.teacher_id=tr.teacher_id AND ta.school_id=tr.school_id
       JOIN class_subjects cs ON cs.class_subject_id=ta.class_subject_id AND cs.school_id=ta.school_id
       WHERE a.assignment_id=assignment_submissions.assignment_id
+        AND has_school_role(a.school_id,ARRAY['teacher']::school_member_role[])
         AND sm.user_id=current_app_user_id() AND sm.state='active'
         AND ta.active
         AND (
