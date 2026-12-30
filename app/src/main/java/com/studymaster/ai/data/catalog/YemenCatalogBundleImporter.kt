@@ -28,7 +28,7 @@ class YemenCatalogBundleImporter(context: Context) {
         private const val BUNDLE_ASSET = "catalog/yemen-initial-v6.json"
         private const val MAX_BUNDLE_BYTES = 20 * 1024 * 1024
         private const val SUPPORTED_FORMAT_VERSION = 1
-        private const val DATABASE_SCHEMA_VERSION = 8
+        private const val DATABASE_SCHEMA_VERSION = 9
         private const val CATALOG_ID = "yemen-initial"
     }
 
@@ -114,6 +114,8 @@ class YemenCatalogBundleImporter(context: Context) {
                 address = item.nullableString("address"),
                 isActive = item.getBoolean("isActive"),
                 sourceReference = item.nullableString("sourceReference"),
+                sourceId = item.nullableString("sourceId"),
+                sourcePublishedAt = item.nullableString("sourcePublishedAt"),
                 catalogVersion = item.getLong("catalogVersion"),
                 updatedAt = item.getLong("updatedAt")
             )
@@ -247,8 +249,11 @@ class YemenCatalogBundleImporter(context: Context) {
 
         require(institutions.all {
             it.catalogVersion == version && it.countryCode == "YE" &&
-                it.name.isNotBlank() && !it.sourceReference.isNullOrBlank()
-        }) { "Invalid institution record or missing provenance" }
+                it.name.isNotBlank() && !it.sourceReference.isNullOrBlank() &&
+                (it.institutionType != "school" ||
+                    (!it.sourceId.isNullOrBlank() &&
+                        it.sourcePublishedAt?.matches(Regex("\\d{4}-\\d{2}(-\\d{2})?")) == true))
+        }) { "Invalid institution record or missing dated school provenance" }
         require(curricula.all {
             it.catalogVersion == version && it.countryCode == "YE" &&
                 it.name.isNotBlank() &&
