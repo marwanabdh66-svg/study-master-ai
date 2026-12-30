@@ -1,6 +1,13 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v7.json` by default. Versions 1–6 are retained unchanged as historical releases.
+The app installs `yemen-initial-v8.json` by default. Versions 1–7 are retained unchanged as historical releases.
+
+## Version 8 contents
+
+- 126 educational institution records in total: 28 earlier institution records plus 98 sourced school records.
+- v8 adds 12 schools: 5 in Marib, 3 in Al-Mahwit, 2 in Raymah, and 2 in Saada.
+- Each new record retains source ID, source URL, and publication date. Evidence includes official education-media reports and school-office reporting dated February–October 2026.
+- The directory remains partial and does not claim to list every school in Yemen.
 
 ## Version 7 contents
 
@@ -111,6 +118,15 @@ The 21 university records are program-directory labels only. They do not contain
 - Al-Mahrah additions: the Ministry education-office inspection report dated October 22, 2026 identifies schools in Al-Ghaydah, including Khawla bint Al-Azwar, Salah Al-Din Al-Ayyubi, Hassan bin Thabit, and Al-Shaheed Ahmad Salem Makhbal. A report dated October 1, 2026 identifies Al-Riyadh and Bilqis schools. A report dated October 21, 2026 confirms Al-Sayyida Aisha Umm Al-Mu'minin School in Al-Ghaydah. A report dated April 23, 2026 names 14 October School in Hauf.
 - The above evidence supports the school name and stated directorate in the cited report; it does not establish current licensing or guarantee current operation.
 - No records were added for other governorates in this release unless a source met the same evidence threshold. They remain targets for further research.
+
+## Version 8 evidence and limitations
+
+- Marib: Ihsan 2 Basic School in Al-Matar, City District, opened October 18, 2026; Al-Shaheed Al-Shaddadi and Khadija schools were named in the May 13, 2026 report on additional classrooms; Sumaya bint Al-Khayyat School in Jufaina camp was named in the April 5, 2026 report; Arsh Bilqis School for Students with Special Needs in the City District was referenced September 7, 2026.
+- Al-Mahwit: Aisha Basic/Secondary Girls School in Al-Mahwit City, Arwa Girls School, and Ajyal Al-Khabt Schools in Al-Khabt were named in the February 7, 2026 school-exam field report.
+- Raymah: Al-Fath Model Secondary School in Al-Jabin and 26 September School in Bani Al-Dhubaybi were named in the June 21, 2026 school-year launch report.
+- Saada: Al-Tawhid and Al-Qass schools in Saada City were named as examination launch locations on March 28, 2026.
+- No additions were made for Al-Jawf, Amran, Al-Bayda, or Hajjah in this release. Available evidence found in this pass did not adequately establish both a named school and its directorate with a recent activity report. Examination-center labels were not automatically treated as proof that the named center was a school.
+- Recent school mentions do not establish current licensing or guarantee continuing operation.
 
 ## Adding a future release
 
