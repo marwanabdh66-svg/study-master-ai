@@ -596,7 +596,7 @@ BEGIN
     'schools','school_memberships','student_records','teacher_records','school_join_requests',
     'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
     'school_library_items','teacher_materials','material_publications','study_groups','study_group_members','assignments',
-    'conversations','lesson_view_events','class_schedules','attendance_records','school_audit_events'
+    'conversations','lesson_view_events','class_schedules','attendance_records','notifications','school_audit_events'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);
   END LOOP;
