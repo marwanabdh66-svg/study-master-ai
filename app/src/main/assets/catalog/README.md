@@ -1,6 +1,14 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v6.json` by default. Versions 1–5 are retained unchanged as historical releases. Versions 1, 2, 3, and 4 are retained unchanged as historical releases.
+The app installs `yemen-initial-v7.json` by default. Versions 1–6 are retained unchanged as historical releases.
+
+## Version 7 contents
+
+- 114 educational institution records in total: 28 earlier institution records plus 86 sourced school records.
+- School distribution: 14 in Amanat Al-Asimah, 4 in Sana'a Governorate, 9 in Aden, 4 in Al-Dhalea, 1 in Lahj, 7 in Hadramout, 8 in Taiz, 7 in Dhamar, 5 in Al-Hodeidah, 6 in Ibb, 2 in Shabwa, 11 in Abyan, and 8 in Al-Mahrah.
+- v7 adds 19 schools: 11 in Abyan (Zinjibar, Khanfar, and Ahwar) and 8 in Al-Mahrah (Al-Ghaydah and Hauf).
+- Each new school retains its report publication date, source ID, and source URL. Evidence includes Ministry of Education visits and school-year reporting; the Ahwar source is a local report naming schools during first-term examinations.
+- The directory remains partial and is not a complete registry of Yemeni schools.
 
 ## Version 6 contents
 
@@ -95,7 +103,14 @@ The 21 university records are program-directory labels only. They do not contain
 - Hodeidah additions are supported by education-media reports dated February 15, 2026, identifying schools in Al-Khokha.
 - Taiz additions include a December 27, 2026 education-media notice naming schools in Salh and Sabr Al-Mawadim, plus February and April 2026 reports for Al-Shaheed Al-Hakimi and Al-Khansa.
 - Shabwa additions are supported by the Ministry of Education report dated April 8, 2026, naming schools in Ataq.
-- Abyan and Al-Mahrah were reviewed, but no additional schools were added in this release because the sources found did not provide the required combination of school name, specific directorate, and sufficiently direct evidence.
+- At the time of v6, Abyan and Al-Mahrah were reviewed but not included. Version 7 adds dated school records for both governorates after finding reports that identify school names and directorates.
+
+## Version 7 evidence and limitations
+
+- Abyan additions: the Ministry of Education report dated August 30, 2026 names Khawla Educational Complex in Zinjibar and Al-Hikma, Al-Khansa, and Al-Hamza schools in Ja'ar, Khanfar. The Ministry report dated September 21, 2026 identifies Al-Shaheed Fahem Al-Habsi School in Zinjibar. A December 20, 2026 report identifies Al-Zahra, Ahwar Secondary, Al-Siddiq, 22 May, and Al-Mashhour schools in Ahwar.
+- Al-Mahrah additions: the Ministry education-office inspection report dated October 22, 2026 identifies schools in Al-Ghaydah, including Khawla bint Al-Azwar, Salah Al-Din Al-Ayyubi, Hassan bin Thabit, and Al-Shaheed Ahmad Salem Makhbal. A report dated October 1, 2026 identifies Al-Riyadh and Bilqis schools. A report dated October 21, 2026 confirms Al-Sayyida Aisha Umm Al-Mu'minin School in Al-Ghaydah. A report dated April 23, 2026 names 14 October School in Hauf.
+- The above evidence supports the school name and stated directorate in the cited report; it does not establish current licensing or guarantee current operation.
+- No records were added for other governorates in this release unless a source met the same evidence threshold. They remain targets for further research.
 
 ## Adding a future release
 
