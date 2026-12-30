@@ -59,6 +59,9 @@ interface StudentProfileDao {
     @Query("UPDATE student_profiles SET isLocked = 1, updatedAt = :updatedAt WHERE studentId = :studentId AND isLocked = 0")
     suspend fun lockProfile(studentId: String, updatedAt: Long = System.currentTimeMillis()): Int
 
+    @Query("DELETE FROM student_preferences WHERE studentId = :studentId")
+    suspend fun deletePreferences(studentId: String): Int
+
     @Query("DELETE FROM student_profiles WHERE studentId = :studentId")
     suspend fun deleteProfile(studentId: String): Int
 
