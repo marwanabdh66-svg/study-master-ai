@@ -1,6 +1,13 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v8.json` by default. Versions 1–7 are retained unchanged as historical releases.
+The app installs `yemen-initial-v9.json` by default. Versions 1–8 are retained unchanged as historical releases.
+
+## Version 9 contents
+
+- 134 educational institution records in total: 28 earlier institution records plus 106 sourced school records.
+- v9 adds 8 schools in Marib City District: Arwa Girls, Hafsa Al Saud, Al-Hassan bin Ali, Sama Marib, Khalid bin Al-Walid, 26, Al-Fath, and Sadd Marib.
+- The source is a local-authority report dated 2026-09-24 that identifies each school and its neighborhood in the city district. It reports construction and expansion projects, not a complete operational or licensing audit.
+- No records were added for Al-Jawf, Amran, Al-Bayda, or Hajjah in this release because the recent sources found did not adequately identify named schools, directorates, and school activity together. Generic school-year launch notices and reports about renaming schools were not treated as sufficient proof of current school identity.
 
 ## Version 8 contents
 
@@ -127,6 +134,12 @@ The 21 university records are program-directory labels only. They do not contain
 - Saada: Al-Tawhid and Al-Qass schools in Saada City were named as examination launch locations on March 28, 2026.
 - No additions were made for Al-Jawf, Amran, Al-Bayda, or Hajjah in this release. Available evidence found in this pass did not adequately establish both a named school and its directorate with a recent activity report. Examination-center labels were not automatically treated as proof that the named center was a school.
 - Recent school mentions do not establish current licensing or guarantee continuing operation.
+
+## Version 9 evidence and limitations
+
+- Marib additions are based on the local authority of Marib City District report dated September 24, 2026, which names eight schools and their neighborhoods while reporting construction and expansion work.
+- The source is a local-authority reporting page that republishes the district council's news. It is retained transparently as the cited source; a school mention in a construction project report does not independently establish current licensing or current enrollment.
+- Al-Jawf, Amran, Al-Bayda, and Hajjah remain research targets. Available recent reports located in this pass mostly describe general school-year launches, broad district activity, or name changes without enough independent evidence to safely register specific schools as currently operating.
 
 ## Adding a future release
 
