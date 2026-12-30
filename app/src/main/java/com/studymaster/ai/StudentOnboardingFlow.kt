@@ -21,7 +21,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.studymaster.ai.data.local.EducationCurriculumEntity
+import com.studymaster.ai.data.local.EducationalInstitutionEntity
 import com.studymaster.ai.data.local.StudentProfileEntity
+import com.studymaster.ai.data.repository.EducationCatalogRepository
 import com.studymaster.ai.data.repository.StudentProfileRepository
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -31,14 +34,15 @@ private data class StudentDraft(
     val age: String = "",
     val stage: String = "",
     val grade: String = "",
-    val educationType: String = "حكومي",
-    val governorate: String = "صنعاء",
+    val educationType: String = "general",
+    val governorate: String = "أمانة العاصمة",
     val school: String = "",
     val university: String = "",
+    val institutionId: String = "",
     val faculty: String = "",
     val specialization: String = "",
     val academicLevel: String = "",
-    val curriculum: String = "yemen"
+    val curriculum: String = ""
 )
 
 @Composable
@@ -47,20 +51,22 @@ fun StudentOnboardingFlow(
     onConfirmed: (String, String) -> Unit
 ) {
     val context = LocalContext.current
+    val catalog = remember(context) { EducationCatalogRepository(context.applicationContext) }
     val prefs = remember(context) { context.getSharedPreferences("student_onboarding_draft", Context.MODE_PRIVATE) }
     fun readDraft() = StudentDraft(
         name = prefs.getString("name", "").orEmpty(),
         age = prefs.getString("age", "").orEmpty(),
         stage = prefs.getString("stage", "").orEmpty(),
         grade = prefs.getString("grade", "").orEmpty(),
-        educationType = prefs.getString("educationType", "حكومي").orEmpty(),
-        governorate = prefs.getString("governorate", "صنعاء").orEmpty(),
+        educationType = prefs.getString("educationType", "general").orEmpty(),
+        governorate = prefs.getString("governorate", "أمانة العاصمة").orEmpty(),
         school = prefs.getString("school", "").orEmpty(),
         university = prefs.getString("university", "").orEmpty(),
+        institutionId = prefs.getString("institutionId", "").orEmpty(),
         faculty = prefs.getString("faculty", "").orEmpty(),
         specialization = prefs.getString("specialization", "").orEmpty(),
         academicLevel = prefs.getString("academicLevel", "").orEmpty(),
-        curriculum = prefs.getString("curriculum", "yemen").orEmpty()
+        curriculum = prefs.getString("curriculum", "").orEmpty()
     )
     var draft by remember { mutableStateOf(readDraft()) }
     var page by remember { mutableIntStateOf(0) }
@@ -71,6 +77,19 @@ fun StudentOnboardingFlow(
     val gold = Color(0xFFEAA026)
     val ink = Color(0xFF17345C)
 
+    val allInstitutions by catalog.observeInstitutions().collectAsState(initial = emptyList())
+    val universityInstitutions = remember(allInstitutions) {
+        allInstitutions.filter { it.institutionType == "public_university" || it.institutionType == "private_university" }
+    }
+    val selectedInstitution = universityInstitutions.firstOrNull { it.institutionId == draft.institutionId }
+    val curricula by remember(catalog, draft.institutionId, draft.stage, draft.grade) {
+        catalog.observeCurricula(
+            institutionId = draft.institutionId.ifBlank { null },
+            educationStage = draft.stage.ifBlank { null },
+            gradeLevel = draft.grade.ifBlank { null }
+        )
+    }.collectAsState(initial = emptyList())
+
     fun update(next: StudentDraft) {
         draft = next
         prefs.edit()
@@ -78,16 +97,25 @@ fun StudentOnboardingFlow(
             .putString("stage", next.stage).putString("grade", next.grade)
             .putString("educationType", next.educationType).putString("governorate", next.governorate)
             .putString("school", next.school).putString("university", next.university)
-            .putString("faculty", next.faculty).putString("specialization", next.specialization)
-            .putString("academicLevel", next.academicLevel).putString("curriculum", next.curriculum).apply()
+            .putString("institutionId", next.institutionId).putString("faculty", next.faculty)
+            .putString("specialization", next.specialization).putString("academicLevel", next.academicLevel)
+            .putString("curriculum", next.curriculum).apply()
     }
 
-    val titles = listOf("بيانات الطالب", "المرحلة الدراسية", "المدرسة أو الجامعة", "المنهج والتأكيد")
+    val stageOptions = listOf("basic" to "المرحلة الأساسية", "secondary" to "المرحلة الثانوية", "university" to "المرحلة الجامعية")
+    val gradeOptions = when (draft.stage) {
+        "basic" -> (1..9).map { it.toString() to "الصف ${it} الأساسي" }
+        "secondary" -> (10..12).map { it.toString() to "الصف ${it - 9} الثانوي" }
+        "university" -> listOf("level-1" to "المستوى الأول", "level-2" to "المستوى الثاني", "level-3" to "المستوى الثالث", "level-4" to "المستوى الرابع")
+        else -> emptyList()
+    }
+    val isUniversity = draft.stage == "university"
+    val selectedCurriculum = curricula.firstOrNull { it.curriculumId == draft.curriculum }
     val pageValid = when (page) {
         0 -> draft.name.isNotBlank() && (draft.age.isBlank() || (draft.age.toIntOrNull() ?: 0) in 4..100)
         1 -> draft.stage.isNotBlank() && draft.grade.isNotBlank()
-        2 -> if (draft.stage.contains("جامع")) draft.university.isNotBlank() else true
-        else -> draft.curriculum.isNotBlank()
+        2 -> if (isUniversity) draft.institutionId.isNotBlank() else true
+        else -> selectedCurriculum != null
     }
 
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
@@ -104,19 +132,15 @@ fun StudentOnboardingFlow(
             Text("لنُعدّ مساحة التعلّم المناسبة لك", color = Color(0xFF62758F), fontSize = 12.sp)
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                repeat(titles.size) { index ->
+                repeat(4) { index ->
                     Box(Modifier.weight(1f).height(5.dp).background(if (index <= page) gold else Color(0xFFD2E2F1), RoundedCornerShape(5.dp)))
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Card(
-                Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(17.dp)) {
                     Text("الخطوة ${page + 1} من 4", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(titles[page], color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(listOf("بيانات الطالب", "المرحلة والصف", "المدرسة أو الجامعة", "المنهج والتأكيد")[page], color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
                     when (page) {
                         0 -> {
@@ -124,27 +148,51 @@ fun StudentOnboardingFlow(
                             DraftField("العمر (اختياري)", draft.age, { update(draft.copy(age = it)) }, KeyboardType.Number)
                         }
                         1 -> {
-                            DraftField("المرحلة (مثال: أساسي، ثانوي، جامعي)", draft.stage, { update(draft.copy(stage = it)) })
-                            DraftField("الصف أو المستوى", draft.grade, { update(draft.copy(grade = it)) })
-                            DraftField("نوع التعليم (حكومي / أهلي / دولي)", draft.educationType, { update(draft.copy(educationType = it)) })
-                            DraftField("المحافظة", draft.governorate, { update(draft.copy(governorate = it)) })
+                            CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
+                                update(draft.copy(stage = value, grade = "", curriculum = "", institutionId = "", university = ""))
+                            })
+                            CatalogDropdown("الصف أو المستوى", draft.grade, gradeOptions, { value ->
+                                update(draft.copy(grade = value, curriculum = ""))
+                            })
+                            CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) })
                         }
                         2 -> {
-                            if (draft.stage.contains("جامع")) {
-                                DraftField("اسم الجامعة", draft.university, { update(draft.copy(university = it)) })
+                            if (isUniversity) {
+                                Text("اختر جامعة من دليل المؤسسات المثبت على الجهاز.", color = Color(0xFF62758F), fontSize = 11.sp)
+                                val filteredUniversities = universityInstitutions.filter { it.governorate == draft.governorate }
+                                CatalogDropdown(
+                                    "الجامعة",
+                                    draft.institutionId,
+                                    filteredUniversities.map { it.institutionId to it.name },
+                                    { id ->
+                                        val institution = universityInstitutions.firstOrNull { it.institutionId == id }
+                                        update(draft.copy(institutionId = id, university = institution?.name.orEmpty(), curriculum = ""))
+                                    }
+                                )
+                                if (filteredUniversities.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
                                 DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) })
                                 DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) })
                                 DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) })
                             } else {
-                                DraftField("اسم المدرسة أو المعهد (اختياري)", draft.school, { update(draft.copy(school = it)) })
+                                Text("لم تُضف المدارس إلى الدليل بعد لعدم توفر قائمة رسمية شاملة موثقة. يمكنك كتابة اسم مدرستك، ولن نعرضه على أنه مؤسسة متحققة.", color = Color(0xFF62758F), fontSize = 11.sp)
+                                DraftField("اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) })
                             }
                         }
                         else -> {
-                            DraftField("معرّف المنهج (مثال: yemen)", draft.curriculum, { update(draft.copy(curriculum = it)) })
+                            if (curricula.isEmpty()) {
+                                Text(
+                                    if (isUniversity) "لا توجد مناهج جامعية موثقة في الدليل حالياً. لن نختلق منهجاً أو برنامجاً جامعياً." else "لا يوجد سجل منهج مطابق للمرحلة والصف المختارين في قاعدة البيانات المحلية.",
+                                    color = Color(0xFF9A6414), fontSize = 12.sp
+                                )
+                            } else {
+                                CatalogDropdown("المنهج المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) })
+                                selectedCurriculum?.academicYear?.let { Text("العام الدراسي: $it", color = Color(0xFF62758F), fontSize = 10.sp) }
+                            }
                             Spacer(Modifier.height(7.dp))
                             Text("مراجعة البيانات", color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text("الاسم: ${draft.name}  •  المرحلة: ${draft.stage}  •  الصف/المستوى: ${draft.grade}", color = Color(0xFF62758F), fontSize = 11.sp)
-                            Text("المحافظة: ${draft.governorate}  •  المنهج: ${draft.curriculum}", color = Color(0xFF62758F), fontSize = 11.sp)
+                            Text("الاسم: ${draft.name} • المرحلة: ${stageOptions.firstOrNull { it.first == draft.stage }?.second.orEmpty()} • الصف/المستوى: ${gradeOptions.firstOrNull { it.first == draft.grade }?.second.orEmpty()}", color = Color(0xFF62758F), fontSize = 11.sp)
+                            Text("المحافظة: ${draft.governorate} • المؤسسة: ${selectedInstitution?.name ?: draft.school.ifBlank { "غير محددة" }}", color = Color(0xFF62758F), fontSize = 11.sp)
+                            selectedCurriculum?.let { Text("المنهج: ${it.name}", color = Color(0xFF62758F), fontSize = 11.sp) }
                         }
                     }
                     if (error.isNotBlank()) {
@@ -153,19 +201,17 @@ fun StudentOnboardingFlow(
                     }
                     Spacer(Modifier.height(15.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { if (page > 0) { page--; error = "" } },
-                            enabled = page > 0 && !saving,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) { Icon(Icons.Default.ArrowForward, null); Text("السابق") }
+                        OutlinedButton(onClick = { if (page > 0) { page--; error = "" } }, enabled = page > 0 && !saving, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.ArrowForward, null); Text("السابق")
+                        }
                         Button(
                             onClick = {
                                 error = when {
                                     page == 0 && draft.name.isBlank() -> "اكتب اسم الطالب للمتابعة."
                                     page == 0 && draft.age.isNotBlank() && (draft.age.toIntOrNull() ?: 0) !in 4..100 -> "تحقق من العمر."
-                                    page == 1 && (draft.stage.isBlank() || draft.grade.isBlank()) -> "أكمل المرحلة والصف أو المستوى."
-                                    page == 2 && draft.stage.contains("جامع") && draft.university.isBlank() -> "اكتب اسم الجامعة."
+                                    page == 1 && (draft.stage.isBlank() || draft.grade.isBlank()) -> "اختر المرحلة والصف."
+                                    page == 2 && isUniversity && draft.institutionId.isBlank() -> "اختر جامعة من الدليل."
+                                    page == 3 && selectedCurriculum == null -> "لا يمكن تأكيد التسجيل دون اختيار منهج موثق متاح."
                                     else -> ""
                                 }
                                 if (error.isBlank()) {
@@ -178,16 +224,16 @@ fun StudentOnboardingFlow(
                                                     studentId = id,
                                                     displayName = draft.name.trim(),
                                                     age = draft.age.toIntOrNull(),
-                                                    educationStage = draft.stage.trim(),
-                                                    gradeLevel = draft.grade.trim(),
-                                                    educationType = draft.educationType.trim(),
-                                                    governorate = draft.governorate.trim().ifBlank { null },
+                                                    educationStage = draft.stage,
+                                                    gradeLevel = draft.grade,
+                                                    educationType = draft.educationType,
+                                                    governorate = draft.governorate.ifBlank { null },
                                                     schoolName = draft.school.trim().ifBlank { null },
-                                                    universityName = draft.university.trim().ifBlank { null },
+                                                    universityName = selectedInstitution?.name,
                                                     facultyName = draft.faculty.trim().ifBlank { null },
                                                     specialization = draft.specialization.trim().ifBlank { null },
                                                     academicLevel = draft.academicLevel.trim().ifBlank { null },
-                                                    curriculumId = draft.curriculum.trim(),
+                                                    curriculumId = selectedCurriculum!!.curriculumId,
                                                     preferredLanguage = "ar"
                                                 )
                                                 repository.createProfile(profile)
@@ -216,6 +262,37 @@ fun StudentOnboardingFlow(
             Spacer(Modifier.height(12.dp))
             Text("تُحفظ إجاباتك على هذا الجهاز أثناء التسجيل.", color = Color(0xFF62758F), fontSize = 10.sp)
         }
+    }
+}
+
+@Composable
+private fun CatalogDropdown(
+    label: String,
+    selected: String,
+    options: List<Pair<String, String>>,
+    onSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedLabel = options.firstOrNull { it.first == selected }?.second.orEmpty()
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+            OutlinedTextField(
+                value = selectedLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(label, fontSize = 11.sp) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.menuAnchor().fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (value, title) ->
+                    DropdownMenuItem(text = { Text(title) }, onClick = { onSelected(value); expanded = false })
+                }
+            }
+        }
+        if (options.isEmpty()) Text("لا توجد خيارات موثقة متاحة حالياً.", color = Color(0xFF9A6414), fontSize = 10.sp)
     }
 }
 
