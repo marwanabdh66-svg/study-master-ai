@@ -1,10 +1,18 @@
 # Yemen education catalog bundles
 
-The app installs `yemen-initial-v5.json` by default. Versions 1, 2, 3, and 4 are retained unchanged as historical releases.
+The app installs `yemen-initial-v6.json` by default. Versions 1–5 are retained unchanged as historical releases. Versions 1, 2, 3, and 4 are retained unchanged as historical releases.
+
+## Version 6 contents
+
+- 95 educational institution records in total: 28 earlier institution records plus 67 sourced school records.
+- School distribution: 14 in Amanat Al-Asimah, 4 in Sana'a Governorate, 9 in Aden, 4 in Al-Dhalea, 1 in Lahj, 7 in Hadramout, 8 in Taiz, 7 in Dhamar, 5 in Al-Hodeidah, 6 in Ibb, and 2 in Shabwa.
+- v6 adds 23 schools: 6 in Ibb, 4 in Al-Hodeidah, 5 in Dhamar, 6 in Taiz, and 2 in Shabwa.
+- Every school row includes `sourceId` and `sourcePublishedAt`; the manifest source entry stores the same publication date and source URL. Month-only dates are used where the original report exposed only month precision.
+- New records use recent 2026 school visits, activities, education-office reports, and school-year reporting. A source mention is not a licensing certificate or a guarantee of live operation.
 
 ## Version 4 historical contents
 
-## Version 5 contents
+## Version 5 historical contents
 
 - 72 educational institution records in total: 28 earlier institution records plus 44 sourced school records.
 - 14 schools in Amanat Al-Asimah, 4 in Sana'a Governorate, 9 in Aden, 4 in Al-Dhalea, 1 in Lahj, 7 in Hadramout, 2 in Taiz, 2 in Dhamar, and 1 in Al-Hodeidah.
@@ -77,8 +85,17 @@ The 21 university records are program-directory labels only. They do not contain
 
 ## Version 5 evidence limitations
 
-- No new Ibb school was added in v5 because the recent material reviewed did not provide a sufficiently clear school name plus directorate and current-year evidence. This is an evidence gap, not an assertion that Ibb has no schools.
+- Version 5 did not include new Ibb school records. Version 6 adds six Ibb records after finding dated 2026 evidence with the directorate identified.
 - These sources confirm a recent school mention, visit, activity, or competition, not a live licensing check or guarantee of current operation.
+
+## Version 6 evidence and limitations
+
+- Ibb additions are based on education-media reports dated 2026-01-07 and 2026-07-15, all identifying Al-Dhihar district.
+- Dhamar additions include the June 27, 2026 city-school visit and the August 29, 2026 district education-office field visit. The school described in Minqadha is recorded under Dhamar district without inferring a more specific administrative subdistrict.
+- Hodeidah additions are supported by education-media reports dated February 15, 2026, identifying schools in Al-Khokha.
+- Taiz additions include a December 27, 2026 education-media notice naming schools in Salh and Sabr Al-Mawadim, plus February and April 2026 reports for Al-Shaheed Al-Hakimi and Al-Khansa.
+- Shabwa additions are supported by the Ministry of Education report dated April 8, 2026, naming schools in Ataq.
+- Abyan and Al-Mahrah were reviewed, but no additional schools were added in this release because the sources found did not provide the required combination of school name, specific directorate, and sufficiently direct evidence.
 
 ## Adding a future release
 
