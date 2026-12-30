@@ -588,12 +588,22 @@ AS $$ SELECT EXISTS (
   WHERE ur.user_id=current_app_user_id() AND sr.role_key='platform_admin'
 ) $$;
 
+-- System role assignments are security-sensitive. Runtime users may read their own
+-- assignments, but only an existing platform administrator may grant/revoke roles.
+CREATE POLICY system_roles_platform_read ON system_roles FOR SELECT
+  USING (is_platform_admin());
+CREATE POLICY user_system_roles_read ON user_system_roles FOR SELECT
+  USING (user_id=current_app_user_id() OR is_platform_admin());
+CREATE POLICY user_system_roles_platform_manage ON user_system_roles FOR ALL
+  USING (is_platform_admin())
+  WITH CHECK (is_platform_admin());
+
 -- RLS: deny by default, then grant scoped access.
 DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY[
-    'schools','school_memberships','student_records','teacher_records','school_join_requests',
+    'system_roles','user_system_roles','schools','school_memberships','student_records','teacher_records','school_join_requests',
     'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
     'school_library_items','teacher_materials','material_publications','study_groups','study_group_members','assignments',
     'conversations','lesson_view_events','class_schedules','attendance_records','notifications','school_audit_events'
