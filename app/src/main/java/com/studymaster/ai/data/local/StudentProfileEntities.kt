@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -19,7 +20,7 @@ data class StudentProfileEntity(
     val educationStage: String,
     val gradeLevel: String,
     val educationType: String,
-    val countryCode: String = "YE",
+    @ColumnInfo(defaultValue = "'YE'") val countryCode: String = "YE",
     val governorate: String?,
     val schoolName: String?,
     val universityName: String?,
@@ -27,8 +28,8 @@ data class StudentProfileEntity(
     val specialization: String?,
     val academicLevel: String?,
     val curriculumId: String,
-    val preferredLanguage: String = "ar",
-    val isLocked: Boolean = false,
+    @ColumnInfo(defaultValue = "'ar'") val preferredLanguage: String = "ar",
+    @ColumnInfo(defaultValue = "0") val isLocked: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
@@ -36,9 +37,9 @@ data class StudentProfileEntity(
 @Entity(tableName = "student_preferences")
 data class StudentPreferenceEntity(
     @PrimaryKey val studentId: String,
-    val themeId: String = "default",
-    val companionGender: String = "male",
-    val textScale: Float = 1.0f,
-    val notificationsEnabled: Boolean = true,
+    @ColumnInfo(defaultValue = "'default'") val themeId: String = "default",
+    @ColumnInfo(defaultValue = "'male'") val companionGender: String = "male",
+    @ColumnInfo(defaultValue = "1.0") val textScale: Float = 1.0f,
+    @ColumnInfo(defaultValue = "1") val notificationsEnabled: Boolean = true,
     val updatedAt: Long = System.currentTimeMillis()
 )
