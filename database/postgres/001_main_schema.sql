@@ -413,12 +413,13 @@ CREATE TABLE assignment_submissions (
   state submission_state NOT NULL DEFAULT 'submitted',
   teacher_feedback text,
   submitted_at timestamptz NOT NULL DEFAULT now(),
-  reviewed_by uuid REFERENCES teacher_records(teacher_id) ON DELETE SET NULL,
+  reviewed_by uuid,
   reviewed_at timestamptz,
   CHECK(response_text IS NOT NULL OR storage_key IS NOT NULL),
   UNIQUE(assignment_id,student_id,revision_number),
   FOREIGN KEY(assignment_id,school_id) REFERENCES assignments(assignment_id,school_id) ON DELETE RESTRICT,
-  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(reviewed_by,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT
 );
 CREATE INDEX assignment_submissions_teacher_idx ON assignment_submissions(assignment_id,state,submitted_at);
 
