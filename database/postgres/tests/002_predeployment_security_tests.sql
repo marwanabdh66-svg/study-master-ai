@@ -141,6 +141,32 @@ BEGIN
     RAISE EXCEPTION 'Submission visibility is not limited to assigned teachers';
   END IF;
 
+  -- Student records must not be visible to every teacher in the school.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='student_records'
+      AND policyname='student_records_read'
+      AND qual ILIKE '%student_class_enrollments%'
+      AND qual ILIKE '%teacher_assignments%'
+      AND qual ILIKE '%class_subjects%'
+  ) THEN
+    RAISE EXCEPTION 'Student record reads are not limited to teachers assigned to the student class';
+  END IF;
+
+  -- Submission reviews require the teacher's active role and active class/group assignment.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='study_master' AND tablename='assignment_submissions'
+      AND policyname='submissions_teacher_review'
+      AND qual ILIKE '%teacher_assignments%'
+      AND qual ILIKE '%class_subjects%'
+      AND qual ILIKE '%has_school_role%'
+      AND with_check ILIKE '%teacher_assignments%'
+      AND with_check ILIKE '%has_school_role%'
+  ) THEN
+    RAISE EXCEPTION 'Submission review is not limited to active assigned teachers';
+  END IF;
+
   -- A schedule must reference a teacher assignment for its exact class subject,
   -- and the class must belong to the referenced academic year.
   IF NOT EXISTS (
