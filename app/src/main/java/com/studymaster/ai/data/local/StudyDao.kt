@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface StudyBookDao {
+    @Query("DELETE FROM study_books WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM study_books WHERE profileId = :profileId ORDER BY title COLLATE NOCASE")
     fun observeBooks(profileId: String): Flow<List<StudyBookEntity>>
 
@@ -21,6 +25,10 @@ interface StudyBookDao {
 
 @Dao
 interface DownloadTaskDao {
+    @Query("DELETE FROM download_tasks WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM download_tasks WHERE taskId = :taskId LIMIT 1")
     suspend fun getTask(taskId: String): DownloadTaskEntity?
 
@@ -50,6 +58,10 @@ interface DownloadTaskDao {
 
 @Dao
 interface ReaderProgressDao {
+    @Query("DELETE FROM reader_progress WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM reader_progress WHERE profileId = :profileId AND bookId = :bookId LIMIT 1")
     suspend fun getProgress(profileId: String, bookId: String): ReaderProgressEntity?
 
@@ -62,6 +74,10 @@ interface ReaderProgressDao {
 
 @Dao
 interface BookNoteDao {
+    @Query("DELETE FROM book_notes WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM book_notes WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, createdAt")
     fun observeNotes(profileId: String, bookId: String): Flow<List<BookNoteEntity>>
 
@@ -86,6 +102,10 @@ interface BookNoteDao {
 
 @Dao
 interface ReaderHighlightDao {
+    @Query("DELETE FROM reader_highlights WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM reader_highlights WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
     fun observeHighlights(profileId: String, bookId: String): Flow<List<ReaderHighlightEntity>>
 
@@ -101,6 +121,10 @@ interface ReaderHighlightDao {
 
 @Dao
 interface PdfHighlightDao {
+    @Query("DELETE FROM pdf_highlights WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM pdf_highlights WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, createdAt")
     fun observeHighlights(profileId: String, bookId: String): Flow<List<PdfHighlightEntity>>
 
@@ -116,6 +140,10 @@ interface PdfHighlightDao {
 
 @Dao
 interface ReaderBookmarkDao {
+    @Query("DELETE FROM reader_bookmarks WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: String): Int
+
+
     @Query("SELECT * FROM reader_bookmarks WHERE profileId = :profileId AND bookId = :bookId ORDER BY createdAt DESC")
     fun observeBookmarks(profileId: String, bookId: String): Flow<List<ReaderBookmarkEntity>>
 
