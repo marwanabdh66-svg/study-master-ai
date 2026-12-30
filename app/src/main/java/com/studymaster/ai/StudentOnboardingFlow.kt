@@ -75,10 +75,18 @@ fun StudentOnboardingFlow(
     val ink = Color(0xFF17345C)
 
     val allInstitutions by catalog.observeInstitutions().collectAsState(initial = emptyList())
+    val allCurricula by catalog.observeCurricula().collectAsState(initial = emptyList())
     val universityInstitutions = remember(allInstitutions) {
         allInstitutions.filter { it.institutionType == "public_university" || it.institutionType == "private_university" }
     }
     val selectedInstitution = universityInstitutions.firstOrNull { it.institutionId == draft.institutionId }
+    val availableCurricula by remember(catalog, draft.institutionId, draft.stage) {
+        catalog.observeCurricula(
+            institutionId = draft.institutionId.ifBlank { null },
+            educationStage = draft.stage.ifBlank { null },
+            gradeLevel = null
+        )
+    }.collectAsState(initial = emptyList())
     val curricula by remember(catalog, draft.institutionId, draft.stage, draft.grade) {
         catalog.observeCurricula(
             institutionId = draft.institutionId.ifBlank { null },
@@ -99,11 +107,23 @@ fun StudentOnboardingFlow(
             .putString("curriculum", next.curriculum).apply()
     }
 
-    val stageOptions = listOf("basic" to "المرحلة الأساسية", "secondary" to "المرحلة الثانوية", "university" to "المرحلة الجامعية")
-    val gradeOptions = when (draft.stage) {
-        "basic" -> (1..9).map { it.toString() to "الصف ${it} الأساسي" }
-        "secondary" -> (10..12).map { it.toString() to "الصف ${it - 9} الثانوي" }
-        else -> emptyList()
+    val stageOptions = buildList {
+        if (allCurricula.any { it.educationStage == "basic" }) add("basic" to "المرحلة الأساسية")
+        if (allCurricula.any { it.educationStage == "secondary" }) add("secondary" to "المرحلة الثانوية")
+        if (universityInstitutions.isNotEmpty()) add("university" to "المرحلة الجامعية")
+    }
+    val gradeOptions = availableCurricula.map { it.gradeLevel }.distinct().sorted().map { grade ->
+        grade to when (draft.stage) {
+            "basic" -> "الصف $grade الأساسي"
+            "secondary" -> "الصف ${(grade.toIntOrNull() ?: 10) - 9} الثانوي"
+            "university" -> when (grade) {
+                "bachelor" -> "البكالوريوس"
+                "master" -> "الماجستير"
+                "doctorate" -> "الدكتوراه"
+                else -> grade
+            }
+            else -> grade
+        }
     }
     val isUniversity = draft.stage == "university"
     val selectedCurriculum = curricula.firstOrNull { it.curriculumId == draft.curriculum }
@@ -147,13 +167,9 @@ fun StudentOnboardingFlow(
                             CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
                                 update(draft.copy(stage = value, grade = "", curriculum = "", institutionId = "", university = ""))
                             })
-                            if (draft.stage == "university") {
-                                DraftField("المستوى الأكاديمي (اكتب المستوى المعتمد في جامعتك)", draft.grade, { update(draft.copy(grade = it, academicLevel = it, curriculum = "")) })
-                            } else {
-                                CatalogDropdown("الصف أو المستوى", draft.grade, gradeOptions, { value ->
-                                    update(draft.copy(grade = value, curriculum = ""))
-                                })
-                            }
+                            CatalogDropdown("الصف أو المستوى الدراسي المتاح", draft.grade, gradeOptions, { value ->
+                                update(draft.copy(grade = value, academicLevel = value.takeIf { draft.stage == "university" } ?: draft.academicLevel, curriculum = ""))
+                            })
                             CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) })
                         }
                         2 -> {
@@ -226,7 +242,7 @@ fun StudentOnboardingFlow(
                                                     age = draft.age.toIntOrNull(),
                                                     educationStage = draft.stage,
                                                     gradeLevel = draft.grade,
-                                                    educationType = draft.educationType,
+                                                    educationType = if (isUniversity) "university_program" else "general",
                                                     governorate = draft.governorate.ifBlank { null },
                                                     schoolName = draft.school.trim().ifBlank { null },
                                                     universityName = selectedInstitution?.name,
