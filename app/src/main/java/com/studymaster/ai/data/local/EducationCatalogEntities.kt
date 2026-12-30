@@ -1,5 +1,6 @@
 package com.studymaster.ai.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -22,7 +23,7 @@ data class EducationalInstitutionEntity(
     val name: String,
     val normalizedName: String,
     val institutionType: String,
-    val countryCode: String = "YE",
+    @ColumnInfo(defaultValue = "'YE'") val countryCode: String = "YE",
     val governorate: String?,
     val district: String?,
     val address: String?,
@@ -52,7 +53,7 @@ data class EducationCurriculumEntity(
     val educationStage: String,
     val gradeLevel: String,
     val academicYear: String?,
-    val languageCode: String = "ar",
+    @ColumnInfo(defaultValue = "'ar'") val languageCode: String = "ar",
     val isActive: Boolean = true,
     val sourceReference: String?,
     val catalogVersion: Long,
