@@ -35,7 +35,7 @@ interface EducationCatalogDao {
     @Query("""
         SELECT * FROM education_curricula
         WHERE countryCode = :countryCode AND isActive = 1
-          AND (:institutionId IS NULL OR institutionId = :institutionId)
+          AND (:institutionId IS NULL OR institutionId = :institutionId OR institutionId IS NULL)
           AND (:educationStage IS NULL OR educationStage = :educationStage)
           AND (:gradeLevel IS NULL OR gradeLevel = :gradeLevel)
         ORDER BY name
