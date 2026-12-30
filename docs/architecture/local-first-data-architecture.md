@@ -4,7 +4,30 @@
 
 STUDY MASTER AI uses a local-first data model. Student profiles, preferences, reading state, notes, bookmarks, highlights, downloaded book metadata, and download queues are stored on the student's device. The app must remain useful offline. No hosted database, paid service, API quota, or cloud account is required for local persistence.
 
-The current Android persistence foundation is Room over SQLite in `app/src/main/java/com/studymaster/ai/data/local`. The database file is `study_master_local.db`; the current schema version is 7. Existing migrations 1→2 through 6→7 are part of the data contract and must never be removed or bypassed.
+The current Android persistence foundation is Room over SQLite in `app/src/main/java/com/studymaster/ai/data/local`. The database file is `study_master_local.db`; the schema was at version 7 before the education catalog work; version 8 adds local institution and curriculum catalog tables. Existing migrations 1→2 through 6→7 and the new 7→8 migration are part of the data contract and must never be removed or bypassed.
+
+## On-device education catalog
+
+The institution and curriculum catalog is also stored on the student's device. It is reference data shared by student profiles on that device, separate from private profile records.
+
+Room v8 introduces these tables:
+
+- `educational_institutions` — school, university, and institute directory entries, with country/governorate/district, type, active status, source reference, and catalog version.
+- `education_curricula` — curriculum identity and scope, including institution, education type, stage, grade, academic year, language, and source reference.
+- `education_subjects` — reusable subject names and identifiers.
+- `curriculum_subjects` — ordered subject membership for each curriculum.
+- `catalog_books` — book metadata, rights/source fields, expected checksum/size, and managed relative local file path.
+- `catalog_state` — installed dataset version and checksum for each catalog release.
+
+`EducationCatalogDao` provides offline observable queries and a transaction boundary for installing catalog metadata. The 7→8 migration is additive and preserves all existing student and reader tables.
+
+Do not confuse catalog metadata with the actual curriculum content. The catalog can be stored locally in a small dataset; complete PDF/EPUB/3D book assets are separate files and must be downloaded or bundled as managed files. The app must clearly distinguish a catalog entry from a book whose full content is actually available offline.
+
+### Catalog release and updates
+
+Ship a small, versioned starter catalog with the app when verified source data is available. Later catalog releases should be packaged as versioned data bundles and imported locally. Each release needs a manifest, dataset version, compatible schema range, source/provenance, and checksum. Validate the entire bundle before an atomic Room transaction; do not leave a partially imported catalog. Updates are optional and never remove a student's downloaded books or private data.
+
+Institution entries must be sourced and verified. A name appearing in a directory or map is not proof that an institution is currently operating or officially recognized. Preserve source references and verification dates in the release data.
 
 ## Architecture boundaries
 
