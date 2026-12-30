@@ -74,6 +74,7 @@ files/
         <book-id>/
           source
           assets/
+  books/                 # legacy download location; retained for older tasks
   backups/
   staging/
 ```
@@ -114,3 +115,14 @@ Local persistence remains the source of truth. If synchronization is approved la
 4. Implement consistent user-controlled backup/export and validated restore/import.
 5. Add tests for profile isolation, migration preservation, file integrity, backup/restore, and app restart persistence.
 6. Only after these foundations pass tests, connect all student-profile and library screens to the repositories. Do not claim persistence is complete until the app-level tests prove it.
+
+## Implemented local storage and backup foundation
+
+- `StudentFileStorage` creates profile-specific app-private folders, stages incoming files, validates optional SHA-256 checksums, rejects path traversal, and commits files into managed storage.
+- New book downloads are written under `files/student-data/<student-id>/books/<book-id>/`. The previous `files/books/` location remains readable for already-persisted download tasks and is included in backup archives.
+- Profile creation provisions its managed folders and default preferences. Profile deletion removes profile-scoped book metadata, download tasks, reading progress, notes, bookmarks, highlights, preferences, and the profile in one Room transaction, then removes that profile's managed files. The shared institution/curriculum catalog is retained.
+- `EducationCatalogRepository` is the UI-facing repository boundary for institution, curriculum, subject, and book metadata.
+- `LocalBackupManager` exports the database plus managed student files and downloaded books to a user-selected SAF destination. Restore validates archive paths, manifest, sizes, SHA-256 checksums, SQLite schema version, and `PRAGMA integrity_check` before replacing live data; it keeps a rollback copy during replacement.
+- Backup archives are local files chosen by the user. They are not uploaded to a cloud service.
+
+The backup/restore code is an implementation foundation, not yet runtime-verified. A successful Android build and device-level tests are still required, including export/import through the system file picker, restore failure rollback, and migration from older database versions. The current app manifest keeps Android automatic cloud backup disabled.
