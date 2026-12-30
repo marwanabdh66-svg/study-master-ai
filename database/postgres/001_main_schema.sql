@@ -550,12 +550,12 @@ AS $$ SELECT EXISTS (
 
 CREATE FUNCTION has_school_role(p_school_id uuid, p_roles school_member_role[]) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
-AS $ SELECT EXISTS (
+AS $$ SELECT EXISTS (
   SELECT 1 FROM school_memberships m
   JOIN users u ON u.user_id=m.user_id
   WHERE m.school_id=p_school_id AND m.user_id=current_app_user_id()
     AND m.state='active' AND u.state='active' AND m.role=ANY(p_roles)
-) $;
+) $$;
 
 CREATE FUNCTION is_platform_admin() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=study_master,pg_temp
