@@ -149,8 +149,9 @@ BEGIN
       AND qual ILIKE '%student_class_enrollments%'
       AND qual ILIKE '%teacher_assignments%'
       AND qual ILIKE '%class_subjects%'
+      AND qual ILIKE '%has_school_role%'
   ) THEN
-    RAISE EXCEPTION 'Student record reads are not limited to teachers assigned to the student class';
+    RAISE EXCEPTION 'Student record reads are not limited to active teachers assigned to the student class';
   END IF;
 
   -- Submission reviews require the teacher's active role and active class/group assignment.
