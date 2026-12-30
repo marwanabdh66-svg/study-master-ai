@@ -55,3 +55,6 @@ jobs:
 
       - name: Run pre-deployment security gate
         run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/tests/002_predeployment_security_tests.sql
+
+      - name: Run two-school tenant isolation integration test
+        run: psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/postgres/tests/003_tenant_isolation_integration.sql
