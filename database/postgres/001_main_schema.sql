@@ -396,6 +396,7 @@ CREATE TABLE assignments (
   state publication_state NOT NULL DEFAULT 'draft',
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK(num_nonnulls(class_id,group_id)=1),
+  UNIQUE(assignment_id,school_id),
   FOREIGN KEY(teacher_id,school_id) REFERENCES teacher_records(teacher_id,school_id) ON DELETE RESTRICT,
   FOREIGN KEY(class_id,school_id) REFERENCES school_classes(class_id,school_id) ON DELETE RESTRICT,
   FOREIGN KEY(group_id,school_id) REFERENCES study_groups(group_id,school_id) ON DELETE RESTRICT
@@ -403,8 +404,9 @@ CREATE TABLE assignments (
 CREATE INDEX assignments_target_idx ON assignments(school_id,class_id,group_id,state);
 CREATE TABLE assignment_submissions (
   submission_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  assignment_id uuid NOT NULL REFERENCES assignments(assignment_id) ON DELETE RESTRICT,
-  student_id uuid NOT NULL REFERENCES student_records(student_id) ON DELETE RESTRICT,
+  school_id uuid NOT NULL REFERENCES schools(school_id) ON DELETE RESTRICT,
+  assignment_id uuid NOT NULL,
+  student_id uuid NOT NULL,
   revision_number integer NOT NULL DEFAULT 1 CHECK(revision_number > 0),
   response_text text,
   storage_key text,
@@ -415,7 +417,8 @@ CREATE TABLE assignment_submissions (
   reviewed_at timestamptz,
   CHECK(response_text IS NOT NULL OR storage_key IS NOT NULL),
   UNIQUE(assignment_id,student_id,revision_number),
-  FOREIGN KEY(student_id) REFERENCES student_records(student_id) ON DELETE RESTRICT
+  FOREIGN KEY(assignment_id,school_id) REFERENCES assignments(assignment_id,school_id) ON DELETE RESTRICT,
+  FOREIGN KEY(student_id,school_id) REFERENCES student_records(student_id,school_id) ON DELETE RESTRICT
 );
 CREATE INDEX assignment_submissions_teacher_idx ON assignment_submissions(assignment_id,state,submitted_at);
 
