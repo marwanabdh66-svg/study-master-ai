@@ -20,6 +20,10 @@ END $$;
 -- Run this file as the designated schema owner/migration administrator.
 GRANT USAGE ON SCHEMA study_master TO study_master_runtime;
 GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA study_master TO study_master_runtime;
+-- Platform role assignment is controlled only by the separate STUDY MASTER AI admin app.
+-- Runtime may read role metadata, but cannot grant or revoke platform roles.
+REVOKE INSERT, UPDATE, DELETE ON study_master.system_roles, study_master.user_system_roles
+  FROM study_master_runtime;
 -- DELETE is intentionally not granted globally. Add table-specific DELETE only after
 -- an endpoint and its RLS policy have been reviewed and tested.
 
