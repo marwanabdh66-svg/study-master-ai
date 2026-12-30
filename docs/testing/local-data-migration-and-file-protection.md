@@ -67,8 +67,8 @@ For each transition, seed representative rows in all tables available at the sta
 
 ## Education catalog and onboarding integration cases
 
-- Install catalog version 4 into a fresh Room database and verify 63 institutions (including 35 sourced schools), 12 national grade records, and 21 Sana'a University undergraduate program-directory records are observable offline.
-- Reinstall version 4 and verify idempotency; then install a lower version and verify it is rejected without changing catalog or student rows.
+- Install catalog version 5 into a fresh Room database and verify 72 institutions (including 44 sourced schools), 12 national grade records, and 21 Sana'a University undergraduate program-directory records are observable offline.
+- Reinstall version 5 and verify idempotency; then install a lower version and verify it is rejected without changing catalog or student rows.
 - Select each basic/secondary grade and verify the selected curriculum ID resolves to the matching national record.
 - Select Sana'a University and verify only its 21 sourced program records appear for the undergraduate level.
 - Select another listed university and verify the UI reports that no academic program records are present rather than borrowing Sana'a University programs.
