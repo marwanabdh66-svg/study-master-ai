@@ -1,6 +1,14 @@
 # Yemen education catalog bundles
 
-The app's bundled catalog must be kept in sync with the importer asset constant. Version 10 is the latest prepared bundle; verify importer/test wiring before treating it as the app default. Versions 1–9 are retained unchanged as historical releases.
+The app's bundled catalog must be kept in sync with the importer asset constant. Version 11 is the latest prepared bundle; verify importer/test wiring before treating it as the app default. Versions 1–10 are retained unchanged as historical releases.
+
+## Version 11 contents
+
+- 161 educational institution records in total, including 133 sourced school records.
+- v11 adds one school in Al-Jawf: Al-Sarhat School in Al-Mutun District, named in a school-program report dated 2026-12-15.
+- v11 adds 14 schools in Al-Hawk District, Al-Hodeidah, based on the district education administration's school-link directory and school-activity links published in June 2026. Names are retained as stated by the district's directory; the source is not a licensing audit.
+- Amran and Al-Bayda remain under review. Generic school-year launch notices and broad activity summaries without named schools and districts are not sufficient for new records.
+- The directory remains partial and is not a complete registry or licensing audit.
 
 ## Version 10 contents
 
