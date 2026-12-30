@@ -44,6 +44,8 @@ GRANT EXECUTE ON FUNCTION study_master.is_school_member(uuid) TO study_master_ru
 GRANT EXECUTE ON FUNCTION study_master.has_school_role(uuid,study_master.school_member_role[]) TO study_master_runtime;
 GRANT EXECUTE ON FUNCTION study_master.is_teacher_assigned_to_student(uuid,uuid) TO study_master_runtime;
 GRANT EXECUTE ON FUNCTION study_master.is_platform_admin() TO study_master_runtime;
+GRANT EXECUTE ON FUNCTION study_master.is_active_conversation_member(uuid,uuid) TO study_master_runtime;
+GRANT EXECUTE ON FUNCTION study_master.is_conversation_school_admin(uuid) TO study_master_runtime;
 
 -- Future objects must not become runtime-writable by default.
 ALTER DEFAULT PRIVILEGES IN SCHEMA study_master
