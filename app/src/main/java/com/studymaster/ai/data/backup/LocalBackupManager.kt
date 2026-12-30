@@ -1,6 +1,7 @@
 package com.studymaster.ai.data.backup
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.studymaster.ai.data.local.StudyDatabase
 import kotlinx.coroutines.Dispatchers
@@ -142,6 +143,21 @@ class LocalBackupManager(private val context: Context) {
             }
 
             val databaseSource = extracted.getValue("database/$DATABASE_NAME")
+            val declaredSchemaVersion = parsed.getInt("databaseSchemaVersion")
+            SQLiteDatabase.openDatabase(
+                databaseSource.absolutePath,
+                null,
+                SQLiteDatabase.OPEN_READONLY
+            ).use { candidate ->
+                require(candidate.version == declaredSchemaVersion) {
+                    "Backup database schema version does not match its manifest"
+                }
+                candidate.rawQuery("PRAGMA integrity_check", null).use { cursor ->
+                    require(cursor.moveToFirst() && cursor.getString(0) == "ok") {
+                        "Backup database failed integrity validation"
+                    }
+                }
+            }
             val managedFiles = extracted.filterKeys {
                 it.startsWith("student-data/") || it.startsWith("books/")
             }
