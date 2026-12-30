@@ -11,7 +11,7 @@ DECLARE
 BEGIN
   -- Every tenant-sensitive table must have RLS enabled.
   FOREACH tbl IN ARRAY ARRAY[
-    'schools','school_memberships','student_records','teacher_records','school_join_requests',
+    'users','schools','school_memberships','student_records','teacher_records','school_join_requests',
     'academic_years','school_classes','class_subjects','teacher_assignments','student_class_enrollments',
     'school_library_items','teacher_materials','material_publications','study_groups','study_group_members',
     'assignments','assignment_submissions','conversations','conversation_members','messages',
@@ -198,6 +198,11 @@ BEGIN
     RAISE EXCEPTION 'Runtime role is missing intended submission review column grants';
   END IF;
 
+  IF has_column_privilege('study_master_runtime','study_master.users','auth_subject','UPDATE')
+     OR has_column_privilege('study_master_runtime','study_master.users','state','UPDATE') THEN
+    RAISE EXCEPTION 'Runtime role can rewrite protected user identity or account state';
+  END IF;
+
   IF has_column_privilege('study_master_runtime','study_master.assignment_submissions','student_id','UPDATE')
      OR has_column_privilege('study_master_runtime','study_master.assignment_submissions','assignment_id','UPDATE')
      OR has_column_privilege('study_master_runtime','study_master.assignment_submissions','response_text','UPDATE')
@@ -282,6 +287,16 @@ BEGIN
     RAISE EXCEPTION 'User A unexpectedly has platform administrator access';
   END IF;
 END $$;
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO study_master.users(user_id,auth_subject,display_name,state)
+    VALUES ('10000000-0000-0000-0000-000000000004','security-test-user-forged','Forged User','active');
+    RAISE EXCEPTION 'User A inserted a profile for another user';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END $;
 UPDATE study_master.users SET display_name='Security Test A Updated'
 WHERE user_id='10000000-0000-0000-0000-000000000001';
 DO $$
