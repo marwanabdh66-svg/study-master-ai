@@ -1443,54 +1443,75 @@ private fun MessagesScreen() {
 @Composable
 private fun BackupScreen(profileName: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val manager = remember(context) { com.studymaster.ai.data.backup.LocalBackupManager(context.applicationContext) }
     var status by remember { mutableStateOf("لم يتم إنشاء نسخة احتياطية بعد.") }
-    var savedAt by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var lastAction by remember { mutableStateOf("") }
+
+    val createBackup = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
+    ) { destination ->
+        if (destination != null) scope.launch {
+            busy = true
+            status = "جارٍ تجهيز قاعدة البيانات وملفات الطلاب..."
+            try {
+                val result = manager.exportBackup(destination)
+                status = "اكتمل التصدير: ${result.fileCount} ملفاً، بإجمالي ${android.text.format.Formatter.formatFileSize(context, result.totalBytes)}."
+                lastAction = "تم حفظ النسخة في الموقع الذي اخترته."
+            } catch (error: Exception) {
+                status = "فشل إنشاء النسخة: ${error.message ?: "خطأ غير معروف"}"
+                lastAction = ""
+            } finally { busy = false }
+        }
+    }
+    val openBackup = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { source ->
+        if (source != null) scope.launch {
+            busy = true
+            status = "جارٍ فحص النسخة الاحتياطية والتحقق من ملفاتها..."
+            try {
+                val result = manager.restoreBackup(source)
+                status = "اكتملت الاستعادة: ${result.fileCount} ملفاً."
+                lastAction = "أُعيدت قاعدة البيانات والملفات المحلية. أعد فتح التطبيق إذا لم تتحدث الشاشة فوراً."
+            } catch (error: Exception) {
+                status = "تعذرت الاستعادة: ${error.message ?: "النسخة غير صالحة"}"
+                lastAction = "لم تُقبل النسخة؛ تحقق من الملف وحاول مرة أخرى."
+            } finally { busy = false }
+        }
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("النسخ الاحتياطي المحلي", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("النسخ الاحتياطي والاستعادة", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
-        Text("إنشاء ملف محلي على هذا الجهاز يتضمن ملخص بيانات ملف الطالب النشط.", color = Muted, fontSize = 12.sp)
+        Text("احفظ بيانات التطبيق وملفات الطلاب على جهازك أو بطاقة ذاكرة، واستعدها لاحقاً دون خادم أو اشتراك.", color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
             Column(Modifier.padding(13.dp)) {
-                Text("الملف الذي ستُحفظ بياناته", color = Muted, fontSize = 10.sp)
+                Text("الملف النشط", color = Muted, fontSize = 10.sp)
                 Text(profileName, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("الصف التاسع • المنهج اليمني • بيانات مدرسية نموذجية", color = Muted, fontSize = 10.sp)
+                Text("تتضمن النسخة قاعدة بيانات التطبيق وملفات الطلاب والكتب المحلية، وليس الملف النشط وحده.", color = Muted, fontSize = 10.sp)
             }
         }
-        Spacer(Modifier.height(10.dp))
-        InfoRow(Icons.Default.Storage, "مكان النسخة", "مساحة التطبيق الداخلية على هذا الجهاز") {}
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(14.dp)) {
-            Column(Modifier.padding(13.dp)) {
-                Text(status, color = Ink, fontSize = 12.sp)
-                if (savedAt.isNotBlank()) Text(savedAt, color = Muted, fontSize = 10.sp)
+            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("حالة العملية", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(status, color = Muted, fontSize = 11.sp)
+                if (lastAction.isNotBlank()) Text(lastAction, color = Royal, fontSize = 11.sp)
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Royal)
             }
         }
         Spacer(Modifier.height(14.dp))
-        Button(onClick = {
-            try {
-                val payload = org.json.JSONObject()
-                    .put("app", "STUDY MASTER AI")
-                    .put("profile", org.json.JSONObject()
-                        .put("student", profileName)
-                        .put("grade", "الصف التاسع")
-                        .put("school", "مدرسة الرواد")
-                        .put("curriculum", "المنهج اليمني"))
-                    .put("createdAt", System.currentTimeMillis())
-                    .toString()
-                context.openFileOutput("study-master-local-backup.json", android.content.Context.MODE_PRIVATE).use {
-                    it.write(payload.toByteArray(Charsets.UTF_8))
-                }
-                status = "تم إنشاء ملف النسخة الاحتياطية المحلي لملف $profileName."
-                savedAt = "الملف: study-master-local-backup.json"
-            } catch (error: Exception) {
-                status = "تعذر إنشاء النسخة. تحقق من مساحة الجهاز ثم أعد المحاولة."
-                savedAt = ""
-            }
-        }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-            Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("إنشاء نسخة احتياطية")
+        Button(onClick = { createBackup.launch("STUDY_MASTER_AI_backup.zip") }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+            Icon(Icons.Default.Save, null); Spacer(Modifier.width(7.dp)); Text("إنشاء نسخة احتياطية")
         }
-        Text("هذه نسخة محلية لملخص بيانات الملف النشط على الجهاز الحالي؛ لا تتضمن نقلًا إلى جهاز آخر أو مزامنة سحابية أو استعادة تلقائية.", color = Muted, fontSize = 10.sp)
+        OutlinedButton(onClick = { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+            Icon(Icons.Default.Restore, null); Spacer(Modifier.width(7.dp)); Text("استعادة نسخة احتياطية")
+        }
+        Text("تنبيه: الاستعادة تستبدل قاعدة البيانات والملفات المحلية الحالية بمحتويات النسخة المختارة. لا تتابع إلا إذا كنت تريد استبدال البيانات الحالية.", color = Color(0xFF9A6414), fontSize = 10.sp)
+        Text("احفظ نسخة احتياطية خارج الهاتف قبل حذف التطبيق أو مسح بياناته.", color = Muted, fontSize = 10.sp)
     }
 }
 
