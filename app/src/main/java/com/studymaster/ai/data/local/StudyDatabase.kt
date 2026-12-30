@@ -17,9 +17,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ReaderHighlightEntity::class,
         PdfHighlightEntity::class,
         StudentProfileEntity::class,
-        StudentPreferenceEntity::class
+        StudentPreferenceEntity::class,
+        EducationalInstitutionEntity::class,
+        EducationCurriculumEntity::class,
+        EducationSubjectEntity::class,
+        CurriculumSubjectEntity::class,
+        CatalogBookEntity::class,
+        CatalogStateEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -110,6 +116,120 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS educational_institutions (
+                        institutionId TEXT NOT NULL PRIMARY KEY,
+                        name TEXT NOT NULL,
+                        normalizedName TEXT NOT NULL,
+                        institutionType TEXT NOT NULL,
+                        countryCode TEXT NOT NULL DEFAULT 'YE',
+                        governorate TEXT,
+                        district TEXT,
+                        address TEXT,
+                        isActive INTEGER NOT NULL,
+                        sourceReference TEXT,
+                        catalogVersion INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_educational_institutions_countryCode ON educational_institutions(countryCode)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_educational_institutions_governorate ON educational_institutions(governorate)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_educational_institutions_institutionType ON educational_institutions(institutionType)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_educational_institutions_normalizedName ON educational_institutions(normalizedName)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS education_curricula (
+                        curriculumId TEXT NOT NULL PRIMARY KEY,
+                        institutionId TEXT,
+                        name TEXT NOT NULL,
+                        countryCode TEXT NOT NULL DEFAULT 'YE',
+                        educationType TEXT NOT NULL,
+                        educationStage TEXT NOT NULL,
+                        gradeLevel TEXT NOT NULL,
+                        academicYear TEXT,
+                        languageCode TEXT NOT NULL DEFAULT 'ar',
+                        isActive INTEGER NOT NULL,
+                        sourceReference TEXT,
+                        catalogVersion INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_curricula_institutionId ON education_curricula(institutionId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_curricula_countryCode ON education_curricula(countryCode)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_curricula_educationStage ON education_curricula(educationStage)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_curricula_gradeLevel ON education_curricula(gradeLevel)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_curricula_academicYear ON education_curricula(academicYear)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS education_subjects (
+                        subjectId TEXT NOT NULL PRIMARY KEY,
+                        nameAr TEXT NOT NULL,
+                        nameEn TEXT,
+                        normalizedName TEXT NOT NULL,
+                        educationStage TEXT,
+                        catalogVersion INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_subjects_normalizedName ON education_subjects(normalizedName)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_education_subjects_educationStage ON education_subjects(educationStage)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS curriculum_subjects (
+                        curriculumId TEXT NOT NULL,
+                        subjectId TEXT NOT NULL,
+                        sortOrder INTEGER NOT NULL,
+                        isRequired INTEGER NOT NULL,
+                        catalogVersion INTEGER NOT NULL,
+                        PRIMARY KEY(curriculumId, subjectId)
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_curriculum_subjects_subjectId ON curriculum_subjects(subjectId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_curriculum_subjects_curriculumId_sortOrder ON curriculum_subjects(curriculumId, sortOrder)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS catalog_books (
+                        bookId TEXT NOT NULL PRIMARY KEY,
+                        curriculumId TEXT NOT NULL,
+                        subjectId TEXT NOT NULL,
+                        institutionId TEXT,
+                        title TEXT NOT NULL,
+                        educationStage TEXT NOT NULL,
+                        gradeLevel TEXT NOT NULL,
+                        languageCode TEXT NOT NULL DEFAULT 'ar',
+                        edition TEXT,
+                        publicationYear INTEGER,
+                        format TEXT NOT NULL,
+                        sourceReference TEXT,
+                        usageRights TEXT,
+                        expectedSha256 TEXT,
+                        expectedSizeBytes INTEGER,
+                        localRelativePath TEXT,
+                        isDownloaded INTEGER NOT NULL,
+                        catalogVersion INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_catalog_books_curriculumId ON catalog_books(curriculumId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_catalog_books_subjectId ON catalog_books(subjectId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_catalog_books_institutionId ON catalog_books(institutionId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_catalog_books_educationStage ON catalog_books(educationStage)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS catalog_state (
+                        catalogId TEXT NOT NULL PRIMARY KEY,
+                        datasetVersion INTEGER NOT NULL,
+                        schemaVersion INTEGER NOT NULL,
+                        installedAt INTEGER NOT NULL,
+                        sourceLabel TEXT,
+                        contentChecksum TEXT
+                    )
+                """.trimIndent())
+            }
+        }
+
         @Volatile
         private var instance: StudyDatabase? = null
 
@@ -125,7 +245,8 @@ abstract class StudyDatabase : RoomDatabase() {
                     MIGRATION_3_4,
                     MIGRATION_4_5,
                     MIGRATION_5_6,
-                    MIGRATION_6_7
+                    MIGRATION_6_7,
+                    MIGRATION_7_8
                 ).build().also { instance = it }
             }
     }
