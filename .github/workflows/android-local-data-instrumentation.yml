@@ -1,27 +1,22 @@
-name: Android local data instrumentation tests
+name: Android local data verification
 
 on:
-  push:
-    branches:
-      - work/local-first-data-architecture
-    paths:
-      - "app/**"
-      - ".github/workflows/android-local-data-instrumentation.yml"
+  # Deliberately manual: no push-triggered build or test runs.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: local-data-instrumentation-${{ github.ref }}
-  cancel-in-progress: true
+  group: android-local-data-verification
+  cancel-in-progress: false
 
 jobs:
-  android-instrumentation:
+  android-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -30,10 +25,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Install Android SDK 36
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
+
+      - name: Run JVM unit tests
+        run: gradle --no-daemon :app:testDebugUnitTest
 
       - name: Run Android instrumentation tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -46,12 +49,13 @@ jobs:
           disable-animations: true
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
-      - name: Upload Android test reports
+      - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: local-data-android-test-reports
+          name: android-test-reports
           path: |
+            app/build/reports/tests/
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
           if-no-files-found: warn
