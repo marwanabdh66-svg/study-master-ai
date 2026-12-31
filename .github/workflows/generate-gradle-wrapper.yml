@@ -1,0 +1,42 @@
+name: Generate Gradle Wrapper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-gradle-wrapper
+  cancel-in-progress: false
+
+jobs:
+  generate-wrapper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the approved work branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/local-first-data-architecture
+          fetch-depth: 0
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Generate wrapper files only
+        run: |
+          gradle wrapper --gradle-version 8.13 --distribution-type bin --no-daemon
+          test -x gradlew
+          test -f gradlew.bat
+          test -s gradle/wrapper/gradle-wrapper.jar
+          grep -F 'gradle-8.13-bin.zip' gradle/wrapper/gradle-wrapper.properties
+
+      - name: Commit wrapper files to the work branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
+          git diff --cached --quiet || git commit -m "Add Gradle 8.13 wrapper"
+          git push origin HEAD:work/local-first-data-architecture
