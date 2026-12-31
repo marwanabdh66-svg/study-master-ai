@@ -205,3 +205,13 @@ The source PDF combines both course specifications and is recorded as a single o
 ### University of Aden discovery status
 
 The public material found in this research round confirms the existence of a University of Aden course/programme specification workflow, but does not expose course-level specification documents with identifiable required/recommended book titles and authors. No Aden book records were added. The search remains open for faculty-issued specifications or approved reading lists; journal articles, programme-level news, and generic curriculum descriptions are not substitutes.
+
+
+### University of Aden source leads reviewed — 2026-12-31
+
+Three official discovery leads are retained in the content-source registry without creating book records:
+- The Faculty of Pharmacy's B.Pharm programme-evaluation page states that course specifications exist and describes a 49-course plan, but the accessible page does not provide named book titles/authors per course. Its broad statement about references and curriculum origins is not sufficient to identify individual prescribed books.
+- The Faculty of Computer and Information Technology's January 2025 report documents a workshop on course specification and quality assurance; it does not publish a course specification or bibliography.
+- The Faculty of Dentistry's October 2026 report documents a workshop on using AI to improve course specifications for the oral and dental surgery programme; it likewise does not publish course-level book lists.
+
+These pages are preserved as research leads only. The next useful evidence is the actual approved course-specification attachments or faculty reading lists, ideally with course code, level/semester, named title and author. No University of Aden books were added from workshop announcements or generic programme-evaluation language.
