@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
@@ -96,11 +97,15 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(8, 8, 8, 8)
-            setBackgroundColor(0xEEFFFFFF.toInt())
+            setBackgroundColor(android.graphics.Color.rgb(255, 245, 245))
         }
         bar.addView(toolbarButton("تظليلاتي") { showPdfHighlights() })
         bar.addView(toolbarButton("ألوان") { showColorLegend() })
-        root.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
+        val scroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(bar, HorizontalScrollView.LayoutParams(-2, -2))
+        }
+        root.addView(scroll, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
     }
 
     private fun toolbarButton(label: String, action: () -> Unit) =
@@ -108,7 +113,7 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
             text = label
             isAllCaps = false
             setTextColor(android.graphics.Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(23, 105, 224))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(229, 57, 53))
             setPadding(18, 8, 18, 8)
             setOnClickListener { action() }
         }
