@@ -25,10 +25,10 @@ import java.util.zip.CRC32
  */
 class YemenCatalogBundleImporter(context: Context) {
     companion object {
-        private const val BUNDLE_ASSET = "catalog/yemen-initial-v13.json"
+        private const val BUNDLE_ASSET = "catalog/yemen-initial-v14.json"
         private const val MAX_BUNDLE_BYTES = 20 * 1024 * 1024
         private const val SUPPORTED_FORMAT_VERSION = 1
-        private const val DATABASE_SCHEMA_VERSION = 11
+        private const val DATABASE_SCHEMA_VERSION = 12
         private const val CATALOG_ID = "yemen-initial"
     }
 
@@ -191,7 +191,13 @@ class YemenCatalogBundleImporter(context: Context) {
                 downloadVerifiedAt = item.nullableString("downloadVerifiedAt"),
                 rightsStatus = item.optString("rightsStatus", "unknown"),
                 rightsEvidenceUrl = item.nullableString("rightsEvidenceUrl"),
-                sourceReportedSize = item.nullableString("sourceReportedSize")
+                sourceReportedSize = item.nullableString("sourceReportedSize"),
+                authors = item.nullableString("authors"),
+                publisher = item.nullableString("publisher"),
+                publicationPlace = item.nullableString("publicationPlace"),
+                courseCode = item.nullableString("courseCode"),
+                studyLevel = item.nullableString("studyLevel"),
+                semester = item.nullableString("semester")
             )
         }
 
