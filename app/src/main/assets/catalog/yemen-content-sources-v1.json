@@ -73,7 +73,7 @@
       "sourceType": "university_curriculum_metadata",
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
-      "notes": "الخطة الرسمية تعرض مقررات بكالوريوس الطب البشري موزعة على ستة مستويات/سنوات مع الساعات. لم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع في صفحة الخطة؛ لا تُنشأ سجلات كتب منها."
+      "notes": "الخطة الرسمية تعرض مقررات بكالوريوس الطب البشري موزعة على ستة مستويات/سنوات مع الساعات. فُحصت الصفحة ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
     },
     {
       "id": "YE-ADEN-ENGINEERING-PLAN",
@@ -82,7 +82,7 @@
       "sourceType": "university_curriculum_metadata",
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
-      "notes": "الخطة الرسمية التفصيلية تعرض أقسام الهندسة ومتطلبات البرامج وأكواد المقررات والساعات المعتمدة. فُحص النص بحثاً عن روابط PDF وGoogle Drive ولم تظهر؛ الخطة ليست توصيفاً فردياً ولا تحتوي على ببليوغرافيا مرتبطة بكل مقرر."
+      "notes": "الخطة الرسمية التفصيلية تعرض متطلبات وأقسام الهندسة وأكواد المقررات والساعات المعتمدة. فُحصت الصفحة بحثاً عن روابط PDF وGoogle Drive ولم تظهر؛ لا تحتوي الخطة المنشورة على توصيفات فردية أو ببليوغرافيا لكل مقرر."
     },
     {
       "id": "YE-ADEN-CURRICULUM-REGULATIONS",
@@ -1194,6 +1194,69 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-EDUCATION-STUDYPLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية التربية",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Education.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض خطط تخصصات كلية التربية ومقرراتها وساعاتها؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
+    },
+    {
+      "id": "YE-ADEN-AGRICULTURE-STUDYPLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية ناصر للعلوم الزراعية",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Agticulture.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض خطة كلية ناصر للعلوم الزراعية؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
+    },
+    {
+      "id": "YE-ADEN-ADMIN-STUDYPLAN",
+      "title": "جامعة عدن – الخطط الدراسية لكلية العلوم الإدارية",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_BusinessAdministration.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض الخطط الدراسية للعلوم الإدارية؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
+    },
+    {
+      "id": "YE-ADEN-ECONOMICS-STUDYPLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية الاقتصاد",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Economics.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الرابط ظاهر في فهرس الخطط الرسمي، لكن الصفحة لم تفتح في جلسة الفحص؛ لم تُقرأ محتوياتها أو تُستخرج منها كتب."
+    },
+    {
+      "id": "YE-ADEN-LAW-STUDYPLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية الحقوق",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Law.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض مقررات الخطة الدراسية؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
+    },
+    {
+      "id": "YE-ADEN-ARTS-STUDYPLAN",
+      "title": "جامعة عدن – الخطط الدراسية لكلية الآداب",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Arts.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض الخطط الدراسية لكلية الآداب؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
+    },
+    {
+      "id": "YE-ADEN-DENTISTRY-STUDYPLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية طب الأسنان",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Dentistry.htm",
+      "sourceType": "official_faculty_study_plan",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "الصفحة تعرض الخطة الدراسية لكلية طب الأسنان؛ فُحصت ولم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع."
     }
   ]
 }
