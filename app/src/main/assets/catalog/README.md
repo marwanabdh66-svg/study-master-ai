@@ -1,6 +1,6 @@
 # Yemen education catalog bundles
 
-The app's bundled catalog must be kept in sync with the importer asset constant. Version 11 is the latest prepared bundle; verify importer/test wiring before treating it as the app default. Versions 1–10 are retained unchanged as historical releases.
+The app's bundled catalog must be kept in sync with the importer asset constant. Version 26 is the latest prepared bundle and the importer now targets it. Versions 1–25 are retained unchanged as historical releases.
 
 ## Version 11 contents
 
@@ -173,3 +173,15 @@ The 21 university records are program-directory labels only. They do not contain
 The importer validates format, schema compatibility, checksum, duplicate IDs, source provenance, and internal references before installation. Installation uses transactional upserts only. It does not delete older catalog rows or student data. Older releases and same-version/different-checksum releases are rejected.
 
 CRC-32 detects accidental corruption; it is not a digital signature and does not authenticate who published a bundle. Future externally supplied bundles should be digitally signed before the app accepts administrative releases.
+
+
+## Version 26 contents
+
+- Adds the Sana'a University Faculty of Petroleum and Natural Resources M.Sc. in Environmental Sciences as curriculum `sanaa-msc-environmental-sciences`.
+- Adds 11 course-subject mappings (MEN101, MEN102, MEN104–MEN106, MEN201–MEN206) and 20 bibliography records transcribed from the official programme specification.
+- MEN103 remains omitted from subject/book mapping until a complete reference entry is verified.
+- All 20 references are metadata only and remain `link_only`; no PDF files, direct textbook download URLs, file sizes, SHA-256 values, or redistribution rights are asserted.
+- Aden University Pharmacy course-plan pages were registered as discovery sources, but no books were added because course-specific bibliographies were not visible in the inspected public pages.
+- Ministry of Education portal PDF candidate links remain unverified at the binary level; no download size or SHA-256 was recorded.
+- Room schema remains version 12. Importer asset constant points to `yemen-initial-v26.json`.
+- Detailed evidence and limitations: `docs/content-sources/yemen-university-and-moe-verification-2026-12-31.md`.
