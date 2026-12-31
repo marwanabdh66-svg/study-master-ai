@@ -25,10 +25,10 @@ import java.util.zip.CRC32
  */
 class YemenCatalogBundleImporter(context: Context) {
     companion object {
-        private const val BUNDLE_ASSET = "catalog/yemen-initial-v9.json"
+        private const val BUNDLE_ASSET = "catalog/yemen-initial-v12.json"
         private const val MAX_BUNDLE_BYTES = 20 * 1024 * 1024
         private const val SUPPORTED_FORMAT_VERSION = 1
-        private const val DATABASE_SCHEMA_VERSION = 9
+        private const val DATABASE_SCHEMA_VERSION = 11
         private const val CATALOG_ID = "yemen-initial"
     }
 
@@ -36,11 +36,9 @@ class YemenCatalogBundleImporter(context: Context) {
     private val repository = EducationCatalogRepository(appContext)
 
     suspend fun installBundledCatalog(): CatalogInstallResult = withContext(Dispatchers.IO) {
-        val result = appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
-        // Source provenance is installed independently so it can be refreshed
-        // without replacing curriculum records or touching student data.
+        // Install provenance first because book rows validate their source IDs.
         YemenContentSourceImporter(appContext).installBundledSources()
-        result
+        appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
     }
 
     /**
@@ -186,7 +184,14 @@ class YemenCatalogBundleImporter(context: Context) {
                 isDownloaded = item.getBoolean("isDownloaded"),
                 catalogVersion = item.getLong("catalogVersion"),
                 updatedAt = item.getLong("updatedAt"),
-                sourceId = item.nullableString("sourceId")
+                sourceId = item.nullableString("sourceId"),
+                downloadUrl = item.nullableString("downloadUrl"),
+                downloadFileName = item.nullableString("downloadFileName"),
+                downloadMimeType = item.nullableString("downloadMimeType"),
+                downloadVerifiedAt = item.nullableString("downloadVerifiedAt"),
+                rightsStatus = item.optString("rightsStatus", "unknown"),
+                rightsEvidenceUrl = item.nullableString("rightsEvidenceUrl"),
+                sourceReportedSize = item.nullableString("sourceReportedSize")
             )
         }
 
@@ -279,8 +284,11 @@ class YemenCatalogBundleImporter(context: Context) {
         }) { "Curriculum subject link references a missing record" }
         require(books.all {
             it.catalogVersion == version &&
-                it.curriculumId in curriculumIds && it.subjectId in subjectIds
-        }) { "Book record references a missing curriculum or subject" }
+                it.curriculumId in curriculumIds && it.subjectId in subjectIds &&
+                it.rightsStatus in setOf("unknown", "link_only", "personal_use", "redistribution_allowed", "public_domain", "permission_required") &&
+                (it.downloadUrl == null || it.downloadUrl.startsWith("https://")) &&
+                (it.rightsEvidenceUrl == null || it.rightsEvidenceUrl.startsWith("https://"))
+        }) { "Invalid book provenance, rights status, or download URL" }
     }
 
     private fun <T> JSONArray.toEntities(
