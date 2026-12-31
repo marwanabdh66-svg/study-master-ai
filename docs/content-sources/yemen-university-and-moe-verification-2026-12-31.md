@@ -179,3 +179,22 @@ Both HTTPS and HTTP timed out with `net::ERR_TIMED_OUT`; no HTTP response, PDF b
 - Read the 48 registered Pharmacy course PDFs and extract their individual Section 7 bibliographies.
 - Find accessible individual course-specification attachments for Aden Engineering, Medicine, Dentistry, Education, Computer & IT, Oil & Minerals and other faculties; the inspected public study-plan pages alone do not provide course-level bibliographies.
 - Retry the five Ministry school PDF downloads only through a functioning endpoint or a supplied original file; do not infer sizes or hashes.
+
+
+## University of Aden — additional faculty study-plan checks (2026-12-31)
+
+The Academic Development Center's official study-plan index links to separate faculty plans. The following pages were opened and checked for PDF and Google Drive links. They provide programme/course tables, not individual course specifications or course bibliography sections:
+
+| Faculty | Official study-plan page | Result |
+|---|---|---|
+| Education | https://adc.aden-univ.net/Studyplans/Faculty_of_Education.htm | Course/major plans found; no individual PDF or Drive specification links found. |
+| Nasser Faculty of Agricultural Sciences | https://adc.aden-univ.net/Studyplans/Faculty_of_Agticulture.htm | Study-plan tables found; no individual PDF or Drive specification links found. |
+| Administrative Sciences | https://adc.aden-univ.net/Studyplans/Faculty_of_BusinessAdministration.htm | Study-plan tables found; no individual PDF or Drive specification links found. |
+| Economics | https://adc.aden-univ.net/Studyplans/Faculty_of_Economics.htm | Link appears in the official index, but the page was inaccessible during this check. No content is inferred. |
+| Law | https://adc.aden-univ.net/Studyplans/Faculty_of_Law.htm | Study-plan tables found; no individual PDF or Drive specification links found. |
+| Arts | https://adc.aden-univ.net/Studyplans/Faculty_of_Arts.htm | Study-plan tables found; no individual PDF or Drive specification links found. |
+| Dentistry | https://adc.aden-univ.net/Studyplans/Faculty_of_Dentistry.htm | Study-plan tables found; no individual PDF or Drive specification links found. |
+
+The official Medicine and Engineering plans were also checked in this pass and contain curriculum/course tables but no exposed individual course-specification PDF or Drive links. The Faculty of Medicine's public quality-documents page did not expose individual course specifications. The university-wide curriculum regulations require detailed course plans to list prescribed and supplementary references, but those regulations are requirements, not actual course bibliographies.
+
+Decision: these pages are registered as discovery sources only. No book records are created from course titles or plan tables. Further progress requires individual course-description files or faculty-provided course folders/attachments.
