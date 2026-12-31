@@ -1,6 +1,7 @@
 package com.studymaster.ai.data
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.room.Room
@@ -128,18 +129,37 @@ class LocalDataIntegrityInstrumentedTest {
 
     @Test
     fun fullBackupRestoreReturnsDatabaseAndFilesToTheSavedState() = runBlocking {
-        val databaseName = "study_master_local.db"
-        val databaseFile = context.getDatabasePath(databaseName)
-        StudyDatabase.closeForMaintenance(context)
-        context.deleteDatabase(databaseName)
-        File(context.filesDir, "student-data").deleteRecursively()
-        File(context.filesDir, "books").deleteRecursively()
+        val testRoot = File(context.cacheDir, "isolated-backup-test-${System.nanoTime()}")
+        check(testRoot.mkdirs())
+        val isolatedContext = object : ContextWrapper(context) {
+            override fun getDatabasePath(name: String): File =
+                File(File(testRoot, "databases").apply { mkdirs() }, name)
 
+            override fun getFilesDir(): File =
+                File(testRoot, "files").apply { mkdirs() }
+
+            override fun getCacheDir(): File =
+                File(testRoot, "cache").apply { mkdirs() }
+
+            override fun getApplicationContext(): Context = this
+        }
+        var activeDatabase: StudyDatabase? = null
+        val closeIsolatedDatabase = {
+            activeDatabase?.close()
+            activeDatabase = null
+        }
+        fun openIsolatedDatabase(): StudyDatabase =
+            Room.databaseBuilder(isolatedContext, StudyDatabase::class.java, "study_master_local.db")
+                .addMigrations(*StudyDatabase.migrationsForTesting())
+                .build()
+                .also { activeDatabase = it }
+
+        val storage = StudentFileStorage(isolatedContext)
+        val backupFile = File(isolatedContext.cacheDir, "local-backup.zip")
+        val manager = LocalBackupManager(isolatedContext, closeIsolatedDatabase)
         val studentId = "backup-student"
-        val storage = StudentFileStorage(context)
-        val backupFile = File(context.cacheDir, "local-backup-${System.nanoTime()}.zip")
         try {
-            val database = StudyDatabase.getInstance(context)
+            val database = openIsolatedDatabase()
             database.studentProfileDao().insertProfile(profile(studentId, "Saved Student"))
             database.studyBookDao().upsert(book(studentId))
             database.bookNoteDao().insert(BookNoteEntity(profileId = studentId, bookId = "shared-book-id", pageIndex = 4, noteText = "saved note"))
@@ -148,25 +168,22 @@ class LocalDataIntegrityInstrumentedTest {
             savedFile.parentFile?.mkdirs()
             savedFile.writeBytes(byteArrayOf(1, 2, 3, 4, 5))
 
-            LocalBackupManager(context).exportBackup(Uri.fromFile(backupFile))
+            manager.exportBackup(Uri.fromFile(backupFile))
             assertTrue(backupFile.isFile && backupFile.length() > 0)
 
-            val changed = StudyDatabase.getInstance(context)
+            val changed = openIsolatedDatabase()
             changed.studentProfileDao().insertProfile(profile("later-student", "Later Student"))
             savedFile.writeText("changed after backup")
 
-            LocalBackupManager(context).restoreBackup(Uri.fromFile(backupFile))
-            val restored = StudyDatabase.getInstance(context)
+            manager.restoreBackup(Uri.fromFile(backupFile))
+            val restored = openIsolatedDatabase()
             assertNotNull(restored.studentProfileDao().getProfile(studentId))
             assertNull(restored.studentProfileDao().getProfile("later-student"))
             assertEquals("saved note", restored.bookNoteDao().getPageNote(studentId, "shared-book-id", 4)?.noteText)
             assertEquals(listOf<Byte>(1, 2, 3, 4, 5), File(storage.studentDirectory(studentId), "books/saved-book.bin").readBytes().toList())
         } finally {
-            StudyDatabase.closeForMaintenance(context)
-            context.deleteDatabase(databaseName)
-            File(context.filesDir, "student-data").deleteRecursively()
-            File(context.filesDir, "books").deleteRecursively()
-            backupFile.delete()
+            closeIsolatedDatabase()
+            testRoot.deleteRecursively()
         }
     }
 
