@@ -81,7 +81,7 @@ class YemenCatalogBundleImporter(context: Context) {
 
         val expectedChecksum = manifest.getString("payloadChecksum")
         require(expectedChecksum.startsWith("crc32:")) { "Catalog checksum is missing" }
-        val actualChecksum = crc32(payload.toString().toByteArray(Charsets.UTF_8))
+        val actualChecksum = crc32(canonicalJson(payload).toByteArray(Charsets.UTF_8))
         require(expectedChecksum.equals(actualChecksum, ignoreCase = true)) {
             "Catalog checksum validation failed"
         }
@@ -311,6 +311,29 @@ class YemenCatalogBundleImporter(context: Context) {
 
     private fun JSONObject.nullableLong(key: String): Long? =
         if (isNull(key)) null else getLong(key)
+
+    /**
+     * Stable checksum serialization: object keys are sorted recursively while
+     * array order is preserved. This keeps catalog hashes independent of the
+     * JSONObject implementation's internal map ordering.
+     */
+    private fun canonicalJson(value: Any?): String = when {
+        value == JSONObject.NULL -> "null"
+        value is JSONObject -> value.keys().asSequence().toList().sorted().joinToString(
+            separator = ",",
+            prefix = "{",
+            postfix = "}"
+        ) { key -> JSONObject.quote(key) + ":" + canonicalJson(value.get(key)) }
+        value is JSONArray -> (0 until value.length()).joinToString(
+            separator = ",",
+            prefix = "[",
+            postfix = "]"
+        ) { index -> canonicalJson(value.get(index)) }
+        value is String -> JSONObject.quote(value)
+        value is Number -> value.toString()
+        value is Boolean -> value.toString()
+        else -> error("Unsupported catalog JSON value")
+    }
 
     private fun crc32(bytes: ByteArray): String {
         val crc = CRC32()
