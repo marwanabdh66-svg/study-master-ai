@@ -1,0 +1,97 @@
+{
+  "catalogId": "yemen-content-sources",
+  "version": 1,
+  "countryCode": "YE",
+  "sources": [
+    {
+      "id": "YE-MOE-EL-BOOKS",
+      "title": "وزارة التربية والتعليم – بوابة التعليم الإلكتروني",
+      "url": "https://e-learning-moe.edu.ye/book.php",
+      "sourceType": "official_textbook_portal",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "بوابة الكتب المدرسية. لا تُفعّل إعادة الاستضافة دون ترخيص صريح."
+    },
+    {
+      "id": "YE-MOE-EL-HOME",
+      "title": "وزارة التربية والتعليم – الإدارة العامة للتعليم الإلكتروني",
+      "url": "https://e-learning-moe.edu.ye/index.php",
+      "sourceType": "official_education_portal",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "بوابة رسمية للاستكشاف والإحالة إلى المواد."
+    },
+    {
+      "id": "YE-MOE-BOOKS-TELEGRAM",
+      "title": "القناة التعليمية للكتب المدرسية",
+      "url": "https://t.me/Books_Yemen_new",
+      "sourceType": "official_discovery_channel",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "مصدر اكتشاف وإعلانات؛ ليس رابط ملف دائم."
+    },
+    {
+      "id": "YE-SU-STUDY-PLANS-2024",
+      "title": "جامعة صنعاء – الخطط الدراسية للبرامج الأكاديمية",
+      "url": "https://su.edu.ye/wp-content/uploads/2024/01/Study-plans-for-Sanaa-University-academic-programs-with-cover.pdf",
+      "sourceType": "university_curriculum_metadata",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "مرجع بيانات خطط دراسية، وليس مستودع كتب."
+    },
+    {
+      "id": "YE-SU-MEDICINE-COURSES",
+      "title": "جامعة صنعاء – توصيف مقررات الطب والجراحة",
+      "url": "https://su.edu.ye/chm/توصيف-المقررات-لبرنامج-الطب-والجراحة-4/",
+      "sourceType": "university_course_metadata",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "بيانات مقررات؛ يلزم مطابقة الخطة والسنة الحالية."
+    },
+    {
+      "id": "YE-SU-MEDICINE-1448",
+      "title": "جامعة صنعاء – إعلان مراجعة خطة الطب للعام 1448هـ",
+      "url": "https://su.edu.ye/chm/30200/",
+      "sourceType": "university_curriculum_announcement",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "إعلان مراجعة، وليس وثيقة الخطة التفصيلية."
+    },
+    {
+      "id": "YE-ADEN-PLANS-INDEX",
+      "title": "جامعة عدن – دليل الخطط الدراسية",
+      "url": "https://adc.aden-univ.net/studyplans_main.htm",
+      "sourceType": "university_curriculum_directory",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "فهرس خطط الكليات."
+    },
+    {
+      "id": "YE-ADEN-MEDICINE-PLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية الطب",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Medicine.htm",
+      "sourceType": "university_curriculum_metadata",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "بيانات خطة دراسية؛ لا تثبت توفر كتب."
+    },
+    {
+      "id": "YE-ADEN-ENGINEERING-PLAN",
+      "title": "جامعة عدن – الخطة الدراسية لكلية الهندسة",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_Engineering.htm",
+      "sourceType": "university_curriculum_metadata",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "بيانات خطة دراسية؛ لا تثبت توفر كتب."
+    },
+    {
+      "id": "YE-ADEN-CURRICULUM-REGULATIONS",
+      "title": "جامعة عدن – اللوائح المنظمة للمناهج",
+      "url": "https://adc.aden-univ.net/regulations/curriculum_regulations.htm",
+      "sourceType": "university_curriculum_policy",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "مرجع تنظيمي للخطط والمقررات."
+    }
+  ]
+}
