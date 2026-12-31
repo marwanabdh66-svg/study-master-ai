@@ -2,7 +2,7 @@
   "manifest": {
     "formatVersion": 1,
     "catalogId": "yemen-initial",
-    "datasetVersion": 17,
+    "datasetVersion": 18,
     "minSchemaVersion": 12,
     "maxSchemaVersion": 12,
     "generatedAt": "2026-12-31",
@@ -436,6 +436,12 @@
         "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – وثيقة برنامج الثروة المعدنية والصخور ومقرراته",
         "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2024/05/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AB%D8%B1%D9%88%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%86%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AE%D9%88%D8%B1-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA.pdf",
         "accessedAt": "2026-12-31"
+      },
+      {
+        "id": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيفا Geology of Yemen (PNR313) وEnhanced Oil Recovery (PNGE453)",
+        "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "accessedAt": "2026-12-31"
       }
     ],
     "limitations": [
@@ -447,7 +453,7 @@
       "الإصدار 8 يضيف مدارس موثقة في مأرب والمحويت وريمة وصعدة. لم تُضف مدارس من الجوف وعمران والبيضاء وحجة في هذه الدفعة لأن الأدلة التي أمكن التحقق منها لم تجمع بصورة كافية بين اسم المدرسة والمديرية وتاريخ حديث يؤكد نشاطها. يظل الدليل جزئياً ولا يمثل قائمة شاملة بجميع مدارس اليمن.",
       "الإصدار 11 يضيف مدرسة السرحات في مديرية المتون بمحافظة الجوف، و14 مدرسة في مديرية الحوك بمحافظة الحديدة، استناداً إلى تغطية تربوية وروابط مدارس منشورة في 2026. لم تُضف أسماء جديدة من عمران أو البيضاء لعدم العثور في هذه الجولة على تقارير حديثة تسمي مدارس ومديرياتها بصورة قابلة للتحقق. الدليل ما زال جزئياً."
     ],
-    "payloadChecksum": "crc32:853aedf6"
+    "payloadChecksum": "crc32:e77e0436"
   },
   "payload": {
     "institutions": [
@@ -462,7 +468,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -476,7 +482,7 @@
         "address": "عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://www.aden-univ.net/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -490,7 +496,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://hu.edu.ye",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -504,7 +510,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "http://taiz.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -518,7 +524,7 @@
         "address": "مأرب، اليمن",
         "isActive": true,
         "sourceReference": "http://www.usr.ac/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -532,7 +538,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "http://seiyunu.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -546,7 +552,7 @@
         "address": "شبوة، اليمن",
         "isActive": true,
         "sourceReference": "https://shu.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -560,7 +566,7 @@
         "address": "أبين، اليمن",
         "isActive": true,
         "sourceReference": "https://www.abyan-univ.net/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -574,7 +580,7 @@
         "address": "لحج، اليمن",
         "isActive": true,
         "sourceReference": "https://www.moheye.net/public-universities/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -588,7 +594,7 @@
         "address": "المهرة، اليمن",
         "isActive": true,
         "sourceReference": "https://mhru.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -602,7 +608,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://ums.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -616,7 +622,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yuniv.net/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -630,7 +636,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.dsuye.education/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -644,7 +650,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://futureuniversity.com/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -658,7 +664,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://alraziuni.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -672,7 +678,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.nu.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -686,7 +692,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://eiu.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -700,7 +706,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.auhd.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -714,7 +720,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.iutt.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -728,7 +734,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://qau.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -742,7 +748,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yemenuniversity.com/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -756,7 +762,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://yju.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -770,7 +776,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://www.saba.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -784,7 +790,7 @@
         "address": "صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "http://www.ar-rasheed.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -798,7 +804,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "https://just.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -812,7 +818,7 @@
         "address": "تعز، اليمن",
         "isActive": true,
         "sourceReference": "http://alrowaduni.edu.ye/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -826,7 +832,7 @@
         "address": "عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://ust.edu/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -840,7 +846,7 @@
         "address": "حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://alrayan-university.edu.ye",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -854,7 +860,7 @@
         "address": "صنعاء الجديدة، صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43832",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "sanaa-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -870,7 +876,7 @@
         "address": "صنعاء الجديدة، صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43832",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "sanaa-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -886,7 +892,7 @@
         "address": "صنعاء الجديدة، صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43832",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "sanaa-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -902,7 +908,7 @@
         "address": "صنعاء الجديدة، صنعاء، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43832",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "sanaa-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -918,7 +924,7 @@
         "address": "خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37532",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -934,7 +940,7 @@
         "address": "خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37532",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -950,7 +956,7 @@
         "address": "المعلا، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37457",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-school-directors-2-2026",
         "sourcePublishedAt": "2026-08-26"
@@ -966,7 +972,7 @@
         "address": "المنصورة، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37442",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-school-directors-2026",
         "sourcePublishedAt": "2026-08-26"
@@ -982,7 +988,7 @@
         "address": "خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/32760",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-schools-2025",
         "sourcePublishedAt": "2025-08-31"
@@ -998,7 +1004,7 @@
         "address": "خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/32760",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-schools-2025",
         "sourcePublishedAt": "2025-08-31"
@@ -1014,7 +1020,7 @@
         "address": "التحرير، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43826",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-tahrir-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1030,7 +1036,7 @@
         "address": "التحرير، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43826",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-tahrir-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1046,7 +1052,7 @@
         "address": "شعوب، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43828",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-shuoub-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1062,7 +1068,7 @@
         "address": "شعوب، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43828",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-shuoub-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1078,7 +1084,7 @@
         "address": "شعوب، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43828",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-shuoub-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1094,7 +1100,7 @@
         "address": "معين، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43830",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-maeen-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1110,7 +1116,7 @@
         "address": "معين، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43830",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-maeen-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1126,7 +1132,7 @@
         "address": "آزال، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation/54648?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-term2-2026",
         "sourcePublishedAt": "2026-10"
@@ -1142,7 +1148,7 @@
         "address": "آزال، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation/54648?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-term2-2026",
         "sourcePublishedAt": "2026-10"
@@ -1158,7 +1164,7 @@
         "address": "آزال، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation/54648?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-term2-2026",
         "sourcePublishedAt": "2026-10"
@@ -1174,7 +1180,7 @@
         "address": "صنعاء القديمة، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation/54648?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-term2-2026",
         "sourcePublishedAt": "2026-10"
@@ -1190,7 +1196,7 @@
         "address": "شعوب، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation/54673?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-schools-activities-2026",
         "sourcePublishedAt": "2026-10"
@@ -1206,7 +1212,7 @@
         "address": "مدينة الشعب، البريقة، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37589",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-muslim-hands-2026",
         "sourcePublishedAt": "2026-08-31"
@@ -1222,7 +1228,7 @@
         "address": "الضالع، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37559",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhalea-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -1238,7 +1244,7 @@
         "address": "الضالع، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37559",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhalea-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -1254,7 +1260,7 @@
         "address": "الضالع، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37559",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhalea-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -1270,7 +1276,7 @@
         "address": "الضالع، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37559",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhalea-schools-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -1286,7 +1292,7 @@
         "address": "تبن، لحج، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37565",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "lahj-khadija-school-2026",
         "sourcePublishedAt": "2026-08-30"
@@ -1302,7 +1308,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1318,7 +1324,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1334,7 +1340,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1350,7 +1356,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1366,7 +1372,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1382,7 +1388,7 @@
         "address": "المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/details/8893/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-schools-nov-2026",
         "sourcePublishedAt": "2026-11"
@@ -1398,7 +1404,7 @@
         "address": "حي السلام، المكلا، حضرموت، اليمن",
         "isActive": true,
         "sourceReference": "https://meoh.gov.ye/show/hoe-achievements/",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hadramout-hay-alsalam-2026",
         "sourcePublishedAt": "2026-11"
@@ -1414,7 +1420,7 @@
         "address": "آزال، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43840",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-azal-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1430,7 +1436,7 @@
         "address": "آزال، أمانة العاصمة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/yemeneducation2/43840",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "amanat-azal-schools-2026",
         "sourcePublishedAt": "2026-06-20"
@@ -1446,7 +1452,7 @@
         "address": "خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/35571",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-khormaksar-schools-2026",
         "sourcePublishedAt": "2026-05-13"
@@ -1462,7 +1468,7 @@
         "address": "العريش، خور مكسر، عدن، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/35571",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "aden-khormaksar-schools-2026",
         "sourcePublishedAt": "2026-05-13"
@@ -1478,7 +1484,7 @@
         "address": "المظفر، تعز، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37586",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "taiz-mudhaffar-schools-2026",
         "sourcePublishedAt": "2026-08-31"
@@ -1494,7 +1500,7 @@
         "address": "المظفر، تعز، اليمن",
         "isActive": true,
         "sourceReference": "https://moe-ye.net/37586",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "taiz-mudhaffar-schools-2026",
         "sourcePublishedAt": "2026-08-31"
@@ -1510,7 +1516,7 @@
         "address": "جبل الشرق، ذمار، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/Dhamareducatio/61689",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhamar-schools-2026",
         "sourcePublishedAt": "2026-01-01"
@@ -1526,7 +1532,7 @@
         "address": "مدينة ذمار، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/s/YemenEducationC/27835",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "dhamar-schools-city-jun-2026",
         "sourcePublishedAt": "2026-06-27"
@@ -1542,7 +1548,7 @@
         "address": "الفاضل، زبيد، الحديدة، اليمن",
         "isActive": true,
         "sourceReference": "https://t.me/s/zabeededumed",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000,
         "sourceId": "hodeidah-zabid-schools-2026",
         "sourcePublishedAt": "2026-09-29"
@@ -1560,7 +1566,7 @@
         "sourceReference": "https://t.me/arcadyemen/74693",
         "sourceId": "ibb-schools-al-dhihar-jan-2026",
         "sourcePublishedAt": "2026-01-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1576,7 +1582,7 @@
         "sourceReference": "https://t.me/arcadyemen/74693",
         "sourceId": "ibb-schools-al-dhihar-jan-2026",
         "sourcePublishedAt": "2026-01-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1592,7 +1598,7 @@
         "sourceReference": "https://t.me/arcadyemen/74693",
         "sourceId": "ibb-schools-al-dhihar-jan-2026",
         "sourcePublishedAt": "2026-01-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1608,7 +1614,7 @@
         "sourceReference": "https://t.me/arcadyemen/74693",
         "sourceId": "ibb-schools-al-dhihar-jan-2026",
         "sourcePublishedAt": "2026-01-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1624,7 +1630,7 @@
         "sourceReference": "https://t.me/arcadyemen/87139",
         "sourceId": "ibb-schools-al-dhihar-jul-2026",
         "sourcePublishedAt": "2026-07-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1640,7 +1646,7 @@
         "sourceReference": "https://t.me/arcadyemen/87139",
         "sourceId": "ibb-schools-al-dhihar-jul-2026",
         "sourcePublishedAt": "2026-07-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1656,7 +1662,7 @@
         "sourceReference": "https://moe-ye.net/34619",
         "sourceId": "hodeidah-khokha-schools-feb-2026",
         "sourcePublishedAt": "2026-02-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1672,7 +1678,7 @@
         "sourceReference": "https://moe-ye.net/34619",
         "sourceId": "hodeidah-khokha-schools-feb-2026",
         "sourcePublishedAt": "2026-02-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1688,7 +1694,7 @@
         "sourceReference": "https://moe-ye.net/34619",
         "sourceId": "hodeidah-khokha-schools-feb-2026",
         "sourcePublishedAt": "2026-02-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1704,7 +1710,7 @@
         "sourceReference": "https://moe-ye.net/34622",
         "sourceId": "hodeidah-alabrar-school-feb-2026",
         "sourcePublishedAt": "2026-02-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1720,7 +1726,7 @@
         "sourceReference": "https://t.me/s/YemenEducationC/27835",
         "sourceId": "dhamar-schools-city-jun-2026",
         "sourcePublishedAt": "2026-06-27",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1736,7 +1742,7 @@
         "sourceReference": "https://t.me/s/Dhamareducatio/81454",
         "sourceId": "dhamar-schools-district-aug-2026",
         "sourcePublishedAt": "2026-08-29",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1752,7 +1758,7 @@
         "sourceReference": "https://t.me/s/Dhamareducatio/81454",
         "sourceId": "dhamar-schools-district-aug-2026",
         "sourcePublishedAt": "2026-08-29",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1768,7 +1774,7 @@
         "sourceReference": "https://t.me/s/Dhamareducatio/81454",
         "sourceId": "dhamar-schools-district-aug-2026",
         "sourcePublishedAt": "2026-08-29",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1784,7 +1790,7 @@
         "sourceReference": "https://t.me/s/Dhamareducatio/81454",
         "sourceId": "dhamar-schools-district-aug-2026",
         "sourcePublishedAt": "2026-08-29",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1800,7 +1806,7 @@
         "sourceReference": "https://t.me/s/yemeneducationc",
         "sourceId": "taiz-schools-salah-sabr-dec-2026",
         "sourcePublishedAt": "2026-12-27",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1816,7 +1822,7 @@
         "sourceReference": "https://t.me/s/yemeneducationc",
         "sourceId": "taiz-schools-salah-sabr-dec-2026",
         "sourcePublishedAt": "2026-12-27",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1832,7 +1838,7 @@
         "sourceReference": "https://t.me/s/yemeneducationc",
         "sourceId": "taiz-schools-salah-sabr-dec-2026",
         "sourcePublishedAt": "2026-12-27",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1848,7 +1854,7 @@
         "sourceReference": "https://t.me/s/yemeneducationc",
         "sourceId": "taiz-schools-salah-sabr-dec-2026",
         "sourcePublishedAt": "2026-12-27",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1864,7 +1870,7 @@
         "sourceReference": "https://moe-ye.net/34431",
         "sourceId": "taiz-shaheed-hakimi-feb-2026",
         "sourcePublishedAt": "2026-02-01",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1880,7 +1886,7 @@
         "sourceReference": "https://www.ha.humanaccess.org/a/m/news/providing-kits-to-154-teachers-to-enhance-their-educational-role",
         "sourceId": "taiz-khansa-salah-apr-2026",
         "sourcePublishedAt": "2026-04-06",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1896,7 +1902,7 @@
         "sourceReference": "https://moe-ye.net/35043",
         "sourceId": "shabwa-schools-ataq-apr-2026",
         "sourcePublishedAt": "2026-04-08",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1912,7 +1918,7 @@
         "sourceReference": "https://moe-ye.net/35043",
         "sourceId": "shabwa-schools-ataq-apr-2026",
         "sourcePublishedAt": "2026-04-08",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1928,7 +1934,7 @@
         "sourceReference": "https://moe-ye.net/37575",
         "sourceId": "abyan-schools-launch-aug-2026",
         "sourcePublishedAt": "2026-08-30",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1944,7 +1950,7 @@
         "sourceReference": "https://moe-ye.net/37575",
         "sourceId": "abyan-schools-launch-aug-2026",
         "sourcePublishedAt": "2026-08-30",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1960,7 +1966,7 @@
         "sourceReference": "https://moe-ye.net/37575",
         "sourceId": "abyan-schools-launch-aug-2026",
         "sourcePublishedAt": "2026-08-30",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1976,7 +1982,7 @@
         "sourceReference": "https://moe-ye.net/37575",
         "sourceId": "abyan-schools-launch-aug-2026",
         "sourcePublishedAt": "2026-08-30",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -1992,7 +1998,7 @@
         "sourceReference": "https://moe-ye.net/37965",
         "sourceId": "abyan-zinjibar-schools-sep-2026",
         "sourcePublishedAt": "2026-09-21",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2008,7 +2014,7 @@
         "sourceReference": "https://moe-ye.net/37965",
         "sourceId": "abyan-zinjibar-schools-sep-2026",
         "sourcePublishedAt": "2026-09-21",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2024,7 +2030,7 @@
         "sourceReference": "https://www.marsad.news/news/261382",
         "sourceId": "abyan-ahwar-schools-dec-2026",
         "sourcePublishedAt": "2026-12-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2040,7 +2046,7 @@
         "sourceReference": "https://www.marsad.news/news/261382",
         "sourceId": "abyan-ahwar-schools-dec-2026",
         "sourcePublishedAt": "2026-12-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2056,7 +2062,7 @@
         "sourceReference": "https://www.marsad.news/news/261382",
         "sourceId": "abyan-ahwar-schools-dec-2026",
         "sourcePublishedAt": "2026-12-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2072,7 +2078,7 @@
         "sourceReference": "https://www.marsad.news/news/261382",
         "sourceId": "abyan-ahwar-schools-dec-2026",
         "sourcePublishedAt": "2026-12-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2088,7 +2094,7 @@
         "sourceReference": "https://www.marsad.news/news/261382",
         "sourceId": "abyan-ahwar-schools-dec-2026",
         "sourcePublishedAt": "2026-12-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2104,7 +2110,7 @@
         "sourceReference": "https://moe-ye.net/38515",
         "sourceId": "mahrah-ghaydah-schools-oct-2026",
         "sourcePublishedAt": "2026-10-22",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2120,7 +2126,7 @@
         "sourceReference": "https://moe-ye.net/38515",
         "sourceId": "mahrah-ghaydah-schools-oct-2026",
         "sourcePublishedAt": "2026-10-22",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2136,7 +2142,7 @@
         "sourceReference": "https://moe-ye.net/38515",
         "sourceId": "mahrah-ghaydah-schools-oct-2026",
         "sourcePublishedAt": "2026-10-22",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2152,7 +2158,7 @@
         "sourceReference": "https://moe-ye.net/38135",
         "sourceId": "mahrah-ghaydah-riyadh-bilqis-oct-2026",
         "sourcePublishedAt": "2026-10-01",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2168,7 +2174,7 @@
         "sourceReference": "https://moe-ye.net/38515",
         "sourceId": "mahrah-ghaydah-schools-oct-2026",
         "sourcePublishedAt": "2026-10-22",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2184,7 +2190,7 @@
         "sourceReference": "https://moe-ye.net/38135",
         "sourceId": "mahrah-ghaydah-riyadh-bilqis-oct-2026",
         "sourcePublishedAt": "2026-10-01",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2200,7 +2206,7 @@
         "sourceReference": "https://moe-ye.net/38483",
         "sourceId": "mahrah-ghaydah-aisha-oct-2026",
         "sourcePublishedAt": "2026-10-21",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2216,7 +2222,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2232,7 +2238,7 @@
         "sourceReference": "https://moe-ye.net/38404",
         "sourceId": "mareb-ihsan2-school-oct-2026",
         "sourcePublishedAt": "2026-10-18",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2248,7 +2254,7 @@
         "sourceReference": "https://moe-ye.net/35601",
         "sourceId": "mareb-schools-shaddadi-khadija-may-2026",
         "sourcePublishedAt": "2026-05-13",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2264,7 +2270,7 @@
         "sourceReference": "https://moe-ye.net/35601",
         "sourceId": "mareb-schools-shaddadi-khadija-may-2026",
         "sourcePublishedAt": "2026-05-13",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2280,7 +2286,7 @@
         "sourceReference": "https://moe-ye.net/34967",
         "sourceId": "mareb-sumaya-jufaina-apr-2026",
         "sourcePublishedAt": "2026-04-05",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2296,7 +2302,7 @@
         "sourceReference": "https://moe-ye.net/37731",
         "sourceId": "mareb-arsh-bilqis-sep-2026",
         "sourcePublishedAt": "2026-09-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2312,7 +2318,7 @@
         "sourceReference": "https://t.me/s/muhwayt/11088",
         "sourceId": "mahwit-schools-feb-2026",
         "sourcePublishedAt": "2026-02-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2328,7 +2334,7 @@
         "sourceReference": "https://t.me/s/muhwayt/11088",
         "sourceId": "mahwit-schools-feb-2026",
         "sourcePublishedAt": "2026-02-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2344,7 +2350,7 @@
         "sourceReference": "https://t.me/s/muhwayt/11088",
         "sourceId": "mahwit-schools-feb-2026",
         "sourcePublishedAt": "2026-02-07",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2360,7 +2366,7 @@
         "sourceReference": "https://t.me/Dhabibi_Edu/18215",
         "sourceId": "rima-schools-june-2026",
         "sourcePublishedAt": "2026-06-21",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2376,7 +2382,7 @@
         "sourceReference": "https://t.me/Dhabibi_Edu/18215",
         "sourceId": "rima-schools-june-2026",
         "sourcePublishedAt": "2026-06-21",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2392,7 +2398,7 @@
         "sourceReference": "https://t.me/yemeneducation/52801",
         "sourceId": "saada-schools-march-2026",
         "sourcePublishedAt": "2026-03-28",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2408,7 +2414,7 @@
         "sourceReference": "https://t.me/yemeneducation/52801",
         "sourceId": "saada-schools-march-2026",
         "sourcePublishedAt": "2026-03-28",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2424,7 +2430,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2440,7 +2446,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2456,7 +2462,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2472,7 +2478,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2488,7 +2494,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2504,7 +2510,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2520,7 +2526,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2536,7 +2542,7 @@
         "sourceReference": "https://www.govern1.com/YE/Ma%27rib/100113985956980/%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A---%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%85%D8%A3%D8%B1%D8%A8",
         "sourceId": "mareb-city-schools-expansion-sep-2026",
         "sourcePublishedAt": "2026-09-24",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2552,7 +2558,7 @@
         "sourceReference": "https://hajjah.info/?p=13525",
         "sourceId": "hajjah-city-schools-jun-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2568,7 +2574,7 @@
         "sourceReference": "https://hajjah.info/?p=13525",
         "sourceId": "hajjah-city-schools-jun-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2584,7 +2590,7 @@
         "sourceReference": "https://hajjah.info/?p=13525",
         "sourceId": "hajjah-city-schools-jun-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2600,7 +2606,7 @@
         "sourceReference": "https://hajjah.info/?p=13525",
         "sourceId": "hajjah-city-schools-jun-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2616,7 +2622,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2632,7 +2638,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2648,7 +2654,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2664,7 +2670,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2680,7 +2686,7 @@
         "sourceReference": "https://moe-ye.net/35193",
         "sourceId": "mahrah-hauf-schools-apr-2026",
         "sourcePublishedAt": "2026-04-23",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2696,7 +2702,7 @@
         "sourceReference": "https://moe-ye.net/37097",
         "sourceId": "dhalea-school-rehabilitation-aug-2026",
         "sourcePublishedAt": "2026-08-09",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2712,7 +2718,7 @@
         "sourceReference": "https://moe-ye.net/37097",
         "sourceId": "dhalea-school-rehabilitation-aug-2026",
         "sourcePublishedAt": "2026-08-09",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2728,7 +2734,7 @@
         "sourceReference": "https://moe-ye.net/37097",
         "sourceId": "dhalea-school-rehabilitation-aug-2026",
         "sourcePublishedAt": "2026-08-09",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2744,7 +2750,7 @@
         "sourceReference": "https://policecolleg-ye.com/NewsDetail/dSqcZ7vIMVeZJcsMOUMHOg%3D%3D",
         "sourceId": "jawf-mutun-school-dec-2026",
         "sourcePublishedAt": "2026-12-15",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2760,7 +2766,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2776,7 +2782,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2792,7 +2798,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2808,7 +2814,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2824,7 +2830,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2840,7 +2846,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2856,7 +2862,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2872,7 +2878,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2888,7 +2894,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2904,7 +2910,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2920,7 +2926,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2936,7 +2942,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2952,7 +2958,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -2968,7 +2974,7 @@
         "sourceReference": "https://t.me/s/hawkSchools",
         "sourceId": "hodeidah-hawk-schools-june-2026",
         "sourcePublishedAt": "2026-06-20",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       }
     ],
@@ -2985,7 +2991,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3000,7 +3006,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3015,7 +3021,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3030,7 +3036,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3045,7 +3051,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3060,7 +3066,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3075,7 +3081,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3090,7 +3096,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3105,7 +3111,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3120,7 +3126,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3135,7 +3141,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3150,7 +3156,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://e-learning-moe.edu.ye/index.php",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798650000000
       },
       {
@@ -3165,7 +3171,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3180,7 +3186,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3195,7 +3201,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3210,7 +3216,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3225,7 +3231,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3240,7 +3246,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3255,7 +3261,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3270,7 +3276,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3285,7 +3291,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3300,7 +3306,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3315,7 +3321,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3330,7 +3336,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3345,7 +3351,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3360,7 +3366,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3375,7 +3381,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3390,7 +3396,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3405,7 +3411,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3420,7 +3426,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3435,7 +3441,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3450,7 +3456,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3465,7 +3471,7 @@
         "languageCode": "ar",
         "isActive": true,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/4/2024/02/%D8%AD%D8%B5%D8%B1-%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%B5%D9%86%D8%B9%D8%A7%D8%A1-%D8%A7%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-1-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798588800000
       },
       {
@@ -3480,7 +3486,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42086?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3495,7 +3501,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42067?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3510,7 +3516,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42040?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3525,7 +3531,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42030?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3540,7 +3546,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/41998?single",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3555,7 +3561,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42213",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3570,7 +3576,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42213",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3585,7 +3591,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://t.me/yemeneducation2/42213",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3600,7 +3606,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A7%D8%AA-%D8%B9%D8%A7%D9%85%D8%A9.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3615,7 +3621,7 @@
         "languageCode": "en",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/11/2021/12/Course-Specification-of-Fluid-Power-Systems.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3630,7 +3636,7 @@
         "languageCode": "en",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/11/2024/04/Energy-Efficiency-and-Conservation.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3645,7 +3651,7 @@
         "languageCode": "en",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/wp-content/uploads/sites/9/2024/04/Internal-Medicine-1.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3660,7 +3666,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2024/05/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AB%D8%B1%D9%88%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%86%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AE%D9%88%D8%B1-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3675,7 +3681,7 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2024/05/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AB%D8%B1%D9%88%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%86%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AE%D9%88%D8%B1-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3690,7 +3696,22 @@
         "languageCode": "ar",
         "isActive": false,
         "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2024/05/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AB%D8%B1%D9%88%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%86%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AE%D9%88%D8%B1-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA.pdf",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000
+      },
+      {
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "institutionId": "ye-pub-sanaa",
+        "name": "بكالوريوس هندسة النفط والغاز الطبيعي – جامعة صنعاء",
+        "countryCode": "YE",
+        "educationType": "university",
+        "educationStage": "university",
+        "gradeLevel": "bachelor",
+        "academicYear": "توصيف مقرر PNGE453؛ تاريخ اعتماد البرنامج غير مثبت في الوثيقة",
+        "languageCode": "ar",
+        "isActive": false,
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       }
     ],
@@ -3701,7 +3722,7 @@
         "nameEn": "Arabic",
         "normalizedName": "اللغة-العربية",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3710,7 +3731,7 @@
         "nameEn": "Reading",
         "normalizedName": "القراءة",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3719,7 +3740,7 @@
         "nameEn": "History",
         "normalizedName": "التاريخ",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3728,7 +3749,7 @@
         "nameEn": "Quranic Studies",
         "normalizedName": "القرآن-الكريم-وعلومه",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3737,7 +3758,7 @@
         "nameEn": "Islamic Education",
         "normalizedName": "التربية-الإسلامية",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3746,7 +3767,7 @@
         "nameEn": "Mathematics",
         "normalizedName": "الرياضيات",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3755,7 +3776,7 @@
         "nameEn": "Islamic Jurisprudence",
         "normalizedName": "الفقه",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3764,7 +3785,7 @@
         "nameEn": "Literature and Texts",
         "normalizedName": "الأدب-والنصوص",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3773,7 +3794,7 @@
         "nameEn": "English",
         "normalizedName": "اللغة-الإنجليزية",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3782,7 +3803,7 @@
         "nameEn": "Prophetic Biography",
         "normalizedName": "السيرة",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3791,7 +3812,7 @@
         "nameEn": "Arabic Grammar and Morphology",
         "normalizedName": "النحو-والصرف",
         "educationStage": "school",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3800,7 +3821,7 @@
         "nameEn": "General Mathematics – Petroleum Engineering",
         "normalizedName": "رياضيات-عامة-هندسة-النفط-والغاز",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3809,7 +3830,7 @@
         "nameEn": "General Pharmaceutical Chemistry",
         "normalizedName": "الكيمياء-الصيدلانية-العامة",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3818,7 +3839,7 @@
         "nameEn": "Physical Pharmacy",
         "normalizedName": "الصيدلة-الفيزيائية",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3827,7 +3848,7 @@
         "nameEn": "Clinical Pharmacy and Therapeutics",
         "normalizedName": "الصيدلة-السريرية-والعلاجيات",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3836,7 +3857,7 @@
         "nameEn": "Fluid Power Systems",
         "normalizedName": "أنظمة-القدرة-بالموائع",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3845,7 +3866,7 @@
         "nameEn": "Energy Efficiency and Conservation",
         "normalizedName": "كفاءة-الطاقة-وترشيدها",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3854,7 +3875,7 @@
         "nameEn": "Internal Medicine",
         "normalizedName": "الطب-الباطني",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3863,7 +3884,7 @@
         "nameEn": "Physiotherapy for General Surgery and Burns",
         "normalizedName": "العلاج-الطبيعي-للجراحة-العامة-والحروق",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3872,7 +3893,7 @@
         "nameEn": "Differential Equations",
         "normalizedName": "المعادلات-التفاضلية",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3881,7 +3902,7 @@
         "nameEn": "Mineralogy and Crystallography",
         "normalizedName": "علم-المعادن-والبلورات",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       },
       {
@@ -3890,7 +3911,25 @@
         "nameEn": "Soil Mechanics",
         "normalizedName": "ميكانيكا-التربة",
         "educationStage": "university",
-        "catalogVersion": 17,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000
+      },
+      {
+        "subjectId": "sanaa-pnr-geology-of-yemen",
+        "nameAr": "جيولوجية اليمن",
+        "nameEn": "Geology of Yemen",
+        "normalizedName": "جيولوجية-اليمن",
+        "educationStage": "university",
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000
+      },
+      {
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "nameAr": "طرق الاسترداد المعزز للنفط",
+        "nameEn": "Enhanced Oil Recovery",
+        "normalizedName": "الاسترداد-المعزز-للنفط",
+        "educationStage": "university",
+        "catalogVersion": 18,
         "updatedAt": 1798750000000
       }
     ],
@@ -3900,273 +3939,287 @@
         "subjectId": "ye-subject-reading",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-10",
         "subjectId": "ye-subject-reading",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-09",
         "subjectId": "ye-subject-quran",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-09",
         "subjectId": "ye-subject-arabic",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-08",
         "subjectId": "ye-subject-history",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-07",
         "subjectId": "ye-subject-history",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-07",
         "subjectId": "ye-subject-arabic",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-01",
         "subjectId": "ye-subject-arabic",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-08",
         "subjectId": "ye-subject-islamic",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-1448-09",
         "subjectId": "ye-subject-islamic",
         "sortOrder": 3,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-literature",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-fiqh",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-11",
         "subjectId": "ye-subject-literature",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-math",
         "sortOrder": 3,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-12",
         "subjectId": "ye-subject-literature",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-12",
         "subjectId": "ye-subject-math",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-11",
         "subjectId": "ye-subject-fiqh",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-english",
         "sortOrder": 4,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-11",
         "subjectId": "ye-subject-english",
         "sortOrder": 3,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-12",
         "subjectId": "ye-subject-fiqh",
         "sortOrder": 3,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-12",
         "subjectId": "ye-subject-sirah",
         "sortOrder": 4,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-grammar",
         "sortOrder": 5,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-sirah",
         "sortOrder": 6,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-11",
         "subjectId": "ye-subject-sirah",
         "sortOrder": 4,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-11",
         "subjectId": "ye-subject-grammar",
         "sortOrder": 5,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "ye-national-2025-12",
         "subjectId": "ye-subject-reading",
         "sortOrder": 5,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-petroleum-engineering",
         "subjectId": "ye-subject-general-math-petroleum",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-pharmacy",
         "subjectId": "sanaa-pharm-general-chemistry",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-pharmacy",
         "subjectId": "sanaa-pharm-physical-pharmacy",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-pharmacy",
         "subjectId": "sanaa-pharm-clinical-therapeutics",
         "sortOrder": 3,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-mechanical-engineering",
         "subjectId": "sanaa-me-fluid-power",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-msc-electrical-power-engineering",
         "subjectId": "sanaa-me-energy-efficiency",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-physiotherapy",
         "subjectId": "sanaa-physio-internal-medicine",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-physiotherapy",
         "subjectId": "sanaa-physio-general-surgery",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-mineral-resources-rocks",
         "subjectId": "sanaa-pnr-differential-equations",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-geosciences",
         "subjectId": "sanaa-pnr-differential-equations",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-geosciences",
         "subjectId": "sanaa-pnr-mineralogy-crystallography",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-mineral-resources-rocks",
         "subjectId": "sanaa-pnr-soil-mechanics",
         "sortOrder": 2,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
       },
       {
         "curriculumId": "sanaa-bsc-engineering-geology-geotechnics",
         "subjectId": "sanaa-pnr-soil-mechanics",
         "sortOrder": 1,
         "isRequired": true,
-        "catalogVersion": 17
+        "catalogVersion": 18
+      },
+      {
+        "curriculumId": "sanaa-bsc-geosciences",
+        "subjectId": "sanaa-pnr-geology-of-yemen",
+        "sortOrder": 50,
+        "isRequired": true,
+        "catalogVersion": 18
+      },
+      {
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "sortOrder": 50,
+        "isRequired": true,
+        "catalogVersion": 18
       }
     ],
     "books": [
@@ -4188,7 +4241,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4217,7 +4270,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4246,7 +4299,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4275,7 +4328,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4304,7 +4357,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4333,7 +4386,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4362,7 +4415,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4391,7 +4444,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4420,7 +4473,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4449,7 +4502,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
         "downloadUrl": null,
@@ -4478,7 +4531,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4507,7 +4560,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4536,7 +4589,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4565,7 +4618,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4594,7 +4647,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4623,7 +4676,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4652,7 +4705,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4681,7 +4734,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4710,7 +4763,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4739,7 +4792,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4768,7 +4821,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4797,7 +4850,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4826,7 +4879,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4855,7 +4908,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4884,7 +4937,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4913,7 +4966,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4942,7 +4995,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -4971,7 +5024,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-MOE-BOOKS-2025",
         "downloadUrl": null,
@@ -5000,7 +5053,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR103-COURSE-SPEC",
         "downloadUrl": null,
@@ -5035,7 +5088,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR103-COURSE-SPEC",
         "downloadUrl": null,
@@ -5070,7 +5123,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHARMACY-BPHARM-PROGRAM-SPEC-2023",
         "downloadUrl": null,
@@ -5105,7 +5158,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHARMACY-BPHARM-PROGRAM-SPEC-2023",
         "downloadUrl": null,
@@ -5140,7 +5193,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHARMACY-BPHARM-PROGRAM-SPEC-2023",
         "downloadUrl": null,
@@ -5175,7 +5228,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHARMACY-BPHARM-PROGRAM-SPEC-2023",
         "downloadUrl": null,
@@ -5210,7 +5263,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PH-PH2920-CLINICAL-PHARMACY-I-SPEC-2021",
         "downloadUrl": null,
@@ -5245,7 +5298,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PH-PH2920-CLINICAL-PHARMACY-I-SPEC-2021",
         "downloadUrl": null,
@@ -5280,7 +5333,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-ME-ME325-FLUID-POWER-SPEC-2021",
         "downloadUrl": null,
@@ -5315,7 +5368,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-ME-ME325-FLUID-POWER-SPEC-2021",
         "downloadUrl": null,
@@ -5350,7 +5403,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-ME-PME5313-ENERGY-EFFICIENCY-SPEC-2024",
         "downloadUrl": null,
@@ -5385,7 +5438,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-ME-PME5313-ENERGY-EFFICIENCY-SPEC-2024",
         "downloadUrl": null,
@@ -5420,7 +5473,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHY-PHY313-INTERNAL-MEDICINE-SPEC-2024",
         "downloadUrl": null,
@@ -5455,7 +5508,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHY-PHY313-INTERNAL-MEDICINE-SPEC-2024",
         "downloadUrl": null,
@@ -5490,7 +5543,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHY-PHY413-GENERAL-SURGERY-SPEC-2024",
         "downloadUrl": null,
@@ -5525,7 +5578,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHY-PHY413-GENERAL-SURGERY-SPEC-2024",
         "downloadUrl": null,
@@ -5560,7 +5613,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PHY-PHY413-GENERAL-SURGERY-SPEC-2024",
         "downloadUrl": null,
@@ -5595,7 +5648,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5630,7 +5683,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5665,7 +5718,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5700,7 +5753,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5735,7 +5788,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5770,7 +5823,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5805,7 +5858,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5840,7 +5893,7 @@
         "expectedSizeBytes": null,
         "localRelativePath": null,
         "isDownloaded": false,
-        "catalogVersion": 17,
+        "catalogVersion": 18,
         "updatedAt": 1798750000000,
         "sourceId": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
         "downloadUrl": null,
@@ -5856,6 +5909,251 @@
         "courseCode": "EG241",
         "studyLevel": "السنة الثانية",
         "semester": "الفصل الدراسي الثاني"
+      },
+      {
+        "bookId": "sanaa-pnr313-beydoun-international-lexicon-stratigraphy-1998",
+        "curriculumId": "sanaa-bsc-geosciences",
+        "subjectId": "sanaa-pnr-geology-of-yemen",
+        "institutionId": "ye-pub-sanaa",
+        "title": "International Lexicon of Stratigraphy, Asia",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-3",
+        "languageCode": "en",
+        "edition": "IUGS Publication No. 34, Volume III",
+        "publicationYear": 1998,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع رئيسي مذكور في توصيف مقرر PNR313 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "Z. R. Beydoun; Mustafa A. L. As-Saruri; Hamed El-Nakhal; Ismail N. Al-Ganad; Rasheed S. Baraba; Abdul Sattar O. Nani; Mohammed H. Al-Aawah",
+        "publisher": "IUGS",
+        "publicationPlace": null,
+        "courseCode": "PNR313",
+        "studyLevel": "المستوى الثالث",
+        "semester": "الفصل الدراسي الثاني"
+      },
+      {
+        "bookId": "sanaa-pnr313-menzies-geology-yemen-1994",
+        "curriculumId": "sanaa-bsc-geosciences",
+        "subjectId": "sanaa-pnr-geology-of-yemen",
+        "institutionId": "ye-pub-sanaa",
+        "title": "Geology of Yemen",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-3",
+        "languageCode": "en",
+        "edition": "Technical report",
+        "publicationYear": 1994,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع مساند مذكور في توصيف مقرر PNR313 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "M. Menzies; M. Al-Kadasi; S. Al-Khirbash; A. Al-Subbary; J. Baker; S. Blakey; D. Bosence; I. Davison; C. Dart; L. Owen; K. McClay; G. Nichols; A. Yelland; F. Watchorn",
+        "publisher": "Yemen Ministry of Oil and Mineral Resources",
+        "publicationPlace": null,
+        "courseCode": "PNR313",
+        "studyLevel": "المستوى الثالث",
+        "semester": "الفصل الدراسي الثاني"
+      },
+      {
+        "bookId": "sanaa-pnr313-geukens-geology-arabian-peninsula-yemen-1963",
+        "curriculumId": "sanaa-bsc-geosciences",
+        "subjectId": "sanaa-pnr-geology-of-yemen",
+        "institutionId": "ye-pub-sanaa",
+        "title": "Geology of the Arabian Peninsula: Yemen",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-3",
+        "languageCode": "en",
+        "edition": "Professional Paper 560-B",
+        "publicationYear": 1963,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع مساند مذكور في توصيف مقرر PNR313 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "F. Geukens",
+        "publisher": "U.S. Geological Survey",
+        "publicationPlace": null,
+        "courseCode": "PNR313",
+        "studyLevel": "المستوى الثالث",
+        "semester": "الفصل الدراسي الثاني"
+      },
+      {
+        "bookId": "sanaa-pnge453-green-willhite-enhanced-oil-recovery-1998",
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "institutionId": "ye-pub-sanaa",
+        "title": "Enhanced Oil Recovery",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-4",
+        "languageCode": "en",
+        "edition": null,
+        "publicationYear": 1998,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "كتاب رئيسي مذكور في توصيف مقرر PNGE453 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "Don W. Green; G. P. Willhite",
+        "publisher": "SPE International",
+        "publicationPlace": null,
+        "courseCode": "PNGE 453",
+        "studyLevel": "المستوى الرابع",
+        "semester": "الفصل الدراسي الأول"
+      },
+      {
+        "bookId": "sanaa-pnge453-willhite-waterflooding-1986",
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "institutionId": "ye-pub-sanaa",
+        "title": "Waterflooding",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-4",
+        "languageCode": "en",
+        "edition": "SPE Textbook Series, Volume 3",
+        "publicationYear": 1986,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع رئيسي مذكور في توصيف مقرر PNGE453 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "G. Paul Willhite",
+        "publisher": "Society of Petroleum Engineers",
+        "publicationPlace": "Richardson, Texas",
+        "courseCode": "PNGE 453",
+        "studyLevel": "المستوى الرابع",
+        "semester": "الفصل الدراسي الأول"
+      },
+      {
+        "bookId": "sanaa-pnge453-craig-reservoir-engineering-waterflooding-1993",
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "institutionId": "ye-pub-sanaa",
+        "title": "The Reservoir Engineering Aspects of Waterflooding",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-4",
+        "languageCode": "en",
+        "edition": "Monograph Series, Volume 3",
+        "publicationYear": 1993,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع أساسي مساند مذكور في توصيف مقرر PNGE453 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "F. F. Craig",
+        "publisher": "Society of Petroleum Engineers",
+        "publicationPlace": "Richardson, Texas",
+        "courseCode": "PNGE 453",
+        "studyLevel": "المستوى الرابع",
+        "semester": "الفصل الدراسي الأول"
+      },
+      {
+        "bookId": "sanaa-pnge453-lake-johns-rossen-pope-fundamentals-eor-2014",
+        "curriculumId": "sanaa-bsc-petroleum-natural-gas-engineering",
+        "subjectId": "sanaa-pnr-enhanced-oil-recovery",
+        "institutionId": "ye-pub-sanaa",
+        "title": "Fundamentals of Enhanced Oil Recovery",
+        "educationStage": "university",
+        "gradeLevel": "bachelor-year-4",
+        "languageCode": "en",
+        "edition": null,
+        "publicationYear": 2014,
+        "format": "unknown",
+        "sourceReference": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+        "usageRights": "مرجع أساسي مساند مذكور في توصيف مقرر PNGE453 الرسمي؛ بيانات ببليوغرافية فقط ولا تثبت حقوق إعادة التوزيع.",
+        "expectedSha256": null,
+        "expectedSizeBytes": null,
+        "localRelativePath": null,
+        "isDownloaded": false,
+        "catalogVersion": 18,
+        "updatedAt": 1798750000000,
+        "sourceId": "YE-SU-PNR-COURSE-SPECS-2021-GEOLOGY-EOR",
+        "downloadUrl": null,
+        "downloadFileName": null,
+        "downloadMimeType": null,
+        "downloadVerifiedAt": null,
+        "rightsStatus": "link_only",
+        "rightsEvidenceUrl": null,
+        "sourceReportedSize": null,
+        "authors": "Larry W. Lake; Russell Johns; Bill Rossen; Gary Pope",
+        "publisher": "SPE",
+        "publicationPlace": null,
+        "courseCode": "PNGE 453",
+        "studyLevel": "المستوى الرابع",
+        "semester": "الفصل الدراسي الأول"
       }
     ]
   }
