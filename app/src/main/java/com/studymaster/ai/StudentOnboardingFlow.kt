@@ -144,6 +144,15 @@ fun StudentOnboardingFlow(
         (if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank()) &&
         selectedCurriculum != null
 
+    val completionProgress = listOf(
+        draft.name.isNotBlank(),
+        draft.stage.isNotBlank(),
+        draft.grade.isNotBlank(),
+        draft.governorate.isNotBlank(),
+        if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank(),
+        selectedCurriculum != null
+    ).count { it } / 6f
+
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = lightColorScheme(
@@ -172,7 +181,7 @@ fun StudentOnboardingFlow(
                 Text("أكمل بياناتك التعليمية في صفحة واحدة", color = blue, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(7.dp))
                 LinearProgressIndicator(
-                    progress = { if (pageValid) 1f else 0.35f },
+                    progress = { completionProgress },
                     modifier = Modifier.fillMaxWidth().height(7.dp),
                     color = blue,
                     trackColor = Color.White.copy(alpha = 0.8f)
@@ -326,8 +335,11 @@ fun StudentOnboardingFlow(
                                 disabledContentColor = Color.White.copy(alpha = 0.85f)
                             )
                         ) {
-                            if (saving) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-                            else Text("تأكيد وإنشاء الملف")
+                            if (saving) {
+                                CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                                Spacer(Modifier.width(9.dp))
+                                Text("جارٍ إنشاء الملف...")
+                            } else Text("تأكيد وإنشاء الملف")
                         }
                     }
                 }
