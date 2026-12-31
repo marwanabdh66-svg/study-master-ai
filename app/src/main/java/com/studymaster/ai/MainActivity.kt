@@ -81,7 +81,14 @@ private fun paletteFor(screen: Screen): PagePalette {
         PagePalette(Color(0xFF1769E0), Color(0xFF174FAE), Color(0xFF70B7FF), Color(0xFFF3F7FF), Color(0xFFE1EDFF)),
         PagePalette(Color(0xFF7B3FC6), Color(0xFF51218F), Color(0xFFB388FF), Color(0xFFF8F4FF), Color(0xFFEDE1FF))
     )
-    return palettes[screen.ordinal % palettes.size]
+    return when (screen) {
+        Screen.HOME -> palettes[3]
+        Screen.BOOKS -> palettes[0]
+        Screen.TUTOR -> palettes[1]
+        Screen.PROFILE -> palettes[2]
+        Screen.REGISTRATION -> palettes[4]
+        else -> palettes[(screen.ordinal + 1) % palettes.size]
+    }
 }
 
 data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}", val localFilePath: String? = null)
@@ -137,11 +144,11 @@ private fun StudyMasterApp() {
 
     if (catalogInstallError != null) {
         Column(
-            Modifier.fillMaxSize().background(Color(0xFFEAF7FF)).padding(24.dp),
+            Modifier.fillMaxSize().background(Color(0xFFF3F7FF)).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(Icons.Default.WarningAmber, null, tint = Color(0xFFB7791F), modifier = Modifier.size(36.dp))
+            Icon(Icons.Default.WarningAmber, null, tint = Color(0xFF1769E0), modifier = Modifier.size(36.dp))
             Spacer(Modifier.height(10.dp))
             Text("تعذر تثبيت دليل المؤسسات والمناهج.", color = Ink, fontWeight = FontWeight.Bold)
             Text(catalogInstallError.orEmpty(), color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
@@ -162,7 +169,9 @@ private fun StudyMasterApp() {
         return
     }
     if (storedProfiles!!.isEmpty()) {
-        StudentOnboardingFlow(studentRepository) { _, _ -> }
+        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line)) {
+            StudentOnboardingFlow(studentRepository) { _, _ -> }
+        }
         return
     }
     var activeProfileId by remember { mutableStateOf(storedProfiles!!.first().studentId) }
