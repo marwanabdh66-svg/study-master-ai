@@ -10,6 +10,8 @@ import android.widget.FrameLayout
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
+import android.content.res.ColorStateList
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
@@ -183,7 +185,8 @@ class ReadiumBookActivity : FragmentActivity() {
     private fun addReaderToolbar(root: FrameLayout, repository: ReaderRepository, profileId: String, bookId: String) {
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(12, 10, 12, 10)
+            setPadding(10, 8, 10, 8)
+            setBackgroundColor(android.graphics.Color.rgb(243, 247, 255))
         }
         val tocButton = Button(this).apply {
             text = "فهرس الكتاب"
@@ -230,15 +233,32 @@ class ReadiumBookActivity : FragmentActivity() {
             setOnClickListener { showHighlights(repository, profileId, bookId) }
         }
         toolbar.addView(highlightsButton)
+        val scroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(toolbar, HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT
+            ))
+        }
         root.addView(
-            toolbar,
+            scroll,
             FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.TOP or android.view.Gravity.END
+                android.view.Gravity.TOP
             )
         )
     }
+
+    private fun toolbarButton(label: String, action: () -> Unit) =
+        Button(this).apply {
+            text = label
+            isAllCaps = false
+            setTextColor(android.graphics.Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(android.graphics.Color.rgb(23, 105, 224))
+            setPadding(18, 8, 18, 8)
+            setOnClickListener { action() }
+        }
 
     private fun showSearchDialog() {
         val input = EditText(this).apply {
