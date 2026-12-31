@@ -247,3 +247,14 @@ The 2021 course specification lists GEOS323 under BSc Geosciences. The 2024 Mine
 The GEOS231 geomorphology reference author was normalized from the OCR-joined spelling in the course document to **Richard John Huggett**, and the 3rd-edition year (2011), publisher (Routledge) and edition were completed from the book's title page/cataloguing record. The course document itself supplied only the title and edition. All catalogue book rows remain `link_only`; no downloadable book files or redistribution rights are asserted.
 
 The bundle is now v20, still compatible with Room schema 12. No Room migration was required. The importer points to `yemen-initial-v20.json`. No Gradle, CI, APK build or merge to `main` was run.
+
+
+## Primary-grade Telegram attachment inventory v21 — user screenshots
+
+The user supplied five Telegram screenshots showing the file cards in the Ministry textbook channel's linked grade collections. This enables a screenshot-based inventory of visible attachments, not a byte-level download verification. The visible collection-post links are: grade 2 `https://t.me/Books_Yemen_new/1182?single`; grade 3 `/1163?single`; grade 4 `/1157?single`; grade 5 `/1141?single`; grade 6 `/1132?single`. The screenshots also show Ministry educational-channel post links for grades 4–6 (`/yemeneducation2/42043`, `/42036`, `/42000` respectively), which differ from the earlier group-link announcement posts. The collection posts, rather than the older group announcement URLs, are used as the attachment provenance for the inventory.
+
+The v21 catalogue adds **34 visible non-zero-size PDF attachment metadata rows** across grades 2–6. Each row records the displayed filename, displayed Telegram size string, grade, subject mapping and corresponding Telegram collection-post URL. Repeated Arabic-named files are retained as separate attachment rows where the screenshot shows separate file cards, even when they appear to duplicate an English-named subject file. One partly obscured grade-3 attachment and partly obscured grade-4 cards were not added because their filenames or sizes could not be read reliably. Two grade-6 cards displayed 0 KB and were excluded as zero-size/incomplete placeholders; the later visible copies with non-zero sizes were indexed instead.
+
+**Important limits:** screenshot sizes are transcribed display values only; the underlying files were not downloaded, so exact byte counts, SHA-256 hashes, content integrity, and direct file-download URLs are not established. The Telegram post links are working message-level source references, not direct file endpoints. All 34 rows remain `link_only`, with `downloadUrl`, `expectedSizeBytes` and `expectedSha256` null. The 2025 collection remains separate from the active 1448هـ / 2026–2027 curriculum.
+
+The bundle is v21, still compatible with Room schema 12. The importer points to `yemen-initial-v21.json`. No Gradle, CI, APK build or merge to `main` was run.
