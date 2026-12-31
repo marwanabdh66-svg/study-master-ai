@@ -28,6 +28,13 @@ This checklist records source-level review only. No Gradle task, unit test, inst
 - [ ] Reader, downloads and backup screens are visually checked on a small phone and a larger display.
 - [ ] No keyboard, dialog, system bar or navigation overlap occurs.
 
+## Test source inventory — reviewed, not executed
+- [x] Confirmed JVM unit test source exists: `BackupArchivePathPolicyTest.kt` covers managed archive roots, traversal rejection and canonical-path escape rejection.
+- [x] Confirmed Android instrumentation source exists: `LocalDataIntegrityInstrumentedTest.kt` covers Room migrations 1–7 to schema 9, student/file isolation and isolated backup/restore.
+- [x] Confirmed Android instrumentation source exists: `YemenSchoolCatalogInstrumentedTest.kt` checks catalog v9 records, source provenance, unique IDs, governorate counts and payload checksum.
+- [ ] These source files have not been compiled or executed; existence and source inspection are not test results.
+- [ ] No checked-in Gradle Wrapper scripts or wrapper JAR are present. The manual workflow currently installs Gradle 8.13 directly; a valid wrapper remains a separate setup task.
+
 ## Unit and instrumentation tests — pending runtime
 - [ ] Run `testDebugUnitTest`, including archive traversal/path policy tests.
 - [ ] Run Room migration instrumentation tests from schema versions 1 through 7 to version 9.
