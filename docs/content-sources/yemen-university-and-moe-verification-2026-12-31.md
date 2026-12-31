@@ -150,3 +150,32 @@ Five individual PDFs linked from the official Faculty of Pharmacy course-specifi
 - The course specification's CC BY-NC-SA statement for the Flatt et al. resource is retained as a note, but the book remains link-only pending verification against the original publisher/licence page.
 - Existing catalogue records are version-stamped to v27 for importer validation; Room schema remains 12.
 - No Gradle, CI, APK, or runtime tests were run in this metadata update.
+
+
+## University of Aden — wider faculty source follow-up (2026-12-31)
+
+### Pharmacy — complete individual-link inventory
+The official Pharmacy study-plan page was reviewed in the browser. It exposes 53 distinct individual Google Drive course-specification PDFs across five levels and ten semesters. Five files were opened and their bibliography sections extracted in v27. The remaining 48 individual links are now registered as separate source records in `yemen-content-sources-v1.json` with exact Drive IDs and level/semester context. They are discovery records only: no book metadata has been inferred from course names, and no bibliography is claimed for the 48 unread files.
+
+### Medicine and Health Sciences
+- Official undergraduate study plan: https://adc.aden-univ.net/Studyplans/Faculty_of_Medicine.htm
+- Official faculty website: https://fmhs.aden-univ.net/
+- The plan lists the Human Medicine programme over levels 1–6 and its course names/hours. The faculty website exposes student services, study plans, quality documents and postgraduate course headings. The inspected public plan and quality-documents page did not expose individual course-specification PDFs, Google Drive links, or course-specific bibliography sections.
+- A 2026 university news item reports a faculty workshop to review and improve course specifications, but a workshop report is not itself a course specification and cannot support book records.
+
+### Engineering
+- Official undergraduate curriculum: https://adc.aden-univ.net/Studyplans/Faculty_of_Engineering.htm
+- The page contains course codes, names, departments and credit hours across engineering specializations. A search of the retrieved page found no PDF or Google Drive course-specification links. No individual bibliography can be extracted from the study-plan table alone.
+
+### University-wide course-document requirements
+The Academic Development Center's curriculum regulation states that course plans should include required and enrichment references, with bibliographic details such as author, publication year, title, publisher and place of publication. The university's student regulations also describe course specifications as containing objectives, content, activities and references. These regulations establish the expected evidence fields; they do not supply book lists for individual courses.
+
+### Ministry school PDF retrieval attempt
+The first candidate school PDF tested through a live browser session was the second-grade mathematics file:
+https://e-learning-moe.edu.ye/adel/android_1/book_2/mathematics_part1_2th.pdf
+Both HTTPS and HTTP timed out with `net::ERR_TIMED_OUT`; no HTTP response, PDF bytes, content type, final redirect, byte length or SHA-256 was obtained. A Wayback snapshot dated 2025-01-26 also failed to render. The remaining four candidate files share the same host but have not each been individually tested in this pass; all five remain unverified and must not be treated as downloadable files.
+
+### Current remaining work
+- Read the 48 registered Pharmacy course PDFs and extract their individual Section 7 bibliographies.
+- Find accessible individual course-specification attachments for Aden Engineering, Medicine, Dentistry, Education, Computer & IT, Oil & Minerals and other faculties; the inspected public study-plan pages alone do not provide course-level bibliographies.
+- Retry the five Ministry school PDF downloads only through a functioning endpoint or a supplied original file; do not infer sizes or hashes.
