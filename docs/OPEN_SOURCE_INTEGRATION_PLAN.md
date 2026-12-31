@@ -129,3 +129,25 @@ A first university textbook-reference tranche is grounded in the official Sana'a
 The catalog adds a historical, inactive bachelor's-level college-requirement record for Sana'a University's Faculty of Petroleum and Natural Resources (the source identifies the course as a college requirement and carries a 2020 approval context; no more specific degree programme is inferred), a university subject record, and two book-reference records. The book records include authors, publisher, publication place, course code, study level and semester. They are linked to the official course specification source. These records identify prescribed references; they do not claim the actual book files are hosted by Sana'a University or that either title is licensed for redistribution. Both remain `link_only` with no download URL.
 
 Room schema 11→12 adds nullable bibliographic and course-placement fields to `catalog_books`. The importer now targets `yemen-initial-v14.json` and reads these fields. No PDF book file was copied or bundled.
+
+
+## Additional source-level verification — 2026-12-31
+
+### Primary grades 2–6: direct collection-post references
+
+The Ministry-affiliated educational channel's 2025 announcement links each of grades 2–6 to a corresponding post in the separate Ministry textbook channel. The source registry now preserves those five collection-post URLs as distinct provenance records (YE-MOE-BOOKS-2025-FILES-G02 through G06):
+- Grade 2: https://t.me/Books_Yemen_new/1124?single
+- Grade 3: https://t.me/Books_Yemen_new/1163?single
+- Grade 4: https://t.me/Books_Yemen_new/1157?single
+- Grade 5: https://t.me/Books_Yemen_new/1141?single
+- Grade 6: https://t.me/Books_Yemen_new/1132?single
+
+The public Telegram embed for these individual posts currently exposes only the Telegram frame, not attachment names, downloadable file endpoints, file sizes or hashes. This is a verified improvement in source tracing, not completion of individual book extraction. No primary-grade catalog_books rows were fabricated. The Ministry-affiliated announcement is the evidence connecting each grade to its corresponding textbook-channel post. All five remain link_only.
+
+### Sana'a University — Faculty of Engineering, Electrical Engineering
+
+An additional official course specification was reviewed: PME415, Graduation Project, B.Sc. Electrical Engineering, Faculty of Engineering, level 5 / semesters 1 and 2. Its learning-resources section says the supervisor recommends up to two required textbooks and refers students to related library books, manuals, catalogues and codes; it does not identify any fixed title or author. The source is therefore registered as an official course specification, but no book record is added from it. This preserves the rule that course titles or generic resource guidance cannot be converted into invented textbook references. The PNR 103 two-book bibliography remains the only additional named university-book set in v14.
+
+### University indexing rule reinforced
+
+For each new faculty/programme/level, capture the official specification and its course code, year/semester, and explicit required/recommended bibliography. Add a book only when the document names the title and author (and publisher/edition/year where available). If the specification leaves selection to the instructor/supervisor or only points to a library, retain the course-spec source as discovery evidence and do not create a book row. All university sources and book records remain link_only until redistribution rights and a direct file endpoint are independently verified.
