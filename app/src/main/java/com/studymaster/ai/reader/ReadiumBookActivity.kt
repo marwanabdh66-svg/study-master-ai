@@ -188,51 +188,13 @@ class ReadiumBookActivity : FragmentActivity() {
             setPadding(10, 8, 10, 8)
             setBackgroundColor(android.graphics.Color.rgb(243, 247, 255))
         }
-        val tocButton = Button(this).apply {
-            text = "فهرس الكتاب"
-            isAllCaps = false
-            setOnClickListener { showTableOfContents() }
-        }
-        toolbar.addView(tocButton, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
-        val searchButton = Button(this).apply {
-            text = "بحث"
-            isAllCaps = false
-            setOnClickListener { showSearchDialog() }
-        }
-        toolbar.addView(searchButton)
-        val bookmarkButton = Button(this).apply {
-            text = "حفظ علامة"
-            isAllCaps = false
-            setOnClickListener { saveCurrentBookmark(repository, profileId, bookId) }
-        }
-        toolbar.addView(bookmarkButton)
-        val bookmarksButton = Button(this).apply {
-            text = "علاماتي"
-            isAllCaps = false
-            setOnClickListener { showBookmarks(repository, profileId, bookId) }
-        }
-        toolbar.addView(bookmarksButton)
-        val addNoteButton = Button(this).apply {
-            text = "ملاحظة"
-            isAllCaps = false
-            setOnClickListener { createNote(repository, profileId, bookId) }
-        }
-        toolbar.addView(addNoteButton)
-        val notesButton = Button(this).apply {
-            text = "ملاحظاتي"
-            isAllCaps = false
-            setOnClickListener { showNotes(repository, profileId, bookId) }
-        }
-        toolbar.addView(notesButton)
-        val highlightsButton = Button(this).apply {
-            text = "تظليلاتي"
-            isAllCaps = false
-            setOnClickListener { showHighlights(repository, profileId, bookId) }
-        }
-        toolbar.addView(highlightsButton)
+        toolbar.addView(toolbarButton("فهرس الكتاب") { showTableOfContents() })
+        toolbar.addView(toolbarButton("بحث") { showSearchDialog() })
+        toolbar.addView(toolbarButton("حفظ علامة") { saveCurrentBookmark(repository, profileId, bookId) })
+        toolbar.addView(toolbarButton("علاماتي") { showBookmarks(repository, profileId, bookId) })
+        toolbar.addView(toolbarButton("ملاحظة") { createNote(repository, profileId, bookId) })
+        toolbar.addView(toolbarButton("ملاحظاتي") { showNotes(repository, profileId, bookId) })
+        toolbar.addView(toolbarButton("تظليلاتي") { showHighlights(repository, profileId, bookId) })
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(toolbar, HorizontalScrollView.LayoutParams(
