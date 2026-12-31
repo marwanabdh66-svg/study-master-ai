@@ -1,18 +1,19 @@
 # STUDY MASTER AI — Open-source integration plan
 
 ## Rules
-- Work only on `work/books-download-reader-3d-engineering`.
+- Work only on `work/local-first-data-architecture`.
 - Never merge into `main` without explicit approval.
 - Do not run Gradle, CI, or APK builds unless explicitly requested.
 - Verify each upstream repository, version, Android requirements, license and attribution before reuse.
 - Core study features must work offline; synchronization is a later layer.
+- Do not add textbook files to the app unless the source URL, file identity, integrity metadata and usage rights have been reviewed.
 
 ## Integration map
 
 | Capability | Upstream | Planned use | Status |
 |---|---|---|---|
 | Local data / sync | [UstadMobile Door](https://github.com/UstadMobile/door) | Offline-first repository and later sync patterns | Room foundation added; Door itself not yet integrated |
-| Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager and profile-scoped queue UI added; no approved curriculum URLs wired yet; not build-tested; XDM code not copied |
+| Resumable downloads | Native WorkManager + HTTPS Range worker (XDM used as a behavior reference only) | Durable queue, validated byte-range resume, retry and partial-file recovery | Worker/manager and profile-scoped queue UI added; no verified direct curriculum file URLs wired yet; not build-tested; XDM code not copied |
 | EPUB/PDF | [Readium Kotlin Toolkit](https://github.com/readium/kotlin-toolkit) | Open and render local EPUB/PDF publications with native navigators | Host opens local EPUB/PDF; saves/restores per-profile Readium Locator; nested TOC; text search where extractors support the format; profile/book bookmarks; notes persist Readium Locator JSON and support create/edit/delete; unbuilt/unverified |
 | Question extraction | QuizBase | Extract question candidates from permitted book files | Exact repository not identified |
 | 3D lessons | [SceneView](https://github.com/sceneview/sceneview) | Offline GLB/glTF models inside lessons | Viewer shell present; real model and lesson hotspots remain |
@@ -32,7 +33,19 @@ Room entities, DAOs and repositories now cover:
 - Reader page position and Readium Locator JSON, restored before the navigator is displayed and updated from the navigator's current-location flow.
 - Notes attached to a student profile, book and page, saved locally after a short debounce.
 
-A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. No real curriculum source URL is wired into the book catalog yet, so the screen remains empty until approved sources are supplied. The code has not been build-tested. Checksum/signature verification is not implemented.
+A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
+
+The database includes a local institution/curriculum/subject/book catalog. The bundled Yemen catalog currently contains 161 institutions and 33 curriculum records, but its latest v11 payload has zero subject records, zero curriculum-subject links and zero book records. The importer still points to the v9 asset, so catalog-version wiring needs reconciliation before a newer release is treated as installed. These are catalog metadata records, not proof that book files are available.
+
+### Yemeni content-source discovery — 2026-12-31
+
+A reviewed source register has been added at [`docs/content-sources/yemen-content-source-register.md`](content-sources/yemen-content-source-register.md). It records:
+- Ministry of Education E-Learning portal as the primary announced school textbook source for grades 1–12.
+- The Ministry's educational-books Telegram channel as a discovery/announcement source, not a canonical direct-file host.
+- Sana'a University official study-plan and Medicine course-description sources.
+- Aden University's faculty study-plan directory and reviewed Medicine and Engineering plan pages.
+
+The Ministry portal's individual PDF URLs could not be independently fetched in this review. No explicit open licence or redistribution permission was verified for these materials. Therefore the register classifies them as source/reference links only; no textbook file has been copied, bundled, or marked downloadable. Public visibility must not be mistaken for redistribution permission.
 
 This remains local persistence only: no sync service or real curriculum feed is connected. A native Readium host opens EPUB and PDF files already stored under the app-private books directory. Its toolbar exposes the publication table of contents, searches text through Readium SearchService when the publication has a compatible text extractor, and saves bookmarks as serialized Readium Locators in Room, scoped by student profile and book. Notes are attached to the current Readium Locator, listed per profile/book, editable and deletable from the reader. Legacy page-only notes remain readable; new notes save locator JSON. Selecting a search result, bookmark, or locator-backed note navigates to its Locator. Search availability depends on the file format and extractor; scanned image-only pages still need OCR. The catalog passes the local path, active profile ID and book ID to the reader. The reader loads the saved Readium Locator JSON as the navigator's initial location, then observes `currentLocator` and persists each update with total progression. A dummy fragment factory is installed before `super.onCreate()` for safe process-restoration handling; the activity exits if Android is restoring a previous navigator instance without its Publication. No actual curriculum file has yet been supplied, and this integration has not been built or runtime-tested.
 
@@ -49,9 +62,13 @@ The Readium 3.1.2 EPUB navigator exposes text selection through `SelectableNavig
 
 ## Next sequence
 
-1. Connect real curriculum metadata and approved HTTPS file URLs to the Room catalog and enqueue flow; validate downloaded file integrity and map task book IDs to student-facing titles.
-2. Validate table-of-contents navigation, text search, bookmark persistence, locator-linked note create/edit/delete, locator restoration and EPUB/PDF behavior using licensed sample files; add bookmark deletion UI.
-3. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
-4. Add file integrity checks and robust recovery tests for downloads.
-5. Add OCR, question extraction, speech and translation as isolated modules.
-6. Add spaced repetition, charts and optional synchronization.
+1. Reconcile the v11/v9 catalog mismatch and define a new versioned bundle compatible with the current Room schema.
+2. Add first-class local source records and source-to-book provenance; do not overload institution references with direct book file URLs.
+3. Populate verified school curriculum subjects and grade-level book metadata from the Ministry portal; resolve direct file URLs and file metadata from the canonical source before enabling downloads.
+4. Populate university course-plan metadata separately by institution, faculty, specialization, level and academic year. Do not infer textbooks from a course title.
+5. Gate downloads by explicit rights status, verified direct HTTPS URL, format, file size and SHA-256. Keep link-only sources openable at their original site.
+6. Validate downloaded file integrity, map task book IDs to student-facing titles, and test interrupted downloads and offline opening.
+7. Validate table-of-contents navigation, text search, bookmark persistence, locator-linked note create/edit/delete, locator restoration and EPUB/PDF behavior using licensed sample files; add bookmark deletion UI.
+8. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
+9. Add OCR, question extraction, speech and translation as isolated modules.
+10. Add spaced repetition, charts and optional synchronization.
