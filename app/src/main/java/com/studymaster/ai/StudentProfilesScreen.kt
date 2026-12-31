@@ -160,11 +160,11 @@ fun StudentProfilesScreen(
         Spacer(Modifier.height(8.dp))
         Text("اللغة", color = ProfileInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = language == "العربية", onClick = { onLanguage("العربية") }, label = { Text("العربية", fontSize = 11.sp) })
-            FilterChip(selected = language == "English", onClick = { onLanguage("English") }, label = { Text("English", fontSize = 11.sp) })
+            FilterChip(selected = language == "العربية", onClick = { onLanguage("العربية") }, label = { Text("العربية", fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ProfileSoft, selectedLabelColor = ProfileBlue))
+            FilterChip(selected = language == "English", onClick = { onLanguage("English") }, label = { Text("English", fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ProfileSoft, selectedLabelColor = ProfileBlue))
         }
         Spacer(Modifier.height(5.dp))
-        ProfileLink("المدرسة", "مدرسة الرواد — صنعاء", Icons.Default.School) { onNavigate("school") }
+        ProfileLink("المدرسة", "معلومات المدرسة المرتبطة بالملف", Icons.Default.School) { onNavigate("school") }
         ProfileLink("النسخ الاحتياطي المحلي", "حفظ نسخة على هذا الجهاز", Icons.Default.FolderZip) { onNavigate("backup") }
     }
 
