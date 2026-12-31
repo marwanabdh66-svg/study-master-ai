@@ -263,3 +263,10 @@ The bundle is v22, still compatible with Room schema 12. The importer points to 
 ### v22 identifier correction
 
 A validation pass found that Arabic filenames normalized to the same slug and caused some screenshot attachment rows to collide. The v22 bundle replaces those IDs with deterministic grade-scoped attachment sequence IDs. The complete 34-row inventory is now preserved without collisions; the original displayed filenames remain in `downloadFileName`.
+
+
+### Supplemental user screenshot inventory v23 — 2026-12-31
+
+A further user-supplied Telegram screenshot reveals three additional visible attachment filenames not present in the v22 inventory: **Grade 4** `mathematics_part1_4th.pdf` (Mathematics) and `قرآن.pdf` (Quran); **Grade 3** `reading_part1_3th.pdf` (Reading). These are added as attachment records 09 and 10 for grade 4 and 08 for grade 3. The screenshot does not expose a dependable message URL for these particular file cards, so they are attributed to the screenshot evidence source rather than incorrectly reusing the previous Telegram post URLs. File sizes are left null because the displayed values cannot be read confidently at the supplied resolution. No direct download URL, byte count, checksum, file content or redistribution rights are asserted. The existing v22 entries are retained unchanged.
+
+The catalogue bundle is v23 and remains compatible with Room schema 12. The importer points to `yemen-initial-v23.json`. No Gradle, CI, APK build or merge to `main` was run.
