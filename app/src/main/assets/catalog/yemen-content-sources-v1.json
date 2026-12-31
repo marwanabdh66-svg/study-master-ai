@@ -466,6 +466,42 @@
       "publishedAt": "2026-10-10",
       "rightsStatus": "link_only",
       "notes": "خبر رسمي عن ورشة تطوير توصيف مقررات برنامج طب وجراحة الفم والأسنان وفق متطلبات الاعتماد؛ لا يعرض توصيفات المقررات أو قوائم كتبها الفعلية."
+    },
+    {
+      "id": "YE-ADEN-CURRICULUM-REGULATION-COURSE-REFERENCES",
+      "title": "جامعة عدن – لائحة تطوير المناهج: متطلبات مراجع الخطة التفصيلية للمساق",
+      "url": "https://adc.aden-univ.net/regulations/curriculum_regulations.htm",
+      "sourceType": "official_curriculum_regulation",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "اللائحة تحدد أن الخطة التفصيلية للمساق تتضمن الكتب المقررة مع المؤلف وسنة النشر والعنوان والناشر وبلد النشر، إضافة إلى المراجع الإثرائية. هذه اللائحة تحدد مواصفات الدليل المطلوب ولا تحتوي بذاتها على قوائم كتب مقررات محددة."
+    },
+    {
+      "id": "YE-ADEN-EDUCATION-FACULTY-PROGRAM-EVALUATION",
+      "title": "جامعة عدن – كلية التربية – تقرير التقويم الدوري للبرامج",
+      "url": "https://adc.aden-univ.net/programs_evaluation/education.htm",
+      "sourceType": "official_program_evaluation_discovery",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "تقرير تقويم برامج كلية التربية يصف البرامج والخطط وبعض جوانب مصادر التعلم، لكنه لا ينشر في الصفحة المتاحة قوائم كتب محددة مرتبطة بمقرر ورمز مقرر ومؤلف؛ لا تُنشأ منه سجلات كتب."
+    },
+    {
+      "id": "YE-ADEN-PETROLEUM-MINERALS-PROGRAM-EVALUATION",
+      "title": "جامعة عدن – كلية النفط والمعادن – تقرير التقويم الدوري للبرامج",
+      "url": "https://adc.aden-univ.net/programs_evaluation/minerals.htm",
+      "sourceType": "official_program_evaluation_discovery",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "تقرير تقويم يذكر برنامجي الجيولوجيا الهندسية واقتصاديات وإدارة النفط ويشير إلى وجود مرفقات للخطط الدراسية، لكنه لا يقدم في النص المفتوح ببليوغرافيا محددة لكل مقرر. يحتاج العمل إلى مرفقات الخطط التفصيلية أو ملفات توصيف المقررات."
+    },
+    {
+      "id": "YE-ADEN-ADMINISTRATION-PROGRAM-EVALUATION",
+      "title": "جامعة عدن – كلية العلوم الإدارية – تقرير التقويم الدوري للبرامج",
+      "url": "https://adc.aden-univ.net/programs_evaluation/administration.htm",
+      "sourceType": "official_program_evaluation_discovery",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "التقرير يشير صراحة إلى أن الخطط الدراسية لا تتوافر فيها توصيفات دقيقة أو مراجع أساسية واضحة في الوثائق التي جرى تقويمها؛ لا توجد قائمة عناوين ومؤلفين يمكن تحويلها إلى سجلات كتب."
     }
   ]
 }
