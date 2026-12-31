@@ -564,6 +564,87 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "لقطة شاشة إضافية قدّمها المستخدم، تعرض مرفقات جديدة ظاهرة ضمن منشورات كتب الصفين الثالث والرابع. لا يظهر رابط منشور Telegram أو رابط تنزيل مباشر في اللقطة؛ لذلك لا تُنسب هذه العناصر إلى رابط منشور سابق دون تحقق. أسماء الملفات مقروءة، لكن أحجام الملفات غير مؤكدة من دقة الصورة ولم تُسجل. لم تُنزّل الملفات ولم تُتحقق حقوق إعادة توزيعها."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS325-FIELD-GEOLOGY-SURVEY-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Field Geology and Survey (GEOS325)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%AD%D9%82%D9%84%D9%8A%D8%A9-%D9%88-%D9%85%D8%B3%D8%A7%D8%AD%D9%8A%D8%A9.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS476-PETROLEUM-GEOCHEMISTRY-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Petroleum Geochemistry (GEOS476)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%83%D9%8A%D9%85%D9%8A%D8%A7%D8%A1-%D8%A7%D9%84%D8%A8%D8%AA%D8%B1%D9%88%D9%84.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS477-BASIN-ANALYSIS-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Sedimentary Basin Analysis (GEOS477)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AA%D8%AD%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%A7%D8%AD%D9%88%D8%A7%D8%B6-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D8%A8%D9%8A%D8%A9.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS462-HYDROGEOLOGY-YEMEN-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Hydrogeology of Yemen (GEOS462)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AC%D9%8A%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7-%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D9%81%D9%8A-%D8%A7%D9%84%D9%8A%D9%85%D9%86.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS463-WATER-WELLS-TECHNIQUE-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Water Wells Technique (GEOS463)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%AA%D9%82%D9%86%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D8%AC%D9%88%D9%81%D9%8A%D8%A9.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-PNR-GEOS465-INTEGRATED-WATER-RESOURCES-2021",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – توصيف مقرر Integrated Water Resources Management (GEOS465)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2021/12/%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%AA%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%85%D8%B5%D8%A7%D8%AF%D8%B1-%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف مقرر رسمي يتضمن معلومات المقرر ومصادر التعلم/المراجع. بيانات المراجع مسجلة للفهرسة فقط؛ لا تمنح حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-ADEN-OIL-MINERALS-STUDYPLANS",
+      "title": "جامعة عدن – الخطط الدراسية لكلية النفط والمعادن",
+      "url": "https://adc.aden-univ.net/Studyplans/Faculty_of_oil.htm",
+      "sourceType": "official_faculty_study_plan",
+      "notes": "يعرض أسماء المساقات والمستويات والساعات لأقسام الكلية؛ لا يعرض قوائم الكتب/المراجع لكل مساق، لذلك لا تُنشأ منه سجلات كتب.",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only"
+    },
+    {
+      "id": "YE-ADEN-COURSE-SPECIFICATION-FORMS",
+      "title": "جامعة عدن – نماذج تطوير البرامج ومواصفات المساق الدراسي",
+      "url": "https://adc.aden-univ.net/program_development.htm",
+      "sourceType": "official_quality_assurance_forms",
+      "notes": "صفحة مركز التطوير الأكاديمي تعرض نموذج مواصفات المساق وخطة المساق، لكن لم تظهر في نتائجها مواصفات مكتملة لمقررات محددة أو قوائم مراجع مقررات.",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only"
+    },
+    {
+      "id": "YE-ADEN-PETROLEUM-PROGRAM-EVALUATION",
+      "title": "جامعة عدن – تقرير التقويم الدوري لبرامج كلية النفط والمعادن",
+      "url": "https://adc.aden-univ.net/programs_evaluation/minerals.htm",
+      "sourceType": "official_program_evaluation_report",
+      "notes": "تقرير تقويم لبرنامجي الجيولوجيا الهندسية واقتصاديات وإدارة النفط، ويشير إلى وجود خطط دراسية ومرفقات، لكنه لا يقدم قائمة مراجع تفصيلية لكل مساق.",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only"
     }
   ]
 }
