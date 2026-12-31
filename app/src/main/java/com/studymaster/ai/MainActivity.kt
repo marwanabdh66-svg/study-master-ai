@@ -53,14 +53,10 @@ import com.studymaster.ai.data.local.DownloadTaskEntity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-private val Royal = Color(0xFF246BDE)
-private val RoyalDeep = Color(0xFF174FAE)
-private val Gold = Color(0xFFE6A020)
 private val Ink = Color(0xFF1E2B3D)
 private val Muted = Color(0xFF718096)
 private val Canvas = Color(0xFFF5F7FB)
 private val Line = Color(0xFFE4E9F1)
-private val SoftBlue = Color(0xFFE8F1FF)
 
 private enum class Screen(val label: String) {
     HOME("الرئيسية"), BOOKS("الكتب"), TUTOR("المعلم الذكي"), PROFILE("حساب الطالب"), REGISTRATION("إضافة طالب"),
@@ -68,6 +64,25 @@ private enum class Screen(val label: String) {
     LIBRARY("المكتبة المدرسية"), ASSIGNMENTS("الواجبات والأنشطة"), MESSAGES("الرسائل مع الأستاذ"),
     SCHOOL_SEARCH("البحث عن مدرسة"), NOTIFICATIONS("الإشعارات"), BACKUP("النسخ الاحتياطي"),
     READER("قارئ الكتاب"), SCHOOL("ملف المدرسة"), TEACHER_PANEL("مساحة الأستاذ"), ADMIN_PANEL("إدارة المدرسة")
+}
+
+private data class PagePalette(
+    val primary: Color,
+    val primaryDeep: Color,
+    val accent: Color,
+    val background: Color,
+    val soft: Color
+)
+
+private fun paletteFor(screen: Screen): PagePalette {
+    val palettes = listOf(
+        PagePalette(Color(0xFFE53935), Color(0xFFB71C1C), Color(0xFFFF8A80), Color(0xFFFFF5F5), Color(0xFFFFE3E1)),
+        PagePalette(Color(0xFFF57C00), Color(0xFFE65100), Color(0xFFFFB74D), Color(0xFFFFF8F0), Color(0xFFFFEAD2)),
+        PagePalette(Color(0xFF795548), Color(0xFF4E342E), Color(0xFFBCAAA4), Color(0xFFFAF6F3), Color(0xFFEDE0D8)),
+        PagePalette(Color(0xFF1769E0), Color(0xFF174FAE), Color(0xFF70B7FF), Color(0xFFF3F7FF), Color(0xFFE1EDFF)),
+        PagePalette(Color(0xFF7B3FC6), Color(0xFF51218F), Color(0xFFB388FF), Color(0xFFF8F4FF), Color(0xFFEDE1FF))
+    )
+    return palettes[screen.ordinal % palettes.size]
 }
 
 data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}", val localFilePath: String? = null)
@@ -172,13 +187,15 @@ private fun StudyMasterApp() {
         if (drawerOpen) drawerOpen = false
         else screen = if (screen == Screen.READER) Screen.BOOKS else Screen.HOME
     }
+    val pagePalette = paletteFor(screen)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(colorScheme = lightColorScheme(
-            primary = Royal, onPrimary = Color.White, secondary = Gold,
-            background = Canvas, surface = Color.White, onSurface = Ink,
+            primary = pagePalette.primary, onPrimary = Color.White,
+            secondary = pagePalette.accent, primaryContainer = pagePalette.soft,
+            background = pagePalette.background, surface = Color.White, onSurface = Ink,
             outline = Line
         )) {
-            Box(Modifier.fillMaxSize().background(Canvas)) {
+            Box(Modifier.fillMaxSize().background(pagePalette.background)) {
                 Column(Modifier.fillMaxSize()) {
                     RoyalHeader(
                         title = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "مرحباً، $profileName" else screen.label,
@@ -223,7 +240,7 @@ private fun StudyMasterApp() {
                         Column(
                             Modifier.fillMaxHeight().fillMaxWidth(.84f).background(Color.White)
                         ) {
-                            Row(Modifier.fillMaxWidth().background(Royal).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                                     BrandMark(size = 42.dp)
                                 }
@@ -306,7 +323,7 @@ private fun BrandMark(modifier: Modifier = Modifier, size: androidx.compose.ui.u
 private fun RoyalHeader(title: String, subtitle: String, showMenu: Boolean, onMenu: () -> Unit, onProfile: () -> Unit) {
     Column {
         Row(
-            Modifier.fillMaxWidth().background(RoyalDeep).padding(start = 14.dp, end = 16.dp, top = 13.dp, bottom = 17.dp),
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(start = 14.dp, end = 16.dp, top = 13.dp, bottom = 17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showMenu) IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, "القائمة", tint = Color.White) }
@@ -323,7 +340,7 @@ private fun RoyalHeader(title: String, subtitle: String, showMenu: Boolean, onMe
                 Icon(Icons.Default.Person, null, tint = Color.White)
             }
         }
-        Box(Modifier.fillMaxWidth().height(3.dp).background(Gold))
+        Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.secondary))
     }
 }
 
@@ -341,7 +358,7 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
                 onClick = { go(item) },
                 icon = { Icon(icon, null) },
                 label = { Text(label, fontSize = 10.sp) },
-                colors = NavigationBarItemDefaults.colors(selectedIconColor = Royal, selectedTextColor = Royal, indicatorColor = SoftBlue)
+                colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer)
             )
         }
     }
@@ -405,7 +422,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Royal)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -446,7 +463,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
                     ) {
                         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(37.dp).clip(RoundedCornerShape(12.dp)).background(tint), contentAlignment = Alignment.Center) {
-                                Text(symbol, color = Royal, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                Text(symbol, color = MaterialTheme.colorScheme.primary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(name, fontSize = 10.sp, color = Ink, fontWeight = FontWeight.SemiBold)
                         }
@@ -463,12 +480,12 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
                 shape = RoundedCornerShape(18.dp)
             ) {
                 Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookCover("ع", Royal, Modifier.size(width = 53.dp, height = 69.dp))
+                    BookCover("ع", MaterialTheme.colorScheme.primary, Modifier.size(width = 53.dp, height = 69.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("اللغة العربية", fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
                         Text("الصف التاسع • آخر كتاب مفتوح", color = Muted, fontSize = 10.sp)
-                        Text("متابعة من موضع القراءة السابق", color = Royal, fontSize = 10.sp)
+                        Text("متابعة من موضع القراءة السابق", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp)
                     }
                     Icon(Icons.Default.ChevronLeft, null, tint = Muted)
                 }
@@ -484,8 +501,8 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
         item {
             Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
                 Row(Modifier.fillMaxWidth().clickable { go(Screen.DOWNLOADS) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.CloudDownload, null, tint = Royal)
+                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.CloudDownload, null, tint = MaterialTheme.colorScheme.primary)
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -503,7 +520,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
 private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     Card(modifier.clickable { onClick() }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
         Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = Royal, modifier = Modifier.size(27.dp))
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(27.dp))
             Spacer(Modifier.width(9.dp))
             Column {
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Ink)
@@ -536,21 +553,21 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                     Text(if (downloadedOnly) "كتبي" else "مكتبة الكتب", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
                     Text("كتب المنهج حسب المرحلة والصف والمادة", color = Muted, fontSize = 11.sp)
                 }
-                Surface(shape = RoundedCornerShape(12.dp), color = SoftBlue) {
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(books.size.toString(), color = Royal, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(books.size.toString(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         Text("كتاب", color = Muted, fontSize = 9.sp)
                     }
                 }
             }
             Spacer(Modifier.height(11.dp))
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Royal)) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
                 Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("مناهجك الدراسية", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("الصف التاسع • المنهج اليمني", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
                     }
-                    Icon(Icons.Default.MenuBook, null, tint = Gold, modifier = Modifier.size(27.dp))
+                    Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(27.dp))
                 }
             }
             if (!online && !downloadedOnly) {
@@ -609,7 +626,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                 Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
                     BookCover(
                         book.title.take(1),
-                        if (book.subject == "الرياضيات") RoyalDeep else Color(0xFF426B9F),
+                        if (book.subject == "الرياضيات") MaterialTheme.colorScheme.primary else Color(0xFF426B9F),
                         Modifier.size(width = 47.dp, height = 62.dp)
                     )
                     Spacer(Modifier.width(10.dp))
@@ -622,22 +639,22 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                             Icon(
                                 if (book.downloaded) Icons.Default.CheckCircle else Icons.Default.CloudDownload,
                                 null,
-                                tint = if (book.downloaded) Color(0xFF287A58) else Royal,
+                                tint = if (book.downloaded) Color(0xFF287A58) else MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(13.dp)
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 if (book.downloaded) "متاح دون إنترنت" else if (online) "متاح للتنزيل" else "غير متاح دون اتصال",
-                                color = if (book.downloaded) Color(0xFF287A58) else Royal,
+                                color = if (book.downloaded) Color(0xFF287A58) else MaterialTheme.colorScheme.primary,
                                 fontSize = 9.sp
                             )
                         }
                     }
                     if (book.downloaded) {
-                        IconButton(onClick = { onBook(book) }) { Icon(Icons.Default.MenuBook, "فتح الكتاب", tint = Royal) }
+                        IconButton(onClick = { onBook(book) }) { Icon(Icons.Default.MenuBook, "فتح الكتاب", tint = MaterialTheme.colorScheme.primary) }
                     } else {
                         IconButton(onClick = { actionBook = book; actionType = "download" }, enabled = online) {
-                            Icon(Icons.Default.Download, "طلب التنزيل", tint = if (online) Royal else Muted)
+                            Icon(Icons.Default.Download, "طلب التنزيل", tint = if (online) MaterialTheme.colorScheme.primary else Muted)
                         }
                     }
                 }
@@ -697,11 +714,11 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
 private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(7.dp)).background(color), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth(.7f).height(2.dp).background(Gold))
+            Box(Modifier.fillMaxWidth(.7f).height(2.dp).background(MaterialTheme.colorScheme.secondary))
             Spacer(Modifier.height(8.dp))
             Text(letter, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
             Spacer(Modifier.height(7.dp))
-            Box(Modifier.fillMaxWidth(.55f).height(2.dp).background(Gold))
+            Box(Modifier.fillMaxWidth(.55f).height(2.dp).background(MaterialTheme.colorScheme.secondary))
         }
     }
 }
@@ -759,7 +776,7 @@ fun ReaderScreen(book: Book, profileId: String) {
                     Text("قارئ الكتاب • متابعة من الصفحة $page", color = Muted, fontSize = 10.sp)
                 }
                 IconButton(onClick = { showTools = !showTools }) {
-                    Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = Royal)
+                    Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -834,7 +851,7 @@ fun ReaderScreen(book: Book, profileId: String) {
                 border = BorderStroke(1.dp, Line)
             ) {
                 Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                    Text("ملاحظات الصفحة $page", color = Royal, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                    Text("ملاحظات الصفحة $page", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                     OutlinedTextField(
                         noteText,
                         { value ->
@@ -862,7 +879,7 @@ fun ReaderScreen(book: Book, profileId: String) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { page = (page - pageStep).coerceAtLeast(1) }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "الصفحات السابقة", tint = Royal)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "الصفحات السابقة", tint = MaterialTheme.colorScheme.primary)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(if (isWideLayout) "صفحتا $page و${page + 1}" else "الصفحة $page", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
@@ -874,7 +891,7 @@ fun ReaderScreen(book: Book, profileId: String) {
                         TextButton(onClick = { scale = (scale + .15f).coerceAtMost(2.5f) }) { Text("+", fontSize = 18.sp) }
                     }
                     IconButton(onClick = { page += pageStep }) {
-                        Icon(Icons.Default.ArrowForward, "الصفحات التالية", tint = Royal)
+                        Icon(Icons.Default.ArrowForward, "الصفحات التالية", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -895,14 +912,14 @@ fun ReaderScreen(book: Book, profileId: String) {
                     Card(
                         Modifier.fillMaxWidth().clickable { page = targetPage; showIndex = false },
                         shape = RoundedCornerShape(11.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (page == targetPage) SoftBlue else Color(0xFFF7F9FC)),
+                        colors = CardDefaults.cardColors(containerColor = if (page == targetPage) MaterialTheme.colorScheme.primaryContainer else Color(0xFFF7F9FC)),
                         border = BorderStroke(1.dp, Line)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.BookmarkBorder, null, tint = Royal, modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.BookmarkBorder, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(entry, Modifier.weight(1f), color = Ink, fontSize = 11.sp)
-                            Text(targetPage.toString(), color = Royal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(targetPage.toString(), color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -935,7 +952,7 @@ fun ReaderScreen(book: Book, profileId: String) {
                         Text(
                             "$label • صفحة $targetPage",
                             Modifier.fillMaxWidth().clickable { page = targetPage; showSearch = false }.padding(vertical = 7.dp),
-                            color = Royal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                            color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -957,10 +974,10 @@ private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(SoftBlue),
+                    Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.MenuBook, null, tint = Royal, modifier = Modifier.size(12.dp))
+                    Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
                 }
                 Spacer(Modifier.width(5.dp))
                 Text(bookTitle, color = Muted, fontSize = 7.sp, maxLines = 1)
@@ -968,10 +985,10 @@ private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
             Spacer(Modifier.height(9.dp))
             Text(
                 if (number <= 5) "مقدمة الوحدة" else if (number <= 12) "المفاهيم الأساسية" else "الدرس والتطبيق",
-                color = Royal, fontWeight = FontWeight.Bold, fontSize = 12.sp
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp
             )
             Spacer(Modifier.height(4.dp))
-            Box(Modifier.width(35.dp).height(2.dp).clip(CircleShape).background(Gold))
+            Box(Modifier.width(35.dp).height(2.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
             Spacer(Modifier.height(9.dp))
             Text(
                 if (number <= 5) "أهداف التعلّم" else "الفكرة الرئيسة",
@@ -998,7 +1015,7 @@ private fun PagePaper(bookTitle: String, number: Int, modifier: Modifier) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFFDCE7F5)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Lightbulb, null, tint = Royal, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
                     }
                     Spacer(Modifier.height(4.dp))
                     Text("رسم توضيحي للدرس", color = Muted, fontSize = 7.sp)
@@ -1053,8 +1070,8 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
                 Text("المعلم الذكي", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Text("مساعدة تعليمية مرتبطة بالمنهج", fontSize = 11.sp, color = Muted)
             }
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.AutoAwesome, null, tint = Royal, modifier = Modifier.size(23.dp))
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1099,24 +1116,24 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
             ) {
                 Column(Modifier.fillMaxSize().padding(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).background(SoftBlue), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.School, null, tint = Royal, modifier = Modifier.size(19.dp))
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.School, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(if (general) "محادثة جميع المواد" else "محادثة كتاب $selectedBookTitle", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text("المنهج المدرسي أولًا", color = Muted, fontSize = 9.sp)
                         }
-                        Surface(shape = RoundedCornerShape(20.dp), color = SoftBlue) {
-                            Text("متصل", Modifier.padding(horizontal = 9.dp, vertical = 4.dp), color = Royal, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text("متصل", Modifier.padding(horizontal = 9.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 10.dp), color = Line)
                     if (sentMessages.isEmpty()) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(SoftBlue), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.AutoAwesome, null, tint = Royal, modifier = Modifier.size(29.dp))
+                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(29.dp))
                                 }
                                 Text("ابدأ بسؤالك عن الدرس", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 Text("اكتب السؤال في الأسفل، وستظهر رسائلك هنا.", color = Muted, fontSize = 10.sp)
@@ -1126,7 +1143,7 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
                         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             items(sentMessages) { item ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-                                    Surface(shape = RoundedCornerShape(topStart = 13.dp, topEnd = 13.dp, bottomEnd = 13.dp), color = SoftBlue) {
+                                    Surface(shape = RoundedCornerShape(topStart = 13.dp, topEnd = 13.dp, bottomEnd = 13.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                                         Text(item, Modifier.widthIn(max = 270.dp).padding(11.dp), color = Ink, fontSize = 12.sp)
                                     }
                                 }
@@ -1148,10 +1165,10 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         IconButton(onClick = { attachmentNotice = "تسجيل الصوت غير مفعّل في هذه النسخة التصميمية." }) {
-                            Icon(Icons.Default.Mic, "تسجيل صوتي", tint = Royal)
+                            Icon(Icons.Default.Mic, "تسجيل صوتي", tint = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(onClick = { attachmentNotice = "تصوير جزء من الكتاب غير مفعّل في هذه النسخة التصميمية." }) {
-                            Icon(Icons.Default.PhotoCamera, "تصوير جزء من الكتاب", tint = Royal)
+                            Icon(Icons.Default.PhotoCamera, "تصوير جزء من الكتاب", tint = MaterialTheme.colorScheme.primary)
                         }
                         OutlinedTextField(
                             message,
@@ -1171,7 +1188,7 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
                             },
                             enabled = message.isNotBlank()
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة للمعاينة", tint = if (message.isBlank()) Muted else Royal)
+                            Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة للمعاينة", tint = if (message.isBlank()) Muted else MaterialTheme.colorScheme.primary)
                         }
                     }
                     Text("لا تُعرض أسئلة مقترحة؛ اكتب سؤالك مباشرة.", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(start = 7.dp, top = 3.dp))
@@ -1195,7 +1212,7 @@ private fun ProfileScreen(language: String, onLanguage: (String) -> Unit, go: (S
         item {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(18.dp)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(54.dp).clip(CircleShape).background(SoftBlue), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = Royal, modifier = Modifier.size(30.dp)) }
+                    Box(Modifier.size(54.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
                     Spacer(Modifier.width(12.dp))
                     Column { Text("مروان", fontWeight = FontWeight.Bold, color = Ink, fontSize = 17.sp); Text("الصف التاسع • مدرسة الرواد", color = Muted, fontSize = 12.sp) }
                 }
@@ -1238,8 +1255,8 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
                 Text("إدارة التنزيلات", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("حالة تنزيلات كتب هذا الملف الدراسي", color = Muted, fontSize = 11.sp)
             }
-            Surface(color = SoftBlue, shape = RoundedCornerShape(12.dp)) {
-                Text("\${tasks.size} مهمة", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Royal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
+                Text("\${tasks.size} مهمة", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1267,17 +1284,17 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(15.dp)) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                BookCover("ك", Royal, Modifier.size(width = 42.dp, height = 54.dp))
+                                BookCover("ك", MaterialTheme.colorScheme.primary, Modifier.size(width = 42.dp, height = 54.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(catalogBooks.firstOrNull { it.bookId == task.bookId }?.title ?: task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
-                                    Text(statusLabel, color = if (task.status == "failed") Color(0xFFB7791F) else Royal, fontSize = 10.sp)
+                                    Text(statusLabel, color = if (task.status == "failed") Color(0xFFB7791F) else MaterialTheme.colorScheme.primary, fontSize = 10.sp)
                                     Text("\${task.downloadedBytes / 1024} KB" + (task.totalBytes?.let { " من \${it / 1024} KB" } ?: ""), color = Muted, fontSize = 9.sp)
                                 }
-                                Text(if (task.status == "completed") "100%" else if (task.totalBytes != null && task.totalBytes > 0L) "\${(percent * 100).toInt()}%" else "—", color = Royal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(if (task.status == "completed") "100%" else if (task.totalBytes != null && task.totalBytes > 0L) "\${(percent * 100).toInt()}%" else "—", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             Spacer(Modifier.height(8.dp))
-                            LinearProgressIndicator(progress = { if (task.status == "completed") 1f else percent }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Royal, trackColor = SoftBlue)
+                            LinearProgressIndicator(progress = { if (task.status == "completed") 1f else percent }, modifier = Modifier.fillMaxWidth().height(6.dp), color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.primaryContainer)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 when (task.status) {
@@ -1334,17 +1351,17 @@ private fun MessagesScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    Modifier.size(43.dp).clip(CircleShape).background(SoftBlue),
+                    Modifier.size(43.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.School, null, tint = Royal, modifier = Modifier.size(23.dp))
+                    Icon(Icons.Default.School, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
                 }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text("محادثة الأستاذ", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink)
                     Text("رسائل نصية ومرفقات تعليمية", fontSize = 10.sp, color = Muted)
                 }
-                Icon(Icons.Default.ChatBubbleOutline, null, tint = Royal, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.ChatBubbleOutline, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -1354,7 +1371,7 @@ private fun MessagesScreen() {
             shape = RoundedCornerShape(12.dp)
         ) {
             Row(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Info, null, tint = Royal, modifier = Modifier.size(17.dp))
+                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(7.dp))
                 Text(
                     "هذه معاينة محلية؛ إرسال الرسائل إلى الأستاذ غير مربوط بعد.",
@@ -1378,7 +1395,7 @@ private fun MessagesScreen() {
                         horizontalAlignment = if (message.second) Alignment.Start else Alignment.End
                     ) {
                         Surface(
-                            color = if (message.second) Color.White else SoftBlue,
+                            color = if (message.second) Color.White else MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(
                                 topStart = 15.dp, topEnd = 15.dp,
                                 bottomEnd = if (message.second) 15.dp else 4.dp,
@@ -1409,10 +1426,10 @@ private fun MessagesScreen() {
             Column(Modifier.padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { notice = "الرسائل الصوتية غير مفعّلة في هذه النسخة." }) {
-                        Icon(Icons.Default.Mic, "رسالة صوتية", tint = Royal)
+                        Icon(Icons.Default.Mic, "رسالة صوتية", tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { notice = "إرفاق الصور والملفات غير مفعّل في هذه النسخة." }) {
-                        Icon(Icons.Default.AttachFile, "إرفاق ملف", tint = Royal)
+                        Icon(Icons.Default.AttachFile, "إرفاق ملف", tint = MaterialTheme.colorScheme.primary)
                     }
                     OutlinedTextField(
                         text, { text = it },
@@ -1431,7 +1448,7 @@ private fun MessagesScreen() {
                         },
                         enabled = text.isNotBlank()
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة", tint = if (text.isNotBlank()) Royal else Muted)
+                        Icon(Icons.AutoMirrored.Filled.Send, "إضافة الرسالة", tint = if (text.isNotBlank()) MaterialTheme.colorScheme.primary else Muted)
                     }
                 }
             }
@@ -1498,8 +1515,8 @@ private fun BackupScreen(profileName: String) {
             Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("حالة العملية", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 Text(status, color = Muted, fontSize = 11.sp)
-                if (lastAction.isNotBlank()) Text(lastAction, color = Royal, fontSize = 11.sp)
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Royal)
+                if (lastAction.isNotBlank()) Text(lastAction, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -1532,7 +1549,7 @@ private fun SimpleListScreen(title: String, subtitle: String, rows: List<String>
 private fun SectionTitle(title: String, action: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(action, color = Royal, fontSize = 11.sp, modifier = Modifier.clickable { onClick() })
+        Text(action, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, modifier = Modifier.clickable { onClick() })
     }
 }
 
@@ -1540,7 +1557,7 @@ private fun SectionTitle(title: String, action: String, onClick: () -> Unit) {
 private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable { onClick() }, colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(15.dp)) {
         Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(37.dp).clip(RoundedCornerShape(11.dp)).background(SoftBlue), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Royal, modifier = Modifier.size(20.dp)) }
+            Box(Modifier.size(37.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) { Text(title, fontWeight = FontWeight.SemiBold, color = Ink, fontSize = 12.sp); Text(subtitle, color = Muted, fontSize = 10.sp) }
             Icon(Icons.Default.ChevronLeft, null, tint = Muted)
@@ -1569,18 +1586,18 @@ private fun NavigationRow(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) SoftBlue else Color.Transparent)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable { onClick() }
             .padding(horizontal = 11.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = if (selected) Royal else Muted, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else Muted, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(13.dp))
-        Text(title, color = if (selected) Royal else Ink, fontSize = 12.sp,
+        Text(title, color = if (selected) MaterialTheme.colorScheme.primary else Ink, fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
         if (selected) {
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(6.dp).clip(CircleShape).background(Gold))
+            Box(Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
         }
     }
 }
