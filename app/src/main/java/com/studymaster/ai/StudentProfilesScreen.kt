@@ -25,14 +25,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.studymaster.ai.data.local.StudentProfileEntity
 
-private val ProfileBlue = Color(0xFF173A78)
-private val ProfileDeep = Color(0xFF102B5C)
-private val ProfileGold = Color(0xFFC6A45A)
+private val ProfileBlue = Color(0xFF795548)
+private val ProfileDeep = Color(0xFF5D4037)
+private val ProfileGold = Color(0xFFD7B7A5)
 private val ProfileInk = Color(0xFF1E2B3D)
 private val ProfileMuted = Color(0xFF718096)
 private val ProfileLine = Color(0xFFE4E9F1)
-private val ProfileSoft = Color(0xFFEAF0FA)
-private val ProfileCanvas = Color(0xFFF5F7FB)
+private val ProfileSoft = Color(0xFFF2E8E2)
+private val ProfileCanvas = Color(0xFFFBF8F6)
 
 @Composable
 fun StudentProfilesScreen(
@@ -80,7 +80,7 @@ fun StudentProfilesScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الملف النشط", color = Color.White.copy(alpha = .75f), fontSize = 10.sp)
-                        Text(currentProfile, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(currentProfile?.displayName ?: "لا يوجد ملف نشط", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text("${currentProfile?.educationStage.orEmpty()} • ${currentProfile?.gradeLevel.orEmpty()}", color = Color.White.copy(alpha = .78f), fontSize = 10.sp)
                     }
                     Surface(shape = RoundedCornerShape(9.dp), color = Color.White.copy(alpha = .13f)) {
@@ -132,7 +132,7 @@ fun StudentProfilesScreen(
                 val name = profile.displayName
                 val selected = profile.studentId == activeProfileId
                 Card(
-                    Modifier.fillMaxWidth().clickable { onSelectProfile(name) },
+                    Modifier.fillMaxWidth().clickable { onSelectProfile(profile.studentId) },
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = if (selected) ProfileSoft else Color.White),
                     border = BorderStroke(if (selected) 1.4.dp else 1.dp, if (selected) ProfileBlue else ProfileLine)
