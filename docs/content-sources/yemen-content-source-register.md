@@ -24,6 +24,7 @@
 | YE-ADEN-PLANS-INDEX | Aden University, Academic Development Center | https://adc.aden-univ.net/studyplans_main.htm | Curriculum metadata source | Faculty-level study-plan directory | Directory is a source index; store each faculty plan as a distinct source record after review. |
 | YE-ADEN-MEDICINE-PLAN | Aden University, Academic Development Center | https://adc.aden-univ.net/Studyplans/Faculty_of_Medicine.htm | Curriculum metadata source | Medicine and Health Sciences undergraduate plan, including course names and semester/level grouping | Publicly readable plan; no redistribution licence verified. Metadata/reference only pending current-version confirmation. |
 | YE-ADEN-ENGINEERING-PLAN | Aden University, Academic Development Center | https://adc.aden-univ.net/Studyplans/Faculty_of_Engineering.htm | Curriculum metadata source | Engineering faculty plan, departments, course codes, course names and credit hours | Publicly readable plan; no redistribution licence verified. Metadata/reference only pending current-version confirmation. |
+| YE-SU-PNR-ENV-MSC-SPECS-2024 | Sana'a University, Faculty of Petroleum and Natural Resources | https://su.edu.ye/wp-content/uploads/sites/26/2024/03/وثيقة-مواصفات-برنامج-ماجستير-العلوم-البيئية-1.pdf | Official programme and course specifications | M.Sc. Environmental Sciences course specifications MEN101–MEN206, including bibliographic references for several courses | Reference metadata only; programme activity, book files, direct URLs and redistribution rights are not verified. See `sanaa-pnr-environmental-msc-reference-extraction-2026-12-31.md`. |
 | YE-ADEN-CURRICULUM-REGULATIONS | Aden University, Academic Development Center | https://adc.aden-univ.net/regulations/curriculum_regulations.htm | Curriculum governance source | Explains that university curricula comprise study plans, course plans and unit plans, and describes approval authority | Policy context only; not student book content. |
 
 ## Confirmed coverage and limits
@@ -67,3 +68,7 @@
 - Aden University Medicine plan: https://adc.aden-univ.net/Studyplans/Faculty_of_Medicine.htm
 - Aden University Engineering plan: https://adc.aden-univ.net/Studyplans/Faculty_of_Engineering.htm
 - Aden University curriculum regulations: https://adc.aden-univ.net/regulations/curriculum_regulations.htm
+
+### Additional verified Sana'a University PNR reference extraction (2026-12-31)
+
+The official M.Sc. Environmental Sciences programme specification contains individual course descriptions and reference lists for MEN101, MEN102, MEN104, MEN105, MEN106, MEN201, MEN202, MEN203, MEN204, MEN205 and MEN206. Exact transcriptions and source-quality caveats are recorded in [the extraction note](sanaa-pnr-environmental-msc-reference-extraction-2026-12-31.md). These are bibliographic metadata only; no referenced book file, direct download URL, size, SHA-256 or redistribution licence was verified. MEN103 did not yield a reliable complete reference entry in this pass.
