@@ -73,7 +73,7 @@
       "sourceType": "university_curriculum_metadata",
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
-      "notes": "بيانات خطة دراسية؛ لا تثبت توفر كتب."
+      "notes": "الخطة الرسمية تعرض مقررات بكالوريوس الطب البشري موزعة على ستة مستويات/سنوات مع الساعات. لم تظهر روابط PDF أو Google Drive لتوصيفات فردية أو قوائم مراجع في صفحة الخطة؛ لا تُنشأ سجلات كتب منها."
     },
     {
       "id": "YE-ADEN-ENGINEERING-PLAN",
@@ -82,7 +82,7 @@
       "sourceType": "university_curriculum_metadata",
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
-      "notes": "بيانات خطة دراسية؛ لا تثبت توفر كتب."
+      "notes": "الخطة الرسمية التفصيلية تعرض أقسام الهندسة ومتطلبات البرامج وأكواد المقررات والساعات المعتمدة. فُحص النص بحثاً عن روابط PDF وGoogle Drive ولم تظهر؛ الخطة ليست توصيفاً فردياً ولا تحتوي على ببليوغرافيا مرتبطة بكل مقرر."
     },
     {
       "id": "YE-ADEN-CURRICULUM-REGULATIONS",
@@ -698,7 +698,7 @@
       "sourceType": "official_faculty_course_plan_directory",
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
-      "notes": "تعرض مستويات وفصول ومقررات بكالوريوس الصيدلة. الصفحة المفهرسة لا تعرض قوائم مراجع ببليوغرافية لكل مقرر؛ لا تُنشأ سجلات كتب منها دون ملفات توصيف المساقات التي تتضمن المراجع."
+      "notes": "صفحة رسمية تعرض 53 ملف توصيف فردياً منفصلاً موزعة على خمسة مستويات وعشرة فصول لبكالوريوس الصيدلة. تمت قراءة خمسة ملفات واستخراج مراجعها في v27؛ بقيت 48 توصيفاً مسجلة كروابط ولم تُقرأ بعد. صفحة الخطة نفسها ليست دليلاً ببليوغرافياً."
     },
     {
       "id": "YE-ADEN-PHARMACY-COURSES-2025",
@@ -762,6 +762,438 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "تم فتح عارض PDF وقراءة 8 صفحات واستخراج Biostatestics for Population Health (LISA.SULLIVAN, 2020)، Biostatistical Analysis (Jerrold H. Zar, 1996)، SPSS Survival Manual (JULE PALLANT, 2020)، وThe Craft of Research (4th ed., 2016)، إضافة إلى PubMed كمورد إلكتروني. لم يُنزّل الملف الثنائي؛ لا حجم أو SHA-256 مؤكد."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S1-01-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف مهارات حاسوب (Computer Skills)",
+      "url": "https://drive.google.com/file/d/1W3c3XHVPQKdFpexLEXP4x9_CKi7i4OaH/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S1-02-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم التشريح والأنسجة (Anatomy & Histology)",
+      "url": "https://drive.google.com/file/d/1gn-FCCeYuGpwT_ooLL4MCBnkgb__-For/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S1-03-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف أحياء (Biology)",
+      "url": "https://drive.google.com/file/d/15NHshdltE1WVDrTnMaQaoUn3EtjEKbrH/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S1-04-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم النبات (Botany)",
+      "url": "https://drive.google.com/file/d/1ikA_uR2QkdRzgdqhsEMv1rIO0OfUK0fW/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S2-05-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء فيزيائية (Physical Chemistry)",
+      "url": "https://drive.google.com/file/d/19jj7FnP9cZCzThFaqjE2r7awh-eFgi4T/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S2-06-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء تحليلية 1 (Analytical Chemistry 1)",
+      "url": "https://drive.google.com/file/d/1HGRHig-BrH7zcu6xZ53HXVbM6nfAzZmu/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S2-07-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء عضوية (Organic Chemistry)",
+      "url": "https://drive.google.com/file/d/1YTT15Du9Q232J1e6MJup6SpatBP-obRm/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S2-08-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف حسابات صيدلانية (Pharmaceutical Calculations)",
+      "url": "https://drive.google.com/file/d/1ht6-dkn-AW3WrrVtSdClYbzWFbPRCJnk/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L1S2-09-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الوظائف (Physiology)",
+      "url": "https://drive.google.com/file/d/1vUs4WArMzb8TkBvCUJRxCQYIxjql89TG/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 1، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S1-10-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم العقاقير 1 (Pharmacognosy 1)",
+      "url": "https://drive.google.com/file/d/1OOtsHqBYEaMkbmsjssnvEjr-wSC9UwKE/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S1-11-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء تحليلية 2 (Analytical Chemistry 2)",
+      "url": "https://drive.google.com/file/d/1X_u7QNAtpbWyzTBcQm8mmR4F-FD9tW86/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S1-12-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء حيوية 1 (Biochemistry 1)",
+      "url": "https://drive.google.com/file/d/1daclNC1jf_H4kpMkKCpSmFrW0kimrJ6H/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S1-13-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء عضوية صيدلانية 1 (Medicinal Organic Chemistry 1)",
+      "url": "https://drive.google.com/file/d/1o2HnfCmLp1p8zED1-zbLe8cRZ6dkE12F/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S1-14-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم وظائف الأعضاء 2 (Physiology 2)",
+      "url": "https://drive.google.com/file/d/1uET5DVCzQGsNFDE_oZWyzPB7IFmmtYl4/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S2-15-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء حيوية 2 (Biochemistry 2)",
+      "url": "https://drive.google.com/file/d/1JUkorzXUXHnrlBR1dXdKsc0BG9rd6QPg/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S2-16-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الأمراض (Pathology)",
+      "url": "https://drive.google.com/file/d/1P2Yr-9S18VYY14sc_pCuAEdZvmaWIIpC/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S2-17-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلانيات 1 (Pharmaceutics 1)",
+      "url": "https://drive.google.com/file/d/1aN2-9IWz75La1NwziGVNCavawoRj42D7/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S2-18-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم العقاقير 2 (Pharmacognosy 2)",
+      "url": "https://drive.google.com/file/d/1mycu4KdNuM3zhs5yhVL-hYWqPHNVQK2g/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L2S2-19-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء عضوية صيدلانية 2 (Medicinal Organic Chemistry 2)",
+      "url": "https://drive.google.com/file/d/1uXqRh_Hu14BHvASHwqGX3v0KsDJhhYCn/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 2، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-20-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الأحياء الدقيقة (Microbiology)",
+      "url": "https://drive.google.com/file/d/151cf4dNlClXoNKe5CB3yvFKmOfkjC3wG/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-21-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الأدوية 1 (Pharmacology 1)",
+      "url": "https://drive.google.com/file/d/1GfaVcM9aaukJ50IEQMDEsJ2H-s5PbE3m/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-22-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء عقاقير 1 (Medicinal Chemistry 1)",
+      "url": "https://drive.google.com/file/d/1MXQoXeOm6W0sMGiGgWCZ8SLVaKhVy0hi/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-23-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف إدارة أعمال الصيدلة (Pharmacy Business Administration)",
+      "url": "https://drive.google.com/file/d/1PhzyeBztTA9I7nlSBO6fdqMhVnn-QaX6/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-24-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الكيمياء الصيدلانية 1 (Pharmaceutical Chemistry 1)",
+      "url": "https://drive.google.com/file/d/1uVzANyqk9KvG71JjXUcrFxDoO_JYjIRZ/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S1-25-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلانيات 2 (Pharmaceutics 2)",
+      "url": "https://drive.google.com/file/d/1xWBkOBqX2Zv1tb4DvvIfscNcrkY68ZnZ/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-26-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف اقتصاديات الدواء (Drug Economics)",
+      "url": "https://drive.google.com/file/d/1L-J7U_H0VX43DgZEDAPCZF-PSW21rqzX/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-27-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الكيمياء الصيدلانية 2 (Pharmaceutical Chemistry 2)",
+      "url": "https://drive.google.com/file/d/1LixyIecV74e9ldAnnGZzAkR0zeQI_mQD/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-28-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الأحياء الدقيقة الصيدلانية (Pharmaceutical Microbiology)",
+      "url": "https://drive.google.com/file/d/1YJqPDSo4iS-1Waa5wZ3KAZhsAM97nIJx/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-29-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلانيات 3 (Pharmaceutics 3)",
+      "url": "https://drive.google.com/file/d/1kw8Y3l2jhgdlK_hjtGrsJvxOKPe6PTNM/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-30-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء عقاقير 2 (Medicinal Chemistry 2)",
+      "url": "https://drive.google.com/file/d/1qWU_HiivHcMOFnsnqjfm91qeWGwWmm0M/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L3S2-31-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الأدوية 2 (Pharmacology 2)",
+      "url": "https://drive.google.com/file/d/1ywePhHGXSUxsuID3m6cPunWZqxJjSXY6/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 3، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-32-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلانيات 4 (Pharmaceutics 4)",
+      "url": "https://drive.google.com/file/d/12seegM2O3XuLjghplfdhrXN37ogsE_3N/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-33-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الصحة العامة وعلم الوبائيات (Public Health & Epidemiology)",
+      "url": "https://drive.google.com/file/d/16b4bPLz1fcH8hB3fNqbcSOOrC6Nu3OAz/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-34-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء صيدلانية 3 (Pharmaceutical Chemistry 3)",
+      "url": "https://drive.google.com/file/d/18lcQmu0iQeeKLw_30WNl_6kAKzA0yWHl/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-35-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم العقاقير التطبيقي (Applied Pharmacognosy)",
+      "url": "https://drive.google.com/file/d/1HHw_yfeSfwBnBnFqSs1JsBhgmmRilV7G/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-36-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الصيدلة الحيوية وحركية الدواء (Biopharmacy & Pharmacokinetics)",
+      "url": "https://drive.google.com/file/d/1dYbB22w6S2g1_3jgMaF7sUO4xB64f7hS/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S1-37-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم الأدوية 3 (Pharmacology 3)",
+      "url": "https://drive.google.com/file/d/1oktkk41unxqxd8YLP45In2blrrDrWFv0/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S2-38-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف علم السموم (Toxicology)",
+      "url": "https://drive.google.com/file/d/1aqmvpwldyfE4mMMXzM2Fa3MkFwsslQhd/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S2-39-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلة صناعية 1 (Industrial Pharmacy 1)",
+      "url": "https://drive.google.com/file/d/1gcx_NyUnyW0jUJAUO4dPtR4JDm7E5KCb/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S2-40-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلية المجتمع 1 (Community Pharmacy 1)",
+      "url": "https://drive.google.com/file/d/13hNhFoUNZhPS2NuNb3Y7UbasR5fdJw9v/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S2-41-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف كيمياء صيدلانية 4 (Pharmaceutical Chemistry 4)",
+      "url": "https://drive.google.com/file/d/1pPfMcQ3CSC3DjX7rluatas-qnFRZgQ8d/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L4S2-42-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف تقنية حيوية صيدلانية (Pharmaceutical Biotechnology)",
+      "url": "https://drive.google.com/file/d/1zbwBi6DE8hcKhku9kK8xUbVo6a4cs1BO/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 4، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S1-43-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلة سريرية وعلاجية 2 (Clinical & Therapeutic Pharmacy 2)",
+      "url": "https://drive.google.com/file/d/1CoPFxZ7uUZOs57NTXqeKB3oX04L5B6rK/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S1-44-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلية المجتمع 2 (Community Pharmacy 2)",
+      "url": "https://drive.google.com/file/d/1JVAz9DFhcTIjrWQ4NnxM62_4OxDZ9tyy/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S1-45-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف الأجهزة المتقدمة ومراقبة الجودة (Advanced Devices & Quality Control)",
+      "url": "https://drive.google.com/file/d/1MwlVM0frfMq4uBBKlki2tncs1FQErL9D/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S1-46-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلة صناعية 2 (Industrial Pharmacy 2)",
+      "url": "https://drive.google.com/file/d/1hv-xXX-wv92CY2gXMLFcdPhyavczbBfh/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S1. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S2-47-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف مشروع تخرج (Graduation Project)",
+      "url": "https://drive.google.com/file/d/1ebB-IvE0MPA-M1VqLNPMosKb_3DCPEkI/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
+    },
+    {
+      "id": "YE-ADEN-PH-L5S2-48-SPEC",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف صيدلية المستشفى (Hospital Pharmacy)",
+      "url": "https://drive.google.com/file/d/1qMBX3AGzrN9OgFzDI8t-RWOPxVrfRMl_/view",
+      "sourceType": "official_faculty_individual_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "رابط توصيف فردي رسمي ظاهر في صفحة خطة كلية الصيدلة، المستوى 5، الفصل S2. لم يُفتح الملف بعد؛ المراجع غير مستخرجة، ولا يوجد تحقق من PDF الثنائي أو الحجم أو SHA-256. لا تُنشأ سجلات كتب قبل قراءة قسم المراجع."
     }
   ]
 }
