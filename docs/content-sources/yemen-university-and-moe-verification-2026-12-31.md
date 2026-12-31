@@ -198,3 +198,21 @@ The Academic Development Center's official study-plan index links to separate fa
 The official Medicine and Engineering plans were also checked in this pass and contain curriculum/course tables but no exposed individual course-specification PDF or Drive links. The Faculty of Medicine's public quality-documents page did not expose individual course specifications. The university-wide curriculum regulations require detailed course plans to list prescribed and supplementary references, but those regulations are requirements, not actual course bibliographies.
 
 Decision: these pages are registered as discovery sources only. No book records are created from course titles or plan tables. Further progress requires individual course-description files or faculty-provided course folders/attachments.
+
+
+## Ministry school books — Telegram fallback discovery and download check (2026-12-31)
+
+The Ministry e-learning host timed out on a direct request for the second-grade mathematics PDF. A public Telegram channel that republishes material forwarded from the Ministry textbook channel exposes file cards for some of the same candidate files:
+- `mathematics_part1_2th.pdf`: displayed as 16.6 MB.
+- `reading_part1_2th.pdf`: displayed as 18.2 MB.
+- `islamic_2nd.pdf`: displayed as 43.9 MB.
+- `mathematics_part1_3th.pdf`: displayed as 35 MB.
+- A separate indexed grade-four post displays `arabic_part1_4th.pdf` as 17.3 MB.
+
+The displayed Telegram sizes are discovery metadata only. A live browser inspection of the second-grade mathematics file card found that the public Telegram web interface exposes no direct file download action or CDN URL; it loops back to the message view. The only visible Download button downloads Telegram itself, not the PDF. Therefore none of these five binaries was obtained, no PDF signature was checked, and no byte-accurate size or SHA-256 can be recorded. The 16.6/18.2/43.9/35/17.3 MB values must not be stored as verified byte sizes.
+
+Sources:
+- Public Telegram post with second- and third-grade file cards: https://t.me/s/joinchatHEiNaFRalsabayn70/14962
+- Grade-four file-card search result: https://t.me/s/joinchatHEiNaFRalsabayn70?before=14925
+
+Decision: register the Telegram posts as link-only discovery evidence; do not add verified download metadata or activate textbook download URLs until the raw PDF files are obtained from the Telegram app or another functioning endpoint.
