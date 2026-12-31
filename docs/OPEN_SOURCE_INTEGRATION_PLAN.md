@@ -33,12 +33,12 @@ A first-class local provenance layer is now present on the work branch:
 - `EducationCatalogDao` exposes source observation/lookups and books-by-source.
 - `EducationCatalogRepository` installs source records transactionally and exposes source/book queries.
 - `YemenContentSourceImporter` reads `catalog/yemen-content-sources-v1.json`, validates IDs and HTTPS URLs, and installs source provenance.
-- `MainActivity` invokes `YemenCatalogBundleImporter.installBundledCatalog()` during app startup; that entry point installs the source registry after the existing catalog bundle import.
+- `MainActivity` invokes `YemenCatalogBundleImporter.installBundledCatalog()` during app startup; the importer installs the source registry before the book bundle so source references can be validated.
 - All seeded sources currently use `link_only`; this is intentional until explicit redistribution/download rights are verified. No book file is copied or queued by this step. A live source check found Sana'a University's central library announced 15,828 bibliographic records entered in 2025, but that announcement does not expose a verified public direct-download feed; the university journal portal is a discovery route, not blanket permission to mirror articles. Aden University's curriculum office describes responsibilities for university-book development and learning-resource databases, but the reviewed page is not a public file repository.
 
 The source registry includes the Ministry's school-book portal and discovery channel, Sana'a University study plans, course descriptions, central-library catalogue and journal directory, and Aden University study-plan and learning-resource pages.
 
-**Important existing mismatch:** the v11 Yemen catalog asset contains 161 institution records and 33 grade/program curriculum records, but zero subjects, curriculum-subject links and book records. The current bundle importer still targets the v9 asset and declares catalog database schema 9. Do not treat the v11 asset as installed or silently change its schema compatibility; reconcile the bundle version/checksum and populate verified subject/book metadata in a separate reviewed release.
+**Catalog release status:** the active importer targets `catalog/yemen-initial-v13.json` and Room schema 11. The v13 payload retains the 161 institutions and adds dated curriculum releases, 11 subject records, 26 curriculum-subject links and 28 book metadata records. The 2025 curriculum release is kept separate from the 1448هـ release to prevent cross-year book assignment. Recheck the importer asset/version/checksum together whenever publishing a new catalog.
 
 ## Local persistence foundation
 
@@ -50,7 +50,7 @@ Room entities, DAOs and repositories now cover:
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
 
-The database includes a local institution/curriculum/subject/book catalog. The bundled Yemen catalog currently contains 161 institutions and 33 curriculum records, but its latest v11 payload has zero subject records, zero curriculum-subject links and zero book records. The importer still points to the v9 asset, so catalog-version wiring needs reconciliation before a newer release is treated as installed. These are catalog metadata records, not proof that book files are available.
+The database includes a local institution/curriculum/subject/book catalog. The v13 bundled Yemen catalog contains 161 institutions, 41 curriculum records, 11 subjects, 26 curriculum-subject links and 28 book metadata records. These are catalog metadata records, not proof that book files are available.
 
 ### Yemeni content-source discovery — 2026-12-31
 
@@ -77,11 +77,10 @@ The Readium 3.1.2 EPUB navigator exposes text selection through `SelectableNavig
 
 ## Next sequence
 
-1. Reconcile the v11/v9 catalog mismatch and define a new versioned bundle compatible with the current Room schema.
-2. Add first-class local source records and source-to-book provenance; do not overload institution references with direct book file URLs.
-3. Populate verified school curriculum subjects and grade-level book metadata from the Ministry portal; resolve direct file URLs and file metadata from the canonical source before enabling downloads.
-4. Populate university course-plan metadata separately by institution, faculty, specialization, level and academic year. Do not infer textbooks from a course title.
-5. Gate downloads by explicit rights status, verified direct HTTPS URL, format, file size and SHA-256. Keep link-only sources openable at their original site.
+1. Continue extracting the individual filenames and file metadata inside the official grade 2–6 collections; the public announcement preview currently exposes collection links but not the underlying file list.
+2. Expand the 2025 and 1448 school catalog by grade and subject, preserving the academic-year boundary and verifying each individual title against the source post/file.
+3. Populate university course-plan metadata separately by institution, faculty, specialization, level and academic year. Do not infer textbooks from a course title.
+4. Gate downloads by explicit rights status, verified direct HTTPS URL, format, file size and SHA-256. Keep link-only sources openable at their original site.
 6. Validate downloaded file integrity, map task book IDs to student-facing titles, and test interrupted downloads and offline opening.
 7. Validate table-of-contents navigation, text search, bookmark persistence, locator-linked note create/edit/delete, locator restoration and EPUB/PDF behavior using licensed sample files; add bookmark deletion UI.
 8. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
