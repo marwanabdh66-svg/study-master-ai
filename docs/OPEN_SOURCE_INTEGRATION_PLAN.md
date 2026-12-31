@@ -50,7 +50,7 @@ Room entities, DAOs and repositories now cover:
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
 
-The database includes a local institution/curriculum/subject/book catalog. The v13 bundled Yemen catalog contains 161 institutions, 41 curriculum records, 11 subjects, 26 curriculum-subject links and 28 book metadata records. These are catalog metadata records, not proof that book files are available.
+The database includes a local institution/curriculum/subject/book catalog. The v14 bundled Yemen catalog contains 161 institutions, 42 curriculum records, 12 subjects, 27 curriculum-subject links and 30 book metadata records. These are catalog metadata records, not proof that book files are available.
 
 ### Yemeni content-source discovery — 2026-12-31
 
