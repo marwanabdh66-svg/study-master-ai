@@ -1,7 +1,9 @@
 name: Android local data verification
 
 on:
-  # Deliberately manual: no push-triggered build or test runs.
+  push:
+    branches:
+      - work/local-first-data-architecture
   workflow_dispatch:
 
 permissions:
