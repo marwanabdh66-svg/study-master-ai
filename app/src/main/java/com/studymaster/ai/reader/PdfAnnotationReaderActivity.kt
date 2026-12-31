@@ -104,7 +104,14 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
     }
 
     private fun toolbarButton(label: String, action: () -> Unit) =
-        Button(this).apply { text = label; isAllCaps = false; setOnClickListener { action() } }
+        Button(this).apply {
+            text = label
+            isAllCaps = false
+            setTextColor(android.graphics.Color.WHITE)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(23, 105, 224))
+            setPadding(18, 8, 18, 8)
+            setOnClickListener { action() }
+        }
 
     private fun chooseColorForSelection(text: String) {
         val labels = arrayOf("أصفر", "أخضر", "أزرق", "بنفسجي")
