@@ -108,3 +108,14 @@ Three file listings include source-reported PDF names and sizes: grade 7 History
 The catalog is now emitted as `catalog/yemen-initial-v12.json`, based on the latest v11 institutional/curriculum dataset (161 institutions and 33 curricula), upgraded to Room schema 11. The bundle now contains subject records, curriculum-subject links and 10 book records. Room schema 10→11 adds explicit download URL/file-name/MIME/verification fields, rights status/evidence, and source-reported size. The importer now installs the source registry before importing book rows so source foreign-reference validation can succeed.
 
 **Remaining:** the official 1448 announcements identify additional school-book collections, but individual titles/files for grades 2–6 and most subjects/grades are not yet enumerated in the reviewed sources. University textbooks and specialization-level reading lists remain unindexed. No redistribution license has been verified. The catalog still is not complete.
+
+
+## School catalog tranche v13 — 2025 collections and individually named secondary books
+
+The v13 catalog keeps the 1448هـ (2026–2027) curriculum rows separate from a second, explicitly dated 2025 release. It adds inactive historical curriculum identifiers for grades 2–6 and grades 10–12 so records from the 2025 Telegram announcement are not silently attached to the 1448 curriculum. The official education channel's 2025 announcement links the grade collections for grades 1–12; the source registry now records the individual grade 2–6 collection posts as link-only references.
+
+The announcement's accompanying named-book list provides 18 individual secondary entries: literature/texts, fiqh, mathematics, English Course/Workbook, sirah, grammar/morphology, and third-secondary reading/literature. Each is linked to its grade-2025 curriculum, subject, exact announcement post, and source ID. These are metadata records only: Telegram post URLs are source references, not direct PDF URLs. Direct download URL, verified file size, SHA-256 and rights evidence remain empty; rights status remains `link_only`.
+
+**Known gap:** the publicly indexed grade 2–6 collection announcement identifies each collection but the reviewed public preview does not expose the filenames inside those Telegram media groups. No individual primary book title is guessed or synthesized. The official list also does not provide a complete subject roster for every secondary grade, so the 18 entries are a verified partial list, not a complete school catalog.
+
+The university phase is not populated in this tranche: university programme/course names are not converted into textbook titles. University book records will require faculty/programme/level-specific approved reading lists or library catalogue records that actually identify a book. No university textbook is inferred from a course title.
