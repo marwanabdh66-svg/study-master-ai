@@ -236,3 +236,14 @@ The 418-page official Mineral Resources and Rocks programme/course-specification
 The previous GEOS222-associated Nesse and McNamee/Gunter rows have been corrected in place to GEOS224 / Optical Mineralogy, preserving their existing book IDs so local Room upserts can update rather than leave stale duplicate IDs. Programme-specific rows were added for both Geosciences and Mineral Resources & Rocks. The catalogue adds four subjects and programme-subject links. All entries remain `link_only`; no book files, direct download URLs, verified file sizes or redistribution rights were established.
 
 The bundle is now v19 and remains compatible with Room schema 12. No schema migration was required. The importer points to `yemen-initial-v19.json`. No Gradle, CI, APK build, or merge to `main` was run.
+
+
+## University bibliography tranche v20 — Petroleum Geology (GEOS323)
+
+The official Faculty of Petroleum & Natural Resources specification for **GEOS323 — Petroleum Geology** identifies the course as year 3 / semester 1. It names two required references: M. Saied, A. Al-Matary and M. Gashan, *The Black Gold: Origin, Occurrence and Geochemistry of Petroleum* (2015), AlMajd Publications, Sana'a; and Richard C. Selley, *Elements of Petroleum Geology*, 3rd ed. (2015), Elsevier Academic Press. Its essential references include A. I. Levorsen, *Geology of Petroleum*, 2nd ed. (2006), CBS Publishers; and Caineng Zou et al., *Unconventional Petroleum Geology* (2013), Elsevier. A further Amyx reference is truncated in the extracted document and was not added.
+
+The 2021 course specification lists GEOS323 under BSc Geosciences. The 2024 Mineral Resources and Rocks programme document also includes GEOS323 in its third-year / first-semester plan, so the four named references are linked to both Geosciences and Mineral Resources & Rocks as separate programme associations. A new Petroleum Geology subject and source provenance record were added.
+
+The GEOS231 geomorphology reference author was normalized from the OCR-joined spelling in the course document to **Richard John Huggett**, and the 3rd-edition year (2011), publisher (Routledge) and edition were completed from the book's title page/cataloguing record. The course document itself supplied only the title and edition. All catalogue book rows remain `link_only`; no downloadable book files or redistribution rights are asserted.
+
+The bundle is now v20, still compatible with Room schema 12. No Room migration was required. The importer points to `yemen-initial-v20.json`. No Gradle, CI, APK build or merge to `main` was run.
