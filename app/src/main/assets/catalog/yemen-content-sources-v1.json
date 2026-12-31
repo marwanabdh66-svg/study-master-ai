@@ -681,6 +681,42 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "وثيقة برنامج رسمية تتضمن توصيفات مقررات MEN101–MEN206 ومراجع ببليوغرافية لبعضها. أُنشئ ملف استخراج منفصل للمراجع؛ لا تعني الوثيقة منح حق إعادة الاستضافة أو تنزيل الكتب المشار إليها."
+    },
+    {
+      "id": "YE-SU-PNR-FACULTY-PROGRAMS-2026",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – البرامج الأكاديمية",
+      "url": "https://su.edu.ye/cop/",
+      "sourceType": "official_faculty_program_directory",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "صفحة الكلية الرسمية تعرض أقسام وبرامج البكالوريوس والماجستير في العلوم البيئية والعلوم الجيولوجية. دليل على وجود البرنامج ضمن برامج الكلية، وليس خطة تفصيلية أو إثبات فتح قبول في فصل بعينه."
+    },
+    {
+      "id": "YE-ADEN-PHARMACY-COURSE-PLAN-2025",
+      "title": "جامعة عدن – كلية الصيدلة – توصيف المقررات والخطة الدراسية",
+      "url": "https://pharm.adenuniv.com/bsc/study-plan/",
+      "sourceType": "official_faculty_course_plan_directory",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "تعرض مستويات وفصول ومقررات بكالوريوس الصيدلة. الصفحة المفهرسة لا تعرض قوائم مراجع ببليوغرافية لكل مقرر؛ لا تُنشأ سجلات كتب منها دون ملفات توصيف المساقات التي تتضمن المراجع."
+    },
+    {
+      "id": "YE-ADEN-PHARMACY-COURSES-2025",
+      "title": "جامعة عدن – كلية الصيدلة – قائمة المقررات الدراسية",
+      "url": "https://pharm.adenuniv.com/academics-affairs/المقررات-الدراسيـة/",
+      "sourceType": "official_faculty_course_directory",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "قائمة مقررات لخمس سنوات دراسية. لا تتضمن قائمة مراجع محددة لكل مقرر في النص المنشور."
+    },
+    {
+      "id": "YE-ADEN-STUDY-SYSTEM-REGULATIONS",
+      "title": "جامعة عدن – لائحة النظام الدراسي والمراجع الأساسية للمساقات",
+      "url": "https://adc.aden-univ.net/regulations/study_system.htm",
+      "sourceType": "official_university_academic_regulation",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "المادة 3 تشترط أن تتضمن وثائق المساق المفردات التفصيلية وأساليب التقويم والمراجع الأساسية؛ مصدر لتحديد الوثائق المطلوبة وليس مرجعاً لكتب مقررات بعينها."
     }
   ]
 }
