@@ -1236,14 +1236,14 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
             else -> true
         }
     }
-    Column(Modifier.fillMaxSize().background(Canvas).padding(horizontal = 15.dp, vertical = 13.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 15.dp, vertical = 13.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("إدارة التنزيلات", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("حالة تنزيلات كتب هذا الملف الدراسي", color = Muted, fontSize = 11.sp)
             }
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
-                Text("\${tasks.size} مهمة", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("${tasks.size} مهمة", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1276,9 +1276,9 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
                                 Column(Modifier.weight(1f)) {
                                     Text(catalogBooks.firstOrNull { it.bookId == task.bookId }?.title ?: task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
                                     Text(statusLabel, color = if (task.status == "failed") Color(0xFFB7791F) else MaterialTheme.colorScheme.primary, fontSize = 10.sp)
-                                    Text("\${task.downloadedBytes / 1024} KB" + (task.totalBytes?.let { " من \${it / 1024} KB" } ?: ""), color = Muted, fontSize = 9.sp)
+                                    Text("${task.downloadedBytes / 1024} KB" + (task.totalBytes?.let { " من ${it / 1024} KB" } ?: ""), color = Muted, fontSize = 9.sp)
                                 }
-                                Text(if (task.status == "completed") "100%" else if (task.totalBytes != null && task.totalBytes > 0L) "\${(percent * 100).toInt()}%" else "—", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(if (task.status == "completed") "100%" else if (task.totalBytes != null && task.totalBytes > 0L) "${(percent * 100).toInt()}%" else "—", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             Spacer(Modifier.height(8.dp))
                             LinearProgressIndicator(progress = { if (task.status == "completed") 1f else percent }, modifier = Modifier.fillMaxWidth().height(6.dp), color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.primaryContainer)
@@ -1309,7 +1309,7 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("إلغاء التنزيل") },
-            text = { Text("هل تريد إلغاء تنزيل \${task.bookId} وحذف الملف الجزئي؟") },
+            text = { Text("هل تريد إلغاء تنزيل ${task.bookId} وحذف الملف الجزئي؟") },
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch { repository.cancel(task.taskId, deletePartialFile = true) }
