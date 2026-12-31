@@ -72,3 +72,19 @@
 ### Additional verified Sana'a University PNR reference extraction (2026-12-31)
 
 The official M.Sc. Environmental Sciences programme specification contains individual course descriptions and reference lists for MEN101, MEN102, MEN104, MEN105, MEN106, MEN201, MEN202, MEN203, MEN204, MEN205 and MEN206. Exact transcriptions and source-quality caveats are recorded in [the extraction note](sanaa-pnr-environmental-msc-reference-extraction-2026-12-31.md). These are bibliographic metadata only; no referenced book file, direct download URL, size, SHA-256 or redistribution licence was verified. MEN103 did not yield a reliable complete reference entry in this pass.
+
+
+## Newly registered sources — 2026-12-31
+
+| Source ID | Institution | Resource | Evidence available | Limitation |
+|---|---|---|---|---|
+| YE-SU-PNR-ENV-MSC-SPECS-2024 | Sana'a University, Faculty of Petroleum and Natural Resources | Official Environmental Sciences MSc programme/course specifications | Programme identity, course codes MEN101–MEN206 and bibliographic references for 11 mapped courses | Bibliography metadata only; no textbook binaries or redistribution rights |
+| YE-SU-PNR-FACULTY-PROGRAMS-2026 | Sana'a University, Faculty of Petroleum and Natural Resources | Faculty programme directory | Lists Environmental Sciences MSc among postgraduate programmes | Does not establish admissions open for a specific term |
+| YE-ADEN-PHARMACY-COURSE-PLAN-2025 | Aden University, Faculty of Pharmacy | Course specification directory | Five-year course structure and course descriptions links | Course PDFs need content extraction before books can be added |
+| YE-ADEN-PHARMACY-COURSES-2025 | Aden University, Faculty of Pharmacy | Course list | Named courses by year/semester | No per-course bibliography in the visible list |
+| YE-ADEN-STUDY-SYSTEM-REGULATIONS | Aden University | Study-system regulation | Article 3 requires detailed course documents to include basic references | Policy evidence, not course bibliography |
+| YE-ADEN-PH-PH0014-ENGLISH-SPEC | Aden University, Faculty of Pharmacy | PH0014 English course specification PDF | Individual course file linked by official faculty page | Google Drive viewer did not expose PDF contents |
+| YE-ADEN-PH-PH0112-GENERAL-CHEMISTRY-SPEC | Aden University, Faculty of Pharmacy | PH0112 General Chemistry course specification PDF | Individual course file linked by official faculty page | Google Drive viewer did not expose PDF contents |
+| YE-ADEN-PH-PHYSICAL-PHARMACY-SPEC | Aden University, Faculty of Pharmacy | Physical Pharmacy course specification PDF | Individual course file linked by official faculty page | Google Drive viewer did not expose PDF contents |
+| YE-ADEN-PH-CLINICAL-THERAPEUTICS-I-SPEC | Aden University, Faculty of Pharmacy | Clinical Pharmacy & Therapeutics I course specification PDF | Individual course file linked by official faculty page | Google Drive viewer did not expose PDF contents |
+| YE-ADEN-PH-BIOSTATISTICS-RESEARCH-SPEC | Aden University, Faculty of Pharmacy | PH0493 Biostatistics & Research Methodology course specification PDF | Individual course file linked by official faculty page | Google Drive viewer did not expose PDF contents |
