@@ -92,6 +92,33 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "مرجع تنظيمي للخطط والمقررات."
+    },
+    {
+      "id": "YE-SU-CENTRAL-LIBRARY-BOOKS-2025",
+      "title": "جامعة صنعاء – فهرس الكتب المسجلة بالمكتبة المركزية",
+      "url": "https://su.edu.ye/clib/ar/12051/",
+      "sourceType": "university_library_catalogue",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "إعلان عن إدخال بيانات 15,828 كتاباً خلال 2025؛ فهرسة ببليوغرافية ولا تعني توفر ملفات PDF للتنزيل."
+    },
+    {
+      "id": "YE-SU-CENTRAL-LIBRARY-JOURNALS",
+      "title": "جامعة صنعاء – بوابة المجلات العلمية",
+      "url": "https://su.edu.ye/clib/ar/12156/",
+      "sourceType": "university_open_journals_directory",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "مصدر لاكتشاف المجلات العلمية؛ تحقق من ترخيص كل مقالة قبل التنزيل أو إعادة الاستخدام."
+    },
+    {
+      "id": "YE-ADEN-CURRICULUM-RESOURCES",
+      "title": "جامعة عدن – قسم المناهج ومصادر التعلم",
+      "url": "https://adc.aden-univ.net/curriculum.htm",
+      "sourceType": "university_learning_resources",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "جهة جامعية مختصة بتطوير الكتاب الجامعي وقاعدة مصادر التعلم؛ ليست مستودع ملفات مباشر."
     }
   ]
 }
