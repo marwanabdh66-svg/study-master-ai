@@ -50,7 +50,7 @@ Room entities, DAOs and repositories now cover:
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
 
-The database includes a local institution/curriculum/subject/book catalog. The v16 bundled Yemen catalog contains 161 institutions, 48 curriculum records, 22 subjects, 39 curriculum-subject links and 50 book metadata records. These are catalog metadata records, not proof that book files are available.
+The database includes a local institution/curriculum/subject/book catalog. The v17 bundled Yemen catalog contains 161 institutions, 48 curriculum records, 22 subjects, 39 curriculum-subject links and 53 book metadata records. These are catalog metadata records, not proof that book files are available.
 
 ### Yemeni content-source discovery — 2026-12-31
 
@@ -185,3 +185,8 @@ This tranche adds 14 named textbook/reference metadata records from official cou
 All 14 entries are bibliographic metadata only. No direct download URL, actual file, verified file size, checksum or redistribution licence was established; all remain `link_only`. The Mineral Resources and Rocks programme document also lists additional references across many other courses; those will be extracted in further batches only after matching each reference to its exact course code and programme.
 
 The catalog bundle is now v16 and remains compatible with Room schema 12; no schema migration was required. The importer points to `yemen-initial-v16.json`. No Gradle, CI, APK build or merge to main was run.
+
+
+### Shared petroleum-faculty course mapping correction — v17
+
+The official Faculty of Petroleum & Natural Resources specifications identify GEOS241 Differential Equations as serving both Geosciences and Mineral Resources & Rocks, and EG241 Soil Mechanics as serving both Engineering Geology & Geotechnics and Mineral Resources & Rocks. To preserve this programme-level distinction, the three matching book-reference rows are now separately associated with the Mineral Resources & Rocks curriculum as well as the other relevant programme. The underlying bibliographic sources are unchanged; these are programme-specific catalog associations, not additional unique titles.
