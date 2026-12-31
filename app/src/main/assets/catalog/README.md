@@ -1,5 +1,8 @@
 # Yemen education catalog bundles
 
+Version 27 is the latest prepared bundle. v27 adds the first five individually reviewed University of Aden Faculty of Pharmacy course specifications and 19 bibliography records; all remain link-only because the PDFs were read in Google Drive's viewer and the binaries were not obtained. The importer targets v27. Historical bundles are retained unchanged.
+
+
 The app's bundled catalog must be kept in sync with the importer asset constant. Version 26 is the latest prepared bundle and the importer now targets it. Versions 1–25 are retained unchanged as historical releases.
 
 ## Version 11 contents
