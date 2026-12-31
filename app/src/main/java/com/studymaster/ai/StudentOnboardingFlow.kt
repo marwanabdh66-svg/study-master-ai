@@ -148,9 +148,7 @@ fun StudentOnboardingFlow(
         3 -> draft.grade.isNotBlank()
         4 -> draft.governorate.isNotBlank()
         5 -> if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank()
-        6 -> draft.faculty.isNotBlank()
-        7 -> draft.specialization.isNotBlank()
-        8 -> draft.academicLevel.isNotBlank()
+        6, 7, 8 -> true
         else -> selectedCurriculum != null
     }
     val questionTitle = when (page) {
@@ -329,9 +327,6 @@ fun StudentOnboardingFlow(
                                         page == 3 && draft.grade.isBlank() -> "اختر الصف أو المستوى."
                                         page == 5 && isUniversity && draft.institutionId.isBlank() -> "اختر الجامعة من الدليل."
                                         page == 5 && !isUniversity && draft.school.isBlank() -> "اكتب اسم المدرسة أو اخترها."
-                                        page == 6 && draft.faculty.isBlank() -> "اكتب اسم الكلية."
-                                        page == 7 && draft.specialization.isBlank() -> "اكتب اسم التخصص."
-                                        page == 8 && draft.academicLevel.isBlank() -> "اكتب المستوى الأكاديمي."
                                         page == 9 && selectedCurriculum == null -> "اختر منهجاً موثقاً متاحاً للمتابعة."
                                         else -> ""
                                     }
@@ -388,6 +383,8 @@ fun StudentOnboardingFlow(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text("تُحفظ إجاباتك على هذا الجهاز أثناء التسجيل.", color = Color(0xFF52718D), fontSize = 10.sp)
+                Spacer(Modifier.height(5.dp))
+                CitySkyline()
             }
         }
     }
@@ -395,20 +392,59 @@ fun StudentOnboardingFlow(
 
 @Composable
 private fun OnboardingMascots(accent: Color) {
+    Box(Modifier.fillMaxWidth().height(142.dp)) {
+        CloudDecoration(Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 18.dp))
+        CloudDecoration(Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = 8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 25.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            StudentMascot(isGirl = false, accent = Color(0xFF1769E0))
+            Surface(
+                shape = CircleShape,
+                color = Color.White.copy(alpha = 0.88f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.20f))
+            ) {
+                Icon(Icons.Default.School, null, tint = accent, modifier = Modifier.padding(10.dp).size(25.dp))
+            }
+            StudentMascot(isGirl = true, accent = Color(0xFF9A55D6))
+        }
+    }
+}
+
+@Composable
+private fun CloudDecoration(modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy((-5).dp)) {
+        Surface(Modifier.size(19.dp), shape = CircleShape, color = Color.White.copy(alpha = 0.82f)) {}
+        Surface(Modifier.size(27.dp), shape = CircleShape, color = Color.White.copy(alpha = 0.9f)) {}
+        Surface(Modifier.size(width = 32.dp, height = 15.dp), shape = RoundedCornerShape(20.dp), color = Color.White.copy(alpha = 0.9f)) {}
+    }
+}
+
+@Composable
+private fun CitySkyline() {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp),
+        Modifier.fillMaxWidth().height(45.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Bottom
     ) {
-        StudentMascot(isGirl = false, accent = Color(0xFF1769E0))
-        Surface(
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.75f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.20f))
-        ) {
-            Icon(Icons.Default.School, null, tint = accent, modifier = Modifier.padding(10.dp).size(25.dp))
+        listOf(25.dp, 34.dp, 28.dp, 40.dp, 23.dp, 32.dp, 26.dp).forEachIndexed { index, height ->
+            Column(
+                Modifier.width(27.dp).height(height).background(
+                    if (index % 2 == 0) Color(0xFFB7D8E8).copy(alpha = 0.65f) else Color(0xFF9FC7DC).copy(alpha = 0.65f),
+                    RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)
+                ).padding(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                repeat(2) {
+                    Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+                        Surface(Modifier.size(4.dp), shape = RoundedCornerShape(1.dp), color = Color.White.copy(alpha = 0.85f)) {}
+                        Surface(Modifier.size(4.dp), shape = RoundedCornerShape(1.dp), color = Color.White.copy(alpha = 0.85f)) {}
+                    }
+                }
+            }
         }
-        StudentMascot(isGirl = true, accent = Color(0xFF9A55D6))
     }
 }
 
