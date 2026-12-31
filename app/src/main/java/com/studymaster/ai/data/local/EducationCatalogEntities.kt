@@ -102,7 +102,13 @@ data class CatalogBookEntity(
     val downloadVerifiedAt: String? = null,
     @ColumnInfo(defaultValue = "'unknown'") val rightsStatus: String = "unknown",
     val rightsEvidenceUrl: String? = null,
-    val sourceReportedSize: String? = null
+    val sourceReportedSize: String? = null,
+    val authors: String? = null,
+    val publisher: String? = null,
+    val publicationPlace: String? = null,
+    val courseCode: String? = null,
+    val studyLevel: String? = null,
+    val semester: String? = null
 )
 
 @Entity(tableName = "catalog_state")
