@@ -182,7 +182,7 @@ private fun StudyMasterApp() {
                 Column(Modifier.fillMaxSize()) {
                     RoyalHeader(
                         title = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "مرحباً، $profileName" else screen.label,
-                        subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "${activeStoredProfile.educationStage} • ${activeStoredProfile.gradeLevel} • ${activeStoredProfile.governorate.orEmpty()}" else "STUDY MASTER AI",
+                        subtitle = if (screen in listOf(Screen.HOME, Screen.BOOKS, Screen.TUTOR, Screen.PROFILE)) "${activeStoredProfile.educationStage} • ${activeStoredProfile.gradeLevel} • ${activeStoredProfile.governorate.orEmpty()}" else "تخرجي",
                         showMenu = screen != Screen.READER,
                         onMenu = { drawerOpen = true },
                         onProfile = { go(if (screen == Screen.READER) Screen.BOOKS else Screen.PROFILE) }
@@ -229,7 +229,7 @@ private fun StudyMasterApp() {
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 Column {
-                                    Text("STUDY MASTER AI", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("تخرجي", color = Color.White, fontWeight = FontWeight.Bold)
                                     Text("القائمة الرئيسية", color = Color.White.copy(.75f), fontSize = 12.sp)
                                 }
                             }
