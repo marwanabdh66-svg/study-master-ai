@@ -36,7 +36,11 @@ class YemenCatalogBundleImporter(context: Context) {
     private val repository = EducationCatalogRepository(appContext)
 
     suspend fun installBundledCatalog(): CatalogInstallResult = withContext(Dispatchers.IO) {
-        appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
+        val result = appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
+        // Source provenance is installed independently so it can be refreshed
+        // without replacing curriculum records or touching student data.
+        YemenContentSourceImporter(appContext).installBundledSources()
+        result
     }
 
     /**
