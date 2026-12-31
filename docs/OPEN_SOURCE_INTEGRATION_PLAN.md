@@ -33,8 +33,8 @@ A first-class local provenance layer is now present on the work branch:
 - `EducationCatalogDao` exposes source observation/lookups and books-by-source.
 - `EducationCatalogRepository` installs source records transactionally and exposes source/book queries.
 - `YemenContentSourceImporter` reads `catalog/yemen-content-sources-v1.json`, validates IDs and HTTPS URLs, and installs source provenance.
-- The bundled catalog installation entry point invokes the source importer after the existing catalog bundle install.
-- All seeded sources currently use `link_only`; this is intentional until explicit redistribution/download rights are verified. No book file is copied or queued by this step.
+- `MainActivity` invokes `YemenCatalogBundleImporter.installBundledCatalog()` during app startup; that entry point installs the source registry after the existing catalog bundle import.
+- All seeded sources currently use `link_only`; this is intentional until explicit redistribution/download rights are verified. No book file is copied or queued by this step. A live source check found Sana'a University's central library announced 15,828 bibliographic records entered in 2025, but that announcement does not expose a verified public direct-download feed; the university journal portal is a discovery route, not blanket permission to mirror articles. Aden University's curriculum office describes responsibilities for university-book development and learning-resource databases, but the reviewed page is not a public file repository.
 
 The source registry includes the Ministry's school-book portal and discovery channel, Sana'a University study plans, course descriptions, central-library catalogue and journal directory, and Aden University study-plan and learning-resource pages.
 
