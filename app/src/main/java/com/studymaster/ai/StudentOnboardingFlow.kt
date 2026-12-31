@@ -173,8 +173,8 @@ fun StudentOnboardingFlow(
                     Spacer(Modifier.height(12.dp))
                     when (page) {
                         0 -> {
-                            DraftField("اسم الطالب", draft.name, { update(draft.copy(name = it)) })
-                            DraftField("العمر (اختياري)", draft.age, { update(draft.copy(age = it)) }, KeyboardType.Number)
+                            DraftField("اسم الطالب", draft.name, { update(draft.copy(name = it)) }, accent = blue)
+                            DraftField("العمر (اختياري)", draft.age, { update(draft.copy(age = it)) }, KeyboardType.Number, blue)
                         }
                         1 -> {
                             CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
@@ -199,9 +199,9 @@ fun StudentOnboardingFlow(
                                     }
                                 )
                                 if (filteredUniversities.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
-                                DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) })
-                                DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) })
-                                DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) })
+                                DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) }, accent = blue)
+                                DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) }, accent = blue)
+                                DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) }, accent = blue)
                             } else {
                                 val filteredSchools = schoolInstitutions.filter { it.governorate == draft.governorate }
                                 Text("اختر مدرستك إذا كانت ضمن الأسماء الموثقة في الدليل. القائمة أولية وليست شاملة، ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF62758F), fontSize = 11.sp)
@@ -219,7 +219,7 @@ fun StudentOnboardingFlow(
                                 } else {
                                     Text("لا توجد أسماء مدارس موثقة لهذه المحافظة في الحزمة الحالية.", color = Color(0xFF9A6414), fontSize = 11.sp)
                                 }
-                                DraftField("أو اكتب اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) })
+                                DraftField("أو اكتب اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) }, accent = blue)
                             }
                         }
                         else -> {
@@ -314,7 +314,8 @@ private fun CatalogDropdown(
     label: String,
     selected: String,
     options: List<Pair<String, String>>,
-    onSelected: (String) -> Unit
+    onSelected: (String) -> Unit,
+    accent: Color = MaterialTheme.colorScheme.primary
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second.orEmpty()
@@ -330,9 +331,9 @@ private fun CatalogDropdown(
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = blue,
-                    focusedLabelColor = blue,
-                    cursorColor = blue
+                    focusedBorderColor = accent,
+                    focusedLabelColor = accent,
+                    cursorColor = accent
                 )
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -350,7 +351,8 @@ private fun DraftField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    accent: Color = MaterialTheme.colorScheme.primary
 ) {
     OutlinedTextField(
         value = value,
@@ -361,9 +363,9 @@ private fun DraftField(
         shape = RoundedCornerShape(12.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color(0xFF1769E0),
-            focusedLabelColor = Color(0xFF1769E0),
-            cursorColor = Color(0xFF1769E0)
+            focusedBorderColor = accent,
+            focusedLabelColor = accent,
+            cursorColor = accent
         )
     )
 }
