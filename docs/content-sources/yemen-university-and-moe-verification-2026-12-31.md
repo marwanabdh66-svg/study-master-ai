@@ -51,7 +51,7 @@ Reviewed:
 - Study plans page: https://pharm.adenuniv.com/bsc/strategic-plan/
 - University study-system regulation: https://adc.aden-univ.net/regulations/study_system.htm
 
-The Pharmacy Faculty pages expose the five-year course structure, semester/course names, and multiple plan years. The currently indexed page text does not provide complete course-level bibliography (authors, title, edition/year/publisher) for individual courses. The study-system regulation states that detailed course documents include basic references, which confirms the correct evidence target.
+The Pharmacy Faculty pages expose the five-year course structure, semester/course names, and multiple plan years. The course-description page exposes individual Google Drive PDF links for many named courses. Five individual specification links were captured and registered (English PH0014, General Chemistry PH0112, Physical Pharmacy, Clinical Pharmacy & Therapeutics I, and Biostatistics & Research Methodology). The public Google Drive viewer returned only a loading/sign-in shell in this inspection, so their bibliography pages could not yet be read. The study-system regulation states that detailed course documents include basic references, confirming that these individual PDFs are the right next evidence target.
 
 Decision: register these official sources for discovery, but do not create book records from course names or generic programme pages. Obtain individual course specification documents with their bibliography fields before adding references.
 
@@ -90,3 +90,15 @@ To close verification, a download-capable HTTP client must receive the PDF bytes
 - All added reference records remain link-only.
 - Importer asset target updated to `catalog/yemen-initial-v26.json`.
 - No Gradle, CI, APK or runtime tests were run as part of this metadata update.
+
+
+### Newly discovered individual Aden Pharmacy course-specification links
+
+The official course-description page links to individual Google Drive PDFs. Five sample files were opened from the official page, but the public viewer returned only a loading/sign-in shell:
+- PH0014 English: https://drive.google.com/file/d/1SgGlW69SFWbCl_X94H16XuTMMvszHBKf/view
+- PH0112 General Chemistry: https://drive.google.com/file/d/16487XmWncwZmr9-Y6fR2Y6Mm646z3uXA/view
+- Physical Pharmacy: https://drive.google.com/file/d/16g-CDDGqvBerV_JxA_OdEX_pZdR0ChdP/view
+- Clinical Pharmacy & Therapeutics I: https://drive.google.com/file/d/1NZpfhgC4CmE2_Oz2kQM9j6bLbEPcEQKc/view
+- PH0493 Biostatistics & Research Methodology: https://drive.google.com/file/d/185pKFW7ORuLuu9wnTr7TRP0dDjrGrG2r/view
+
+These are now registered as individual source records. No books were added from them because the PDF contents and bibliography sections were not accessible in this pass.
