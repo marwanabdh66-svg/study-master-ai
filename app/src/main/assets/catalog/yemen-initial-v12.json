@@ -405,7 +405,7 @@
       "الإصدار 8 يضيف مدارس موثقة في مأرب والمحويت وريمة وصعدة. لم تُضف مدارس من الجوف وعمران والبيضاء وحجة في هذه الدفعة لأن الأدلة التي أمكن التحقق منها لم تجمع بصورة كافية بين اسم المدرسة والمديرية وتاريخ حديث يؤكد نشاطها. يظل الدليل جزئياً ولا يمثل قائمة شاملة بجميع مدارس اليمن.",
       "الإصدار 11 يضيف مدرسة السرحات في مديرية المتون بمحافظة الجوف، و14 مدرسة في مديرية الحوك بمحافظة الحديدة، استناداً إلى تغطية تربوية وروابط مدارس منشورة في 2026. لم تُضف أسماء جديدة من عمران أو البيضاء لعدم العثور في هذه الجولة على تقارير حديثة تسمي مدارس ومديرياتها بصورة قابلة للتحقق. الدليل ما زال جزئياً."
     ],
-    "payloadChecksum": "crc32:f6ace146"
+    "payloadChecksum": "crc32:3ec7e280"
   },
   "payload": {
     "institutions": [
@@ -3691,35 +3691,6 @@
         "rightsStatus": "link_only",
         "rightsEvidenceUrl": null,
         "sourceReportedSize": null
-      },
-      {
-        "bookId": "ye-moe-g7-history-1448",
-        "curriculumId": "ye-national-1448-07",
-        "subjectId": "ye-subject-history",
-        "institutionId": null,
-        "title": "التاريخ – الصف السابع الأساسي",
-        "educationStage": "basic",
-        "gradeLevel": "7",
-        "languageCode": "ar",
-        "edition": "1448هـ / 2026–2027م",
-        "publicationYear": 2026,
-        "format": "PDF",
-        "sourceReference": "https://t.me/yemeneducation2/44012",
-        "usageRights": "رابط منشور من قناة تعليمية تابعة للوزارة؛ لا يوجد ترخيص صريح لإعادة الاستضافة أو إعادة التوزيع.",
-        "expectedSha256": null,
-        "expectedSizeBytes": null,
-        "localRelativePath": null,
-        "isDownloaded": false,
-        "catalogVersion": 12,
-        "updatedAt": 1798750000000,
-        "sourceId": "YE-MOE-GUIDANCE-TELEGRAM",
-        "downloadUrl": null,
-        "downloadFileName": "تاريخ سابع 1448.pdf",
-        "downloadMimeType": "application/pdf",
-        "downloadVerifiedAt": null,
-        "rightsStatus": "link_only",
-        "rightsEvidenceUrl": null,
-        "sourceReportedSize": "34.2 MB"
       },
       {
         "bookId": "ye-moe-g7-arabic-1448",
