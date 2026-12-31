@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,12 +48,12 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
 
     val reveal = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        reveal.animateTo(1f, animationSpec = tween(1100, easing = FastOutSlowInEasing))
+        reveal.animateTo(1f, animationSpec = tween(700, easing = FastOutSlowInEasing))
     }
     val revealProgress = reveal.value
     val exit by animateFloatAsState(
         targetValue = if (isReady) 0f else 1f,
-        animationSpec = tween(350, easing = FastOutSlowInEasing),
+        animationSpec = tween(400, easing = FastOutSlowInEasing),
         label = "splash-exit"
     )
     val loop = rememberInfiniteTransition(label = "splash-motion")
@@ -58,10 +61,25 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
         initialValue = 1f,
         targetValue = 1.02f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = FastOutSlowInEasing),
+            animation = tween(2500, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "splash-breath"
+    )
+
+    val sparklePhase by loop.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "splash-sparkles"
+    )
+    val successStretch by animateFloatAsState(
+        targetValue = if (isReady) 1.055f else 1f,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "splash-success-stretch"
     )
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -71,6 +89,27 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
+        Canvas(Modifier.fillMaxSize()) {
+            val sparkleColors = listOf(Color(0xFFF2A024), Color(0xFF1E70E7), Color(0xFFF2A024), Color(0xFF1E70E7), Color(0xFFF2A024), Color(0xFF1E70E7))
+            val anchors = listOf(
+                Offset(size.width * .28f, size.height * .34f),
+                Offset(size.width * .72f, size.height * .31f),
+                Offset(size.width * .19f, size.height * .48f),
+                Offset(size.width * .81f, size.height * .51f),
+                Offset(size.width * .34f, size.height * .67f),
+                Offset(size.width * .68f, size.height * .66f)
+            )
+            anchors.forEachIndexed { index, anchor ->
+                val phase = (sparklePhase + index * .17f) % 1f
+                val visibility = kotlin.math.sin(phase * Math.PI).toFloat().coerceIn(0f, 1f)
+                val drift = (phase - .5f) * 20f
+                val radius = 2.2f + visibility * 2.2f
+                val center = Offset(anchor.x + drift, anchor.y - visibility * 13f)
+                drawCircle(sparkleColors[index].copy(alpha = visibility * .8f), radius, center)
+                drawLine(sparkleColors[index].copy(alpha = visibility * .55f), Offset(center.x - radius * 1.8f, center.y), Offset(center.x + radius * 1.8f, center.y), strokeWidth = 1.2f)
+                drawLine(sparkleColors[index].copy(alpha = visibility * .55f), Offset(center.x, center.y - radius * 1.8f), Offset(center.x, center.y + radius * 1.8f), strokeWidth = 1.2f)
+            }
+        }
         Image(
             bitmap = logo,
             contentDescription = "شعار تخرجي",
@@ -79,8 +118,8 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
                 .height(300.dp)
                 .graphicsLayer {
                     alpha = exit
-                    scaleX = exit * breath
-                    scaleY = exit * breath
+                    scaleX = exit * breath * successStretch
+                    scaleY = exit * breath / successStretch
                     translationY = -(1f - exit) * size.height * 0.035f
                 }
                 .drawWithContent {
