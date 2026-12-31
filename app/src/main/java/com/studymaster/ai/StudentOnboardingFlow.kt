@@ -68,7 +68,6 @@ fun StudentOnboardingFlow(
         curriculum = prefs.getString("curriculum", "").orEmpty()
     )
     var draft by remember { mutableStateOf(readDraft()) }
-    var page by remember { mutableIntStateOf(3) }
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
