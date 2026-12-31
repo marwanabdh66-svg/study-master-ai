@@ -17,11 +17,14 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /** User-controlled offline backup using Storage Access Framework; no network service. */
-class LocalBackupManager(private val context: Context) {
+class LocalBackupManager(
+    private val context: Context,
+    private val closeDatabase: () -> Unit = { closeDatabase() }
+) {
     companion object {
         private const val DATABASE_NAME = "study_master_local.db"
         private const val FORMAT_VERSION = 1
-        private const val DATABASE_SCHEMA_VERSION = 8
+        private const val DATABASE_SCHEMA_VERSION = 9
         private const val MAX_ENTRIES = 20_000
         private const val MAX_TOTAL_BYTES = 8L * 1024 * 1024 * 1024
         private const val MANIFEST_NAME = "manifest.json"
@@ -30,7 +33,7 @@ class LocalBackupManager(private val context: Context) {
     suspend fun exportBackup(destination: Uri): BackupResult = withContext(Dispatchers.IO) {
         val database = context.getDatabasePath(DATABASE_NAME)
         require(database.exists()) { "Student database does not exist yet" }
-        StudyDatabase.closeForMaintenance(context)
+        closeDatabase()
 
         val managedRoots = listOf(
             File(context.filesDir, "student-data"),
@@ -166,7 +169,7 @@ class LocalBackupManager(private val context: Context) {
             val liveBooks = File(context.filesDir, "books")
             val rollback = File(context.cacheDir, "restore-rollback-" + System.currentTimeMillis())
             check(rollback.mkdirs())
-            StudyDatabase.closeForMaintenance(context)
+            closeDatabase()
             val oldDatabase = File(rollback, DATABASE_NAME)
             val oldStudentFiles = File(rollback, "student-data")
             val oldBooks = File(rollback, "books")
