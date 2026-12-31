@@ -157,7 +157,7 @@ fun StudentOnboardingFlow(
                 Icon(Icons.Default.School, null, tint = Color.White, modifier = Modifier.padding(17.dp).size(38.dp))
             }
             Spacer(Modifier.height(12.dp))
-            Text("مرحباً بك في STUDY MASTER AI", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text("مرحباً بك في تخرجي", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Text("لنُعدّ مساحة التعلّم المناسبة لك", color = Color(0xFF62758F), fontSize = 12.sp)
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -166,7 +166,12 @@ fun StudentOnboardingFlow(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.16f))
+            ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp)) {
                     Text("الخطوة ${page + 1} من 4", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text(listOf("بيانات الطالب", "المرحلة والصف", "المدرسة أو الجامعة", "المنهج والتأكيد")[page], color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -247,7 +252,14 @@ fun StudentOnboardingFlow(
                     }
                     Spacer(Modifier.height(15.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { if (page > 0) { page--; error = "" } }, enabled = page > 0 && !saving, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                        OutlinedButton(
+                            onClick = { if (page > 0) { page--; error = "" } },
+                            enabled = page > 0 && !saving,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.65f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = blue)
+                        ) {
                             Icon(Icons.Default.ArrowForward, null); Text("السابق")
                         }
                         Button(
@@ -297,7 +309,12 @@ fun StudentOnboardingFlow(
                             enabled = pageValid && !saving,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = blue)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = blue,
+                                disabledContainerColor = blue.copy(alpha = 0.38f),
+                                contentColor = Color.White,
+                                disabledContentColor = Color.White.copy(alpha = 0.85f)
+                            )
                         ) {
                             if (saving) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
                             else Text(if (page == 3) "تأكيد وإنشاء الملف" else "التالي")
