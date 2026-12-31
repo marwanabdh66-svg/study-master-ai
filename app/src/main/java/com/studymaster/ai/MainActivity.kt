@@ -157,7 +157,7 @@ private fun StudyMasterApp() {
     val storedProfiles by studentRepository.observeProfiles().collectAsState(initial = null)
     if (storedProfiles == null) {
         Box(Modifier.fillMaxSize().background(Color(0xFFEAF7FF)), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = Color(0xFF1760D8))
+            CircularProgressIndicator(color = paletteFor(Screen.HOME).primary)
         }
         return
     }
