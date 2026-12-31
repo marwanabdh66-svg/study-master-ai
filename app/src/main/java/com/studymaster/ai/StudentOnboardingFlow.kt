@@ -148,6 +148,18 @@ fun StudentOnboardingFlow(
     }
 
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
+        MaterialTheme(
+            colorScheme = lightColorScheme(
+                primary = blue,
+                onPrimary = Color.White,
+                secondary = gold,
+                primaryContainer = pageBackground,
+                background = pageBackground,
+                surface = Color.White,
+                onSurface = ink,
+                outline = blue.copy(alpha = 0.25f)
+            )
+        ) {
         Column(
             Modifier.fillMaxSize().background(pageBackground).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -324,6 +336,7 @@ fun StudentOnboardingFlow(
             }
             Spacer(Modifier.height(12.dp))
             Text("تُحفظ إجاباتك على هذا الجهاز أثناء التسجيل.", color = Color(0xFF62758F), fontSize = 10.sp)
+        }
         }
     }
 }
