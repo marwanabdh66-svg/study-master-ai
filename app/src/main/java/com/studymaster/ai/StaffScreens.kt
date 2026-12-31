@@ -348,7 +348,7 @@ fun SchoolAdministrationScreen() {
                                     listOf("طالب", "معلم", "مشرف فصل").forEach { type -> DropdownMenuItem(text = { Text(type) }, onClick = { accountType = type; expanded = false }) }
                                 }
                             }
-                            Text("يمكن للمدرسة إنشاء حساب طالب أو معلم أو مشرف فصل فقط. إنشاء الحساب لا يمنح صلاحيات إدارة المدرسة العليا؛ اعتمادها حصري لفريق STUDY MASTER AI.", color = StaffMuted, fontSize = 10.sp)
+                            Text("يمكن للمدرسة إنشاء حساب طالب أو معلم أو مشرف فصل فقط. إنشاء الحساب لا يمنح صلاحيات إدارة المدرسة العليا؛ اعتمادها حصري لفريق تخرجي.", color = StaffMuted, fontSize = 10.sp)
                             if (accountName.isBlank()) Text("أدخل اسم المستخدم للمتابعة.", color = Color(0xFF9B4A36), fontSize = 10.sp)
                         }
                     },
@@ -447,7 +447,7 @@ fun SchoolAdministrationScreen() {
             "نطاقات العمل" -> {
                 Text("نطاقات العمل داخل المدرسة", color = StaffInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("استعرض نطاقات المسؤولية المعتمدة دون منح أو تعديل صلاحيات الحسابات.", color = StaffMuted, fontSize = 10.sp)
-                Text("صلاحيات إدارة المدرسة العليا يمنحها فريق STUDY MASTER AI حصريًا عبر تطبيق إداري منفصل سيُصمم لاحقًا. هذه الصفحة للعرض فقط.", color = StaffMuted, fontSize = 10.sp)
+                Text("صلاحيات إدارة المدرسة العليا يمنحها فريق تخرجي حصريًا عبر تطبيق إداري منفصل سيُصمم لاحقًا. هذه الصفحة للعرض فقط.", color = StaffMuted, fontSize = 10.sp)
                 val roles = listOf(
                     "إدارة المدرسة المعتمدة — حسب الصلاحيات الممنوحة",
                     "الإشراف الأكاديمي — المحتوى والفصول",
