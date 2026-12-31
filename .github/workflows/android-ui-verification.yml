@@ -34,15 +34,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Upload APK to Appetize
-        if: ${{ secrets.APPETIZE_API_TOKEN != '' || secrets.APPETIZE_API_KEY != '' }}
         id: appetize
         env:
           APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN || secrets.APPETIZE_API_KEY }}
         run: |
           set -euo pipefail
           if [ -z "${APPETIZE_API_TOKEN:-}" ]; then
-            echo "::error::Missing Appetize API token. Add it to repository Actions secrets as APPETIZE_API_TOKEN (or APPETIZE_API_KEY)."
-            exit 1
+            echo "::notice::Appetize preview skipped because no API token is configured; the APK artifact remains available."
+            exit 0
           fi
 
           response_file="$(mktemp)"
