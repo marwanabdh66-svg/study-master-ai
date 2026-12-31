@@ -215,3 +215,10 @@ Three official discovery leads are retained in the content-source registry witho
 - The Faculty of Dentistry's October 2026 report documents a workshop on using AI to improve course specifications for the oral and dental surgery programme; it likewise does not publish course-level book lists.
 
 These pages are preserved as research leads only. The next useful evidence is the actual approved course-specification attachments or faculty reading lists, ideally with course code, level/semester, named title and author. No University of Aden books were added from workshop announcements or generic programme-evaluation language.
+
+
+### University of Aden curriculum-rule and faculty-report review — 2026-12-31
+
+The official University of Aden curriculum regulation was located. It requires the detailed course plan to list prescribed books with author, publication year, title, publisher and publication country, plus supplementary references. This is a specification of what a valid course bibliography must contain; it is not itself a list of prescribed books.
+
+Additional official faculty programme-evaluation pages were reviewed for Education, Petroleum and Minerals, and Administrative Sciences. The Education and Petroleum/Minerals reports provide programme-level context and refer to plans/attachments, but the accessible text does not expose individual course-level bibliographies with named titles and authors. The Administrative Sciences report explicitly notes that detailed course descriptions and basic references were not clearly available in the reviewed study plans. These are recorded as discovery leads only; no Aden textbook rows were added. To complete this branch, obtain the attached detailed course plans or individual approved course specifications from the faculties, then index only titles that meet the University's own bibliography fields.
