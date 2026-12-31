@@ -4,7 +4,7 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:windowSplashScreenBackground">@color/brand_white</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/study_master_logo</item>
-        <item name="android:postSplashScreenTheme">@style/StudyMasterTheme</item>
+        <item name="postSplashScreenTheme">@style/StudyMasterTheme</item>
         <item name="android:statusBarColor">@color/brand_white</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/brand_white</item>
