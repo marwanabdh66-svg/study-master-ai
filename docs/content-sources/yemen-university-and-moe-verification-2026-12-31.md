@@ -102,3 +102,51 @@ The official course-description page links to individual Google Drive PDFs. Five
 - PH0493 Biostatistics & Research Methodology: https://drive.google.com/file/d/185pKFW7ORuLuu9wnTr7TRP0dDjrGrG2r/view
 
 These are now registered as individual source records. No books were added from them because the PDF contents and bibliography sections were not accessible in this pass.
+
+
+## University of Aden — Pharmacy individual course specifications, extracted 2026-12-31
+
+Five individual PDFs linked from the official Faculty of Pharmacy course-specification directory were read through the Google Drive viewer. Bibliographic entries below are transcribed from the visible Section 7 ("References and learning resources"). The actual PDF binaries were not obtained; page counts are viewer-reported and no byte sizes or SHA-256 hashes are asserted.
+
+### PH0014 — English (7 pages; references on page 6)
+- Cooper, C. (2004), *English Course for Pre-medical Students*, described as material compiled from different resources.
+- Abdullah, G. M. A. (2017), *A Course of Grammar in Medical Context*, marked "(under publishing)".
+- Parish, P. (2008), *Medicine: A Guide for Everybody*, Penguin.
+- MacCarter, S. (2009), *Oxford English for Careers: Medicine 1 Student's Book*, Oxford University Press.
+- Electronic resources: SlideShare; Khan Academy.
+
+### PH0112 — General Chemistry (6 pages; references on page 6)
+- James E. Brady (1990), *General Chemistry: Principles and Structure*, fifth edition, John Wiley & Sons (place printed as Jamaica, New York).
+- Darrell D. Ebbing and Steven D. Gammon (2007), *General Chemistry*, ninth edition; publisher printed as "Charles Hartford".
+- A supporting reference repeats Brady (1990) with spelling/formatting variants; it is not duplicated as a second catalogue book.
+- Electronic learning resources: Flatt, Lopez and Wiley (2017), *Preparatory Chemistry: Introduction to General Chemistry Calculations and Concepts*, stated in the specification to be published by Western Oregon University under CC BY-NC-SA 3.0; and Talaat I. El-Emary (2016), *General Chemistry for First Years of Faculties of Science, Medicine and Pharmacy*, Part 1, with a ResearchGate URL.
+
+### Physical Pharmacy (6 pages)
+- Alfred, N. M., Cammarata, A. and Swarbrick, J. (1969), *Physical Pharmacy: Physical Chemical Principles in the Pharmaceutical Sciences*, Lea & Febiger.
+- Jain, G., Khar, R. K. and Ahmad, F. J. (2011), *Theory and Practice of Physical Pharmacy*, Elsevier Health Sciences.
+- Attwood, D. and Florence, A. T. (2012), *FastTrack Physical Pharmacy*, Pharmaceutical Press.
+- Allen, L. and Ansel, H. C. (2013), *Ansel's Pharmaceutical Dosage Forms and Drug Delivery Systems*, Lippincott Williams & Wilkins.
+- Also listed: course notes prepared by staff. Electronic resource: International Journal of Pharmaceutical Science.
+- The individual source page title does not expose a confirmed course code; no code is invented.
+
+### Clinical Pharmacy & Therapeutics I (6 pages; references on page 6)
+- Walker and Edwards (editors), *Clinical Pharmacy and Therapeutics*, third edition (2003).
+- Alison Blenkinsopp and Paul Paxton (editors), *Symptoms in the Pharmacy: A Guide to the Management of Common Illness*, printed as "6th Textbooks edition".
+- Terry L. Schwinghammer and Julia M. Koehler (2009), *Pharmacotherapy Casebook: A Patient-Focuse Approach*, seventh edition.
+- Also listed: lecture and practical notes prepared by the teacher. The electronic resource line ("Websites in international network (internet") appears incomplete.
+- The individual source page title does not expose a confirmed course code; no code is invented.
+
+### PH0493 — Biostatistics & Research Methodology (8 pages; references on page 7)
+- *Biostatestics for Population Health* (printed spelling), LISA.SULLIVAN (2020).
+- *Biostatistical Analysis*, Jerrold H. Zar (1996).
+- *SPSS Survival Manual*, printed author name "JULE PALLANT" (2020).
+- *The Craft of Research*, fourth edition (2016); author and publisher are not stated in the course specification.
+- Electronic resource: PubMed website (no full URL supplied).
+
+### v27 catalogue treatment
+- Added University of Aden B.Pharm curriculum record and five subject records/links for the five reviewed individual specifications.
+- Added 19 bibliographic book/reference records. Repeated Brady entry is not duplicated; staff course notes are not represented as books.
+- All records remain `rightsStatus: "link_only"`; no direct textbook downloads, file sizes, hashes, or local files are claimed.
+- The course specification's CC BY-NC-SA statement for the Flatt et al. resource is retained as a note, but the book remains link-only pending verification against the original publisher/licence page.
+- Existing catalogue records are version-stamped to v27 for importer validation; Room schema remains 12.
+- No Gradle, CI, APK, or runtime tests were run in this metadata update.
