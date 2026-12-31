@@ -295,3 +295,12 @@ Two more course-specific bibliographies were extracted from official Sana'a Univ
 The GEOS231 geomorphology records were re-attributed to the dedicated official GEOS231 course specification rather than the broader 2024 programme document. The course specification names *Fundamentals of Geomorphology* (third edition; author OCR spelling appears as “Richard Johnhuguett”) and Dr. Zakaria Hamimi's *مبادئ الجيومورفولوجيا* (1997). Bibliographic normalization of the English author/title data remains based on the title-page/cataloguing evidence documented in the previous tranche.
 
 The bundle is v25 and remains compatible with Room schema 12. All catalogue references remain `link_only`; no files or redistribution rights are asserted. No Gradle, CI, APK build or merge to `main` was run.
+
+
+### Telegram direct-download verification status — 2026-12-31
+
+The five official Telegram post URLs for grades 2–6 were rechecked through their public post-preview pages. The public preview returned only the Telegram Download/Context/Embed shell and a widget script; it did not expose the document attachment metadata, Telegram CDN file URL, byte length, or a direct downloadable URL. The screenshots supplied by the user remain the evidence for displayed filenames and on-screen size labels. Those labels are retained as `sourceReportedSize` only; `expectedSizeBytes`, `downloadUrl`, and `downloadVerifiedAt` remain null. No checksum or file-content validation can be claimed until the PDFs are downloaded as actual files. The source registry notes this access limitation per grade. This work deliberately avoids guessing Telegram CDN URLs.
+
+### Aden University forms and study-plan discovery update
+
+The official Academic Development and Quality Assurance Centre page exposes Word templates for course specifications and course syllabi, plus a course-module page; the available links are blank/template resources, not completed named course descriptions. The Faculty of Oil and Minerals study-plan page lists course names, levels and contact hours for Petroleum/Gas, Engineering Geology and Petroleum Economics/Management, but not per-course book lists. A quality-assurance evaluation report confirms that the faculty's programme attachments include programme information and study plans, but its accessible text does not supply individual course bibliographies. The template files are not used as evidence to add course books. The next valid Aden evidence is a completed course-specification/syllabus set from the faculty or department, not the blank form itself.
