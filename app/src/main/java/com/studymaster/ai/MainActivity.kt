@@ -109,16 +109,15 @@ private fun StudyMasterApp() {
         }
     }
 
-    if (!catalogReady) {
-        Column(
-            Modifier.fillMaxSize().background(Color(0xFFEAF7FF)),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            CircularProgressIndicator(color = Color(0xFF1760D8))
-            Spacer(Modifier.height(12.dp))
-            Text("تهيئة دليل المؤسسات والمناهج اليمنية...", color = Ink, fontSize = 13.sp)
+    var splashVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(catalogReady) {
+        if (catalogReady) {
+            delay(350)
+            splashVisible = false
         }
+    }
+    if (splashVisible) {
+        TakharrujiSplashScreen(isReady = catalogReady)
         return
     }
 
