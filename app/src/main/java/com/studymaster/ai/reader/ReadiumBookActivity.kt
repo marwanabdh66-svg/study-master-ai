@@ -186,7 +186,7 @@ class ReadiumBookActivity : FragmentActivity() {
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(10, 8, 10, 8)
-            setBackgroundColor(android.graphics.Color.rgb(243, 247, 255))
+            setBackgroundColor(android.graphics.Color.rgb(255, 245, 245))
         }
         toolbar.addView(toolbarButton("فهرس الكتاب") { showTableOfContents() })
         toolbar.addView(toolbarButton("بحث") { showSearchDialog() })
@@ -217,7 +217,7 @@ class ReadiumBookActivity : FragmentActivity() {
             text = label
             isAllCaps = false
             setTextColor(android.graphics.Color.WHITE)
-            backgroundTintList = ColorStateList.valueOf(android.graphics.Color.rgb(23, 105, 224))
+            backgroundTintList = ColorStateList.valueOf(android.graphics.Color.rgb(229, 57, 53))
             setPadding(18, 8, 18, 8)
             setOnClickListener { action() }
         }
