@@ -25,6 +25,21 @@
 | Simulations | [OpenLyceum](https://github.com/OpenLyceum), [BN Lab](https://github.com/4mser/bn-lab-simulations) | Embed selected experiments inside relevant lessons | Browser-oriented; per-simulation license/offline review required |
 | Charts | MPAndroidChart | Grades and progress charts | Exact upstream repository/version to verify |
 
+## Content-source registry connected to Room (2026-12-31)
+
+A first-class local provenance layer is now present on the work branch:
+- `ContentSourceEntity` stores source ID, title, canonical HTTPS URL, source type, country, access/publication dates, rights status, evidence URL and notes.
+- Room schema migration 9→10 creates `content_sources`, adds nullable `sourceId` to `catalog_books`, and indexes the relationship.
+- `EducationCatalogDao` exposes source observation/lookups and books-by-source.
+- `EducationCatalogRepository` installs source records transactionally and exposes source/book queries.
+- `YemenContentSourceImporter` reads `catalog/yemen-content-sources-v1.json`, validates IDs and HTTPS URLs, and installs source provenance.
+- The bundled catalog installation entry point invokes the source importer after the existing catalog bundle install.
+- All seeded sources currently use `link_only`; this is intentional until explicit redistribution/download rights are verified. No book file is copied or queued by this step.
+
+The source registry includes the Ministry's school-book portal and discovery channel, Sana'a University study plans, course descriptions, central-library catalogue and journal directory, and Aden University study-plan and learning-resource pages.
+
+**Important existing mismatch:** the v11 Yemen catalog asset contains 161 institution records and 33 grade/program curriculum records, but zero subjects, curriculum-subject links and book records. The current bundle importer still targets the v9 asset and declares catalog database schema 9. Do not treat the v11 asset as installed or silently change its schema compatibility; reconcile the bundle version/checksum and populate verified subject/book metadata in a separate reviewed release.
+
 ## Local persistence foundation
 
 Room entities, DAOs and repositories now cover:
