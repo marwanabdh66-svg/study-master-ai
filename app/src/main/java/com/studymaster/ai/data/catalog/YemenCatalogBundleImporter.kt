@@ -185,8 +185,15 @@ class YemenCatalogBundleImporter(context: Context) {
                 localRelativePath = item.nullableString("localRelativePath"),
                 isDownloaded = item.getBoolean("isDownloaded"),
                 catalogVersion = item.getLong("catalogVersion"),
-                updatedAt = item.getLong("updatedAt")
+                updatedAt = item.getLong("updatedAt"),
+                sourceId = item.nullableString("sourceId")
             )
+        }
+
+        val unknownSourceIds = books.mapNotNull { it.sourceId }.distinct()
+            .filter { repository.getContentSource(it) == null }
+        require(unknownSourceIds.isEmpty()) {
+            "Book record references an unknown content source"
         }
 
         validateRecords(
