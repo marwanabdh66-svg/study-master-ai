@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -291,42 +293,17 @@ private fun StudyMasterApp() {
 
 @Composable
 private fun BrandMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 38.dp) {
-    androidx.compose.foundation.Canvas(modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val blue = Color(0xFF246BDE)
-        val orange = Color(0xFFE6A020)
-        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
-            width = w * 0.075f,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round
-        )
-        // Graduation cap
-        val cap = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.12f, h * 0.27f)
-            lineTo(w * 0.50f, h * 0.10f)
-            lineTo(w * 0.88f, h * 0.27f)
-            lineTo(w * 0.50f, h * 0.43f)
-            close()
+    val context = LocalContext.current
+    val logo = remember(context) {
+        context.assets.open("takharruji_logo.png").use { stream ->
+            android.graphics.BitmapFactory.decodeStream(stream).asImageBitmap()
         }
-        drawPath(cap, blue)
-        drawArc(blue, 8f, 164f, false,
-            androidx.compose.ui.geometry.Offset(w * 0.28f, h * 0.30f),
-            androidx.compose.ui.geometry.Size(w * 0.44f, h * 0.31f),
-            style = stroke)
-        drawLine(blue, androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.27f),
-            androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.51f), stroke.width * 0.55f)
-        drawCircle(blue, stroke.width * 0.8f, androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.55f))
-        // Friendly eyes and smile
-        drawArc(orange, 205f, 130f, false,
-            androidx.compose.ui.geometry.Offset(w * 0.08f, h * 0.43f),
-            androidx.compose.ui.geometry.Size(w * 0.25f, h * 0.19f), style = stroke)
-        drawArc(orange, 205f, 130f, false,
-            androidx.compose.ui.geometry.Offset(w * 0.67f, h * 0.43f),
-            androidx.compose.ui.geometry.Size(w * 0.25f, h * 0.19f), style = stroke)
-        drawArc(orange, 18f, 144f, false,
-            androidx.compose.ui.geometry.Offset(w * 0.13f, h * 0.48f),
-            androidx.compose.ui.geometry.Size(w * 0.74f, h * 0.43f), style = stroke)
     }
+    Image(
+        bitmap = logo,
+        contentDescription = "شعار تخرجي",
+        modifier = modifier.size(size)
+    )
 }
 
 @Composable
@@ -436,7 +413,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("أهلاً بك في STUDY MASTER", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("أهلاً بك في تخرجي", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("تابع دروسك من كتب المنهج، واسأل معلمك عند الحاجة.", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
                         TextButton(onClick = { go(Screen.BOOKS) }, contentPadding = PaddingValues(0.dp)) {
                             Text("استكشف الكتب", color = Color(0xFFFFD98A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
