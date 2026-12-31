@@ -316,3 +316,13 @@ The official Academic Development and Quality Assurance Centre page exposes Word
 - Full evidence and limitations: `docs/content-sources/yemen-university-and-moe-verification-2026-12-31.md`.
 - Bundle: `app/src/main/assets/catalog/yemen-initial-v26.json`; importer now targets v26. Room schema remains 12.
 - This metadata update was not Gradle-built, CI-tested, or APK-tested.
+
+
+## University of Aden Pharmacy bibliography tranche — v27 (2026-12-31)
+
+- The v27 Yemen catalog adds a University of Aden B.Pharm curriculum, five course subjects and links, and 19 bibliographic records extracted from five official individual course specifications: PH0014 English, PH0112 General Chemistry, Physical Pharmacy, Clinical Pharmacy & Therapeutics I, and PH0493 Biostatistics & Research Methodology.
+- The official Pharmacy study-plan page exposes 53 distinct individual specification PDFs across five levels and ten semesters. The five reviewed files are included in that set; the remaining 48 links are registered individually in the source registry for subsequent bibliography extraction.
+- All 19 book/reference rows remain link_only. The PDF documents were readable through Google Drive's viewer, but the raw PDF binaries were not obtained; no PDF file sizes, SHA-256 hashes, local files, or textbook download URLs are asserted.
+- The Ministry e-learning host timed out when tested for a candidate second-grade mathematics PDF. Telegram posts expose file-card names and displayed MB values, but the public Telegram web interface does not expose a direct PDF download action; displayed sizes are not treated as verified binary sizes.
+- Other Aden faculty plan pages reviewed (Medicine, Engineering, Education, Agriculture, Administrative Sciences, Law, Arts, Dentistry) provide course/credit-hour tables but no individual course-specification PDF/Drive links in the inspected pages. The Economics plan link was inaccessible. These are registered as discovery sources only; no books are inferred from course names.
+- Room schema remains 12. The importer targets catalog/yemen-initial-v27.json. JSON/relationship/checksum/source-registry checks were performed; no Gradle, CI, APK, or runtime tests were run. No changes were made to main.
