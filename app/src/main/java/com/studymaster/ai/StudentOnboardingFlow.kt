@@ -415,7 +415,7 @@ private fun OnboardingMascots(accent: Color) {
 
 @Composable
 private fun CloudDecoration(modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy((-5).dp)) {
+    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
         Surface(Modifier.size(19.dp), shape = CircleShape, color = Color.White.copy(alpha = 0.82f)) {}
         Surface(Modifier.size(27.dp), shape = CircleShape, color = Color.White.copy(alpha = 0.9f)) {}
         Surface(Modifier.size(width = 32.dp, height = 15.dp), shape = RoundedCornerShape(20.dp), color = Color.White.copy(alpha = 0.9f)) {}
