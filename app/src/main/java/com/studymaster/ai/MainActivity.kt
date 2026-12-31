@@ -9,6 +9,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -166,7 +168,7 @@ private fun StudyMasterApp() {
     val storedProfiles by studentRepository.observeProfiles().collectAsState(initial = null)
     if (storedProfiles == null) {
         Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FF)), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = paletteFor(Screen.HOME).primary)
+            TakharrujiLoadingIndicator()
         }
         return
     }
@@ -223,7 +225,14 @@ private fun StudyMasterApp() {
                             Text("أنت غير متصل — تظهر الكتب المنزّلة فقط", color = Color(0xFF75561C), fontSize = 12.sp)
                         }
                     }
-                    AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { target ->
+                    AnimatedContent(
+                        screen,
+                        transitionSpec = {
+                            (slideInVertically(initialOffsetY = { it / 28 }) + fadeIn()) togetherWith
+                                (slideOutVertically(targetOffsetY = { -it / 28 }) + fadeOut())
+                        },
+                        label = "screen"
+                    ) { target ->
                         ScreenContent(
                             target, online, { online = !online }, selectedBook, catalogBooks, activeProfileId,
                             onBook = { book ->
