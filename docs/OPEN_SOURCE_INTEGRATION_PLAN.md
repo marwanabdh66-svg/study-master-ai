@@ -118,3 +118,14 @@ The announcement's accompanying named-book list provides 18 individual secondary
 **Known gap:** the publicly indexed grade 2–6 collection announcement identifies each collection but the reviewed public preview does not expose the filenames inside those Telegram media groups. No individual primary book title is guessed or synthesized. The official list also does not provide a complete subject roster for every secondary grade, so the 18 entries are a verified partial list, not a complete school catalog.
 
 The university phase is not populated in this tranche: university programme/course names are not converted into textbook titles. University book records will require faculty/programme/level-specific approved reading lists or library catalogue records that actually identify a book. No university textbook is inferred from a course title.
+
+
+## University bibliography tranche v14 — Sana'a University, Petroleum and Natural Resources
+
+A first university textbook-reference tranche is grounded in the official Sana'a University Faculty of Petroleum and Natural Resources course specification for General Mathematics (PNR 103). The document identifies the course as first year / first semester and lists two required references:
+- J. Stewart (2003), *Calculus: Early Transcendentals*, 5th edition, Brooks/Cole Publishing Company.
+- G. Thomas and R. Finney (1998), *Calculus and Analytical Geometry*, 5th edition, Addison-Wesley.
+
+The catalog adds a historical, inactive Petroleum and Natural Gas Engineering bachelor's curriculum record (the course specification carries a 2020 approval context), a university subject record, and two book-reference records. The book records include authors, publisher, publication place, course code, study level and semester. They are linked to the official course specification source. These records identify prescribed references; they do not claim the actual book files are hosted by Sana'a University or that either title is licensed for redistribution. Both remain `link_only` with no download URL.
+
+Room schema 11→12 adds nullable bibliographic and course-placement fields to `catalog_books`. The importer now targets `yemen-initial-v14.json` and reads these fields. No PDF book file was copied or bundled.
