@@ -383,6 +383,51 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "توصيف رسمي لمقرر Ph2920 ضمن بكالوريوس الصيدلة، السنة الخامسة/الفصل الأول. يذكر كتاباً مقرراً ومرجعاً أساسياً بالاسم والطبعة والسنة؛ لا يثبت حقوق تنزيل أو إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-ME-ME325-FLUID-POWER-SPEC-2021",
+      "title": "جامعة صنعاء – كلية الهندسة – الهندسة الميكانيكية – توصيف مقرر Fluid Power Systems (ME325)",
+      "url": "https://su.edu.ye/wp-content/uploads/sites/11/2021/12/Course-Specification-of-Fluid-Power-Systems.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف رسمي لمقرر ME325 في برنامج الهندسة الميكانيكية، السنة الرابعة/الفصل الثاني. يسمي كتابين مقررين ويفصل المراجع المساندة. لم يثبت ترخيص إعادة توزيع الكتب."
+    },
+    {
+      "id": "YE-SU-ME-PME5313-ENERGY-EFFICIENCY-SPEC-2024",
+      "title": "جامعة صنعاء – كلية الهندسة – ماجستير هندسة القوى الكهربائية – توصيف Energy Efficiency and Conservation (PME5313)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/11/2024/04/Energy-Efficiency-and-Conservation.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف رسمي لمقرر PME5313 ضمن MSc Electrical Power Engineering، الفصل الأول. يسمي كتابين مقررين وثلاثة مراجع أساسية مساندة. لا يحدد سنة الماجستير؛ لم تُخترع سنة."
+    },
+    {
+      "id": "YE-SU-PHY-PHY313-INTERNAL-MEDICINE-SPEC-2024",
+      "title": "جامعة صنعاء – كلية الطب والعلوم الصحية – العلاج الطبيعي – توصيف Internal Medicine (PHY313)",
+      "url": "https://su.edu.ye/wp-content/uploads/sites/9/2024/04/Internal-Medicine-1.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف رسمي لبرنامج بكالوريوس العلاج الطبيعي، السنة الثالثة/الفصل الأول. يسرد Davidson's Textbook of Medicine وTextbook of Neurology. المؤلف/الناشر غير المكتمل لم يُستكمل بالتخمين."
+    },
+    {
+      "id": "YE-SU-PHY-PHY413-GENERAL-SURGERY-SPEC-2024",
+      "title": "جامعة صنعاء – كلية الطب والعلوم الصحية – العلاج الطبيعي – توصيف Physiotherapy for General Surgery and Burns (PHY413)",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/9/2024/04/PT-for-Surgery.pdf",
+      "sourceType": "official_university_course_specification",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "توصيف رسمي لمقرر PHY413، السنة الرابعة/الفصل الأول. صفحة الغلاف تقول Bachelor of Clinical physiotherapy بينما خانة البرنامج داخل التوصيف تقول Bachelor of physiotherapy؛ رُبط بالمسمى الموجود في خانة البرنامج مع حفظ هذا التعارض. يذكر كتابين مقررين ومرجعاً مسانداً."
+    },
+    {
+      "id": "YE-SU-PNR-MINERAL-ROCKS-PROGRAM-SPEC-2024",
+      "title": "جامعة صنعاء – كلية البترول والموارد الطبيعية – وثيقة برنامج الثروة المعدنية والصخور ومقرراته",
+      "url": "https://su.edu.ye/ce/wp-content/uploads/sites/26/2024/05/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AB%D8%B1%D9%88%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%86%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AE%D9%88%D8%B1-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA.pdf",
+      "sourceType": "official_university_program_and_course_specifications",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "وثيقة برنامج رسمية من 418 صفحة، تشمل توصيفات مقررات GEOS241 Differential Equations وGEOS222 Mineralogy and Crystallography وEG241 Soil Mechanics، مع رموز المقررات والمستويات والفصول وقوائم مراجع. بعض المقررات مشتركة بين برامج موضحة داخل التوصيف؛ لم يُفترض أنها تنتمي إلى كل تخصص في الكلية."
     }
   ]
 }
