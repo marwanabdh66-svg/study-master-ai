@@ -21,9 +21,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -57,15 +54,6 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
         label = "splash-exit"
     )
     val loop = rememberInfiniteTransition(label = "splash-motion")
-    val shimmer by loop.animateFloat(
-        initialValue = -1.2f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "splash-shimmer"
-    )
     val breath by loop.animateFloat(
         initialValue = 1f,
         targetValue = 1.02f,
@@ -110,21 +98,6 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
                     }
                     clipPath(path) {
                         drawContent()
-                        if (revealProgress >= 0.99f && !isReady) {
-                            val centerX = size.width * shimmer
-                            drawRect(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(
-                                        androidx.compose.ui.graphics.Color.Transparent,
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.32f),
-                                        androidx.compose.ui.graphics.Color.Transparent
-                                    ),
-                                    start = Offset(centerX - size.width * 0.32f, 0f),
-                                    end = Offset(centerX + size.width * 0.32f, size.height)
-                                ),
-                                blendMode = BlendMode.SrcAtop
-                            )
-                        }
                     }
                 },
             contentScale = ContentScale.Fit
