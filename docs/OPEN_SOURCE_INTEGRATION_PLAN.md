@@ -283,3 +283,15 @@ Six further official Sana'a University Faculty of Petroleum & Natural Resources 
 The course-specific bibliography records were added from the learning-resources sections: GEOS325 (Coe et al., 2010; Berkman, 2001); GEOS476 (Dembicki, 2016; Satyanarayana, 2011; Waples, 1985; Hunt, 1996; Tissot & Welte, 1984); GEOS477 (Angevine et al., 1990; Allen & Allen, 2013; Busby & Azor, 2012; Catuneanu, 2006); GEOS462 (WRAY-35, 1995; JICA, 2007; Rofail et al., 2010; WEC, 2001); GEOS463 (Driscoll, 1998; Todd, 2005; Harlan & Kolm, 1989; Fetter, 1990); and GEOS465 (Karanth, 1993; Todd, 2005; Fetter, 1990; Bouwer, 1978; Chow, Maidment & Mays, 1998). GEOS462 includes technical reports/inventory records rather than all conventional books; they are catalogued as learning resources with unknown format, not claimed to be PDFs.
 
 The bundle is v24 and remains compatible with Room schema 12. All book/resource entries remain `link_only`; no downloadable book files or redistribution rights are asserted. No Gradle, CI, APK build or merge to `main` was run.
+
+
+### Petroleum faculty course specifications — additional PNR foundation courses v25
+
+Two more course-specific bibliographies were extracted from official Sana'a University specifications:
+
+- **PNR112 — General Geology (2)**, first year / second semester: no required textbook is specified; essential references are Gary Nichols, *Sedimentology and Stratigraphy* (2009), and Ziad R. Beydoun et al., *International Lexicon of Stratigraphy, Volume III: Republic of Yemen*, second edition (1998). The catalogue records only the named references, not lecture notes.
+- **PNR311 — Structural Geology**, third year / first semester: H. Fossen, *Structural Geology* (2010), Cambridge University Press; H. G. Davis, S. J. Reynolds and C. F. Kluth, *Structural Geology of Rocks and Regions* (2011), John Wiley; D. Allison, *Structural Geology Laboratory Manual*, fourth edition (2015), University of South Alabama; and R. J. Lisle, *Geological Structures and Maps: A Practical Guide*, third edition (2004), Elsevier.
+
+The GEOS231 geomorphology records were re-attributed to the dedicated official GEOS231 course specification rather than the broader 2024 programme document. The course specification names *Fundamentals of Geomorphology* (third edition; author OCR spelling appears as “Richard Johnhuguett”) and Dr. Zakaria Hamimi's *مبادئ الجيومورفولوجيا* (1997). Bibliographic normalization of the English author/title data remains based on the title-page/cataloguing evidence documented in the previous tranche.
+
+The bundle is v25 and remains compatible with Room schema 12. All catalogue references remain `link_only`; no files or redistribution rights are asserted. No Gradle, CI, APK build or merge to `main` was run.
