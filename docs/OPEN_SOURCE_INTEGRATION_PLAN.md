@@ -50,7 +50,7 @@ Room entities, DAOs and repositories now cover:
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
 
-The database includes a local institution/curriculum/subject/book catalog. The v14 bundled Yemen catalog contains 161 institutions, 42 curriculum records, 12 subjects, 27 curriculum-subject links and 30 book metadata records. These are catalog metadata records, not proof that book files are available.
+The database includes a local institution/curriculum/subject/book catalog. The v15 bundled Yemen catalog contains 161 institutions, 42 curriculum records, 15 subjects, 30 curriculum-subject links and 36 book metadata records. These are catalog metadata records, not proof that book files are available.
 
 ### Yemeni content-source discovery — 2026-12-31
 
@@ -151,3 +151,20 @@ An additional official course specification was reviewed: PME415, Graduation Pro
 ### University indexing rule reinforced
 
 For each new faculty/programme/level, capture the official specification and its course code, year/semester, and explicit required/recommended bibliography. Add a book only when the document names the title and author (and publisher/edition/year where available). If the specification leaves selection to the instructor/supervisor or only points to a library, retain the course-spec source as discovery evidence and do not create a book row. All university sources and book records remain link_only until redistribution rights and a direct file endpoint are independently verified.
+
+
+## University bibliography tranche v15 — Sana'a University, Faculty of Pharmacy
+
+The official Faculty of Pharmacy B.Pharm programme/course-specification document and the separate Clinical Pharmacy & Therapeutics I specification were reviewed. Six named books/references were added as metadata records and linked to the existing Sana'a University B.Pharm curriculum:
+
+- **Ph511 — General Pharmaceutical Chemistry**, year 1 / semester 1: J. W. Solomon, *Organic Chemistry*, 9th ed. (2008), John Wiley; and J. D. Brady, *General Chemistry: Principles & Structures*, 7th ed. (2000), John Wiley & Sons.
+- **Ph223 — Physical Pharmacy**, year 1 / semester 2: A. T. Florence and D. Attwood, *FASTtrack Physical Pharmacy*, 1st ed. (2008), Pharmaceutical Press; and A. Martin, *Physical Pharmacy: Physical Chemical Principles in the Pharmaceutical Sciences*, 5th ed. (2006), Lippincott Williams & Wilkins.
+- **Ph2920 — Clinical Pharmacy & Therapeutics I**, year 5 / semester 1: R. Walker and C. Edwards (editors), *Clinical Pharmacy and Therapeutics*, 3rd ed. (2003); and Terry L. Schwinghammer and Julia M. Koehler, *Pharmacotherapy Casebook: A Patient-Focused Approach*, 7th ed. (2009), listed as an essential reference.
+
+The programme/course-specification PDF is the official source for Ph511 and Ph223; the separate Ph2920 course-specification PDF is the source for the fifth-year course. Bibliographic details not present in the university documents (such as publisher for the Ph2920 references) are left null rather than inferred. These are reference metadata only: no PDF files, direct download URLs, file sizes or redistribution permissions were asserted. All six records remain `link_only`.
+
+### Grade 2–6 Telegram attachment-access result
+
+A live browser inspection of the five linked posts (1124, 1163, 1157, 1141 and 1132) reached the public Telegram post views but each required opening the post in the Telegram app and exposed no document attachment metadata. The names, extensions, sizes and direct file URLs therefore remain unknown. The source registry records this access limitation explicitly. Do not fabricate book rows from the collection-level links. A later extraction requires access to the actual Telegram attachments; the public web preview is insufficient.
+
+The catalog bundle is now v15, still compatible with Room schema 12. The importer points to `yemen-initial-v15.json`. No Gradle, CI, APK build or merge to main was run.
