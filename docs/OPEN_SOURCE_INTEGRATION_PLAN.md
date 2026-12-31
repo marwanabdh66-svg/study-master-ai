@@ -87,3 +87,13 @@ The Readium 3.1.2 EPUB navigator exposes text selection through `SelectableNavig
 8. Add real local 3D lesson models and part-specific explanations inside the relevant book pages.
 9. Add OCR, question extraction, speech and translation as isolated modules.
 10. Add spaced repetition, charts and optional synchronization.
+
+### Verified school textbook collection announcements — 2026-12-31
+
+The Ministry-affiliated educational media channel published an official 2025 announcement linking grade-level textbook collections for all 12 school grades (grades 1–9 basic and grades 1–3 secondary). The source registry now includes one provenance record per grade announcement:
+- IDs: `YE-MOE-GRADE-01-2025` through `YE-MOE-GRADE-12-2025`.
+- Each record points to the corresponding grade announcement on the Ministry's educational channel and is imported into Room by the existing content-source importer.
+- Rights remain `link_only`. These are collection-announcement links, not verified individual PDF URLs, and must not be treated as downloadable book files.
+
+**Book-index limitation:** the announcement confirms grade-level collections exist, but the reviewed public page does not expose the individual book titles, subject mapping, editions, direct file URLs, file sizes or SHA-256 hashes. Therefore this tranche adds verified grade-level provenance only; it deliberately does not create fake `catalog_books` rows or enable download buttons. The next data tranche must inspect each linked collection post and record each individual book only after its title/subject/grade and actual file endpoint are confirmed. Explicit redistribution rights must be checked separately before bundling or rehosting any file.
+
