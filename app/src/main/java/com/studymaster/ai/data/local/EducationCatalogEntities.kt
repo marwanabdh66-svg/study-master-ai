@@ -95,7 +95,14 @@ data class CatalogBookEntity(
     val isDownloaded: Boolean = false,
     val catalogVersion: Long,
     val updatedAt: Long = System.currentTimeMillis(),
-    val sourceId: String? = null
+    val sourceId: String? = null,
+    val downloadUrl: String? = null,
+    val downloadFileName: String? = null,
+    val downloadMimeType: String? = null,
+    val downloadVerifiedAt: String? = null,
+    @ColumnInfo(defaultValue = "'unknown'") val rightsStatus: String = "unknown",
+    val rightsEvidenceUrl: String? = null,
+    val sourceReportedSize: String? = null
 )
 
 @Entity(tableName = "catalog_state")
