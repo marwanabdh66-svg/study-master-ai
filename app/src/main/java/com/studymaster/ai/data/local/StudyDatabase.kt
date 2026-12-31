@@ -23,9 +23,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EducationSubjectEntity::class,
         CurriculumSubjectEntity::class,
         CatalogBookEntity::class,
-        CatalogStateEntity::class
+        CatalogStateEntity::class,
+        ContentSourceEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -239,6 +240,33 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS content_sources (
+                        sourceId TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        canonicalUrl TEXT NOT NULL,
+                        sourceType TEXT NOT NULL,
+                        countryCode TEXT NOT NULL DEFAULT 'YE',
+                        accessedAt TEXT NOT NULL,
+                        publishedAt TEXT,
+                        rightsStatus TEXT NOT NULL DEFAULT 'link_only',
+                        rightsEvidenceUrl TEXT,
+                        notes TEXT,
+                        isActive INTEGER NOT NULL DEFAULT 1,
+                        catalogVersion INTEGER NOT NULL DEFAULT 1,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_content_sources_countryCode ON content_sources(countryCode)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_content_sources_sourceType ON content_sources(sourceType)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_content_sources_rightsStatus ON content_sources(rightsStatus)")
+                database.execSQL("ALTER TABLE catalog_books ADD COLUMN sourceId TEXT")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_catalog_books_sourceId ON catalog_books(sourceId)")
+            }
+        }
+
         /** Exposes the production migration chain to Android instrumentation tests. */
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2,
@@ -248,7 +276,8 @@ abstract class StudyDatabase : RoomDatabase() {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
-            MIGRATION_8_9
+            MIGRATION_8_9,
+            MIGRATION_9_10
         )
 
         @Volatile
@@ -286,7 +315,8 @@ abstract class StudyDatabase : RoomDatabase() {
                     MIGRATION_5_6,
                     MIGRATION_6_7,
                     MIGRATION_7_8,
-                    MIGRATION_8_9
+                    MIGRATION_8_9,
+                    MIGRATION_9_10
                 ).build().also { instance = it }
             }
     }
