@@ -50,7 +50,7 @@ Room entities, DAOs and repositories now cover:
 
 A WorkManager download queue and HTTPS worker have also been added. The worker handles HTTP 206 Range responses, If-Range validators, a full-response restart when a server ignores Range, retryable network/server failures, app-private destination checks and durable task progress. Resume is attempted only when an ETag or Last-Modified validator is available. The queue UI now observes persisted tasks and exposes pause, resume and cancel/delete-partial actions. The queue is not yet connected to verified curriculum file URLs. Checksum/signature verification is not implemented.
 
-The database includes a local institution/curriculum/subject/book catalog. The v15 bundled Yemen catalog contains 161 institutions, 42 curriculum records, 15 subjects, 30 curriculum-subject links and 36 book metadata records. These are catalog metadata records, not proof that book files are available.
+The database includes a local institution/curriculum/subject/book catalog. The v16 bundled Yemen catalog contains 161 institutions, 48 curriculum records, 22 subjects, 39 curriculum-subject links and 50 book metadata records. These are catalog metadata records, not proof that book files are available.
 
 ### Yemeni content-source discovery — 2026-12-31
 
@@ -168,3 +168,20 @@ The programme/course-specification PDF is the official source for Ph511 and Ph22
 A live browser inspection of the five linked posts (1124, 1163, 1157, 1141 and 1132) reached the public Telegram post views but each required opening the post in the Telegram app and exposed no document attachment metadata. The names, extensions, sizes and direct file URLs therefore remain unknown. The source registry records this access limitation explicitly. Do not fabricate book rows from the collection-level links. A later extraction requires access to the actual Telegram attachments; the public web preview is insufficient.
 
 The catalog bundle is now v15, still compatible with Room schema 12. The importer points to `yemen-initial-v15.json`. No Gradle, CI, APK build or merge to main was run.
+
+
+## University bibliography tranche v16 — Sana'a University engineering, physiotherapy and petroleum faculties
+
+This tranche adds 14 named textbook/reference metadata records from official course specifications, with course code, faculty/programme, study level and semester retained. New programme records are marked inactive/historical pending confirmation of current admissions; this does not assert that the programmes have closed.
+
+- **Faculty of Engineering — Mechanical Engineering, ME325 Fluid Power Systems**, year 4 / semester 2: Anthony Esposito, *Fluid Power with Applications* (2014), Prentice Hall; Andrew Parr, *Hydraulics and Pneumatics*, 3rd ed. (1998), Elsevier.
+- **Faculty of Engineering — MSc Electrical Power Engineering, PME5313 Energy Efficiency and Conservation**, first semester (the specification does not state the MSc year): Frank Kreith and D. Yogi Goswami, *Energy Management and Conservation Handbook*, 2nd ed. (2017), CRC Press; Ming Yang and Xin Yu, *Energy Efficiency: Benefits for Environment and Society* (2015), Springer.
+- **Faculty of Medicine and Health Sciences — Physiotherapy, PHY313 Internal Medicine**, year 3 / semester 1: *Davidson's Textbook of Medicine*, 10th ed. (2019), Lippincott Williams & Wilkins; Victor Adams, *Textbook of Neurology*, 7th ed. (2018). Missing author/publisher details were left blank where the source did not provide them.
+- **Physiotherapy, PHY413 Physiotherapy for General Surgery and Burns**, year 4 / semester 1: *Complications in Acute Care Surgery: The Management of Difficult Clinical Scenarios*, 1st ed. (2017), Springer; Mitra, *Textbook of Physiotherapy in Surgical Condition* (2013), Jaypee Brothers Medical Publishers; and Emad A. and Safa A., *Physiotherapy in General Surgery* (2015), Lambert Academic Publishing (essential reference). The course document's cover says “Bachelor of Clinical physiotherapy” while its programme field says “Bachelor of physiotherapy”; the record follows the explicit programme field and documents the discrepancy.
+- **Faculty of Petroleum and Natural Resources — Geosciences, GEOS241 Differential Equations**, year 2 / semester 1: D. G. Zill, *A First Course in Differential Equations with Modeling Applications*, 9th ed. (2010), Brooks/Cole; W. E. Boyce and R. C. DiPrima, *Elementary Differential Equations and Boundary Value Problems*, 7th ed. (2000), John Wiley & Sons.
+- **Geosciences, GEOS222 Mineralogy and Crystallography**, year 2 / semester 1: William D. Nesse, *Introduction to Optical Mineralogy* (1991), Oxford University Press; Brittani D. McNamee and Mickey E. Gunter, *Mineralogy and Optical Mineralogy: Lab Manual* (publication year/publisher not specified in the reviewed source).
+- **Engineering Geology and Geotechnics, EG241 Soil Mechanics**, year 2 / semester 2: G. Ranjan and A. S. Rao, *Basic and Applied Soil Mechanics*, 2nd ed. (2005), New Age International Publishers.
+
+All 14 entries are bibliographic metadata only. No direct download URL, actual file, verified file size, checksum or redistribution licence was established; all remain `link_only`. The Mineral Resources and Rocks programme document also lists additional references across many other courses; those will be extracted in further batches only after matching each reference to its exact course code and programme.
+
+The catalog bundle is now v16 and remains compatible with Room schema 12; no schema migration was required. The importer points to `yemen-initial-v16.json`. No Gradle, CI, APK build or merge to main was run.
