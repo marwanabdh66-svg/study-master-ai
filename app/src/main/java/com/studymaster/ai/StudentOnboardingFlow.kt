@@ -70,8 +70,18 @@ fun StudentOnboardingFlow(
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val blue = Color(0xFF1760D8)
-    val gold = Color(0xFFEAA026)
+    val stepColors = listOf(
+        Color(0xFFE53935), // بيانات الطالب
+        Color(0xFFF57C00), // المرحلة والصف
+        Color(0xFF795548), // المؤسسة التعليمية
+        Color(0xFF1769E0)  // المنهج والتأكيد
+    )
+    val blue = stepColors[page.coerceIn(0, stepColors.lastIndex)]
+    val gold = blue.copy(alpha = 0.78f)
+    val pageBackground = listOf(
+        Color(0xFFFFF5F5), Color(0xFFFFF8F0),
+        Color(0xFFFAF6F3), Color(0xFFF3F7FF)
+    )[page.coerceIn(0, 3)]
     val ink = Color(0xFF17345C)
 
     val allInstitutions by catalog.observeInstitutions().collectAsState(initial = emptyList())
@@ -139,7 +149,7 @@ fun StudentOnboardingFlow(
 
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
         Column(
-            Modifier.fillMaxSize().background(Color(0xFFEAF7FF)).verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().background(pageBackground).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(14.dp))
@@ -152,7 +162,7 @@ fun StudentOnboardingFlow(
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 repeat(4) { index ->
-                    Box(Modifier.weight(1f).height(5.dp).background(if (index <= page) gold else Color(0xFFD2E2F1), RoundedCornerShape(5.dp)))
+                    Box(Modifier.weight(1f).height(5.dp).background(if (index <= page) gold else Color(0xFFE4E9F1), RoundedCornerShape(5.dp)))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -318,7 +328,12 @@ private fun CatalogDropdown(
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.menuAnchor().fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = blue,
+                    focusedLabelColor = blue,
+                    cursorColor = blue
+                )
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { (value, title) ->
@@ -344,6 +359,11 @@ private fun DraftField(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color(0xFF1769E0),
+            focusedLabelColor = Color(0xFF1769E0),
+            cursorColor = Color(0xFF1769E0)
+        )
     )
 }
