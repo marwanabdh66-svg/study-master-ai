@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -142,4 +143,33 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
             contentScale = ContentScale.Fit
         )
     }
+}
+
+@Composable
+internal fun TakharrujiLoadingIndicator(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val logo = remember {
+        context.assets.open("takharruji_logo.png").use {
+            BitmapFactory.decodeStream(it).asImageBitmap()
+        }
+    }
+    val motion = rememberInfiniteTransition(label = "takharruji-loading-indicator")
+    val breath by motion.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "loading-breath"
+    )
+    Image(
+        bitmap = logo,
+        contentDescription = "جارٍ التحميل",
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(148.dp).graphicsLayer {
+            scaleX = breath
+            scaleY = breath
+        }
+    )
 }
