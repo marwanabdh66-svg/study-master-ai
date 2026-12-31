@@ -65,12 +65,10 @@ class YemenSchoolCatalogInstrumentedTest {
         assertEquals(2, schools.count { it.getString("governorate") == "شبوة" })
         assertEquals(11, schools.count { it.getString("governorate") == "أبين" })
         assertEquals(8, schools.count { it.getString("governorate") == "المهرة" })
-        assertEquals(5, schools.count { it.getString("governorate") == "مأرب" })
+        assertEquals(13, schools.count { it.getString("governorate") == "مأرب" })
         assertEquals(3, schools.count { it.getString("governorate") == "المحويت" })
         assertEquals(2, schools.count { it.getString("governorate") == "ريمة" })
         assertEquals(2, schools.count { it.getString("governorate") == "صعدة" })
-        assertEquals(13, schools.count { it.getString("governorate") == "مأرب" })
-
         val crc = CRC32().apply {
             update(payload.toString().toByteArray(Charsets.UTF_8))
         }
