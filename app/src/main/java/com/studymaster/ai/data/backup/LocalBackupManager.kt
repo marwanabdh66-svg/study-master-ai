@@ -19,7 +19,7 @@ import java.util.zip.ZipOutputStream
 /** User-controlled offline backup using Storage Access Framework; no network service. */
 class LocalBackupManager(
     private val context: Context,
-    private val closeDatabase: () -> Unit = { closeDatabase() }
+    private val closeDatabase: () -> Unit = { StudyDatabase.closeForMaintenance(context) }
 ) {
     companion object {
         private const val DATABASE_NAME = "study_master_local.db"
