@@ -750,7 +750,7 @@ fun ReaderScreen(book: Book, profileId: String) {
     val zoomState = rememberTransformableState { zoomChange, _, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 2.5f)
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F6)).padding(horizontal = 12.dp, vertical = 9.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 9.dp)) {
         Card(
             Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(15.dp),
@@ -760,7 +760,7 @@ fun ReaderScreen(book: Book, profileId: String) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 5.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(book.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-                    Text("قارئ الكتاب • متابعة من الصفحة $page", color = Muted, fontSize = 10.sp)
+                    Text("قارئ تخرجي • متابعة من الصفحة $page", color = Muted, fontSize = 10.sp)
                 }
                 IconButton(onClick = { showTools = !showTools }) {
                     Icon(if (showTools) Icons.Default.VisibilityOff else Icons.Default.Visibility, "إظهار أو إخفاء الأدوات", tint = MaterialTheme.colorScheme.primary)
@@ -1507,7 +1507,7 @@ private fun BackupScreen(profileName: String) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        Button(onClick = { createBackup.launch("STUDY_MASTER_AI_backup.zip") }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+        Button(onClick = { createBackup.launch("Takharruji_backup.zip") }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
             Icon(Icons.Default.Save, null); Spacer(Modifier.width(7.dp)); Text("إنشاء نسخة احتياطية")
         }
         OutlinedButton(onClick = { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
