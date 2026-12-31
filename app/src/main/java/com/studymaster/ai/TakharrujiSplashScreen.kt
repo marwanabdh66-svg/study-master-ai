@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -45,11 +46,11 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
         }
     }
 
-    val reveal by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(1100, easing = FastOutSlowInEasing),
-        label = "splash-wave-reveal"
-    )
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        reveal.animateTo(1f, animationSpec = tween(1100, easing = FastOutSlowInEasing))
+    }
+    val revealProgress = reveal.value
     val exit by animateFloatAsState(
         targetValue = if (isReady) 0f else 1f,
         animationSpec = tween(350, easing = FastOutSlowInEasing),
@@ -88,9 +89,14 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
             modifier = Modifier
                 .fillMaxWidth(0.78f)
                 .height(300.dp)
+                .graphicsLayer {
+                    alpha = exit
+                    scaleX = exit * breath
+                    scaleY = exit * breath
+                    translationY = -(1f - exit) * size.height * 0.035f
+                }
                 .drawWithContent {
-                    val visibleHeight = size.height * reveal
-                    val wave = size.height * (1f - reveal)
+                    val wave = size.height * (1f - revealProgress)
                     val path = Path().apply {
                         moveTo(0f, wave)
                         cubicTo(
@@ -104,7 +110,7 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
                     }
                     clipPath(path) {
                         drawContent()
-                        if (reveal >= 0.99f && !isReady) {
+                        if (revealProgress >= 0.99f && !isReady) {
                             val centerX = size.width * shimmer
                             drawRect(
                                 brush = Brush.linearGradient(
@@ -120,17 +126,7 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
                             )
                         }
                     }
-                }
-                .then(
-                    Modifier.drawWithContent {
-                        drawContext.transform.scale(exit * breath, exit * breath, center)
-                        drawContext.transform.translate(0f, (1f - exit) * -size.height * 0.035f)
-                        drawContent()
-                        drawContext.transform.translate(0f, (1f - exit) * size.height * 0.035f)
-                        drawContext.transform.scale(1f / (exit * breath).coerceAtLeast(0.001f),
-                            1f / (exit * breath).coerceAtLeast(0.001f), center)
-                    }
-                ),
+                },
             contentScale = ContentScale.Fit
         )
     }
