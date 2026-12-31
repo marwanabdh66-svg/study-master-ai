@@ -5,18 +5,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/**
- * Offline catalog of educational institutions. This is reference data shared
- * by profiles on the device, not a student's private profile record.
- */
 @Entity(
     tableName = "educational_institutions",
-    indices = [
-        Index("countryCode"),
-        Index("governorate"),
-        Index("institutionType"),
-        Index("normalizedName")
-    ]
+    indices = [Index("countryCode"), Index("governorate"), Index("institutionType"), Index("normalizedName")]
 )
 data class EducationalInstitutionEntity(
     @PrimaryKey val institutionId: String,
@@ -35,16 +26,9 @@ data class EducationalInstitutionEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-/** Curriculum metadata is stored locally and can be filtered without internet. */
 @Entity(
     tableName = "education_curricula",
-    indices = [
-        Index("institutionId"),
-        Index("countryCode"),
-        Index("educationStage"),
-        Index("gradeLevel"),
-        Index("academicYear")
-    ]
+    indices = [Index("institutionId"), Index("countryCode"), Index("educationStage"), Index("gradeLevel"), Index("academicYear")]
 )
 data class EducationCurriculumEntity(
     @PrimaryKey val curriculumId: String,
@@ -62,11 +46,7 @@ data class EducationCurriculumEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-/** Subject catalog entries can be reused by multiple curricula. */
-@Entity(
-    tableName = "education_subjects",
-    indices = [Index("normalizedName"), Index("educationStage")]
-)
+@Entity(tableName = "education_subjects", indices = [Index("normalizedName"), Index("educationStage")])
 data class EducationSubjectEntity(
     @PrimaryKey val subjectId: String,
     val nameAr: String,
@@ -77,7 +57,6 @@ data class EducationSubjectEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-/** Ordered mapping between a curriculum and its subjects. */
 @Entity(
     tableName = "curriculum_subjects",
     primaryKeys = ["curriculumId", "subjectId"],
@@ -91,18 +70,10 @@ data class CurriculumSubjectEntity(
     val catalogVersion: Long
 )
 
-/**
- * Catalog metadata for books. Actual book bytes stay in managed app-private
- * files; this table only stores metadata and relative paths.
- */
+/** Book metadata only; file bytes remain in app-private storage. */
 @Entity(
     tableName = "catalog_books",
-    indices = [
-        Index("curriculumId"),
-        Index("subjectId"),
-        Index("institutionId"),
-        Index("educationStage")
-    ]
+    indices = [Index("curriculumId"), Index("subjectId"), Index("institutionId"), Index("educationStage"), Index("sourceId")]
 )
 data class CatalogBookEntity(
     @PrimaryKey val bookId: String,
@@ -123,10 +94,10 @@ data class CatalogBookEntity(
     val localRelativePath: String?,
     val isDownloaded: Boolean = false,
     val catalogVersion: Long,
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val sourceId: String? = null
 )
 
-/** Tracks which versioned catalog dataset has been installed on this device. */
 @Entity(tableName = "catalog_state")
 data class CatalogStateEntity(
     @PrimaryKey val catalogId: String,
