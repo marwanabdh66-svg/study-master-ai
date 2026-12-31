@@ -9,27 +9,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EducationCatalogDao {
-    @Query("""
-        SELECT * FROM educational_institutions
-        WHERE countryCode = :countryCode AND isActive = 1
-        ORDER BY governorate, normalizedName
-    """)
+    @Query("SELECT * FROM educational_institutions WHERE countryCode = :countryCode AND isActive = 1 ORDER BY governorate, normalizedName")
     fun observeInstitutions(countryCode: String = "YE"): Flow<List<EducationalInstitutionEntity>>
 
-    @Query("""
-        SELECT * FROM educational_institutions
-        WHERE countryCode = :countryCode AND governorate = :governorate AND isActive = 1
-        ORDER BY normalizedName
-    """)
-    fun observeInstitutionsByGovernorate(
-        countryCode: String = "YE",
-        governorate: String
-    ): Flow<List<EducationalInstitutionEntity>>
+    @Query("SELECT * FROM educational_institutions WHERE countryCode = :countryCode AND governorate = :governorate AND isActive = 1 ORDER BY normalizedName")
+    fun observeInstitutionsByGovernorate(countryCode: String = "YE", governorate: String): Flow<List<EducationalInstitutionEntity>>
 
-    @Query("""
-        SELECT * FROM educational_institutions
-        WHERE institutionId = :institutionId LIMIT 1
-    """)
+    @Query("SELECT * FROM educational_institutions WHERE institutionId = :institutionId LIMIT 1")
     suspend fun getInstitution(institutionId: String): EducationalInstitutionEntity?
 
     @Query("""
@@ -40,12 +26,7 @@ interface EducationCatalogDao {
           AND (:gradeLevel IS NULL OR gradeLevel = :gradeLevel)
         ORDER BY name
     """)
-    fun observeCurricula(
-        countryCode: String = "YE",
-        institutionId: String?,
-        educationStage: String?,
-        gradeLevel: String?
-    ): Flow<List<EducationCurriculumEntity>>
+    fun observeCurricula(countryCode: String = "YE", institutionId: String?, educationStage: String?, gradeLevel: String?): Flow<List<EducationCurriculumEntity>>
 
     @Query("SELECT * FROM education_curricula WHERE curriculumId = :curriculumId LIMIT 1")
     suspend fun getCurriculum(curriculumId: String): EducationCurriculumEntity?
@@ -58,16 +39,17 @@ interface EducationCatalogDao {
     """)
     fun observeSubjects(curriculumId: String): Flow<List<EducationSubjectEntity>>
 
-    @Query("""
-        SELECT * FROM catalog_books
-        WHERE curriculumId = :curriculumId
-          AND (:subjectId IS NULL OR subjectId = :subjectId)
-        ORDER BY title
-    """)
-    fun observeCatalogBooks(
-        curriculumId: String,
-        subjectId: String?
-    ): Flow<List<CatalogBookEntity>>
+    @Query("SELECT * FROM catalog_books WHERE curriculumId = :curriculumId AND (:subjectId IS NULL OR subjectId = :subjectId) ORDER BY title")
+    fun observeCatalogBooks(curriculumId: String, subjectId: String?): Flow<List<CatalogBookEntity>>
+
+    @Query("SELECT * FROM catalog_books WHERE sourceId = :sourceId ORDER BY title")
+    fun observeBooksBySource(sourceId: String): Flow<List<CatalogBookEntity>>
+
+    @Query("SELECT * FROM content_sources WHERE isActive = 1 AND countryCode = :countryCode ORDER BY sourceType, title")
+    fun observeContentSources(countryCode: String = "YE"): Flow<List<ContentSourceEntity>>
+
+    @Query("SELECT * FROM content_sources WHERE sourceId = :sourceId LIMIT 1")
+    suspend fun getContentSource(sourceId: String): ContentSourceEntity?
 
     @Query("SELECT * FROM catalog_state WHERE catalogId = :catalogId LIMIT 1")
     suspend fun getCatalogState(catalogId: String): CatalogStateEntity?
@@ -88,9 +70,11 @@ interface EducationCatalogDao {
     suspend fun upsertBooks(items: List<CatalogBookEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertContentSources(items: List<ContentSourceEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveCatalogState(state: CatalogStateEntity)
 
-    /** Catalog metadata is installed atomically to avoid partially visible releases. */
     @Transaction
     suspend fun installCatalogMetadata(
         institutions: List<EducationalInstitutionEntity>,
