@@ -179,11 +179,11 @@ fun StudentOnboardingFlow(
                         1 -> {
                             CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
                                 update(draft.copy(stage = value, grade = "", curriculum = "", institutionId = "", university = ""))
-                            })
+                            }, accent = blue)
                             CatalogDropdown("الصف أو المستوى الدراسي المتاح", draft.grade, gradeOptions, { value ->
                                 update(draft.copy(grade = value, academicLevel = value.takeIf { draft.stage == "university" } ?: draft.academicLevel, curriculum = ""))
-                            })
-                            CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) })
+                            }, accent = blue)
+                            CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) }, accent = blue)
                         }
                         2 -> {
                             if (isUniversity) {
@@ -196,7 +196,8 @@ fun StudentOnboardingFlow(
                                     { id ->
                                         val institution = universityInstitutions.firstOrNull { it.institutionId == id }
                                         update(draft.copy(institutionId = id, university = institution?.name.orEmpty(), curriculum = ""))
-                                    }
+                                    },
+                                    accent = blue
                                 )
                                 if (filteredUniversities.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
                                 DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) }, accent = blue)
@@ -213,7 +214,8 @@ fun StudentOnboardingFlow(
                                         { id ->
                                             val school = filteredSchools.firstOrNull { it.institutionId == id }
                                             update(draft.copy(school = school?.name.orEmpty()))
-                                        }
+                                        },
+                                        accent = blue
                                     )
                                     Text("المديرية: " + (filteredSchools.firstOrNull { it.name == draft.school }?.district ?: "غير محددة"), color = Color(0xFF62758F), fontSize = 10.sp)
                                 } else {
@@ -229,7 +231,7 @@ fun StudentOnboardingFlow(
                                     color = Color(0xFF9A6414), fontSize = 12.sp
                                 )
                             } else {
-                                CatalogDropdown(if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) })
+                                CatalogDropdown(if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) }, accent = blue)
                                 selectedCurriculum?.academicYear?.let { Text("العام الدراسي: $it", color = Color(0xFF62758F), fontSize = 10.sp) }
                             }
                             Spacer(Modifier.height(7.dp))
