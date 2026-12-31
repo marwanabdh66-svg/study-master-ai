@@ -164,30 +164,38 @@ fun StudentOnboardingFlow(
             Modifier.fillMaxSize().background(pageBackground).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(14.dp))
-            Surface(shape = RoundedCornerShape(22.dp), color = blue) {
-                Icon(Icons.Default.School, null, tint = Color.White, modifier = Modifier.padding(17.dp).size(38.dp))
+            Spacer(Modifier.height(10.dp))
+            Surface(shape = RoundedCornerShape(26.dp), color = blue.copy(alpha = 0.10f), border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.20f))) {
+                Surface(modifier = Modifier.padding(7.dp), shape = RoundedCornerShape(20.dp), color = blue) {
+                    Icon(Icons.Default.School, null, tint = Color.White, modifier = Modifier.padding(15.dp).size(34.dp))
+                }
             }
             Spacer(Modifier.height(12.dp))
-            Text("مرحباً بك في تخرجي", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text("لنُعدّ مساحة التعلّم المناسبة لك", color = Color(0xFF62758F), fontSize = 12.sp)
+            Text("مرحباً بك في تخرجي", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("خطوة بسيطة لنجهّز تجربتك التعليمية", color = Color(0xFF62758F), fontSize = 12.sp)
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(4) { index ->
-                    Box(Modifier.weight(1f).height(5.dp).background(if (index <= page) gold else Color(0xFFE4E9F1), RoundedCornerShape(5.dp)))
+                    Box(Modifier.weight(1f).height(if (index == page) 7.dp else 5.dp).background(if (index <= page) gold else Color(0xFFE4E9F1), RoundedCornerShape(8.dp)))
                 }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("الخطوة ${page + 1} من 4", color = blue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("${(page + 1) * 25}٪", color = Color(0xFF62758F), fontSize = 11.sp)
             }
             Spacer(Modifier.height(12.dp))
             Card(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.16f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.18f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
-                Column(Modifier.fillMaxWidth().padding(17.dp)) {
-                    Text("الخطوة ${page + 1} من 4", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(listOf("بيانات الطالب", "المرحلة والصف", "المدرسة أو الجامعة", "المنهج والتأكيد")[page], color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp)) {
+                    Text(listOf("لنتعرّف عليك", "اختر مسارك الدراسي", "أين تدرس؟", "اختر منهجك")[page], color = blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(5.dp))
+                    Text(listOf("بيانات الطالب", "المرحلة والصف", "المدرسة أو الجامعة", "المنهج والتأكيد")[page], color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(15.dp))
                     when (page) {
                         0 -> {
                             DraftField("اسم الطالب", draft.name, { update(draft.copy(name = it)) }, accent = blue)
@@ -268,7 +276,7 @@ fun StudentOnboardingFlow(
                             onClick = { if (page > 0) { page--; error = "" } },
                             enabled = page > 0 && !saving,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.65f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = blue)
                         ) {
