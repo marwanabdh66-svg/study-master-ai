@@ -190,3 +190,18 @@ The catalog bundle is now v16 and remains compatible with Room schema 12; no sch
 ### Shared petroleum-faculty course mapping correction — v17
 
 The official Faculty of Petroleum & Natural Resources specifications identify GEOS241 Differential Equations as serving both Geosciences and Mineral Resources & Rocks, and EG241 Soil Mechanics as serving both Engineering Geology & Geotechnics and Mineral Resources & Rocks. To preserve this programme-level distinction, the three matching book-reference rows are now separately associated with the Mineral Resources & Rocks curriculum as well as the other relevant programme. The underlying bibliographic sources are unchanged; these are programme-specific catalog associations, not additional unique titles.
+
+
+## University bibliography tranche v18 — Sana'a University, Faculty of Petroleum and Natural Resources
+
+The official Faculty course-specification PDF was reviewed for two additional courses. **PNR313 — Geology of Yemen** (Geosciences, level 3 / semester 2) names one required reference, *International Lexicon of Stratigraphy, Asia* (1998), and two essential references: Menzies et al., *Geology of Yemen* (1994), and F. Geukens, *Geology of the Arabian Peninsula: Yemen* (1963). A further Arabic-language reference appears in the extracted PDF text with garbled characters and was intentionally not catalogued until its exact title and author can be verified.
+
+**PNGE 453 — Enhanced Oil Recovery** (Petroleum and Natural Gas Engineering, level 4 / semester 1) names two required books: Don W. Green and G. P. Willhite, *Enhanced Oil Recovery* (1998), and G. Paul Willhite, *Waterflooding* (1986). Its essential references include F. F. Craig, *The Reservoir Engineering Aspects of Waterflooding* (1993), and Larry W. Lake, Russell Johns, Bill Rossen and Gary Pope, *Fundamentals of Enhanced Oil Recovery* (2014).
+
+The catalogue adds seven bibliographic metadata records, two university subjects, one curriculum record for Petroleum and Natural Gas Engineering (inactive pending current-programme confirmation), and the corresponding programme-subject links. All seven book records remain `link_only`; no direct book file, download URL, verified size, checksum, or redistribution licence was established. The source PDF itself is a course-specification document and is not treated as permission to redistribute the cited books.
+
+The source PDF combines both course specifications and is recorded as a single official provenance source. The catalogue bundle is v18 and remains compatible with Room schema 12. No Room migration was required. No Gradle, CI, APK build, or merge to `main` was run.
+
+### University of Aden discovery status
+
+The public material found in this research round confirms the existence of a University of Aden course/programme specification workflow, but does not expose course-level specification documents with identifiable required/recommended book titles and authors. No Aden book records were added. The search remains open for faculty-issued specifications or approved reading lists; journal articles, programme-level news, and generic curriculum descriptions are not substitutes.
