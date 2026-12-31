@@ -437,6 +437,35 @@
       "accessedAt": "2026-12-31",
       "rightsStatus": "link_only",
       "notes": "ملف رسمي من كلية البترول والموارد الطبيعية بجامعة صنعاء. يتضمن توصيف PNR313 Geology of Yemen (المستوى الثالث/الفصل الثاني) وتوصيف PNGE453 Enhanced Oil Recovery (المستوى الرابع/الفصل الأول)، مع مراجع مسماة لكل مقرر. المراجع فهرسة ببليوغرافية فقط؛ لا يثبت الملف ترخيص تنزيل الكتب أو إعادة توزيعها."
+    },
+    {
+      "id": "YE-ADEN-PHARMACY-PROGRAM-EVALUATION",
+      "title": "جامعة عدن – كلية الصيدلة – تقرير التقويم الدوري لبرنامج بكالوريوس الصيدلة",
+      "url": "https://adc.aden-univ.net/programs_evaluation/pharmacy.htm",
+      "sourceType": "official_program_evaluation_discovery",
+      "accessedAt": "2026-12-31",
+      "rightsStatus": "link_only",
+      "notes": "تقرير تقويم برنامج يذكر وجود توصيف لكل مقرر وخطة تضم 49 مقرراً، لكنه لا يعرض في الصفحة المفتوحة قائمة عناوين كتب محددة مرتبطة بكل مقرر؛ كما أن الإشارة إلى مراجع عامة/منهج أعده خبراء لا تكفي لإنشاء سجلات كتب فردية."
+    },
+    {
+      "id": "YE-ADEN-CIT-COURSE-SPEC-WORKSHOP-2025",
+      "title": "جامعة عدن – كلية الحاسوب وتكنولوجيا المعلومات – ورشة توصيف المقررات",
+      "url": "https://www.aden-univ.net/news/13817",
+      "sourceType": "official_course_specification_workshop_report",
+      "accessedAt": "2026-12-31",
+      "publishedAt": "2025-01-16",
+      "rightsStatus": "link_only",
+      "notes": "خبر رسمي عن ورشة تدريبية لإعداد توصيف المقررات وقوالبها؛ لا يحتوي على توصيف مقرر فردي أو عنوان كتاب ومؤلف محددين."
+    },
+    {
+      "id": "YE-ADEN-DENTISTRY-COURSE-SPEC-WORKSHOP-2026",
+      "title": "جامعة عدن – كلية طب الأسنان – ورشة تطوير توصيف المقررات باستخدام الذكاء الاصطناعي",
+      "url": "https://www.aden-univ.net/news/15600",
+      "sourceType": "official_course_specification_workshop_report",
+      "accessedAt": "2026-12-31",
+      "publishedAt": "2026-10-10",
+      "rightsStatus": "link_only",
+      "notes": "خبر رسمي عن ورشة تطوير توصيف مقررات برنامج طب وجراحة الفم والأسنان وفق متطلبات الاعتماد؛ لا يعرض توصيفات المقررات أو قوائم كتبها الفعلية."
     }
   ]
 }
