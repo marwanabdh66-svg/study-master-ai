@@ -29,12 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val FeatureBlue = Color(0xFF173A78)
-private val FeatureGold = Color(0xFFC6A45A)
-private val FeatureInk = Color(0xFF1E2B3D)
-private val FeatureMuted = Color(0xFF718096)
-private val FeatureLine = Color(0xFFE4E9F1)
-private val FeatureSoft = Color(0xFFEAF0FA)
 
 @Composable
 fun StudyGroupsScreen() {
@@ -45,7 +39,7 @@ fun StudyGroupsScreen() {
         Triple("مجموعة الرياضيات", "16 عضوًا • الأستاذ خالد", "ملخصات وأوراق عمل الرياضيات"),
         Triple("مجموعة اللغة الإنجليزية", "22 عضوًا • الأستاذة سارة", "مصادر اللغة الإنجليزية والأنشطة")
     )
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("المجموعات الدراسية", "موارد ومشاركات تعليمية مع زملائك ومعلميك")
         Text("المجموعات والموارد المعروضة أمثلة تصميمية وليست مجموعات مرتبطة فعليًا.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         if (!detail) {
@@ -79,7 +73,7 @@ fun SharedSchoolLibraryScreen() {
         listOf("مراجعة التاريخ اليمني", "الدراسات الاجتماعية", "الصف الثامن", "رفع الأستاذ"),
         listOf("مهارات القراءة", "اللغة العربية", "الصف السابع", "ملف معتمد")
     )
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
         FeatureHeading("المكتبة المدرسية المشتركة", "المواد المعتمدة وما يشاركه معلمو المدرسة")
         Text("بيانات توضيحية للمعاينة؛ ستظهر موارد المدرسة الفعلية بعد ربط حسابها.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن مورد أو مادة أو صف") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(13.dp))
@@ -130,7 +124,7 @@ fun StudentAssignmentsScreen() {
         Triple("تطبيق مفاهيم العلوم", "العلوم • الوحدة الأولى", "تم التسليم")
     )
     val visibleTasks = tasks.filter { filter == "الكل" || it.third == filter }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("الواجبات والأنشطة", "أنشطة مرتبطة بالدروس — دون درجات أو اختبارات")
         Text("الأنشطة المعروضة أمثلة تصميمية وليست تكليفات واردة من مدرسة مرتبطة.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp))
         if (selected == null) {
@@ -172,7 +166,7 @@ fun StudentAssignmentsScreen() {
             Button(onClick = { previewNotice = "تمت معاينة تجهيز الحل للإرسال؛ لم يُرسل إلى الأستاذ ولم تُحفظ تسليمات فعلية." }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank() && !submitted) {
                 Icon(Icons.Default.Visibility, null); Text(if (submitted) "تم التسليم في المثال" else "معاينة الإرسال")
             }
-            if (previewNotice.isNotBlank()) Text(previewNotice, color = FeatureBlue, fontSize = 11.sp)
+            if (previewNotice.isNotBlank()) Text(previewNotice, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
             if (submitted) Text("حالة توضيحية سابقة؛ لا يوجد إرسال فعلي.", color = FeatureMuted, fontSize = 10.sp)
         }
     }
@@ -198,7 +192,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
         (governorate == "كل المحافظات" || school.second.contains(governorate)) &&
             (query.isBlank() || listOf(school.first, school.second, school.third).any { field -> field.contains(query.trim(), ignoreCase = true) })
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("البحث عن مدرسة", "ابحث باسم المدرسة أو الحي أو المنطقة")
         Text("النتائج المعروضة بيانات تجريبية للمعاينة وليست دليلًا على وجود المدرسة أو اعتمادها.", color = FeatureMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 9.dp))
         OutlinedTextField(
@@ -233,12 +227,12 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
                         requested = false
                     },
                     shape = RoundedCornerShape(15.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (isSelected) FeatureSoft else Color.White),
-                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) FeatureBlue else FeatureLine)
+                    colors = CardDefaults.cardColors(containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.White),
+                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else FeatureLine)
                 ) {
                     Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (isSelected) FeatureBlue else FeatureSoft), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.School, null, tint = if (isSelected) Color.White else FeatureBlue)
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.School, null, tint = if (isSelected) Color.White else MaterialTheme.colorScheme.primary)
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
@@ -246,7 +240,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
                             Text(school.second, color = FeatureMuted, fontSize = 10.sp)
                             Text(school.third + " • نتيجة تجريبية", color = FeatureMuted, fontSize = 9.sp)
                         }
-                        Icon(if (isSelected) Icons.Default.CheckCircle else Icons.Default.ChevronLeft, null, tint = FeatureBlue)
+                        Icon(if (isSelected) Icons.Default.CheckCircle else Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -272,9 +266,9 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
                 Text("معاينة طلب الانضمام")
             }
             if (requested) {
-                Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = FeatureSoft)) {
+                Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("طلب انضمام تجريبي", color = FeatureBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("طلب انضمام تجريبي", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text("المدرسة: ${school.first}", color = FeatureInk, fontSize = 11.sp)
                         Text("ستراجع إدارة المدرسة بيانات الطالب والمرحلة والصف قبل اعتماد الانضمام. لم يُرسل أي طلب فعلي ولم تتغير عضوية الحساب.", color = FeatureMuted, fontSize = 10.sp)
                     }
@@ -289,7 +283,7 @@ fun SchoolDirectoryScreen(onOpenSchool: () -> Unit) {
 @Composable
 fun SchoolProfileScreen() {
     var expanded by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(16.dp)) {
         FeatureHeading("ملف المدرسة", "مدرسة الرواد • صنعاء")
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)), border = BorderStroke(1.dp, Color(0xFFF0D9AE))) {
             Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -308,7 +302,7 @@ fun SchoolProfileScreen() {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
                 Column(Modifier.padding(12.dp)) {
                     Text("حالة الارتباط بالمدرسة", color = FeatureInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text("غير مرتبط — لم يُرسل طلب انضمام فعلي.", color = FeatureBlue, fontSize = 11.sp)
+                    Text("غير مرتبط — لم يُرسل طلب انضمام فعلي.", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
                     Text("بعد تقديم الطلب، تتحقق إدارة المدرسة من بيانات الطالب والمرحلة والصف. لا تصبح العضوية معتمدة إلا بعد الموافقة.", color = FeatureMuted, fontSize = 10.sp)
                 }
             }
@@ -324,26 +318,26 @@ fun StudentNotificationsScreen() {
     val refresh: () -> Unit = { notices = StudyNotificationCenter.all(context) }
     val unreadCount = notices.count { !it.read }
     val visibleNotices = notices.filter { filter == "الكل" || !it.read }
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F7FB)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("الإشعارات", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
                 Text("تنبيهات الكتب والتحديثات والرسائل", fontSize = 11.sp, color = FeatureMuted)
             }
             if (unreadCount > 0) {
-                Surface(shape = RoundedCornerShape(12.dp), color = FeatureSoft) {
-                    Text("$unreadCount جديد", color = FeatureBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text("$unreadCount جديد", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Card(shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = FeatureBlue)) {
+        Card(shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("ابقَ على اطلاع", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text("ستجد هنا تحديثات كتبك والرسائل والتنبيهات المهمة.", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
                 }
-                Icon(Icons.Default.NotificationsActive, null, tint = FeatureGold, modifier = Modifier.size(30.dp))
+                Icon(Icons.Default.NotificationsActive, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(30.dp))
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -389,7 +383,7 @@ fun StudentNotificationsScreen() {
 @Composable
 private fun FeatureHeading(title: String, subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(3.dp)).background(FeatureGold))
+        Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.secondary))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = FeatureInk)
@@ -405,14 +399,14 @@ private fun FeatureCard(title: String, subtitle: String, detail: String, icon: a
     Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onClick() }, shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, FeatureLine)) {
         Row(Modifier.padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(FeatureSoft), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = FeatureBlue, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, color = FeatureInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, color = FeatureMuted, fontSize = 10.sp)
-                Text(detail, color = FeatureBlue, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                Text(detail, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
             Icon(Icons.Default.ChevronLeft, null, tint = FeatureMuted, modifier = Modifier.size(19.dp))
         }
