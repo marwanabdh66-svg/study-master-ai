@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -70,19 +72,15 @@ fun StudentOnboardingFlow(
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
     val stepColors = listOf(
-        Color(0xFFE53935), // بيانات الطالب
-        Color(0xFFF57C00), // المرحلة والصف
-        Color(0xFF795548), // المؤسسة التعليمية
-        Color(0xFF1769E0)  // المنهج والتأكيد
+        Color(0xFFE53935), Color(0xFFF57C00), Color(0xFF795548),
+        Color(0xFF1769E0), Color(0xFF7B3FC6)
     )
-    val blue = stepColors[page.coerceIn(0, stepColors.lastIndex)]
-    val gold = blue.copy(alpha = 0.78f)
-    val pageBackground = listOf(
-        Color(0xFFFFF5F5), Color(0xFFFFF8F0),
-        Color(0xFFFAF6F3), Color(0xFFF3F7FF)
-    )[page.coerceIn(0, 3)]
+    val blue = stepColors[page.coerceIn(0, 9) % stepColors.size]
     val ink = Color(0xFF17345C)
+    val skyTop = Color(0xFFBDEBFF)
+    val skyBottom = Color(0xFFF4FBFF)
 
     val allInstitutions by catalog.observeInstitutions().collectAsState(initial = emptyList())
     val allCurricula by catalog.observeCurricula().collectAsState(initial = emptyList())
@@ -140,11 +138,55 @@ fun StudentOnboardingFlow(
     }
     val isUniversity = draft.stage == "university"
     val selectedCurriculum = curricula.firstOrNull { it.curriculumId == draft.curriculum }
+    val visiblePages = if (isUniversity) listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9) else listOf(0, 1, 2, 3, 4, 5, 9)
+    val progressIndex = visiblePages.indexOf(page).coerceAtLeast(0)
+    val progress = (progressIndex + 1).toFloat() / visiblePages.size
     val pageValid = when (page) {
-        0 -> draft.name.isNotBlank() && (draft.age.isBlank() || (draft.age.toIntOrNull() ?: 0) in 4..100)
-        1 -> draft.stage.isNotBlank() && draft.grade.isNotBlank()
-        2 -> if (isUniversity) draft.institutionId.isNotBlank() else true
+        0 -> draft.name.isNotBlank()
+        1 -> draft.age.isBlank() || (draft.age.toIntOrNull() ?: 0) in 4..100
+        2 -> draft.stage.isNotBlank()
+        3 -> draft.grade.isNotBlank()
+        4 -> draft.governorate.isNotBlank()
+        5 -> if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank()
+        6 -> draft.faculty.isNotBlank()
+        7 -> draft.specialization.isNotBlank()
+        8 -> draft.academicLevel.isNotBlank()
         else -> selectedCurriculum != null
+    }
+    val questionTitle = when (page) {
+        0 -> "ما اسمك؟"
+        1 -> "كم عمرك؟"
+        2 -> "ما مرحلتك الدراسية؟"
+        3 -> "ما صفك أو مستواك؟"
+        4 -> "في أي محافظة تدرس؟"
+        5 -> if (isUniversity) "ما جامعتك؟" else "ما اسم مدرستك؟"
+        6 -> "ما كليتك؟"
+        7 -> "ما تخصصك؟"
+        8 -> "ما مستواك الأكاديمي؟"
+        else -> "ما منهجك الدراسي؟"
+    }
+    val sectionTitle = when (page) {
+        0, 1 -> "بياناتك الشخصية"
+        2, 3 -> "مسارك الدراسي"
+        4, 5 -> "مؤسستك التعليمية"
+        else -> "اختيار المنهج"
+    }
+
+    fun nextPage() {
+        page = when {
+            page == 5 && !isUniversity -> 9
+            page < 9 -> page + 1
+            else -> page
+        }
+        error = ""
+    }
+    fun previousPage() {
+        page = when {
+            page == 9 && !isUniversity -> 5
+            page > 0 -> page - 1
+            else -> 0
+        }
+        error = ""
     }
 
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
@@ -152,200 +194,258 @@ fun StudentOnboardingFlow(
             colorScheme = lightColorScheme(
                 primary = blue,
                 onPrimary = Color.White,
-                secondary = gold,
-                primaryContainer = pageBackground,
-                background = pageBackground,
+                secondary = Color(0xFFFFC857),
+                primaryContainer = Color.White,
+                background = skyBottom,
                 surface = Color.White,
                 onSurface = ink,
                 outline = blue.copy(alpha = 0.25f)
             )
         ) {
-        Column(
-            Modifier.fillMaxSize().background(pageBackground).verticalScroll(rememberScrollState()).padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(Modifier.height(10.dp))
-            Surface(shape = RoundedCornerShape(26.dp), color = blue.copy(alpha = 0.10f), border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.20f))) {
-                Surface(modifier = Modifier.padding(7.dp), shape = RoundedCornerShape(20.dp), color = blue) {
-                    Icon(Icons.Default.School, null, tint = Color.White, modifier = Modifier.padding(15.dp).size(34.dp))
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text("مرحباً بك في تخرجي", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("خطوة بسيطة لنجهّز تجربتك التعليمية", color = Color(0xFF62758F), fontSize = 12.sp)
-            Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(4) { index ->
-                    Box(Modifier.weight(1f).height(if (index == page) 7.dp else 5.dp).background(if (index <= page) gold else Color(0xFFE4E9F1), RoundedCornerShape(8.dp)))
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("الخطوة ${page + 1} من 4", color = blue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("${(page + 1) * 25}٪", color = Color(0xFF62758F), fontSize = 11.sp)
-            }
-            Spacer(Modifier.height(12.dp))
-            Card(
-                Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.18f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            Column(
+                Modifier.fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(skyTop, skyBottom, Color.White)))
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp)) {
-                    Text(listOf("لنتعرّف عليك", "اختر مسارك الدراسي", "أين تدرس؟", "اختر منهجك")[page], color = blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(5.dp))
-                    Text(listOf("بيانات الطالب", "المرحلة والصف", "المدرسة أو الجامعة", "المنهج والتأكيد")[page], color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(15.dp))
-                    when (page) {
-                        0 -> {
-                            DraftField("اسم الطالب", draft.name, { update(draft.copy(name = it)) }, accent = blue)
-                            DraftField("العمر (اختياري)", draft.age, { update(draft.copy(age = it)) }, KeyboardType.Number, blue)
-                        }
-                        1 -> {
-                            CatalogDropdown("المرحلة الدراسية", draft.stage, stageOptions, { value ->
+                OnboardingMascots(accent = blue)
+                Spacer(Modifier.height(8.dp))
+                Text("مرحباً بك في تخرجي", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("سنجهّز لك تجربة تناسب دراستك", color = Color(0xFF52718D), fontSize = 12.sp)
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("السؤال ${progressIndex + 1} من ${visiblePages.size}", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("${(progress * 100).toInt()}٪", color = Color(0xFF52718D), fontSize = 11.sp)
+                }
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(7.dp),
+                    color = blue,
+                    trackColor = Color.White.copy(alpha = 0.8f)
+                )
+                Spacer(Modifier.height(16.dp))
+                Card(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.96f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.22f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp)) {
+                        Text(sectionTitle, color = blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(7.dp))
+                        Text(questionTitle, color = ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(18.dp))
+                        when (page) {
+                            0 -> DraftField("اكتب اسمك هنا...", draft.name, { update(draft.copy(name = it)) }, accent = blue)
+                            1 -> DraftField("العمر (اختياري)", draft.age, { update(draft.copy(age = it)) }, KeyboardType.Number, blue)
+                            2 -> CatalogDropdown("اختر المرحلة الدراسية", draft.stage, stageOptions, { value ->
                                 update(draft.copy(stage = value, grade = "", curriculum = "", institutionId = "", university = ""))
                             }, accent = blue)
-                            CatalogDropdown("الصف أو المستوى الدراسي المتاح", draft.grade, gradeOptions, { value ->
+                            3 -> CatalogDropdown("اختر الصف أو المستوى", draft.grade, gradeOptions, { value ->
                                 update(draft.copy(grade = value, academicLevel = value.takeIf { draft.stage == "university" } ?: draft.academicLevel, curriculum = ""))
                             }, accent = blue)
-                            CatalogDropdown("المحافظة", draft.governorate, allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it }, { update(draft.copy(governorate = it)) }, accent = blue)
-                        }
-                        2 -> {
-                            if (isUniversity) {
-                                Text("اختر جامعة من دليل المؤسسات المثبت على الجهاز.", color = Color(0xFF62758F), fontSize = 11.sp)
-                                val filteredUniversities = universityInstitutions.filter { it.governorate == draft.governorate }
-                                CatalogDropdown(
-                                    "الجامعة",
-                                    draft.institutionId,
-                                    filteredUniversities.map { it.institutionId to it.name },
-                                    { id ->
+                            4 -> CatalogDropdown(
+                                "المحافظة",
+                                draft.governorate,
+                                allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it },
+                                { update(draft.copy(governorate = it, institutionId = "", school = "")) },
+                                accent = blue
+                            )
+                            5 -> {
+                                if (isUniversity) {
+                                    val filtered = universityInstitutions.filter { it.governorate == draft.governorate }
+                                    Text("اختر الجامعة من دليل المؤسسات المثبت على الجهاز.", color = Color(0xFF52718D), fontSize = 11.sp)
+                                    CatalogDropdown("الجامعة", draft.institutionId, filtered.map { it.institutionId to it.name }, { id ->
                                         val institution = universityInstitutions.firstOrNull { it.institutionId == id }
                                         update(draft.copy(institutionId = id, university = institution?.name.orEmpty(), curriculum = ""))
-                                    },
-                                    accent = blue
-                                )
-                                if (filteredUniversities.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
-                                DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) }, accent = blue)
-                                DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) }, accent = blue)
-                                DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) }, accent = blue)
-                            } else {
-                                val filteredSchools = schoolInstitutions.filter { it.governorate == draft.governorate }
-                                Text("اختر مدرستك إذا كانت ضمن الأسماء الموثقة في الدليل. القائمة أولية وليست شاملة، ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF62758F), fontSize = 11.sp)
-                                if (filteredSchools.isNotEmpty()) {
+                                    }, accent = blue)
+                                    if (filtered.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
+                                } else {
+                                    val filtered = schoolInstitutions.filter { it.governorate == draft.governorate }
+                                    Text("يمكنك اختيار مدرسة من الدليل أو كتابة اسمها.", color = Color(0xFF52718D), fontSize = 11.sp)
+                                    if (filtered.isNotEmpty()) {
+                                        CatalogDropdown("المدرسة المسجلة في الدليل", filtered.firstOrNull { it.name == draft.school }?.institutionId.orEmpty(), filtered.map { it.institutionId to it.name }, { id ->
+                                            update(draft.copy(school = filtered.firstOrNull { it.institutionId == id }?.name.orEmpty()))
+                                        }, accent = blue)
+                                    }
+                                    DraftField("اسم المدرسة", draft.school, { update(draft.copy(school = it)) }, accent = blue)
+                                    Text("قائمة الدليل أولية ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF71849A), fontSize = 10.sp)
+                                }
+                            }
+                            6 -> DraftField("اسم الكلية", draft.faculty, { update(draft.copy(faculty = it)) }, accent = blue)
+                            7 -> DraftField("اسم التخصص", draft.specialization, { update(draft.copy(specialization = it)) }, accent = blue)
+                            8 -> DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) }, accent = blue)
+                            else -> {
+                                if (curricula.isEmpty()) {
+                                    Text(
+                                        if (isUniversity) "لا توجد برامج أكاديمية موثقة لهذه الجامعة في الدليل حالياً." else "لا يوجد منهج موثق مطابق للمرحلة والصف في قاعدة البيانات المحلية.",
+                                        color = Color(0xFF9A6414), fontSize = 12.sp
+                                    )
+                                } else {
                                     CatalogDropdown(
-                                        "المدرسة المسجلة في الدليل",
-                                        filteredSchools.firstOrNull { it.name == draft.school }?.institutionId.orEmpty(),
-                                        filteredSchools.map { it.institutionId to it.name },
-                                        { id ->
-                                            val school = filteredSchools.firstOrNull { it.institutionId == id }
-                                            update(draft.copy(school = school?.name.orEmpty()))
-                                        },
+                                        if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح",
+                                        draft.curriculum,
+                                        curricula.map { it.curriculumId to it.name },
+                                        { update(draft.copy(curriculum = it)) },
                                         accent = blue
                                     )
-                                    Text("المديرية: " + (filteredSchools.firstOrNull { it.name == draft.school }?.district ?: "غير محددة"), color = Color(0xFF62758F), fontSize = 10.sp)
-                                } else {
-                                    Text("لا توجد أسماء مدارس موثقة لهذه المحافظة في الحزمة الحالية.", color = Color(0xFF9A6414), fontSize = 11.sp)
+                                    selectedCurriculum?.academicYear?.let {
+                                        Text("العام الدراسي: $it", color = Color(0xFF71849A), fontSize = 10.sp)
+                                    }
                                 }
-                                DraftField("أو اكتب اسم المدرسة (غير متحقق من الدليل)", draft.school, { update(draft.copy(school = it)) }, accent = blue)
+                                Spacer(Modifier.height(12.dp))
+                                Text("مراجعة سريعة", color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("الاسم: ${draft.name}  •  المرحلة: ${stageOptions.firstOrNull { it.first == draft.stage }?.second.orEmpty()}", color = Color(0xFF52718D), fontSize = 11.sp)
+                                Text("الصف: ${gradeOptions.firstOrNull { it.first == draft.grade }?.second.orEmpty()}  •  المحافظة: ${draft.governorate}", color = Color(0xFF52718D), fontSize = 11.sp)
+                                Text("المؤسسة: ${selectedInstitution?.name ?: draft.school.ifBlank { "غير محددة" }}", color = Color(0xFF52718D), fontSize = 11.sp)
                             }
                         }
-                        else -> {
-                            if (curricula.isEmpty()) {
-                                Text(
-                                    if (isUniversity) "لا توجد برامج أكاديمية موثقة لهذه الجامعة في الدليل حالياً. لن نختلق برنامجاً أو خطة دراسية." else "لا يوجد سجل منهج مطابق للمرحلة والصف المختارين في قاعدة البيانات المحلية.",
-                                    color = Color(0xFF9A6414), fontSize = 12.sp
-                                )
-                            } else {
-                                CatalogDropdown(if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح", draft.curriculum, curricula.map { it.curriculumId to it.name }, { update(draft.copy(curriculum = it)) }, accent = blue)
-                                selectedCurriculum?.academicYear?.let { Text("العام الدراسي: $it", color = Color(0xFF62758F), fontSize = 10.sp) }
+                        if (error.isNotBlank()) {
+                            Spacer(Modifier.height(9.dp))
+                            Text(error, color = Color(0xFFB3261E), fontSize = 11.sp)
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { previousPage() },
+                                enabled = page > 0 && !saving,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.65f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = blue)
+                            ) {
+                                Icon(Icons.Default.ArrowForward, null)
+                                Text("السابق")
                             }
-                            Spacer(Modifier.height(7.dp))
-                            Text("مراجعة البيانات", color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text("الاسم: ${draft.name} • المرحلة: ${stageOptions.firstOrNull { it.first == draft.stage }?.second.orEmpty()} • الصف/المستوى: ${gradeOptions.firstOrNull { it.first == draft.grade }?.second.orEmpty()}", color = Color(0xFF62758F), fontSize = 11.sp)
-                            Text("المحافظة: ${draft.governorate} • المؤسسة: ${selectedInstitution?.name ?: draft.school.ifBlank { "غير محددة" }}", color = Color(0xFF62758F), fontSize = 11.sp)
-                            selectedCurriculum?.let { Text((if (isUniversity) "البرنامج: " else "المنهج: ") + it.name, color = Color(0xFF62758F), fontSize = 11.sp) }
-                        }
-                    }
-                    if (error.isNotBlank()) {
-                        Spacer(Modifier.height(7.dp))
-                        Text(error, color = Color(0xFFB3261E), fontSize = 11.sp)
-                    }
-                    Spacer(Modifier.height(15.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { if (page > 0) { page--; error = "" } },
-                            enabled = page > 0 && !saving,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, blue.copy(alpha = 0.65f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = blue)
-                        ) {
-                            Icon(Icons.Default.ArrowForward, null); Text("السابق")
-                        }
-                        Button(
-                            onClick = {
-                                error = when {
-                                    page == 0 && draft.name.isBlank() -> "اكتب اسم الطالب للمتابعة."
-                                    page == 0 && draft.age.isNotBlank() && (draft.age.toIntOrNull() ?: 0) !in 4..100 -> "تحقق من العمر."
-                                    page == 1 && (draft.stage.isBlank() || draft.grade.isBlank()) -> "اختر المرحلة والصف."
-                                    page == 2 && isUniversity && draft.institutionId.isBlank() -> "اختر جامعة من الدليل."
-                                    page == 3 && selectedCurriculum == null -> "لا يمكن تأكيد التسجيل دون اختيار منهج موثق متاح."
-                                    else -> ""
-                                }
-                                if (error.isBlank()) {
-                                    if (page < 3) page++ else {
-                                        saving = true
-                                        scope.launch {
-                                            try {
-                                                val id = UUID.randomUUID().toString()
-                                                val profile = StudentProfileEntity(
-                                                    studentId = id,
-                                                    displayName = draft.name.trim(),
-                                                    age = draft.age.toIntOrNull(),
-                                                    educationStage = draft.stage,
-                                                    gradeLevel = draft.grade,
-                                                    educationType = if (isUniversity) "university_program" else "general",
-                                                    governorate = draft.governorate.ifBlank { null },
-                                                    schoolName = draft.school.trim().ifBlank { null },
-                                                    universityName = selectedInstitution?.name,
-                                                    facultyName = draft.faculty.trim().ifBlank { null },
-                                                    specialization = draft.specialization.trim().ifBlank { null },
-                                                    academicLevel = draft.academicLevel.trim().ifBlank { null },
-                                                    curriculumId = selectedCurriculum!!.curriculumId,
-                                                    preferredLanguage = "ar"
-                                                )
-                                                repository.createProfile(profile)
-                                                check(repository.confirmProfile(id)) { "تعذر تأكيد ملف الطالب." }
-                                                prefs.edit().clear().apply()
-                                                onConfirmed(id, draft.name.trim())
-                                            } catch (e: Exception) {
-                                                error = "تعذر حفظ البيانات. أعد المحاولة."
-                                                saving = false
+                            Button(
+                                onClick = {
+                                    error = when {
+                                        page == 0 && draft.name.isBlank() -> "اكتب اسم الطالب للمتابعة."
+                                        page == 1 && draft.age.isNotBlank() && (draft.age.toIntOrNull() ?: 0) !in 4..100 -> "تحقق من العمر."
+                                        page == 2 && draft.stage.isBlank() -> "اختر المرحلة الدراسية."
+                                        page == 3 && draft.grade.isBlank() -> "اختر الصف أو المستوى."
+                                        page == 5 && isUniversity && draft.institutionId.isBlank() -> "اختر الجامعة من الدليل."
+                                        page == 5 && !isUniversity && draft.school.isBlank() -> "اكتب اسم المدرسة أو اخترها."
+                                        page == 6 && draft.faculty.isBlank() -> "اكتب اسم الكلية."
+                                        page == 7 && draft.specialization.isBlank() -> "اكتب اسم التخصص."
+                                        page == 8 && draft.academicLevel.isBlank() -> "اكتب المستوى الأكاديمي."
+                                        page == 9 && selectedCurriculum == null -> "اختر منهجاً موثقاً متاحاً للمتابعة."
+                                        else -> ""
+                                    }
+                                    if (error.isBlank()) {
+                                        if (page < 9) nextPage() else {
+                                            saving = true
+                                            scope.launch {
+                                                try {
+                                                    val id = UUID.randomUUID().toString()
+                                                    val profile = StudentProfileEntity(
+                                                        studentId = id,
+                                                        displayName = draft.name.trim(),
+                                                        age = draft.age.toIntOrNull(),
+                                                        educationStage = draft.stage,
+                                                        gradeLevel = draft.grade,
+                                                        educationType = if (isUniversity) "university_program" else "general",
+                                                        governorate = draft.governorate.ifBlank { null },
+                                                        schoolName = draft.school.trim().ifBlank { null },
+                                                        universityName = selectedInstitution?.name,
+                                                        facultyName = draft.faculty.trim().ifBlank { null },
+                                                        specialization = draft.specialization.trim().ifBlank { null },
+                                                        academicLevel = draft.academicLevel.trim().ifBlank { null },
+                                                        curriculumId = selectedCurriculum!!.curriculumId,
+                                                        preferredLanguage = "ar"
+                                                    )
+                                                    repository.createProfile(profile)
+                                                    check(repository.confirmProfile(id)) { "تعذر تأكيد ملف الطالب." }
+                                                    prefs.edit().clear().apply()
+                                                    onConfirmed(id, draft.name.trim())
+                                                } catch (e: Exception) {
+                                                    error = "تعذر حفظ البيانات. أعد المحاولة."
+                                                    saving = false
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            },
-                            enabled = pageValid && !saving,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = blue,
-                                disabledContainerColor = blue.copy(alpha = 0.38f),
-                                contentColor = Color.White,
-                                disabledContentColor = Color.White.copy(alpha = 0.85f)
-                            )
-                        ) {
-                            if (saving) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
-                            else Text(if (page == 3) "تأكيد وإنشاء الملف" else "التالي")
+                                },
+                                enabled = pageValid && !saving,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(18.dp),
+                                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = blue,
+                                    disabledContainerColor = blue.copy(alpha = 0.38f),
+                                    contentColor = Color.White,
+                                    disabledContentColor = Color.White.copy(alpha = 0.85f)
+                                )
+                            ) {
+                                if (saving) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
+                                else Text(if (page == 9) "تأكيد وإنشاء الملف" else "التالي")
+                            }
                         }
                     }
                 }
+                Spacer(Modifier.height(12.dp))
+                Text("تُحفظ إجاباتك على هذا الجهاز أثناء التسجيل.", color = Color(0xFF52718D), fontSize = 10.sp)
             }
-            Spacer(Modifier.height(12.dp))
-            Text("تُحفظ إجاباتك على هذا الجهاز أثناء التسجيل.", color = Color(0xFF62758F), fontSize = 10.sp)
         }
+    }
+}
+
+@Composable
+private fun OnboardingMascots(accent: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        StudentMascot(isGirl = false, accent = Color(0xFF1769E0))
+        Surface(
+            shape = CircleShape,
+            color = Color.White.copy(alpha = 0.75f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.20f))
+        ) {
+            Icon(Icons.Default.School, null, tint = accent, modifier = Modifier.padding(10.dp).size(25.dp))
         }
+        StudentMascot(isGirl = true, accent = Color(0xFF9A55D6))
+    }
+}
+
+@Composable
+private fun StudentMascot(isGirl: Boolean, accent: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            Surface(
+                modifier = Modifier.size(66.dp),
+                shape = CircleShape,
+                color = if (isGirl) Color(0xFFFFD8C8) else Color(0xFFFFDDBF),
+                border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+            ) {}
+            Surface(
+                modifier = Modifier.offset(y = (-17).dp).size(width = 58.dp, height = 27.dp),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+                color = if (isGirl) Color(0xFF75442F) else Color(0xFF493126)
+            ) {}
+            Row(
+                modifier = Modifier.offset(y = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Surface(Modifier.size(5.dp), shape = CircleShape, color = Color(0xFF25364D)) {}
+                Surface(Modifier.size(5.dp), shape = CircleShape, color = Color(0xFF25364D)) {}
+            }
+            Surface(
+                modifier = Modifier.offset(y = 19.dp).size(width = 18.dp, height = 8.dp),
+                shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp),
+                color = Color(0xFFE87979)
+            ) {}
+        }
+        Spacer(Modifier.height(3.dp))
+        Surface(
+            modifier = Modifier.size(width = 48.dp, height = 30.dp),
+            shape = RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            color = accent
+        ) {}
     }
 }
 
@@ -369,7 +469,7 @@ private fun CatalogDropdown(
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.menuAnchor().fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = accent,
                     focusedLabelColor = accent,
@@ -400,7 +500,7 @@ private fun DraftField(
         label = { Text(label, fontSize = 11.sp) },
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = accent,
