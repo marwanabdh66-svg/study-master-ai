@@ -405,7 +405,7 @@
       "الإصدار 8 يضيف مدارس موثقة في مأرب والمحويت وريمة وصعدة. لم تُضف مدارس من الجوف وعمران والبيضاء وحجة في هذه الدفعة لأن الأدلة التي أمكن التحقق منها لم تجمع بصورة كافية بين اسم المدرسة والمديرية وتاريخ حديث يؤكد نشاطها. يظل الدليل جزئياً ولا يمثل قائمة شاملة بجميع مدارس اليمن.",
       "الإصدار 11 يضيف مدرسة السرحات في مديرية المتون بمحافظة الجوف، و14 مدرسة في مديرية الحوك بمحافظة الحديدة، استناداً إلى تغطية تربوية وروابط مدارس منشورة في 2026. لم تُضف أسماء جديدة من عمران أو البيضاء لعدم العثور في هذه الجولة على تقارير حديثة تسمي مدارس ومديرياتها بصورة قابلة للتحقق. الدليل ما زال جزئياً."
     ],
-    "payloadChecksum": "crc32:5429521e"
+    "payloadChecksum": "crc32:07645d7c"
   },
   "payload": {
     "institutions": [
@@ -3547,9 +3547,9 @@
         "updatedAt": 1798750000000
       },
       {
-        "curriculumId": "sanaa-bsc-petroleum-engineering",
+        "curriculumId": "sanaa-petroleum-natural-resources-bachelor",
         "institutionId": "ye-pub-sanaa",
-        "name": "بكالوريوس هندسة النفط والغاز الطبيعي – كلية البترول والموارد الطبيعية",
+        "name": "متطلبات كلية البترول والموارد الطبيعية – مرحلة البكالوريوس",
         "countryCode": "YE",
         "educationType": "university",
         "educationStage": "university",
@@ -3664,7 +3664,7 @@
       },
       {
         "subjectId": "ye-subject-general-math-petroleum",
-        "nameAr": "رياضيات عامة – هندسة النفط والغاز",
+        "nameAr": "رياضيات عامة – كلية البترول والموارد الطبيعية",
         "nameEn": "General Mathematics – Petroleum Engineering",
         "normalizedName": "رياضيات-عامة-هندسة-النفط-والغاز",
         "educationStage": "university",
@@ -4217,7 +4217,7 @@
         "curriculumId": "ye-national-2025-10",
         "subjectId": "ye-subject-literature",
         "institutionId": null,
-        "title": "الأدب والنصوص – الصف الأول الثانوي (نسخة/جزء إضافي)",
+        "title": "الأدب والنصوص – أول ثانوي 1",
         "educationStage": "secondary",
         "gradeLevel": "10",
         "languageCode": "ar",
@@ -4678,7 +4678,7 @@
       },
       {
         "bookId": "sanaa-pnr103-stewart-2003",
-        "curriculumId": "sanaa-bsc-petroleum-engineering",
+        "curriculumId": "sanaa-petroleum-natural-resources-bachelor",
         "subjectId": "ye-subject-general-math-petroleum",
         "institutionId": "ye-pub-sanaa",
         "title": "Calculus: Early Transcendentals",
@@ -4713,7 +4713,7 @@
       },
       {
         "bookId": "sanaa-pnr103-thomas-1998",
-        "curriculumId": "sanaa-bsc-petroleum-engineering",
+        "curriculumId": "sanaa-petroleum-natural-resources-bachelor",
         "subjectId": "ye-subject-general-math-petroleum",
         "institutionId": "ye-pub-sanaa",
         "title": "Calculus and Analytical Geometry",
