@@ -286,7 +286,15 @@ class YemenCatalogBundleImporter(context: Context) {
             it.catalogVersion == version &&
                 it.curriculumId in curriculumIds && it.subjectId in subjectIds &&
                 it.rightsStatus in setOf("unknown", "link_only", "personal_use", "redistribution_allowed", "public_domain", "permission_required") &&
-                (it.downloadUrl == null || it.downloadUrl.startsWith("https://")) &&
+                (it.downloadUrl == null || (
+                    it.downloadUrl.startsWith("https://") &&
+                        it.rightsStatus in setOf("personal_use", "redistribution_allowed", "public_domain") &&
+                        !it.rightsEvidenceUrl.isNullOrBlank() &&
+                        !it.downloadVerifiedAt.isNullOrBlank() &&
+                        !it.expectedSha256.isNullOrBlank() &&
+                        (it.expectedSizeBytes ?: 0L) > 0L &&
+                        it.format != "unknown"
+                    )) &&
                 (it.rightsEvidenceUrl == null || it.rightsEvidenceUrl.startsWith("https://"))
         }) { "Invalid book provenance, rights status, or download URL" }
     }
