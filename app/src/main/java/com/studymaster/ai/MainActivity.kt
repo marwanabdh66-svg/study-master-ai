@@ -55,7 +55,6 @@ import kotlinx.coroutines.delay
 
 private val Ink = Color(0xFF1E2B3D)
 private val Muted = Color(0xFF718096)
-private val Canvas = Color(0xFFF5F7FB)
 private val Line = Color(0xFFE4E9F1)
 
 private enum class Screen(val label: String) {
@@ -1064,7 +1063,7 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
     var general by remember { mutableStateOf(false) }
     var attachmentNotice by remember { mutableStateOf<String?>(null) }
     val sentMessages = remember { mutableStateListOf<String>() }
-    Column(Modifier.fillMaxSize().background(Canvas).padding(horizontal = 15.dp, vertical = 13.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 15.dp, vertical = 13.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("المعلم الذكي", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
