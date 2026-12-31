@@ -49,7 +49,7 @@ fun BookModelViewerPanel(
         Card(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF2FC))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(22.dp),
@@ -61,32 +61,32 @@ fun BookModelViewerPanel(
                         .height(76.dp)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFFD9E7F8)),
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.TouchApp,
                         contentDescription = null,
-                        tint = Color(0xFF315E9B)
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
                     text = "مجسمات الدرس التفاعلية",
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF183B68),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 16.dp)
                 )
                 Text(
                     text = "سيظهر المجسم المرتبط بكتاب $bookTitle هنا، ويمكنك تدويره واستكشاف أجزائه أثناء التعلّم.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF536A86),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 Text(
                     text = "اسحب لاستكشاف المجسم • قرّب إصبعين للتكبير",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF315E9B),
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 14.dp)
                 )
             }
