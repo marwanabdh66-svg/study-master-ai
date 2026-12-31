@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - work/books-download-reader-3d-engineering
+      - work/local-first-data-architecture
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +34,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Upload APK to Appetize
+        if: ${{ secrets.APPETIZE_API_TOKEN != '' || secrets.APPETIZE_API_KEY != '' }}
         id: appetize
         env:
           APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN || secrets.APPETIZE_API_KEY }}
