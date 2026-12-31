@@ -304,3 +304,15 @@ The five official Telegram post URLs for grades 2–6 were rechecked through the
 ### Aden University forms and study-plan discovery update
 
 The official Academic Development and Quality Assurance Centre page exposes Word templates for course specifications and course syllabi, plus a course-module page; the available links are blank/template resources, not completed named course descriptions. The Faculty of Oil and Minerals study-plan page lists course names, levels and contact hours for Petroleum/Gas, Engineering Geology and Petroleum Economics/Management, but not per-course book lists. A quality-assurance evaluation report confirms that the faculty's programme attachments include programme information and study plans, but its accessible text does not supply individual course bibliographies. The template files are not used as evidence to add course books. The next valid Aden evidence is a completed course-specification/syllabus set from the faculty or department, not the blank form itself.
+
+
+## Yemen content catalog follow-up — v26 (2026-12-31)
+
+- Added the Sana'a University Faculty of Petroleum and Natural Resources M.Sc. Environmental Sciences curriculum as `sanaa-msc-environmental-sciences`, mapped to the official faculty and programme specification.
+- Added 11 course subjects (MEN101, MEN102, MEN104–MEN106, MEN201–MEN206) and 20 bibliographic reference records. MEN103 remains intentionally unmapped because a complete reference entry was not verified.
+- All reference records remain `link_only`; no textbook binaries, direct download URLs, file sizes, hashes, or redistribution permissions are asserted.
+- Registered official Aden University Pharmacy course-plan and course-list pages. They identify course structure but the inspected public content does not expose complete course-level bibliography, so no books were inferred from course titles.
+- Registered official Yemen Ministry of Education e-learning textbook portal candidate paths. Public retrieval did not yield binary PDF responses in this pass; file sizes and SHA-256 remain unverified.
+- Full evidence and limitations: `docs/content-sources/yemen-university-and-moe-verification-2026-12-31.md`.
+- Bundle: `app/src/main/assets/catalog/yemen-initial-v26.json`; importer now targets v26. Room schema remains 12.
+- This metadata update was not Gradle-built, CI-tested, or APK-tested.
