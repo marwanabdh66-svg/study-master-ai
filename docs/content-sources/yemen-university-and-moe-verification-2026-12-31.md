@@ -424,3 +424,13 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Five electronic resources listed. Two URLs are malformed in the source; exact strings retained in the source registry notes. No separate lecturer notes section.
 - Catalogue v42 adds five book rows; all remain `link_only`. No raw binary download, file size or SHA-256 verification.
 - Pharmacy specifications reviewed: 21 of 53; 32 remain unread.
+
+
+## Seventeenth follow-up batch — PH0245 Pharmaceutics I (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1aN2-9IWz75La1NwziGVNCavawoRj42D7/view; viewer filename `course specification pharmaceutics I.pdf`; eight pages read in Google Drive viewer only.
+- Course code PH0245; Pharmaceutics I; Level Fourth, Semester Second; prepared 10 December 2024.
+- The Arabic name appears as both `صيدلانيات` and `صيدالنيات` in the document.
+- No bibliography/reference section was found; no main/supporting books, web resources or lecturer notes were listed. No books were added.
+- No raw binary download, file size or SHA-256 verification.
+- Pharmacy specifications reviewed: 22 of 53; 31 remain unread.
