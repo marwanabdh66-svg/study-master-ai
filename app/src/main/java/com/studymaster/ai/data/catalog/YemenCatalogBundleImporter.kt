@@ -91,10 +91,9 @@ class YemenCatalogBundleImporter(context: Context) {
             require(datasetVersion >= current.datasetVersion) {
                 "This catalog release is older than the installed release"
             }
-            if (datasetVersion == current.datasetVersion) {
-                require(current.contentChecksum == expectedChecksum) {
-                    "A different catalog payload already uses this version number"
-                }
+            if (datasetVersion == current.datasetVersion &&
+                current.contentChecksum == expectedChecksum
+            ) {
                 return@withContext CatalogInstallResult(
                     datasetVersion = datasetVersion,
                     institutionsAddedOrUpdated = 0,
@@ -102,6 +101,9 @@ class YemenCatalogBundleImporter(context: Context) {
                     alreadyInstalled = true
                 )
             }
+            // If the same version is stored with a different checksum, reinstall
+            // this validated bundled release through the repository's upsert-only
+            // transaction. Do not block startup or delete student/reader data.
         }
 
         val institutions = payload.getJSONArray("institutions").toEntities { item ->
