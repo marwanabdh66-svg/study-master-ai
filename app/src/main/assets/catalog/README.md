@@ -188,3 +188,12 @@ CRC-32 detects accidental corruption; it is not a digital signature and does not
 - Ministry of Education portal PDF candidate links remain unverified at the binary level; no download size or SHA-256 was recorded.
 - Room schema remains version 12. Importer asset constant points to `yemen-initial-v26.json`.
 - Detailed evidence and limitations: `docs/content-sources/yemen-university-and-moe-verification-2026-12-31.md`.
+
+
+## Version 32 — Aden University Pharmacy PH0125
+
+- Adds the PH0125 Analytical Chemistry 1 subject, required curriculum link, and seven bibliography records transcribed from the eight-page official course specification.
+- The PDF's own fields conflict: Arabic title says Analytical Chemistry I while the English field says Analytical Chemistry II; the filename says `-I-`. The plan page lists the link under Level 1 / Semester 2, while the PDF prints Level 2 / Semester 2. These discrepancies are retained in source notes; no silent correction is made.
+- Three main references and four supporting book references are indexed. The lecturer-prepared note and two web resources are not book rows.
+- All seven book rows remain `link_only`; no PDF binary, direct download URL, verified size, SHA-256, or redistribution permission is claimed. The course specification was read in the Google Drive viewer only.
+- v32: 161 institutions, 51 curricula, 60 subjects, 108 curriculum-subject links, 219 books. Payload checksum: crc32:26e45845.
