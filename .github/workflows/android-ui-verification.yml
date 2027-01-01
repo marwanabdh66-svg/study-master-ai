@@ -24,6 +24,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Run JVM unit tests
+        run: gradle --no-daemon :app:testDebugUnitTest
+      - name: Run Android emulator UI smoke tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon :app:connectedDebugAndroidTest
       - name: Compile debug app
         run: gradle --no-daemon :app:assembleDebug
       - name: Upload debug APK artifact
