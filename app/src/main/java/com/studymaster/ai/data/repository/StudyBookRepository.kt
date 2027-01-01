@@ -5,7 +5,10 @@ import com.studymaster.ai.Book
 import com.studymaster.ai.data.local.StudyBookEntity
 import com.studymaster.ai.data.local.StudyDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
@@ -16,12 +19,18 @@ class StudyBookRepository(context: Context) {
     private val database = StudyDatabase.getInstance(context.applicationContext)
     private val dao = database.studyBookDao()
 
-    fun observeBooks(profileId: String): Flow<List<Book>> =
-        dao.observeBooks(profileId).map { rows ->
+    fun observeBooks(profileId: String): Flow<List<Book>> {
+        val subjectNames = database.studentProfileDao().observeProfile(profileId).flatMapLatest { profile ->
+            if (profile == null) flowOf(emptyMap())
+            else database.educationCatalogDao().observeSubjects(profile.curriculumId).map { subjects ->
+                subjects.associate { it.subjectId to it.nameAr }
+            }
+        }
+        return combine(dao.observeBooks(profileId), subjectNames) { rows, names ->
             rows.map { row ->
                 Book(
                     title = row.title,
-                    subject = row.subjectId,
+                    subject = names[row.subjectId] ?: row.subjectId,
                     grade = row.stage,
                     downloaded = row.isAvailableOffline,
                     core = row.isCore,
@@ -31,6 +40,7 @@ class StudyBookRepository(context: Context) {
                 )
             }
         }
+    }
 
     /**
      * Syncs only books belonging to the selected basic/secondary curriculum.
