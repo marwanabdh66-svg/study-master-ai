@@ -5,11 +5,12 @@ import com.studymaster.ai.Book
 import com.studymaster.ai.data.local.StudyBookEntity
 import com.studymaster.ai.data.local.StudyDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Profile-scoped catalog repository. It only seeds catalog metadata;
- * it never marks a book offline until a verified file has been downloaded.
+ * Profile-scoped view of the verified curriculum catalog.
+ * Only school curriculum metadata is synchronized into a student's book list.
  */
 class StudyBookRepository(context: Context) {
     private val database = StudyDatabase.getInstance(context.applicationContext)
@@ -31,27 +32,42 @@ class StudyBookRepository(context: Context) {
             }
         }
 
-    suspend fun seedDefaultCatalog(profileId: String, defaults: List<Book>) {
+    /**
+     * Syncs only books belonging to the selected basic/secondary curriculum.
+     * Existing verified local-file state is preserved for matching book IDs.
+     * Old generated demo IDs are removed; university profiles are never synced.
+     */
+    suspend fun syncSchoolCurriculum(profileId: String) {
         require(profileId.isNotBlank())
         val profile = requireNotNull(database.studentProfileDao().getProfile(profileId)) {
             "Student profile does not exist"
         }
-        defaults.forEach { book ->
-            if (dao.getBook(profileId, book.bookId) == null) {
-                dao.upsert(
-                    StudyBookEntity(
-                        profileId = profileId,
-                        bookId = book.bookId,
-                        curriculumId = profile.curriculumId,
-                        subjectId = book.subject,
-                        title = book.title,
-                        stage = book.grade,
-                        format = "unknown",
-                        isAvailableOffline = false,
-                        isCore = book.core
-                    )
+        require(profile.educationStage == "basic" || profile.educationStage == "secondary") {
+            "Only basic and secondary school profiles can access the student book catalog"
+        }
+
+        val catalogBooks = database.educationCatalogDao()
+            .observeCatalogBooks(profile.curriculumId, null)
+            .first()
+
+        dao.deleteSyntheticBooks(profileId)
+        catalogBooks.forEach { catalogBook ->
+            val existing = dao.getBook(profileId, catalogBook.bookId)
+            dao.upsert(
+                StudyBookEntity(
+                    profileId = profileId,
+                    bookId = catalogBook.bookId,
+                    curriculumId = profile.curriculumId,
+                    subjectId = catalogBook.subjectId,
+                    title = catalogBook.title,
+                    stage = catalogBook.gradeLevel,
+                    format = catalogBook.format,
+                    localFilePath = existing?.localFilePath,
+                    modelAssetPath = existing?.modelAssetPath,
+                    isAvailableOffline = existing?.isAvailableOffline ?: false,
+                    isCore = existing?.isCore ?: true
                 )
-            }
+            )
         }
     }
 }
