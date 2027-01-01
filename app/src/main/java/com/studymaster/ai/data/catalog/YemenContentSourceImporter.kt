@@ -13,11 +13,11 @@ class YemenContentSourceImporter(context: Context) {
     private val repository = EducationCatalogRepository(appContext)
 
     suspend fun installBundledSources(): Int = withContext(Dispatchers.IO) {
-        val sources = appContext.assets.open("catalog/yemen-content-sources-v1.json").use { input ->
+        val sources = appContext.assets.open("catalog/yemen-content-sources-v2.json").use { input ->
             val text = input.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val root = JSONObject(text)
             require(root.getString("catalogId") == "yemen-content-sources")
-            require(root.getLong("version") == 1L)
+            require(root.getLong("version") == 2L)
             val array = root.getJSONArray("sources")
             (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
