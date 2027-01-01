@@ -13,6 +13,9 @@ interface StudyBookDao {
     suspend fun deleteForProfile(profileId: String): Int
 
 
+    @Query("DELETE FROM study_books WHERE profileId = :profileId AND bookId LIKE 'book-%'")
+    suspend fun deleteSyntheticBooks(profileId: String): Int
+
     @Query("SELECT * FROM study_books WHERE profileId = :profileId ORDER BY title COLLATE NOCASE")
     fun observeBooks(profileId: String): Flow<List<StudyBookEntity>>
 
