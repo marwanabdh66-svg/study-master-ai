@@ -429,6 +429,7 @@ private fun StudentMascot(isGirl: Boolean, accent: Color) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CatalogDropdown(
     label: String,
