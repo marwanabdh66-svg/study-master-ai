@@ -299,3 +299,14 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
 - Catalogue v32 adds seven book metadata rows and the PH0125 subject/curriculum link. All remain `link_only`. No raw binary was downloaded; file size, MIME, file signature and SHA-256 remain unverified.
 - Pharmacy specifications reviewed: 11 of 53; 42 remain unread.
+
+
+## Seventh follow-up batch — PH0121 Organic Chemistry (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1YTT15Du9Q232J1e6MJup6SpatBP-obRm/view; viewer filename: `PH0121-Organic chemistry.pdf`.
+- Six-page course specification read in Google Drive viewer. Course code PH0121; Arabic `كيمياء عضوية`; English `Organic chemistry`; Level 2, Semester 2; prepared 12 December 2024.
+- Main references: (1) R.T Morrison & R.N Boyd, *Morrison and Boyd Organic Chemistry*, 1992, 6th, New Jersey, A Paramount communication company; (2) N.K.VISHNOI, *Advance Practical Organic Chemistry*, 1985, India, Vikas Publishing House.
+- Supporting references: (1) Peter Sykf, *Guide book to Mechanism in Organic chemistry*, 1975, 4th, India, Arrangment of longmann group; (2) Michael B. Smith & Jerry March, *March's Advanced Organic Chemistry*, 5th, Canada, John Wiley & Sons, INC. No year is printed for the latter.
+- Electronic resources as printed: `www.wikipidia, free encyclopedia.html.` and `www.freebookcenter.com/chemistry/organic-chemistry-books.html`. No lecturer notes are listed.
+- Catalogue v33 adds four bibliography rows; all remain `link_only`. Raw PDF binary not downloaded; no size, MIME, signature or SHA-256 verification.
+- Pharmacy specifications reviewed: 12 of 53; 41 remain unread.
