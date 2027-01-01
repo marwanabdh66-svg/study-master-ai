@@ -9,7 +9,8 @@ import java.io.File
 internal object DownloadFilePolicy {
     fun resolveDestination(filesDir: File, relativePath: String): File? {
         if (relativePath.isBlank() || File(relativePath).isAbsolute ||
-            relativePath.split('/', '\\\\').any { it == ".." || it.isBlank() }
+            relativePath.contains('\\\\') ||
+            relativePath.split('/').any { it == ".." || it.isBlank() }
         ) return null
 
         val usesStudentStorage = relativePath.startsWith("student-data/")
