@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
@@ -214,6 +216,14 @@ private fun StudyMasterApp() {
             outline = Line
         ), typography = Typography(defaultFontFamily = FontFamily.Serif)) {
             Box(Modifier.fillMaxSize().background(pagePalette.background)) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val base = size.minDimension
+                    drawCircle(pagePalette.primary.copy(alpha = .045f), radius = base * .30f, center = Offset(size.width * .98f, size.height * .22f))
+                    drawCircle(pagePalette.accent.copy(alpha = .055f), radius = base * .19f, center = Offset(size.width * .02f, size.height * .66f))
+                    drawCircle(pagePalette.primaryDeep.copy(alpha = .025f), radius = base * .12f, center = Offset(size.width * .82f, size.height * .88f))
+                    drawCircle(Color.White.copy(alpha = .55f), radius = 3.dp.toPx(), center = Offset(size.width * .13f, size.height * .18f))
+                    drawCircle(Color.White.copy(alpha = .45f), radius = 2.dp.toPx(), center = Offset(size.width * .88f, size.height * .53f))
+                }
                 Column(Modifier.fillMaxSize()) {
                     if (screen != Screen.REGISTRATION) {
                         RoyalHeader(
