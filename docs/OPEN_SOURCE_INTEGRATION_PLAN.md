@@ -349,3 +349,8 @@ The official Academic Development and Quality Assurance Centre page exposes Word
 - The electronic learning resources heading has no listed websites or URLs. No lecturer notes are listed.
 - Catalogue v29 adds the Biology subject, required curriculum link and two book rows. Both remain link_only; no download URL, file size, hash or local binary is claimed.
 - The PDF was read through Google Drive viewer; raw binary was not downloaded.
+
+
+## Pharmacy bibliography progress — v29 (2027-01-01)
+
+PH0132 Biology was the third newly reviewed specification in this follow-up tranche. Its six-page PDF lists *Human biology* (Sylvia S. Mader and Michael Windelspecht, 15th ed., [2018], McGraw-Hill Education, New York, NY) and *Campbell biology* (12th ed., 2022; authors/publisher/place omitted by the specification). No websites or lecturer notes are listed. Two book records were added to v29 and linked to the new Biology subject. Both remain link_only. Eight of the 53 Pharmacy specifications have now been reviewed; 45 remain unread. v29 has 204 books, 57 subjects and 105 curriculum-subject links; checksum crc32:b4ac0d76. No Gradle/CI/APK/runtime test was run and main remains untouched.
