@@ -13,13 +13,11 @@ import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /**
- * Resumable, app-private book downloader.
- *
- * A partial file is resumed only when the server returns a valid 206 response
- * for the requested byte offset. If the server ignores Range and returns 200,
- * the partial file is safely replaced instead of appended.
+ * Resumable, app-private downloader. A file is made available offline only
+ * after its actual byte count, response MIME type and SHA-256 match catalog data.
  */
 class BookDownloadWorker(
     appContext: Context,
@@ -30,27 +28,40 @@ class BookDownloadWorker(
         val taskId = inputData.getString(KEY_TASK_ID) ?: return@withContext Result.failure()
         val db = StudyDatabase.getInstance(applicationContext)
         val tasks = db.downloadTaskDao()
-        val task = tasks.getTask(taskId)
-            ?: return@withContext Result.success()
+        val task = tasks.getTask(taskId) ?: return@withContext Result.success()
+        var destination: File? = null
 
         try {
-            val destination = resolvePrivateDestination(task.destinationPath)
+            val catalogBook = db.educationCatalogDao().getCatalogBook(task.bookId)
+                ?: return@withContext fail(task, db)
+            if (catalogBook.downloadUrl != task.sourceUrl ||
+                catalogBook.downloadVerifiedAt.isNullOrBlank() ||
+                catalogBook.expectedSha256?.matches(SHA256_PATTERN) != true ||
+                (catalogBook.expectedSizeBytes ?: 0L) <= 0L ||
+                catalogBook.downloadMimeType?.lowercase() !in ALLOWED_MIME_TYPES
+            ) return@withContext fail(task, db)
+
+            destination = resolvePrivateDestination(task.destinationPath)
                 ?: return@withContext fail(task, db)
             destination.parentFile?.mkdirs()
 
             val partialLength = if (destination.exists()) destination.length() else 0L
+            if (partialLength > catalogBook.expectedSizeBytes!!) {
+                destination.delete()
+            }
+            val usablePartial = if (destination.exists()) destination.length() else 0L
             val hasValidator = !task.etag.isNullOrBlank() || !task.lastModified.isNullOrBlank()
-            val requestedOffset = if (partialLength > 0L && hasValidator) partialLength else 0L
+            val requestedOffset = if (usablePartial > 0L && hasValidator) usablePartial else 0L
             val connection = openConnection(task, requestedOffset)
             try {
                 val code = connection.responseCode
-                if (connection.url.protocol != "https") {
-                    return@withContext fail(task, db)
-                }
+                if (connection.url.protocol != "https") return@withContext fail(task, db)
 
                 if (code == 416) {
                     val total = parseTotal(connection.getHeaderField("Content-Range"))
-                    if (total != null && total == partialLength && partialLength > 0L) {
+                    if (total == usablePartial && usablePartial > 0L &&
+                        verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)
+                    ) {
                         complete(task, destination, connection, db)
                         return@withContext Result.success()
                     }
@@ -60,11 +71,16 @@ class BookDownloadWorker(
                 if (code !in listOf(HttpURLConnection.HTTP_OK, HttpURLConnection.HTTP_PARTIAL)) {
                     val retryable = code == 408 || code == 429 || code >= 500
                     tasks.updateProgress(
-                        task.taskId, partialLength, task.totalBytes,
+                        task.taskId, usablePartial, task.totalBytes,
                         task.etag, task.lastModified,
                         if (retryable) "queued" else "failed"
                     )
                     return@withContext if (retryable) Result.retry() else Result.failure()
+                }
+
+                val responseMime = connection.contentType?.substringBefore(';')?.trim()?.lowercase()
+                if (responseMime != catalogBook.downloadMimeType?.lowercase()) {
+                    return@withContext fail(task, db)
                 }
 
                 val append = code == HttpURLConnection.HTTP_PARTIAL && requestedOffset > 0L
@@ -81,8 +97,15 @@ class BookDownloadWorker(
                     parseTotal(connection.getHeaderField("Content-Range"))
                 } else if (responseLength >= 0L) responseLength else null
 
+                if (totalBytes != null && totalBytes != catalogBook.expectedSizeBytes) {
+                    return@withContext fail(task, db)
+                }
+                if (responseLength >= 0L && startBytes + responseLength > catalogBook.expectedSizeBytes) {
+                    return@withContext fail(task, db)
+                }
+
                 tasks.updateProgress(
-                    task.taskId, startBytes, totalBytes,
+                    task.taskId, startBytes, catalogBook.expectedSizeBytes,
                     connection.getHeaderField("ETag") ?: task.etag,
                     connection.getHeaderField("Last-Modified") ?: task.lastModified,
                     "downloading"
@@ -97,7 +120,7 @@ class BookDownloadWorker(
                         while (true) {
                             if (isStopped) {
                                 tasks.updateProgress(
-                                    task.taskId, downloaded, totalBytes,
+                                    task.taskId, downloaded, catalogBook.expectedSizeBytes,
                                     connection.getHeaderField("ETag") ?: task.etag,
                                     connection.getHeaderField("Last-Modified") ?: task.lastModified,
                                     "paused"
@@ -106,11 +129,15 @@ class BookDownloadWorker(
                             }
                             val count = input.read(buffer)
                             if (count < 0) break
+                            if (downloaded + count > catalogBook.expectedSizeBytes) {
+                                output.setLength(0L)
+                                return@withContext fail(task, db)
+                            }
                             output.write(buffer, 0, count)
                             downloaded += count
                             if (downloaded - lastPersisted >= PROGRESS_STEP_BYTES) {
                                 tasks.updateProgress(
-                                    task.taskId, downloaded, totalBytes,
+                                    task.taskId, downloaded, catalogBook.expectedSizeBytes,
                                     connection.getHeaderField("ETag") ?: task.etag,
                                     connection.getHeaderField("Last-Modified") ?: task.lastModified,
                                     "downloading"
@@ -119,9 +146,9 @@ class BookDownloadWorker(
                             }
                         }
                         output.fd.sync()
-                        if (totalBytes != null && downloaded != totalBytes) {
+                        if (downloaded != catalogBook.expectedSizeBytes) {
                             tasks.updateProgress(
-                                task.taskId, downloaded, totalBytes,
+                                task.taskId, downloaded, catalogBook.expectedSizeBytes,
                                 connection.getHeaderField("ETag") ?: task.etag,
                                 connection.getHeaderField("Last-Modified") ?: task.lastModified,
                                 "queued"
@@ -129,6 +156,11 @@ class BookDownloadWorker(
                             return@withContext Result.retry()
                         }
                     }
+                }
+
+                if (!verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)) {
+                    destination.delete()
+                    return@withContext fail(task, db)
                 }
 
                 complete(task, destination, connection, db)
@@ -140,7 +172,7 @@ class BookDownloadWorker(
             throw cancelled
         } catch (error: Exception) {
             val latest = tasks.getTask(taskId) ?: task
-            val current = destinationFileOrNull(latest.destinationPath)
+            val current = destination ?: destinationFileOrNull(latest.destinationPath)
             val bytes = current?.takeIf { it.exists() }?.length() ?: 0L
             tasks.updateProgress(
                 task.taskId, bytes, latest.totalBytes, latest.etag, latest.lastModified, "queued"
@@ -193,6 +225,12 @@ class BookDownloadWorker(
         connection: HttpURLConnection,
         db: StudyDatabase
     ) {
+        val catalogBook = db.educationCatalogDao().getCatalogBook(task.bookId)
+            ?: throw IOException("Catalog record disappeared before completion")
+        if (!verifyDownloadedFile(file, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)) {
+            file.delete()
+            throw IOException("Downloaded book failed size or SHA-256 verification")
+        }
         val existing = db.studyBookDao().getBook(task.profileId, task.bookId)
         if (existing != null) {
             db.studyBookDao().upsert(
@@ -204,11 +242,28 @@ class BookDownloadWorker(
             )
         }
         db.downloadTaskDao().updateProgress(
-            task.taskId, file.length(), file.length(),
+            task.taskId, file.length(), catalogBook.expectedSizeBytes,
             connection.getHeaderField("ETag") ?: task.etag,
             connection.getHeaderField("Last-Modified") ?: task.lastModified,
             "completed"
         )
+    }
+
+    private fun verifyDownloadedFile(file: File, expectedSize: Long?, expectedSha256: String?): Boolean {
+        if (!file.isFile || expectedSize == null || expectedSize <= 0L ||
+            expectedSha256?.matches(SHA256_PATTERN) != true || file.length() != expectedSize
+        ) return false
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        return actual.equals(expectedSha256, ignoreCase = true)
     }
 
     private suspend fun fail(task: DownloadTaskEntity, db: StudyDatabase): Result {
@@ -239,5 +294,7 @@ class BookDownloadWorker(
         private const val PROGRESS_STEP_BYTES = 512L * 1024L
         private const val MAX_RETRIES = 5
         private const val MAX_REDIRECTS = 5
+        private val SHA256_PATTERN = Regex("(?i)^[0-9a-f]{64}$")
+        private val ALLOWED_MIME_TYPES = setOf("application/pdf", "application/epub+zip")
     }
 }
