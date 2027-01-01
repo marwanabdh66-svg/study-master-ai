@@ -287,3 +287,15 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Section 7 lists five books: *Essential of Physical Chemistry* (Arun Bahl, B. S. Bahl, G. D. Tuli); *Physical Chemistry* (Robert J. Silbey, Robert A. Alberty, Moungi G. Bawendi); *Physical Chemistry (Topics in Physical Chemistry)* (R. Stephen Berry, Stuart A. Rice, John Ross); *Principles of Physical Chemistry* (David H. Waldeck, Hans Kuhn, Horst-Dieter Försterling); and *Basic Physical Chemistry: The Route To Understanding* (E. Brian Smith). No editions, years, publishers or publication places are printed for these books.
 - The document separately lists "Lecture notes prepared by teacher" (not added as a book), and two websites: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
 - Catalogue v31 adds the Physical Chemistry subject, required curriculum link and five book records. All remain link_only. Printing is disabled in the source PDF and no raw binary was downloaded; no file size or SHA-256 is asserted.
+
+
+## Sixth follow-up batch — PH0125 Analytical Chemistry 1 (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1HGRHig-BrH7zcu6xZ53HXVbM6nfAzZmu/view
+- Eight-page specification read in the Google Drive viewer; filename shown: `PH0125-Analytical chemistry -I-.pdf`.
+- Course code PH0125. Arabic course-name field: `كيمياء تحليلية I`; English field: `Analytical Chemistry II`. The plan page lists the link under Level 1 / Semester 2, while the PDF prints Level 2 / Semester 2 and prerequisite `Analytical Chemistry-I`. Conflicts are retained verbatim.
+- Main references (3): James S. Fritz and George H. Schenk Jr, *Quantitative analytical chemistry*, Second edition, Allyn and Bacon, Inc., Boston; R. A. Day Jr. and A. L. Underwood, *Quantitative analysis*, Fifth edition, Prentice-Hall of India Private Limited; Douglas A. Skoog, Donald M. West, F. James Holler and Stanley R. Crouch, *Fundamentals of Analytical Chemistry*, 9th edition, 2014, Cengage Learning, Singapore.
+- Supporting book references (4): Darrel D. Ebbing and Steven D. Gammon, *General Chemistry*, Houghton Mifflin Company; David Harvey, *Modern analytical chemistry*, McGraw-Hill Company; John Kenkel, *Analytical Chemistry for Technicians*, CRC Press LLC; Francis Rouessac and Annick Rouessac, *Chemical analysis*, Willey company. One lecturer note is listed separately as `Lecture note prepared by teacher.`
+- Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
+- Catalogue v32 adds seven book metadata rows and the PH0125 subject/curriculum link. All remain `link_only`. No raw binary was downloaded; file size, MIME, file signature and SHA-256 remain unverified.
+- Pharmacy specifications reviewed: 11 of 53; 42 remain unread.
