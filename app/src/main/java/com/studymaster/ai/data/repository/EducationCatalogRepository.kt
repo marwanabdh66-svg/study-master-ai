@@ -57,11 +57,11 @@ class EducationCatalogRepository(context: Context) {
         state: CatalogStateEntity
     ) {
         require(state.catalogId.isNotBlank() && state.datasetVersion > 0L)
-        require(institutions.all { it.catalogVersion == state.datasetVersion })
-        require(curricula.all { it.catalogVersion == state.datasetVersion })
-        require(subjects.all { it.catalogVersion == state.datasetVersion })
-        require(curriculumSubjects.all { it.catalogVersion == state.datasetVersion })
-        require(books.all { it.catalogVersion == state.datasetVersion })
+        require(institutions.all { it.catalogVersion in 1L..state.datasetVersion })
+        require(curricula.all { it.catalogVersion in 1L..state.datasetVersion })
+        require(subjects.all { it.catalogVersion in 1L..state.datasetVersion })
+        require(curriculumSubjects.all { it.catalogVersion in 1L..state.datasetVersion })
+        require(books.all { it.catalogVersion in 1L..state.datasetVersion })
         database.withTransaction {
             val current = dao.getCatalogState(state.catalogId)
             require(current == null || state.datasetVersion >= current.datasetVersion) {
