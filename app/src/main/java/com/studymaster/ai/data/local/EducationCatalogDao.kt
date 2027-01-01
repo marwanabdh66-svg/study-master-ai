@@ -42,6 +42,9 @@ interface EducationCatalogDao {
     @Query("SELECT * FROM catalog_books WHERE curriculumId = :curriculumId AND (:subjectId IS NULL OR subjectId = :subjectId) ORDER BY title")
     fun observeCatalogBooks(curriculumId: String, subjectId: String?): Flow<List<CatalogBookEntity>>
 
+    @Query("SELECT * FROM catalog_books WHERE bookId = :bookId LIMIT 1")
+    suspend fun getCatalogBook(bookId: String): CatalogBookEntity?
+
     @Query("SELECT * FROM catalog_books WHERE sourceId = :sourceId ORDER BY title")
     fun observeBooksBySource(sourceId: String): Flow<List<CatalogBookEntity>>
 
