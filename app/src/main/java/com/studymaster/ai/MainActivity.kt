@@ -67,6 +67,27 @@ private val Ink = Color(0xFF1E2B3D)
 private val Muted = Color(0xFF718096)
 private val Line = Color(0xFFE4E9F1)
 
+private fun arabicSerifTypography(): Typography {
+    val base = Typography()
+    return base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = FontFamily.Serif),
+        displayMedium = base.displayMedium.copy(fontFamily = FontFamily.Serif),
+        displaySmall = base.displaySmall.copy(fontFamily = FontFamily.Serif),
+        headlineLarge = base.headlineLarge.copy(fontFamily = FontFamily.Serif),
+        headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.Serif),
+        headlineSmall = base.headlineSmall.copy(fontFamily = FontFamily.Serif),
+        titleLarge = base.titleLarge.copy(fontFamily = FontFamily.Serif),
+        titleMedium = base.titleMedium.copy(fontFamily = FontFamily.Serif),
+        titleSmall = base.titleSmall.copy(fontFamily = FontFamily.Serif),
+        bodyLarge = base.bodyLarge.copy(fontFamily = FontFamily.Serif),
+        bodyMedium = base.bodyMedium.copy(fontFamily = FontFamily.Serif),
+        bodySmall = base.bodySmall.copy(fontFamily = FontFamily.Serif),
+        labelLarge = base.labelLarge.copy(fontFamily = FontFamily.Serif),
+        labelMedium = base.labelMedium.copy(fontFamily = FontFamily.Serif),
+        labelSmall = base.labelSmall.copy(fontFamily = FontFamily.Serif)
+    )
+}
+
 private enum class Screen(val label: String) {
     HOME("الرئيسية"), BOOKS("الكتب"), TUTOR("المعلم الذكي"), PROFILE("حساب الطالب"), REGISTRATION("إضافة طالب"),
     MY_BOOKS("كتبي"), DOWNLOADS("إدارة التنزيلات"), GROUPS("المجموعات الدراسية"),
@@ -171,7 +192,7 @@ private fun StudyMasterApp() {
     }
     val schoolProfiles = storedProfiles!!.filter { SchoolEducationPolicy.isSchoolStage(it.educationStage) }
     if (schoolProfiles.isEmpty()) {
-        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line), typography = Typography(defaultFontFamily = FontFamily.Serif)) {
+        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line), typography = arabicSerifTypography()) {
             StudentOnboardingFlow(studentRepository) { _, _ -> }
         }
         return
@@ -214,7 +235,7 @@ private fun StudyMasterApp() {
             secondary = pagePalette.accent, primaryContainer = pagePalette.soft,
             background = pagePalette.background, surface = Color.White, onSurface = Ink,
             outline = Line
-        ), typography = Typography(defaultFontFamily = FontFamily.Serif)) {
+        ), typography = arabicSerifTypography()) {
             Box(Modifier.fillMaxSize().background(pagePalette.background)) {
                 Canvas(Modifier.fillMaxSize()) {
                     val base = size.minDimension
