@@ -226,3 +226,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - The printed main-reference author text is `1Gyton and Hall`, retained as printed; the publication place is printed `Pheladelphia`. The supporting reference lists Ganong WF (2009), 23nd edition, Boston–New York, and McGraw-Hill. `Lecture notes (handout)` is recorded separately as lecturer notes; the American Association of Physiological Science website is a web resource with no URL printed.
 - All two book rows remain `link_only`; the PDF was read in the Google Drive viewer only, not downloaded as a binary. No file size or SHA-256 is asserted.
 - v35: 161 institutions, 51 curricula, 63 subjects, 111 curriculum-subject links, 229 books. Payload checksum: crc32:84f5faeb.
+
+
+## Version 36 — Aden University Pharmacy PH0334
+
+- Adds the Pharmacognosy I subject and three book references from the eight-page PH0334 course specification.
+- Course details printed: Year 4, Semester 1; prepared 7 December 2024. No lecturer notes are listed. Electronic resources: USDA Dr. Duke's Phytochemical and Ethnobotanical Databases and botanical.com.
+- All three book rows remain `link_only`; the PDF was read in the Google Drive viewer only. No raw binary, verified file size or SHA-256 is claimed.
+- v36: 161 institutions, 51 curricula, 64 subjects, 112 curriculum-subject links, 232 books. Payload checksum: crc32:b472d88f.
