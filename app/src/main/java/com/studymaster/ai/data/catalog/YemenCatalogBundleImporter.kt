@@ -25,7 +25,7 @@ import java.util.zip.CRC32
  */
 class YemenCatalogBundleImporter(context: Context) {
     companion object {
-        private const val BUNDLE_ASSET = "catalog/yemen-initial-v42.json"
+        private const val BUNDLE_ASSET = "catalog/yemen-initial-v43.json"
         private const val MAX_BUNDLE_BYTES = 20 * 1024 * 1024
         private const val SUPPORTED_FORMAT_VERSION = 1
         private const val DATABASE_SCHEMA_VERSION = 12
