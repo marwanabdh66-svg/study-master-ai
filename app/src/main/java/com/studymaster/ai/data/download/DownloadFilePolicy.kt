@@ -9,7 +9,7 @@ import java.io.File
 internal object DownloadFilePolicy {
     fun resolveDestination(filesDir: File, relativePath: String): File? {
         if (relativePath.isBlank() || File(relativePath).isAbsolute ||
-            relativePath.contains('\\\\') ||
+            relativePath.contains('\\') ||
             relativePath.split('/').any { it == ".." || it.isBlank() }
         ) return null
 
