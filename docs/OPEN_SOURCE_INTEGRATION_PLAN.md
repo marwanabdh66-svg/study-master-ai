@@ -386,3 +386,10 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Section 7 lists five books: *Essential of Physical Chemistry* (Arun Bahl, B. S. Bahl, G. D. Tuli); *Physical Chemistry* (Robert J. Silbey, Robert A. Alberty, Moungi G. Bawendi); *Physical Chemistry (Topics in Physical Chemistry)* (R. Stephen Berry, Stuart A. Rice, John Ross); *Principles of Physical Chemistry* (David H. Waldeck, Hans Kuhn, Horst-Dieter Försterling); and *Basic Physical Chemistry: The Route To Understanding* (E. Brian Smith). No editions, years, publishers or publication places are printed for these books.
 - The document separately lists "Lecture notes prepared by teacher" (not added as a book), and two websites: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
 - Catalogue v31 adds the Physical Chemistry subject, required curriculum link and five book records. All remain link_only. Printing is disabled in the source PDF and no raw binary was downloaded; no file size or SHA-256 is asserted.
+
+
+## Pharmacy bibliography progress — v31 (2027-01-01)
+
+PH0122 Physical Chemistry was reviewed in full (7 pages). Section 7 lists five books, one lecturer-note item and two websites. The five books were added with author/title only because no edition, year, publisher or place is printed. The source itself identifies Level 2, Semester 2; its study-plan inventory row had previously been tagged L1S2, so the discrepancy is documented rather than silently normalized.
+
+Ten of the 53 individual Pharmacy specifications have now been reviewed; 43 remain unread. Version 31 contains 212 book rows, 59 subjects and 107 curriculum-subject links; checksum crc32:c6180810. The importer targets catalog/yemen-initial-v31.json. Data-integrity checks passed for checksum, unique IDs, catalogue relationships and source links. No Gradle, CI, APK or runtime tests were run; main remains unchanged.
