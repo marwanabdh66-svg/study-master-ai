@@ -83,7 +83,7 @@ class YemenCatalogBundleImporter(context: Context) {
         require(expectedChecksum.startsWith("crc32:")) { "Catalog checksum is missing" }
         val actualChecksum = crc32(canonicalJson(payload).toByteArray(Charsets.UTF_8))
         require(expectedChecksum.equals(actualChecksum, ignoreCase = true)) {
-            "Catalog checksum validation failed"
+            "Catalog checksum validation failed (expected $expectedChecksum, calculated $actualChecksum)"
         }
 
         val current = repository.getInstalledVersion(CATALOG_ID)
