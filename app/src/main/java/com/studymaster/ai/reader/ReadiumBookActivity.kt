@@ -23,6 +23,7 @@ import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
+import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.Locator
@@ -197,9 +198,9 @@ class ReadiumBookActivity : FragmentActivity() {
         toolbar.addView(toolbarButton("تظليلاتي") { showHighlights(repository, profileId, bookId) })
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            addView(toolbar, HorizontalScrollView.LayoutParams(
-                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
-                HorizontalScrollView.LayoutParams.WRAP_CONTENT
+            addView(toolbar, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
             ))
         }
         root.addView(
