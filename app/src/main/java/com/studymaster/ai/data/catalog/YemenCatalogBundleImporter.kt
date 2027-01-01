@@ -37,8 +37,25 @@ class YemenCatalogBundleImporter(context: Context) {
 
     suspend fun installBundledCatalog(): CatalogInstallResult = withContext(Dispatchers.IO) {
         // Install provenance first because book rows validate their source IDs.
-        YemenContentSourceImporter(appContext).installBundledSources()
-        appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
+        try {
+            YemenContentSourceImporter(appContext).installBundledSources()
+        } catch (error: Exception) {
+            val detail = error.message ?: "لا توجد رسالة تفصيلية"
+            throw IllegalStateException(
+                "مرحلة تثبيت مصادر المحتوى فشلت (${error.javaClass.simpleName}): $detail",
+                error
+            )
+        }
+
+        try {
+            appContext.assets.open(BUNDLE_ASSET).use { installFrom(it) }
+        } catch (error: Exception) {
+            val detail = error.message ?: "لا توجد رسالة تفصيلية"
+            throw IllegalStateException(
+                "مرحلة استيراد دليل المؤسسات والمناهج فشلت (${error.javaClass.simpleName}): $detail",
+                error
+            )
+        }
     }
 
     /**
