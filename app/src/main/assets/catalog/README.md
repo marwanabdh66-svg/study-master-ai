@@ -210,3 +210,11 @@ CRC-32 detects accidental corruption; it is not a digital signature and does not
 ## School PDF binary verification status — 2027-01-01
 
 Five Ministry PDF candidates were retried, but the official portal and direct file endpoints timed out or were unavailable. No raw file was downloaded; exact byte sizes, MIME types, PDF signatures and SHA-256 hashes remain unknown. Keep all five as link-only candidates; do not fill integrity fields from Telegram-reported sizes.
+
+
+## Version 34 — Aden University Pharmacy PH0223
+
+- Adds the Pharmaceutical Calculations subject and four bibliography records from the six-page PH0223 specification. Three references are in Main/Supporting References; M. Ramanathan's *The Pharmacy Calculations Workbook* is listed under Electronic Learning Resources and is retained with that provenance.
+- Course fields: Level 2, Semester 2; prepared 11 November 2024. `Course notes prepared by staff` is recorded as lecturer notes, not a book. Two websites are retained in the source notes.
+- All four book rows remain `link_only`; no raw binary, verified size or SHA-256 is claimed.
+- v34: 161 institutions, 51 curricula, 62 subjects, 110 curriculum-subject links, 227 books. Payload checksum: crc32:74d596dc.
