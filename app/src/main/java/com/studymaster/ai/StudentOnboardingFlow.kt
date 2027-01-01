@@ -69,7 +69,7 @@ fun StudentOnboardingFlow(
     )
     var draft by remember {
         mutableStateOf(readDraft().let { saved ->
-            if (saved.stage in setOf("basic", "secondary")) saved
+            if (SchoolEducationPolicy.isSchoolStage(saved.stage)) saved
             else saved.copy(stage = "", grade = "", curriculum = "", institutionId = "", university = "", faculty = "", specialization = "", academicLevel = "")
         })
     }
@@ -119,9 +119,8 @@ fun StudentOnboardingFlow(
             .putString("curriculum", next.curriculum).apply()
     }
 
-    val stageOptions = buildList {
-        if (allCurricula.any { it.educationStage == "basic" }) add("basic" to "المرحلة الأساسية")
-        if (allCurricula.any { it.educationStage == "secondary" }) add("secondary" to "المرحلة الثانوية")
+    val stageOptions = SchoolEducationPolicy.visibleStages(allCurricula.map { it.educationStage }).map { stage ->
+        stage to if (stage == "basic") "المرحلة الأساسية" else "المرحلة الثانوية"
     }
     val gradeOptions = availableCurricula.map { it.gradeLevel }.distinct().sorted().map { grade ->
         grade to when (draft.stage) {
@@ -133,7 +132,7 @@ fun StudentOnboardingFlow(
     val selectedCurriculum = curricula.firstOrNull { it.curriculumId == draft.curriculum }
     val pageValid = draft.name.isNotBlank() &&
         (draft.age.isBlank() || (draft.age.toIntOrNull() ?: 0) in 4..100) &&
-        draft.stage in setOf("basic", "secondary") && draft.grade.isNotBlank() &&
+        SchoolEducationPolicy.isSchoolStage(draft.stage) && draft.grade.isNotBlank() &&
         draft.governorate.isNotBlank() && draft.school.isNotBlank() &&
         selectedCurriculum != null && selectedCurriculum.educationStage == draft.stage && selectedCurriculum.gradeLevel == draft.grade
 
