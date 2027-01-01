@@ -250,3 +250,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - **Source conflict retained:** this PDF prints course code PH0132, which is already used by the separate Biology specification. The catalogue keeps the two source records/subjects distinct and records the collision; no attempt is made to infer which printed code is wrong.
 - Electronic resources: two URLs; no lecturer notes are listed. All five book rows remain `link_only`; no raw binary, file size or SHA-256 is claimed.
 - v38: 161 institutions, 51 curricula, 66 subjects, 114 curriculum-subject links, 244 books. Payload checksum: crc32:15914049.
+
+
+## Version 39 — Aden University Pharmacy PH0131
+
+- Adds the Pharmaceutical Organic Chemistry I subject and four book references from the six-page PH0131 specification.
+- Course fields: Level 3, Semester 1; prepared 12 December 2024. Electronic resources include a malformed Wikipedia-like entry and FreeBookCenter; the source spellings/URL issue are documented. No lecturer notes are listed.
+- All four book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
+- v39: 161 institutions, 51 curricula, 67 subjects, 115 curriculum-subject links, 248 books. Payload checksum: crc32:6e925b8d.
