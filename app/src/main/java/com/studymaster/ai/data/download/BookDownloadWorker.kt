@@ -38,7 +38,7 @@ class BookDownloadWorker(
                 catalogBook.downloadVerifiedAt.isNullOrBlank() ||
                 catalogBook.expectedSha256?.matches(SHA256_PATTERN) != true ||
                 (catalogBook.expectedSizeBytes ?: 0L) <= 0L ||
-                catalogBook.downloadMimeType?.lowercase() !in ALLOWED_MIME_TYPES
+                catalogBook.downloadMimeType?.lowercase()?.let { it in ALLOWED_MIME_TYPES } != true
             ) return@withContext fail(task, db)
 
             destination = resolvePrivateDestination(task.destinationPath)
@@ -262,7 +262,7 @@ class BookDownloadWorker(
                 digest.update(buffer, 0, count)
             }
         }
-        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return actual.equals(expectedSha256, ignoreCase = true)
     }
 
