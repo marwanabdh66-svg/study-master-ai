@@ -49,7 +49,7 @@ class DownloadQueueRepository(context: Context) {
                     !book.sourceId.isNullOrBlank() &&
                     book.downloadUrl?.startsWith("https://", ignoreCase = true) == true &&
                     book.downloadFileName?.isNotBlank() == true &&
-                    book.downloadMimeType?.lowercase() in allowedMimeTypes &&
+                    book.downloadMimeType?.lowercase()?.let { it in allowedMimeTypes } == true &&
                     book.format.lowercase() in allowedFormats &&
                     book.downloadVerifiedAt?.matches(Regex("^\\d{4}-\\d{2}-\\d{2}.*$")) == true &&
                     book.expectedSha256?.matches(Regex("(?i)^[0-9a-f]{64}$")) == true &&
