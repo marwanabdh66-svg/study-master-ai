@@ -74,7 +74,7 @@ class BookDownloadManager(context: Context) {
     suspend fun cancel(taskId: String, deletePartialFile: Boolean = false) {
         workManager.cancelUniqueWork(taskId)
         val task = database.downloadTaskDao().getTask(taskId) ?: return
-        val file = File(appContext.filesDir, "books/${task.destinationPath}")
+        val file = resolveTaskFile(task.destinationPath)
         if (deletePartialFile) file.delete()
         val bytes = if (deletePartialFile) 0L else file.takeIf { it.exists() }?.length() ?: 0L
         database.downloadTaskDao().updateProgress(
@@ -82,15 +82,9 @@ class BookDownloadManager(context: Context) {
         )
     }
 
-    private fun resolveTaskFile(destinationPath: String): File {
-        val usesStudentStorage = destinationPath.startsWith("student-data/")
-        val root = if (usesStudentStorage) appContext.filesDir else File(appContext.filesDir, "books")
-        val target = File(root, destinationPath).canonicalFile
-        require(target.path.startsWith(root.canonicalPath + File.separator)) {
-            "Invalid private download destination"
-        }
-        return target
-    }
+    private fun resolveTaskFile(destinationPath: String): File =
+        DownloadFilePolicy.resolveDestination(appContext.filesDir, destinationPath)
+            ?: throw IllegalArgumentException("Invalid private download destination")
 
     private fun schedule(taskId: String) {
         val constraints = Constraints.Builder()
