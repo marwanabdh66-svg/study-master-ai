@@ -29,6 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val FeatureInk = Color(0xFF1E2B3D)
+private val FeatureMuted = Color(0xFF718096)
+private val FeatureLine = Color(0xFFE4E9F1)
 
 @Composable
 fun StudyGroupsScreen() {
