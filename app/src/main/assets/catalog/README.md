@@ -1,6 +1,6 @@
 # Yemen education catalog bundles
 
-Version 28 is the latest prepared bundle. v28 adds the PH0016 Anatomy and Histology specification and six bibliography records, all link-only. v27 adds the first five individually reviewed University of Aden Faculty of Pharmacy course specifications and 19 bibliography records. A further 46 unread individual Pharmacy specification links are registered as sources but their bibliographies remain unread. All cited books remain link-only; the PDFs were read in Google Drive's viewer and the binaries were not obtained. The importer targets v28. Historical bundles are retained unchanged.
+Version 29 is the latest prepared bundle. v29 adds the PH0132 Biology specification and two bibliography records, both link-only. v28 adds the PH0016 Anatomy and Histology specification and six bibliography records, all link-only. v27 adds the first five individually reviewed University of Aden Faculty of Pharmacy course specifications and 19 bibliography records. A further 46 unread individual Pharmacy specification links are registered as sources but their bibliographies remain unread. All cited books remain link-only; the PDFs were read in Google Drive's viewer and the binaries were not obtained. The importer targets v29. Historical bundles are retained unchanged.
 
 
 The app's bundled catalog must be kept in sync with the importer asset constant. Version 26 is the latest prepared bundle and the importer now targets it. Versions 1–25 are retained unchanged as historical releases.
