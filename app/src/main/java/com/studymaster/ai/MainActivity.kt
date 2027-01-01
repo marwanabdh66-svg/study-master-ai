@@ -1,11 +1,11 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -101,8 +101,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.StudyMasterTheme)
         super.onCreate(savedInstanceState)
-        WindowCompat.getInsetsController(window, window.decorView)
-            .hide(WindowInsetsCompat.Type.statusBars())
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         setContent { StudyMasterApp() }
     }
 }
@@ -193,6 +192,16 @@ private fun StudyMasterApp() {
         else screen = if (screen == Screen.READER) Screen.BOOKS else Screen.HOME
     }
     val pagePalette = paletteFor(screen)
+    SideEffect {
+        (appContext as? Activity)?.window?.let { window ->
+            window.statusBarColor = android.graphics.Color.rgb(
+                (pagePalette.primaryDeep.red * 255).toInt(),
+                (pagePalette.primaryDeep.green * 255).toInt(),
+                (pagePalette.primaryDeep.blue * 255).toInt()
+            )
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+        }
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(colorScheme = lightColorScheme(
             primary = pagePalette.primary, onPrimary = Color.White,
@@ -219,7 +228,8 @@ private fun StudyMasterApp() {
                         }
                     }
                     AnimatedContent(
-                        screen,
+                        targetState = screen,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         transitionSpec = {
                             (slideInVertically(initialOffsetY = { it / 28 }) + fadeIn()) togetherWith
                                 (slideOutVertically(targetOffsetY = { -it / 28 }) + fadeOut())
@@ -247,7 +257,7 @@ private fun StudyMasterApp() {
                             onAddStudent = { if (schoolProfiles.size < 8) go(Screen.REGISTRATION) }
                         )
                     }
-                    if (screen != Screen.READER && screen != Screen.REGISTRATION) BottomNavigation(screen, go)
+                    if (screen != Screen.REGISTRATION) BottomNavigation(screen, go)
                 }
                 if (drawerOpen) {
                     Row(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .32f))) {
