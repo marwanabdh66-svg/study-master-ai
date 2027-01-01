@@ -376,3 +376,13 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - v30 now contains 207 books, 58 subjects and 106 curriculum-subject links; payload checksum crc32:c8a78724. The importer targets catalog/yemen-initial-v30.json.
 - Nine of the 53 Pharmacy specifications have now been reviewed; 44 remain unread. All three Botany bibliography rows remain link_only.
 - Data integrity checks: checksum, unique book/subject/source IDs, catalogue references and source references passed. No Gradle, CI, APK or runtime tests were run; main was not changed.
+
+
+
+## Fifth follow-up batch — PH0122 Physical Chemistry (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/19jj7FnP9cZCzThFaqjE2r7awh-eFgi4T/view
+- Full seven-page specification read in Google Drive viewer. Course code PH0122; document says Level 2, Semester 2; preparation date 12 December 2024. Note: the earlier study-plan link inventory tagged this file under L1S2; the course specification's own course-details section is treated as authoritative for the level/semester, and the discrepancy is retained in the source note.
+- Section 7 lists five books: *Essential of Physical Chemistry* (Arun Bahl, B. S. Bahl, G. D. Tuli); *Physical Chemistry* (Robert J. Silbey, Robert A. Alberty, Moungi G. Bawendi); *Physical Chemistry (Topics in Physical Chemistry)* (R. Stephen Berry, Stuart A. Rice, John Ross); *Principles of Physical Chemistry* (David H. Waldeck, Hans Kuhn, Horst-Dieter Försterling); and *Basic Physical Chemistry: The Route To Understanding* (E. Brian Smith). No editions, years, publishers or publication places are printed for these books.
+- The document separately lists "Lecture notes prepared by teacher" (not added as a book), and two websites: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
+- Catalogue v31 adds the Physical Chemistry subject, required curriculum link and five book records. All remain link_only. Printing is disabled in the source PDF and no raw binary was downloaded; no file size or SHA-256 is asserted.
