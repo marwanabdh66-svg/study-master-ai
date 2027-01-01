@@ -1,6 +1,9 @@
 package com.studymaster.ai
 
 import android.os.Bundle
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -165,7 +169,7 @@ private fun StudyMasterApp() {
     }
     val schoolProfiles = storedProfiles!!.filter { SchoolEducationPolicy.isSchoolStage(it.educationStage) }
     if (schoolProfiles.isEmpty()) {
-        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line)) {
+        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line), typography = Typography(defaultFontFamily = FontFamily.Serif)) {
             StudentOnboardingFlow(studentRepository) { _, _ -> }
         }
         return
@@ -208,7 +212,7 @@ private fun StudyMasterApp() {
             secondary = pagePalette.accent, primaryContainer = pagePalette.soft,
             background = pagePalette.background, surface = Color.White, onSurface = Ink,
             outline = Line
-        )) {
+        ), typography = Typography(defaultFontFamily = FontFamily.Serif)) {
             Box(Modifier.fillMaxSize().background(pagePalette.background)) {
                 Column(Modifier.fillMaxSize()) {
                     if (screen != Screen.REGISTRATION) {
@@ -499,7 +503,7 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BookCover(recentBook.title.take(1), MaterialTheme.colorScheme.primary, Modifier.size(width = 53.dp, height = 69.dp))
+                        BookCover(recentBook.title.take(1), MaterialTheme.colorScheme.primary, Modifier.size(width = 53.dp, height = 69.dp), recentBook.localFilePath)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(recentBook.title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
@@ -647,7 +651,8 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                     BookCover(
                         book.title.take(1),
                         if (book.subject == "الرياضيات") MaterialTheme.colorScheme.primary else Color(0xFF426B9F),
-                        Modifier.size(width = 47.dp, height = 62.dp)
+                        Modifier.size(width = 47.dp, height = 62.dp),
+                        book.localFilePath
                     )
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -731,14 +736,45 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
 }
 
 @Composable
-private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(7.dp)).background(color), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth(.7f).height(2.dp).background(MaterialTheme.colorScheme.secondary))
-            Spacer(Modifier.height(8.dp))
-            Text(letter, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-            Spacer(Modifier.height(7.dp))
-            Box(Modifier.fillMaxWidth(.55f).height(2.dp).background(MaterialTheme.colorScheme.secondary))
+private fun BookCover(letter: String, color: Color, modifier: Modifier = Modifier, filePath: String? = null) {
+    val coverBitmap = remember(filePath) {
+        if (filePath.isNullOrBlank()) null else runCatching {
+            val file = java.io.File(filePath)
+            if (!file.isFile || file.length() <= 0L) return@runCatching null
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            PdfRenderer(descriptor).use { renderer ->
+                if (renderer.pageCount <= 0) return@use null
+                renderer.openPage(0).use { page ->
+                    val bitmap = Bitmap.createBitmap(360, 480, Bitmap.Config.ARGB_8888)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap.asImageBitmap()
+                }
+            }
+        }.getOrNull()
+    }
+    Box(
+        modifier.clip(RoundedCornerShape(7.dp))
+            .background(color)
+            .then(Modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        if (coverBitmap != null) {
+            Image(bitmap = coverBitmap, contentDescription = "غلاف الكتاب الحقيقي", modifier = Modifier.fillMaxSize())
+        } else {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(5.dp).fillMaxHeight().background(Color.Black.copy(alpha = .18f)))
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().padding(horizontal = 4.dp, vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Box(Modifier.fillMaxWidth(.8f).height(2.dp).background(MaterialTheme.colorScheme.secondary.copy(alpha = .95f)))
+                    Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+                        Text(letter, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                    Box(Modifier.fillMaxWidth(.65f).height(2.dp).background(Color.White.copy(alpha = .75f)))
+                }
+            }
         }
     }
 }
@@ -1279,7 +1315,7 @@ private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(15.dp)) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                BookCover("ك", MaterialTheme.colorScheme.primary, Modifier.size(width = 42.dp, height = 54.dp))
+                                BookCover("ك", MaterialTheme.colorScheme.primary, Modifier.size(width = 42.dp, height = 54.dp), catalogBooks.firstOrNull { it.bookId == task.bookId }?.localFilePath)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(catalogBooks.firstOrNull { it.bookId == task.bookId }?.title ?: task.bookId, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
