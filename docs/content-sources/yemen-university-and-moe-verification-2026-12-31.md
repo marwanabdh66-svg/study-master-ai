@@ -401,3 +401,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Lecturer note: `Lecture notes (handout)`. Electronic resource: American Association of Physiological Science website (no URL printed).
 - Catalogue v40 adds two book rows; both remain `link_only`. No raw binary download, file size or SHA-256 verification.
 - Pharmacy specifications reviewed: 19 of 53; 34 remain unread.
+
+
+## Fifteenth follow-up batch — PH0142 Biochemistry II (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1JUkorzXUXHnrlBR1dXdKsc0BG9rd6QPg/view; viewer filename `PH0142-Biochemistry II-.pdf`; six pages read in Google Drive viewer.
+- Course code PH0142; Biochemistry II / `حيوية كيمياء`; Level 4, Semester 2; prepared 12 December 2024.
+- Main references: Abali E. et al. (2021), *Lippincott's Illustrated Reviews: Biochemistry*, 8th Edition, LWW, USA; Kennelly P. et al. (2022), *Harper's Illustrated Biochemistry*, 32nd Edition, McGraw-Hill Education, USA; Chatterjea M.N. & Shinde, R. (2012), *Textbook of Medical Biochemistry*, 8th Edition, Jaypee Brothers, India.
+- Supporting references: Lubert Stryer et al. (2023), *Biochemistry*, 10th Edition, Macmillan, USA; David L. Nelson & Michael M. Cox (2021), *Lehninger Principles of Biochemistry*, 8th Edition, W. H. Freeman, USA.
+- Electronic resources: http://www.kumc.edu/biochemistry/resource.htm and http://www.medlib.iupui.edu/ref/biochem.htm. No lecturer notes are listed.
+- Catalogue v41 adds five book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
+- Pharmacy specifications reviewed: 20 of 53; 33 remain unread.
