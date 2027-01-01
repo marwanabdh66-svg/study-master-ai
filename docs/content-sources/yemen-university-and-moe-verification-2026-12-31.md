@@ -379,3 +379,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - **Data-quality conflict:** PH0132 is also the code printed on the previously reviewed Biology specification. Both source documents remain distinct in the catalog and the collision is documented; no code is silently changed.
 - Catalogue v38 adds five book rows; all remain `link_only`. No binary download, size or SHA-256 verification.
 - Pharmacy specifications reviewed: 17 of 53; 36 remain unread.
+
+
+## Thirteenth follow-up batch — PH0131 Pharmaceutical Organic Chemistry I (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1o2HnfCmLp1p8zED1-zbLe8cRZ6dkE12F/view; viewer filename `PH0131-Ph. Organic chemistry I -.pdf`; six pages read in Google Drive viewer.
+- Course code PH0131; `Pharma. Organic chemistry I` / `كيمياء عضوية صيدلانية 1`; Level 3, Semester 1; prepared 12 December 2024.
+- Main references: R.T. Morrison & R.N. Boyd (1992), *Morrison and Boyd Organic Chemistry*, 6th, New Jersey, A Paramount communication company; N.K. Vishnoi (1985), *Advance Practical Organic Chemistry*, India, Vikas Publishing House.
+- Supporting references: Peter Sykf (1975), *Guide book to Mechanism in Organic chemistry*, 4th, India, Arrangment of longmann group; Michael B. Smith & Jerry March, *March's Advanced Organic Chemistry*, 5th, Canada, John Wiley & Sons, INC. (no year printed).
+- Electronic resources: source prints `www.wikipidia,free encyclopedia.html` and `www.freebookcenter.com/chemistry/organic-chemistry-books.html`; viewer interactive URL for the first appears malformed. No lecturer notes are listed.
+- Catalogue v39 adds four book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
+- Pharmacy specifications reviewed: 18 of 53; 35 remain unread.
