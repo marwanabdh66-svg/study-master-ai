@@ -242,7 +242,7 @@ private fun StudyMasterApp() {
                                 }
                             },
                             onNavigate = go, language = language, onLanguage = { language = it },
-                            profileName = profileName, onProfileSelect = { activeProfileId = it },
+                            profileName = profileName, onProfileSelect = { activeProfileId = it; selectedBook = null },
                             studentProfiles = schoolProfiles, studentRepository = studentRepository,
                             onAddStudent = { if (schoolProfiles.size < 8) go(Screen.REGISTRATION) }
                         )
