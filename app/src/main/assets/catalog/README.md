@@ -242,3 +242,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course fields: Level 3, Semester 1; prepared 12 December 2024. Electronic resources: SlideShare and Khan Academy. No lecturer notes are explicitly listed.
 - All seven rows remain `link_only`; the PDF was read in Google Drive viewer only. No binary download, verified size or SHA-256 is claimed.
 - v37: 161 institutions, 51 curricula, 65 subjects, 113 curriculum-subject links, 239 books. Payload checksum: crc32:48b9f3e1.
+
+
+## Version 38 — Aden University Pharmacy Biochemistry I
+
+- Adds the Biochemistry I subject and five bibliography records from the six-page PH0132 specification.
+- **Source conflict retained:** this PDF prints course code PH0132, which is already used by the separate Biology specification. The catalogue keeps the two source records/subjects distinct and records the collision; no attempt is made to infer which printed code is wrong.
+- Electronic resources: two URLs; no lecturer notes are listed. All five book rows remain `link_only`; no raw binary, file size or SHA-256 is claimed.
+- v38: 161 institutions, 51 curricula, 66 subjects, 114 curriculum-subject links, 244 books. Payload checksum: crc32:15914049.
