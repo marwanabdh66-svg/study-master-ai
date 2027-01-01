@@ -326,3 +326,13 @@ The official Academic Development and Quality Assurance Centre page exposes Word
 - The Ministry e-learning host timed out when tested for a candidate second-grade mathematics PDF. Telegram posts expose file-card names and displayed MB values, but the public Telegram web interface does not expose a direct PDF download action; displayed sizes are not treated as verified binary sizes.
 - Other Aden faculty plan pages reviewed (Medicine, Engineering, Education, Agriculture, Administrative Sciences, Law, Arts, Dentistry) provide course/credit-hour tables but no individual course-specification PDF/Drive links in the inspected pages. The Economics plan link was inaccessible. These are registered as discovery sources only; no books are inferred from course names.
 - Room schema remains 12. The importer targets catalog/yemen-initial-v27.json. JSON/relationship/checksum/source-registry checks were performed; no Gradle, CI, APK, or runtime tests were run. No changes were made to main.
+
+
+## Pharmacy course-specification extraction update — v28 (2027-01-01)
+
+- The first two of the 48 previously unread Pharmacy specifications have now been reviewed individually.
+- PH0015 Computer Skills: six pages; Section 7 contains six website/e-learning links and no printed books. No bibliography book rows were added.
+- PH0016 Anatomy and Histology: nine pages; Section 7 contains six books (Snell; Junqueira and Carneiro; Sadler; Agur and Dalley; Crossman and Neary; Drake, Vogl and Mitchell), plus SlideShare and Khan Academy. Six book rows were added and linked to the PH0016 subject.
+- Version 28 is now the latest catalog bundle, with 202 book records, 56 subjects and 104 curriculum-subject links. Its payload checksum is crc32:a161fddf; the importer targets catalog/yemen-initial-v28.json.
+- Seven of the 53 Pharmacy specification files have now been reviewed; 46 remain unread. All six new PH0016 bibliography rows remain link_only; the PDF was read in Google Drive's viewer but the raw binary was not downloaded. No file sizes or SHA-256 hashes are claimed.
+- JSON, checksum, identifier uniqueness, source-reference and curriculum/subject relationship checks passed. No Gradle, CI, APK or runtime tests were run; main was not changed.
