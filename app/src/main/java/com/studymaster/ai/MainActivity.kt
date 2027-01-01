@@ -1217,31 +1217,6 @@ private fun TutorScreen(online: Boolean, selectedBookTitle: String) {
 }
 
 @Composable
-private fun ProfileScreen(language: String, onLanguage: (String) -> Unit, go: (Screen) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(18.dp)) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(54.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
-                    Spacer(Modifier.width(12.dp))
-                    Column { Text("مروان", fontWeight = FontWeight.Bold, color = Ink, fontSize = 17.sp); Text("الصف التاسع • مدرسة الرواد", color = Muted, fontSize = 12.sp) }
-                }
-            }
-        }
-        item { SectionTitle("ملفات الطلاب", "إدارة الملفات") { go(Screen.PROFILE) }; InfoRow(Icons.Default.PersonAdd, "إضافة ملف طالب", "ملفات مستقلة وكتب منفصلة") {} }
-        item {
-            Text("اللغة", fontWeight = FontWeight.Bold, color = Ink)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = language == "العربية", onClick = { onLanguage("العربية") }, label = { Text("العربية") })
-                FilterChip(selected = language == "English", onClick = { onLanguage("English") }, label = { Text("English") })
-            }
-        }
-        item { InfoRow(Icons.Default.School, "المدرسة", "مدرسة الرواد — صنعاء") { go(Screen.SCHOOL) } }
-        item { InfoRow(Icons.Default.Storage, "النسخ الاحتياطي المحلي", "إدارة نسخة بيانات هذا الجهاز") { go(Screen.BACKUP) } }
-    }
-}
-
-@Composable
 private fun DownloadQueueScreen(profileId: String, catalogBooks: List<Book>) {
     val context = LocalContext.current
     val repository = remember(context) { DownloadQueueRepository(context) }
