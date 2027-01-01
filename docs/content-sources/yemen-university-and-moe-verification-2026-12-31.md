@@ -334,3 +334,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic Learning Resources also lists M. Ramanathan (2008), *The Pharmacy Calculations Workbook*, New York, Pinnacle, Summit & Zenith Publishing, plus http://pharmcal.tripod.com and http://www.globalrph.com/calculators.htm. The named workbook is retained as a bibliographic record while preserving its section provenance.
 - Catalogue v34 adds four book rows; all remain `link_only`. No binary download, byte size or SHA-256 verification.
 - Pharmacy specifications reviewed: 13 of 53; 40 remain unread.
+
+
+## Ninth follow-up batch — PH0424 Physiology I (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1vUs4WArMzb8TkBvCUJRxCQYIxjql89TG/view; viewer filename: `PH0424-physiology 1.pdf`; six pages read in Google Drive viewer.
+- Course code PH0424; Arabic title `علم الوظائف`; English `Physiology I`; Level 2, Semester 2; prepared 29 November 2024. Department printed: Pharmacology. Prerequisite: General Biology.
+- Main reference: `1Gyton and Hall. 2006.Text book of medical physiology. 12th edition. Pheladelphia` (author and place spellings retained as printed; no publisher stated). Main reference also includes `Lecture notes (handout)`, recorded separately as lecturer notes.
+- Supporting reference: Ganong WF (2009), *Review of medical physiology*, 23nd edition, Boston–New York, (Lange Basic Science) [Kindle Edition], McGraw-Hill.
+- Electronic resource: `American Association of Physiological Science website`; no URL is printed.
+- Catalogue v35 adds two book rows; both remain `link_only`. No binary download, file size or SHA-256 verification.
+- Pharmacy specifications reviewed: 14 of 53; 39 remain unread.
