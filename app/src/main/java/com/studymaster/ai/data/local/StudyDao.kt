@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -34,6 +35,21 @@ interface DownloadTaskDao {
 
     @Query("SELECT * FROM download_tasks WHERE taskId = :taskId LIMIT 1")
     suspend fun getTask(taskId: String): DownloadTaskEntity?
+
+    @Query("SELECT * FROM download_tasks WHERE profileId = :profileId AND bookId = :bookId ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun getTaskForProfileAndBook(profileId: String, bookId: String): DownloadTaskEntity?
+
+    /**
+     * Makes enqueue idempotent for a profile/book pair without changing the
+     * persisted schema. The existing task (including its resume metadata) wins.
+     */
+    @Transaction
+    suspend fun getOrInsertTask(task: DownloadTaskEntity): DownloadTaskEntity {
+        val existing = getTaskForProfileAndBook(task.profileId, task.bookId)
+        if (existing != null) return existing
+        upsert(task)
+        return task
+    }
 
     @Query("SELECT * FROM download_tasks WHERE profileId = :profileId ORDER BY updatedAt DESC")
     fun observeTasks(profileId: String): Flow<List<DownloadTaskEntity>>
