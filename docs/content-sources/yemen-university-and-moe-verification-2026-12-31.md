@@ -248,3 +248,15 @@ Decision: register the Telegram posts as link-only discovery evidence; do not ad
 - The source does not state publication places. Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses. No lecturer notes are listed.
 - Catalogue v28 adds the PH0016 subject, its required curriculum link, and six bibliography records. All six remain link_only, with no download URLs, sizes, hashes or local files.
 - The PDF was read in the browser viewer, not downloaded as a raw binary.
+
+
+## Third follow-up batch — PH0132 Biology (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/15NHshdltE1WVDrTnMaQaoUn3EtjEKbrH/view
+- Full six-page specification read in Google Drive viewer. Course code PH0132; Biology (أحياء).
+- Section 7 lists two books:
+  1. Sylvia S. Mader and Michael Windelspecht, *Human biology*, 15th edition, [2018], McGraw-Hill Education, New York, NY.
+  2. *Campbell biology*, 12th edition, 2022. The specification does not state authors, publisher or publication place; those fields remain blank.
+- The electronic learning resources heading has no listed websites or URLs. No lecturer notes are listed.
+- Catalogue v29 adds the Biology subject, required curriculum link and two book rows. Both remain link_only; no download URL, file size, hash or local binary is claimed.
+- The PDF was read through Google Drive viewer; raw binary was not downloaded.
