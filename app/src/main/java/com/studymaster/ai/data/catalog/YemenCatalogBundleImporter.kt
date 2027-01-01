@@ -270,26 +270,26 @@ class YemenCatalogBundleImporter(context: Context) {
         val subjectIds = subjects.map { it.subjectId }.toSet()
 
         require(institutions.all {
-            it.catalogVersion == version && it.countryCode == "YE" &&
+            it.catalogVersion in 1L..version && it.countryCode == "YE" &&
                 it.name.isNotBlank() && !it.sourceReference.isNullOrBlank() &&
                 (it.institutionType != "school" ||
                     (!it.sourceId.isNullOrBlank() &&
                         it.sourcePublishedAt?.matches(Regex("\\d{4}-\\d{2}(-\\d{2})?")) == true))
         }) { "Invalid institution record or missing dated school provenance" }
         require(curricula.all {
-            it.catalogVersion == version && it.countryCode == "YE" &&
+            it.catalogVersion in 1L..version && it.countryCode == "YE" &&
                 it.name.isNotBlank() &&
                 (it.institutionId == null || it.institutionId in institutionIds)
         }) { "Invalid curriculum record or institution reference" }
-        require(subjects.all { it.catalogVersion == version && it.nameAr.isNotBlank() }) {
+        require(subjects.all { it.catalogVersion in 1L..version && it.nameAr.isNotBlank() }) {
             "Invalid subject record"
         }
         require(curriculumSubjects.all {
-            it.catalogVersion == version &&
+            it.catalogVersion in 1L..version &&
                 it.curriculumId in curriculumIds && it.subjectId in subjectIds
         }) { "Curriculum subject link references a missing record" }
         require(books.all {
-            it.catalogVersion == version &&
+            it.catalogVersion in 1L..version &&
                 it.curriculumId in curriculumIds && it.subjectId in subjectIds &&
                 it.rightsStatus in setOf("unknown", "link_only", "personal_use", "redistribution_allowed", "public_domain", "permission_required") &&
                 (it.downloadUrl == null || (
