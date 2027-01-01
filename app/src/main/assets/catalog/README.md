@@ -234,3 +234,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course details printed: Year 4, Semester 1; prepared 7 December 2024. No lecturer notes are listed. Electronic resources: USDA Dr. Duke's Phytochemical and Ethnobotanical Databases and botanical.com.
 - All three book rows remain `link_only`; the PDF was read in the Google Drive viewer only. No raw binary, verified file size or SHA-256 is claimed.
 - v36: 161 institutions, 51 curricula, 64 subjects, 112 curriculum-subject links, 232 books. Payload checksum: crc32:b472d88f.
+
+
+## Version 37 — Aden University Pharmacy PH0136
+
+- Adds the Analytical Chemistry II subject and seven book references from the seven-page PH0136 specification: three main and four supporting.
+- Course fields: Level 3, Semester 1; prepared 12 December 2024. Electronic resources: SlideShare and Khan Academy. No lecturer notes are explicitly listed.
+- All seven rows remain `link_only`; the PDF was read in Google Drive viewer only. No binary download, verified size or SHA-256 is claimed.
+- v37: 161 institutions, 51 curricula, 65 subjects, 113 curriculum-subject links, 239 books. Payload checksum: crc32:48b9f3e1.
