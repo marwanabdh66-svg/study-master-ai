@@ -52,7 +52,7 @@ class StudyBookRepository(context: Context) {
         val profile = requireNotNull(database.studentProfileDao().getProfile(profileId)) {
             "Student profile does not exist"
         }
-        require(profile.educationStage == "basic" || profile.educationStage == "secondary") {
+        require(com.studymaster.ai.SchoolEducationPolicy.isSchoolStage(profile.educationStage)) {
             "Only basic and secondary school profiles can access the student book catalog"
         }
 
