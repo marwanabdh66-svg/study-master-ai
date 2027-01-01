@@ -96,14 +96,6 @@ private fun paletteFor(screen: Screen): PagePalette {
 }
 
 data class Book(val title: String, val subject: String, val grade: String, val downloaded: Boolean, val core: Boolean, val modelAssetPath: String? = null, val bookId: String = "book-${title.hashCode()}", val localFilePath: String? = null)
-private val sampleBooks = listOf(
-    Book("اللغة العربية", "اللغة العربية", "الصف التاسع", true, true),
-    Book("الرياضيات", "الرياضيات", "الصف التاسع", true, true),
-    Book("العلوم", "العلوم", "الصف التاسع", false, true),
-    Book("اللغة الإنجليزية", "اللغة الإنجليزية", "الصف التاسع", true, true),
-    Book("التربية الإسلامية", "التربية الإسلامية", "الصف التاسع", false, true),
-    Book("التاريخ", "الدراسات الاجتماعية", "الصف التاسع", false, false)
-)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -172,25 +164,26 @@ private fun StudyMasterApp() {
         }
         return
     }
-    if (storedProfiles!!.isEmpty()) {
+    val schoolProfiles = storedProfiles!!.filter { it.educationStage == "basic" || it.educationStage == "secondary" }
+    if (schoolProfiles.isEmpty()) {
         MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line)) {
             StudentOnboardingFlow(studentRepository) { _, _ -> }
         }
         return
     }
-    var activeProfileId by remember { mutableStateOf(storedProfiles!!.first().studentId) }
-    val activeStoredProfile = storedProfiles!!.firstOrNull { it.studentId == activeProfileId } ?: storedProfiles!!.first()
+    var activeProfileId by remember { mutableStateOf(schoolProfiles.first().studentId) }
+    val activeStoredProfile = schoolProfiles.firstOrNull { it.studentId == activeProfileId } ?: schoolProfiles.first()
     if (activeStoredProfile.studentId != activeProfileId) activeProfileId = activeStoredProfile.studentId
     var screen by remember { mutableStateOf(Screen.HOME) }
     var drawerOpen by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(true) }
-    var selectedBook by remember { mutableStateOf(sampleBooks.first()) }
+    var selectedBook by remember { mutableStateOf<Book?>(null) }
     val bookRepository = remember(appContext) { StudyBookRepository(appContext) }
     val catalogBooks by remember(bookRepository, activeProfileId) {
         bookRepository.observeBooks(activeProfileId)
     }.collectAsState(initial = emptyList())
-    LaunchedEffect(activeProfileId) {
-        bookRepository.seedDefaultCatalog(activeProfileId, sampleBooks)
+    LaunchedEffect(activeProfileId, catalogReady) {
+        if (catalogReady) bookRepository.syncSchoolCurriculum(activeProfileId)
     }
     var language by remember { mutableStateOf("العربية") }
     var profileName by remember(activeStoredProfile.studentId) { mutableStateOf(activeStoredProfile.displayName) }
@@ -234,7 +227,7 @@ private fun StudyMasterApp() {
                         label = "screen"
                     ) { target ->
                         ScreenContent(
-                            target, online, { online = !online }, selectedBook, catalogBooks, activeProfileId,
+                            target, online, { online = !online }, selectedBook, catalogBooks, activeProfileId, activeStoredProfile.gradeLevel,
                             onBook = { book ->
                                 if (!book.localFilePath.isNullOrBlank()) {
                                     appContext.startActivity(
@@ -250,8 +243,8 @@ private fun StudyMasterApp() {
                             },
                             onNavigate = go, language = language, onLanguage = { language = it },
                             profileName = profileName, onProfileSelect = { activeProfileId = it },
-                            studentProfiles = storedProfiles!!, studentRepository = studentRepository,
-                            onAddStudent = { if (storedProfiles!!.size < 8) go(Screen.REGISTRATION) }
+                            studentProfiles = schoolProfiles, studentRepository = studentRepository,
+                            onAddStudent = { if (schoolProfiles.size < 8) go(Screen.REGISTRATION) }
                         )
                     }
                     if (screen != Screen.READER && screen != Screen.REGISTRATION) BottomNavigation(screen, go)
@@ -362,7 +355,7 @@ private fun BottomNavigation(screen: Screen, go: (Screen) -> Unit) {
 
 @Composable
 private fun ScreenContent(
-    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book, catalogBooks: List<Book>, profileId: String,
+    screen: Screen, online: Boolean, toggleOnline: () -> Unit, selectedBook: Book?, catalogBooks: List<Book>, profileId: String, studentGrade: String,
     onBook: (Book) -> Unit, onNavigate: (Screen) -> Unit, language: String, onLanguage: (String) -> Unit,
     profileName: String, onProfileSelect: (String) -> Unit,
     studentProfiles: List<com.studymaster.ai.data.local.StudentProfileEntity>,
@@ -370,11 +363,11 @@ private fun ScreenContent(
     onAddStudent: () -> Unit
 ) {
     when (screen) {
-        Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook)
+        Screen.HOME -> HomeScreen(online, toggleOnline, onNavigate, onBook, catalogBooks, studentGrade)
         Screen.BOOKS -> BooksScreen(false, online, catalogBooks, onBook)
         Screen.MY_BOOKS -> BooksScreen(true, online, catalogBooks, onBook)
-        Screen.READER -> ReaderScreen(selectedBook, profileId)
-        Screen.TUTOR -> TutorScreen(online, selectedBook.title)
+        Screen.READER -> selectedBook?.let { ReaderScreen(it, profileId) } ?: EmptyState("لا يوجد كتاب محدد", "اختر كتاباً من مكتبتك المدرسية أولاً.")
+        Screen.TUTOR -> TutorScreen(online, selectedBook?.title.orEmpty())
         Screen.PROFILE -> StudentProfilesScreen(studentProfiles, profileId, onProfileSelect, onAddStudent, language, onLanguage, { destination -> onNavigate(if (destination == "school") Screen.SCHOOL else Screen.BACKUP) })
         Screen.REGISTRATION -> StudentOnboardingFlow(studentRepository) { newId, _ -> onProfileSelect(newId); onNavigate(Screen.HOME) }
         Screen.DOWNLOADS -> DownloadQueueScreen(profileId, catalogBooks)
@@ -392,7 +385,8 @@ private fun ScreenContent(
 }
 
 @Composable
-private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -> Unit, onBook: (Book) -> Unit) {
+private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -> Unit, onBook: (Book) -> Unit, catalogBooks: List<Book>, studentGrade: String) {
+    val recentBook = catalogBooks.firstOrNull { it.downloaded }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp)
@@ -449,19 +443,25 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
         }
         item {
             SectionTitle("موادك الدراسية", "كل المواد") { go(Screen.BOOKS) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple("الرياضيات", "∑", Color(0xFFEAF0FA)), Triple("العلوم", "⚛", Color(0xFFEAF5F0)), Triple("العربية", "أ", Color(0xFFFFF4E5))).forEach { (name, symbol, tint) ->
-                    Card(
-                        Modifier.weight(1f).clickable { go(Screen.BOOKS) },
-                        shape = RoundedCornerShape(15.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Line)
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.size(37.dp).clip(RoundedCornerShape(12.dp)).background(tint), contentAlignment = Alignment.Center) {
-                                Text(symbol, color = MaterialTheme.colorScheme.primary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            if (catalogBooks.isEmpty()) {
+                EmptyState("لا توجد كتب مضافة لهذا الصف بعد", "ستظهر هنا المواد المرتبطة بالمنهج الذي اخترته عند توفر بيانات كتب موثقة.")
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    catalogBooks.map { it.subject }.distinct().take(3).forEachIndexed { index, name ->
+                        val symbols = listOf("∑", "ع", "✦")
+                        val tints = listOf(Color(0xFFEAF0FA), Color(0xFFEAF5F0), Color(0xFFFFF4E5))
+                        Card(
+                            Modifier.weight(1f).clickable { go(Screen.BOOKS) },
+                            shape = RoundedCornerShape(15.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Line)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Box(Modifier.size(37.dp).clip(RoundedCornerShape(12.dp)).background(tints[index % tints.size]), contentAlignment = Alignment.Center) {
+                                    Text(symbols[index % symbols.size], color = MaterialTheme.colorScheme.primary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Text(name, fontSize = 10.sp, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             }
-                            Text(name, fontSize = 10.sp, color = Ink, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -469,21 +469,35 @@ private fun HomeScreen(online: Boolean, toggleOnline: () -> Unit, go: (Screen) -
         }
         item {
             SectionTitle("متابعة القراءة", "فتح كتبي") { go(Screen.MY_BOOKS) }
-            Card(
-                Modifier.fillMaxWidth().clickable { onBook(sampleBooks[0]) },
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Line),
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookCover("ع", MaterialTheme.colorScheme.primary, Modifier.size(width = 53.dp, height = 69.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("اللغة العربية", fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
-                        Text("الصف التاسع • آخر كتاب مفتوح", color = Muted, fontSize = 10.sp)
-                        Text("متابعة من موضع القراءة السابق", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp)
+            if (recentBook == null) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(18.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable { go(Screen.BOOKS) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("لم تنزّل كتاباً بعد", fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
+                            Text("افتح مكتبتك لعرض كتب صفك المتاحة.", color = Muted, fontSize = 10.sp)
+                        }
+                        Icon(Icons.Default.ChevronLeft, null, tint = Muted)
                     }
-                    Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+                }
+            } else {
+                Card(
+                    Modifier.fillMaxWidth().clickable { onBook(recentBook) },
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Line),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BookCover(recentBook.title.take(1), MaterialTheme.colorScheme.primary, Modifier.size(width = 53.dp, height = 69.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(recentBook.title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
+                            Text("الصف " + studentGrade + " • كتاب متاح دون إنترنت", color = Muted, fontSize = 10.sp)
+                            Text("افتح الكتاب للمتابعة", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp)
+                        }
+                        Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+                    }
                 }
             }
         }
@@ -561,7 +575,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                 Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("مناهجك الدراسية", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("الصف التاسع • المنهج اليمني", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
+                        Text(catalog.firstOrNull()?.let { "الصف " + it.grade + " • المنهج المدرسي" } ?: "لا توجد كتب موثقة لهذا الصف بعد", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
                     }
                     Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(27.dp))
                 }
@@ -603,7 +617,7 @@ fun BooksScreen(downloadedOnly: Boolean, online: Boolean, catalog: List<Book>, o
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 contentPadding = PaddingValues(end = 2.dp)
             ) {
-                items(listOf("كل المواد", "الرياضيات", "العلوم", "اللغة العربية", "اللغة الإنجليزية")) { value ->
+                items(listOf("كل المواد") + catalog.map { it.subject }.distinct()) { value ->
                     FilterChip(
                         selected = subject == value,
                         onClick = { subject = value },
