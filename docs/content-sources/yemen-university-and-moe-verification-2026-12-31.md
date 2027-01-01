@@ -356,3 +356,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic resources: Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA), https://phytochem.nal.usda.gov/phytochem/search; http://www.botanical.com. No lecturer notes are listed.
 - Catalogue v36 adds three book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
 - Pharmacy specifications reviewed: 15 of 53; 38 remain unread.
+
+
+## Eleventh follow-up batch — PH0136 Analytical Chemistry II (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1X_u7QNAtpbWyzTBcQm8mmR4F-FD9tW86/view; viewer filename `PH0136-Analytical chemistry -II -.pdf`; seven pages read in Google Drive viewer.
+- Course code PH0136; Arabic title `تحليلية كيمياء II`; English `Analytical Chemistry II`; Level 3, Semester 1; prepared 12 December 2024.
+- Main references: James S. Fritz and George H. Schenk Jr, *Quantitative analytical chemistry*, Second edition, Allyn and Bacon, Inc., Boston (no year printed); R.A. Day Jr. and A.L. Underwood, *Quantitative analysis*, Fifth edition, Prentice-Hall of India private limited (no year/place printed); Douglas A. Skoog et al., *Fundamentals of Analytical Chemistry*, 9th ed., 2014, Cengage Learning, Singapore.
+- Supporting references: Ebbing & Gammon, *General chemistry*, Houghton Mifflin company; David Harvey, *Modern analytical chemistry*, Mc Graw-Hill company; John Kenkel, *Analytical Chemistry for Technicians*, CRC Press LLC; Francis and Annick Rouessac, *Chemical analysis*, Willey company. Details absent in source remain null.
+- Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses. No lecturer notes are listed.
+- Catalogue v37 adds seven book rows; all remain `link_only`. No raw binary download, file size or SHA-256 verification.
+- Pharmacy specifications reviewed: 16 of 53; 37 remain unread.
