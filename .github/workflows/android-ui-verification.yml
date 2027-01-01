@@ -31,7 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: study-master-ai-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
       - name: Build optimized ARM64 release APK
@@ -58,11 +58,17 @@ jobs:
             exit 0
           fi
 
+          debug_apk="$(find app/build/outputs/apk/debug -name '*.apk' -type f | head -n 1)"
+          if [ -z "$debug_apk" ]; then
+            echo "::error::No debug APK was found after the ABI split build."
+            exit 1
+          fi
+
           response_file="$(mktemp)"
           http_code="$(curl --silent --show-error --output "$response_file" --write-out "%{http_code}" \
             --request POST "https://api.appetize.io/v1/apps" \
             --header "X-API-KEY: $APPETIZE_API_TOKEN" \
-            --form "file=@app/build/outputs/apk/debug/app-debug.apk" \
+            --form "file=@$debug_apk" \
             --form "platform=android" \
             --form "note=STUDY MASTER AI preview - ${GITHUB_SHA:0:7}")"
 
