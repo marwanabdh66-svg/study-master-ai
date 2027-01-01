@@ -216,3 +216,19 @@ Sources:
 - Grade-four file-card search result: https://t.me/s/joinchatHEiNaFRalsabayn70?before=14925
 
 Decision: register the Telegram posts as link-only discovery evidence; do not add verified download metadata or activate textbook download URLs until the raw PDF files are obtained from the Telegram app or another functioning endpoint.
+
+
+## First follow-up batch — PH0015 Computer Skills (Google Drive viewer, 2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1W3c3XHVPQKdFpexLEXP4x9_CKi7i4OaH/view
+- The full six-page specification was read in the Google Drive viewer. Course code PH0015; Level 1, Semester 1; preparation date 30 June 2025.
+- Section 7 lists no printed books and no bibliographic book references. It lists only electronic resources:
+  - Microsoft Official Support and Training: https://support.microsoft.com/
+  - GCF Global: https://edu.gcfglobal.org/en/
+  - LinkedIn Learning: https://www.linkedin.com/learning/
+  - Microsoft Word support: https://support.microsoft.com/en-us/word
+  - Microsoft Excel support: https://support.microsoft.com/en-us/excel
+  - Microsoft PowerPoint support: https://support.microsoft.com/en-us/powerpoint
+- No lecturer notes are mentioned. The "Electronic Learning Resources" heading is present but its section is empty.
+- Catalogue decision: update the source record with PH0015 and the exact resource list; add zero book records because the specification cites no books.
+- The PDF was read in the browser viewer, not downloaded as a raw binary; no byte size or SHA-256 is asserted.
