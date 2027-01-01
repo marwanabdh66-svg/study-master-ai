@@ -1,6 +1,5 @@
 name: Android verification and Appetize preview
-# Re-upload preview requested after first Appetize session opened on the launcher screen.
-# Rebuild after applying the Android 9-compatible startup fix.
+# Build a small device-specific release APK in addition to the debug preview.
 on:
   push:
     branches:
@@ -33,6 +32,19 @@ jobs:
         with:
           name: study-master-ai-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build optimized ARM64 release APK
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Report optimized APK size
+        run: |
+          set -euo pipefail
+          find app/build/outputs/apk/release -name '*.apk' -type f -exec ls -lh {} \;
+      - name: Upload optimized ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-master-ai-arm64-release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload APK to Appetize
