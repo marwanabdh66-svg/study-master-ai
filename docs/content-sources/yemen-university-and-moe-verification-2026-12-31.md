@@ -412,3 +412,15 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic resources: http://www.kumc.edu/biochemistry/resource.htm and http://www.medlib.iupui.edu/ref/biochem.htm. No lecturer notes are listed.
 - Catalogue v41 adds five book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
 - Pharmacy specifications reviewed: 20 of 53; 33 remain unread.
+
+
+## Sixteenth follow-up batch — Pathology (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1P2Yr-9S18VYY14sc_pCuAEdZvmaWIIpC/view; filename `PH0444-pathology.pdf`; eight pages read in Google Drive viewer only.
+- Course body prints PH0424; filename says PH0444. PH0424 is also printed by the separate Physiology I specification. Retained both source facts without resolving the collision.
+- Pathology; Level 2nd, Semester Second; prepared 29 November 2024. Department field says `Pharmacology` in the document.
+- Main references: Kumar, Cotran & Robbins (2018), *Robbins Basic Pathology*, 10Th edition, Elsevier, USA; Mari's (2014), *Mari's text book Pathology*, 14Th edition, Elsevier, USA.
+- Supporting references: Maji Jose (2014), *Manual of oral histology and oral pathology. Color Atlas and Text.*, 14th edition, India (no publisher printed); Harsh Mohan (2018), *Text book of pathology*, 8th edition, Jaypee Brothers, India; Manson's (2010), *Manson's tropical diseases*, 23nd edition, Elsevier, USA.
+- Five electronic resources listed. Two URLs are malformed in the source; exact strings retained in the source registry notes. No separate lecturer notes section.
+- Catalogue v42 adds five book rows; all remain `link_only`. No raw binary download, file size or SHA-256 verification.
+- Pharmacy specifications reviewed: 21 of 53; 32 remain unread.
