@@ -103,7 +103,7 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
         bar.addView(toolbarButton("ألوان") { showColorLegend() })
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            addView(bar, HorizontalScrollView.LayoutParams(-2, -2))
+            addView(bar, FrameLayout.LayoutParams(-2, -2))
         }
         root.addView(scroll, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
     }
