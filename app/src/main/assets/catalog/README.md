@@ -283,3 +283,12 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - The document labels the scientific department `Pharmacology`. Five web resources are listed; two URLs are malformed as printed. No separate lecturer notes section is present.
 - All five book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
 - v42: 161 institutions, 51 curricula, 70 subjects, 118 curriculum-subject links, 260 books. Payload checksum: crc32:1d1a9368.
+
+
+## Version 43 — Aden University Pharmacy PH0245
+
+- Adds the Pharmaceutics I subject from the eight-page `course specification pharmaceutics I.pdf` specification.
+- Course fields: PH0245, Level Fourth, Semester Second; prepared 10 December 2024. The Arabic course name appears with two spellings in the document.
+- No references, websites or lecturer notes are listed in the eight pages; therefore no book rows were added.
+- The PDF was read in Google Drive viewer only. No raw binary, verified file size or SHA-256 is claimed.
+- v43: 161 institutions, 51 curricula, 71 subjects, 119 curriculum-subject links, 260 books. Payload checksum: crc32:67c488ff.
