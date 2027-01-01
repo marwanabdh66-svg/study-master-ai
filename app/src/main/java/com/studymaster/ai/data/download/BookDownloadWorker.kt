@@ -38,7 +38,11 @@ class BookDownloadWorker(
                 catalogBook.downloadVerifiedAt.isNullOrBlank() ||
                 catalogBook.expectedSha256?.matches(SHA256_PATTERN) != true ||
                 (catalogBook.expectedSizeBytes ?: 0L) <= 0L ||
-                catalogBook.downloadMimeType?.lowercase()?.let { it in ALLOWED_MIME_TYPES } != true
+                catalogBook.downloadMimeType
+                    ?.substringBefore(';')
+                    ?.trim()
+                    ?.lowercase()
+                    ?.let { it in ALLOWED_MIME_TYPES } != true
             ) return@withContext fail(task, db)
 
             destination = resolvePrivateDestination(task.destinationPath)
@@ -79,7 +83,11 @@ class BookDownloadWorker(
                 }
 
                 val responseMime = connection.contentType?.substringBefore(';')?.trim()?.lowercase()
-                if (responseMime != catalogBook.downloadMimeType?.lowercase()) {
+                val catalogMime = catalogBook.downloadMimeType
+                    ?.substringBefore(';')
+                    ?.trim()
+                    ?.lowercase()
+                if (responseMime != catalogMime) {
                     return@withContext fail(task, db)
                 }
 
