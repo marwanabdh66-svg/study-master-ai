@@ -218,3 +218,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course fields: Level 2, Semester 2; prepared 11 November 2024. `Course notes prepared by staff` is recorded as lecturer notes, not a book. Two websites are retained in the source notes.
 - All four book rows remain `link_only`; no raw binary, verified size or SHA-256 is claimed.
 - v34: 161 institutions, 51 curricula, 62 subjects, 110 curriculum-subject links, 227 books. Payload checksum: crc32:74d596dc.
+
+
+## Version 35 — Aden University Pharmacy PH0424
+
+- Adds the Physiology I subject and two book references from the six-page PH0424 course specification.
+- The printed main-reference author text is `1Gyton and Hall`, retained as printed; the publication place is printed `Pheladelphia`. The supporting reference lists Ganong WF (2009), 23nd edition, Boston–New York, and McGraw-Hill. `Lecture notes (handout)` is recorded separately as lecturer notes; the American Association of Physiological Science website is a web resource with no URL printed.
+- All two book rows remain `link_only`; the PDF was read in the Google Drive viewer only, not downloaded as a binary. No file size or SHA-256 is asserted.
+- v35: 161 institutions, 51 curricula, 63 subjects, 111 curriculum-subject links, 229 books. Payload checksum: crc32:84f5faeb.
