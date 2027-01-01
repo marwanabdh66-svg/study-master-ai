@@ -67,7 +67,12 @@ fun StudentOnboardingFlow(
         academicLevel = prefs.getString("academicLevel", "").orEmpty(),
         curriculum = prefs.getString("curriculum", "").orEmpty()
     )
-    var draft by remember { mutableStateOf(readDraft()) }
+    var draft by remember {
+        mutableStateOf(readDraft().let { saved ->
+            if (saved.stage in setOf("basic", "secondary")) saved
+            else saved.copy(stage = "", grade = "", curriculum = "", institutionId = "", university = "", faculty = "", specialization = "", academicLevel = "")
+        })
+    }
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -83,13 +88,10 @@ fun StudentOnboardingFlow(
 
     val allInstitutions by catalog.observeInstitutions().collectAsState(initial = emptyList())
     val allCurricula by catalog.observeCurricula().collectAsState(initial = emptyList())
-    val universityInstitutions = remember(allInstitutions) {
-        allInstitutions.filter { it.institutionType == "public_university" || it.institutionType == "private_university" }
-    }
     val schoolInstitutions = remember(allInstitutions) {
         allInstitutions.filter { it.institutionType == "school" }
     }
-    val selectedInstitution = universityInstitutions.firstOrNull { it.institutionId == draft.institutionId }
+    val selectedInstitution = schoolInstitutions.firstOrNull { it.institutionId == draft.institutionId }
     val availableCurricula by remember(catalog, draft.institutionId, draft.stage) {
         catalog.observeCurricula(
             institutionId = draft.institutionId.ifBlank { null },
@@ -120,36 +122,27 @@ fun StudentOnboardingFlow(
     val stageOptions = buildList {
         if (allCurricula.any { it.educationStage == "basic" }) add("basic" to "المرحلة الأساسية")
         if (allCurricula.any { it.educationStage == "secondary" }) add("secondary" to "المرحلة الثانوية")
-        if (universityInstitutions.isNotEmpty()) add("university" to "المرحلة الجامعية")
     }
     val gradeOptions = availableCurricula.map { it.gradeLevel }.distinct().sorted().map { grade ->
         grade to when (draft.stage) {
             "basic" -> "الصف $grade الأساسي"
             "secondary" -> "الصف ${(grade.toIntOrNull() ?: 10) - 9} الثانوي"
-            "university" -> when (grade) {
-                "bachelor" -> "البكالوريوس"
-                "master" -> "الماجستير"
-                "doctorate" -> "الدكتوراه"
-                else -> grade
-            }
             else -> grade
         }
     }
-    val isUniversity = draft.stage == "university"
     val selectedCurriculum = curricula.firstOrNull { it.curriculumId == draft.curriculum }
     val pageValid = draft.name.isNotBlank() &&
         (draft.age.isBlank() || (draft.age.toIntOrNull() ?: 0) in 4..100) &&
-        draft.stage.isNotBlank() && draft.grade.isNotBlank() &&
-        draft.governorate.isNotBlank() &&
-        (if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank()) &&
-        selectedCurriculum != null
+        draft.stage in setOf("basic", "secondary") && draft.grade.isNotBlank() &&
+        draft.governorate.isNotBlank() && draft.school.isNotBlank() &&
+        selectedCurriculum != null && selectedCurriculum.educationStage == draft.stage && selectedCurriculum.gradeLevel == draft.grade
 
     val completionProgress = listOf(
         draft.name.isNotBlank(),
         draft.stage.isNotBlank(),
         draft.grade.isNotBlank(),
         draft.governorate.isNotBlank(),
-        if (isUniversity) draft.institutionId.isNotBlank() else draft.school.isNotBlank(),
+        draft.school.isNotBlank(),
         selectedCurriculum != null
     ).count { it } / 6f
 
@@ -212,44 +205,33 @@ fun StudentOnboardingFlow(
                         CatalogDropdown(
                             "المحافظة",
                             draft.governorate,
-                            allInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it },
+                            schoolInstitutions.mapNotNull { it.governorate }.distinct().sorted().map { it to it },
                             { update(draft.copy(governorate = it, institutionId = "", school = "")) },
                             accent = blue
                         )
 
                         Spacer(Modifier.height(14.dp))
                         Text("المؤسسة التعليمية", color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        if (isUniversity) {
-                            val filtered = universityInstitutions.filter { it.governorate == draft.governorate }
-                            CatalogDropdown("الجامعة", draft.institutionId, filtered.map { it.institutionId to it.name }, { id ->
-                                val institution = universityInstitutions.firstOrNull { it.institutionId == id }
-                                update(draft.copy(institutionId = id, university = institution?.name.orEmpty(), curriculum = ""))
+                        val filtered = schoolInstitutions.filter { it.governorate == draft.governorate }
+                        if (filtered.isNotEmpty()) {
+                            CatalogDropdown("اختر المدرسة من الدليل (اختياري)", draft.institutionId, filtered.map { it.institutionId to it.name }, { id ->
+                                val school = filtered.firstOrNull { it.institutionId == id }
+                                update(draft.copy(institutionId = id, school = school?.name.orEmpty(), curriculum = ""))
                             }, accent = blue)
-                            if (filtered.isEmpty()) Text("لا توجد جامعة مسجلة في الدليل لهذه المحافظة حالياً.", color = Color(0xFF9A6414), fontSize = 11.sp)
-                            DraftField("الكلية", draft.faculty, { update(draft.copy(faculty = it)) }, accent = blue)
-                            DraftField("التخصص", draft.specialization, { update(draft.copy(specialization = it)) }, accent = blue)
-                            DraftField("المستوى الأكاديمي", draft.academicLevel, { update(draft.copy(academicLevel = it)) }, accent = blue)
-                        } else {
-                            val filtered = schoolInstitutions.filter { it.governorate == draft.governorate }
-                            if (filtered.isNotEmpty()) {
-                                CatalogDropdown("اختر المدرسة من الدليل (اختياري)", filtered.firstOrNull { it.name == draft.school }?.institutionId.orEmpty(), filtered.map { it.institutionId to it.name }, { id ->
-                                    update(draft.copy(school = filtered.firstOrNull { it.institutionId == id }?.name.orEmpty()))
-                                }, accent = blue)
-                            }
-                            DraftField("اسم المدرسة", draft.school, { update(draft.copy(school = it)) }, accent = blue)
-                            Text("قائمة الدليل أولية ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF71849A), fontSize = 10.sp)
                         }
+                        DraftField("اسم المدرسة", draft.school, { update(draft.copy(school = it, institutionId = "")) }, accent = blue)
+                        Text("قائمة الدليل أولية ولا تثبت وحدها استمرار الترخيص أو التشغيل.", color = Color(0xFF71849A), fontSize = 10.sp)
 
                         Spacer(Modifier.height(14.dp))
                         Text("المنهج الدراسي", color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         if (curricula.isEmpty()) {
                             Text(
-                                if (isUniversity) "لا توجد برامج أكاديمية موثقة لهذه الجامعة في الدليل حالياً." else "لا يوجد منهج موثق مطابق للمرحلة والصف في قاعدة البيانات المحلية.",
+                                "لا يوجد منهج مدرسي موثق مطابق للمرحلة والصف في قاعدة البيانات المحلية.",
                                 color = Color(0xFF9A6414), fontSize = 12.sp
                             )
                         } else {
                             CatalogDropdown(
-                                if (isUniversity) "البرنامج الأكاديمي الموثق" else "المنهج الدراسي المتاح",
+                                "المنهج الدراسي المتاح",
                                 draft.curriculum,
                                 curricula.map { it.curriculumId to it.name },
                                 { update(draft.copy(curriculum = it)) },
@@ -287,8 +269,8 @@ fun StudentOnboardingFlow(
                                     draft.stage.isBlank() -> "اختر المرحلة الدراسية."
                                     draft.grade.isBlank() -> "اختر الصف أو المستوى."
                                     draft.governorate.isBlank() -> "اختر المحافظة."
-                                    isUniversity && draft.institutionId.isBlank() -> "اختر الجامعة من الدليل."
-                                    !isUniversity && draft.school.isBlank() -> "اكتب اسم المدرسة."
+                                    draft.stage !in setOf("basic", "secondary") -> "اختر المرحلة الأساسية أو الثانوية."
+                                    draft.school.isBlank() -> "اكتب اسم المدرسة."
                                     selectedCurriculum == null -> "اختر منهجاً موثقاً متاحاً للمتابعة."
                                     else -> ""
                                 }
@@ -303,13 +285,13 @@ fun StudentOnboardingFlow(
                                                 age = draft.age.toIntOrNull(),
                                                 educationStage = draft.stage,
                                                 gradeLevel = draft.grade,
-                                                educationType = if (isUniversity) "university_program" else "general",
+                                                educationType = "general",
                                                 governorate = draft.governorate.ifBlank { null },
                                                 schoolName = draft.school.trim().ifBlank { null },
-                                                universityName = selectedInstitution?.name,
-                                                facultyName = draft.faculty.trim().ifBlank { null },
-                                                specialization = draft.specialization.trim().ifBlank { null },
-                                                academicLevel = draft.academicLevel.trim().ifBlank { null },
+                                                universityName = null,
+                                                facultyName = null,
+                                                specialization = null,
+                                                academicLevel = null,
                                                 curriculumId = selectedCurriculum!!.curriculumId,
                                                 preferredLanguage = "ar"
                                             )
