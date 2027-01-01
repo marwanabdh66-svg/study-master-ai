@@ -258,3 +258,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course fields: Level 3, Semester 1; prepared 12 December 2024. Electronic resources include a malformed Wikipedia-like entry and FreeBookCenter; the source spellings/URL issue are documented. No lecturer notes are listed.
 - All four book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
 - v39: 161 institutions, 51 curricula, 67 subjects, 115 curriculum-subject links, 248 books. Payload checksum: crc32:6e925b8d.
+
+
+## Version 40 — Aden University Pharmacy PH0435
+
+- Adds the Physiology II subject and two book references from the eight-page PH0435 specification.
+- Course fields: Level 3, First Semester; prepared 28 November 2024. `Lecture notes (handout)` is recorded separately from books; the American Association of Physiological Science website is listed without a URL.
+- Both book rows remain `link_only`; the PDF was read in Google Drive viewer only. No binary download, file size or SHA-256 is claimed.
+- v40: 161 institutions, 51 curricula, 68 subjects, 116 curriculum-subject links, 250 books. Payload checksum: crc32:2f81a2f6.
