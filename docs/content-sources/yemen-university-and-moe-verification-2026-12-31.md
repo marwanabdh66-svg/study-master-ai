@@ -310,3 +310,16 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Electronic resources as printed: `www.wikipidia, free encyclopedia.html.` and `www.freebookcenter.com/chemistry/organic-chemistry-books.html`. No lecturer notes are listed.
 - Catalogue v33 adds four bibliography rows; all remain `link_only`. Raw PDF binary not downloaded; no size, MIME, signature or SHA-256 verification.
 - Pharmacy specifications reviewed: 12 of 53; 41 remain unread.
+
+
+## Ministry school PDF binary verification attempt — 2027-01-01
+
+The official portal and the five candidate PDF URLs were retried for raw downloads. The portal timed out over HTTPS and HTTP; direct PDF access also failed. No binary was obtained for any of the following, so no byte size, MIME, `%PDF-` signature or SHA-256 is available:
+
+- `mathematics_part1_2th.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_2/mathematics_part1_2th.pdf
+- `reading_part1_2th.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_2/reading_part1_2th.pdf
+- `islamic_2nd.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_2/islamic_2nd.pdf
+- `mathematics_part1_3th.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_3/mathematics_part1_3th.pdf
+- `arabic_part1_4th.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_4/arabic_part1_4th.pdf
+
+All five remain unverified link-only candidates. Telegram-reported sizes are not substituted for byte-level measurements. No files were bundled or download-enabled.
