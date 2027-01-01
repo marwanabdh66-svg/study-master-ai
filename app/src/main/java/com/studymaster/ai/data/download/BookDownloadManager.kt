@@ -23,12 +23,19 @@ class BookDownloadManager(context: Context) {
     private val database = StudyDatabase.getInstance(appContext)
     private val workManager = WorkManager.getInstance(appContext)
 
+    /**
+     * Enqueue is idempotent for each student/book pair. Existing task IDs and
+     * resume validators are retained; completed downloads are never restarted.
+     */
     suspend fun enqueue(
         profileId: String,
         bookId: String,
         sourceUrl: String,
         fileName: String
     ): String {
+        require(profileId.isNotBlank() && bookId.isNotBlank()) {
+            "يجب تحديد ملف الطالب والكتاب قبل التنزيل"
+        }
         require(sourceUrl.startsWith("https://", ignoreCase = true)) {
             "يجب أن يكون مصدر الكتاب رابط HTTPS آمنًا"
         }
@@ -38,15 +45,15 @@ class BookDownloadManager(context: Context) {
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .ifBlank { "book.bin" }
         val relativePath = "student-data/$safeProfile/books/$safeBook/$safeName"
-        val task = DownloadTaskEntity(
+        val candidate = DownloadTaskEntity(
             taskId = UUID.randomUUID().toString(),
             profileId = profileId,
             bookId = bookId,
             sourceUrl = sourceUrl,
             destinationPath = relativePath
         )
-        database.downloadTaskDao().upsert(task)
-        schedule(task.taskId)
+        val task = database.downloadTaskDao().getOrInsertTask(candidate)
+        if (task.status != "completed") schedule(task.taskId)
         return task.taskId
     }
 
