@@ -164,7 +164,7 @@ private fun StudyMasterApp() {
         }
         return
     }
-    val schoolProfiles = storedProfiles!!.filter { it.educationStage == "basic" || it.educationStage == "secondary" }
+    val schoolProfiles = storedProfiles!!.filter { SchoolEducationPolicy.isSchoolStage(it.educationStage) }
     if (schoolProfiles.isEmpty()) {
         MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF1769E0), onPrimary = Color.White, secondary = Color(0xFF70B7FF), primaryContainer = Color(0xFFE1EDFF), background = Color(0xFFF3F7FF), surface = Color.White, onSurface = Ink, outline = Line)) {
             StudentOnboardingFlow(studentRepository) { _, _ -> }
