@@ -137,7 +137,7 @@ internal fun TakharrujiSplashScreen(isReady: Boolean) {
                         close()
                     }
                     clipPath(path) {
-                        drawContent()
+                        this@drawWithContent.drawContent()
                     }
                 },
             contentScale = ContentScale.Fit
