@@ -278,3 +278,12 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Electronic resources as printed: http//pages.intnet.mu/webpam/pharmacognosy.htm (malformed URL retained as printed) and http://www.botanical.com/. No lecturer notes.
 - Catalogue v30 adds the Botany subject, required curriculum link and three book rows. All remain link_only; no download URLs, sizes or hashes are asserted.
 - The PDF was read in the Google Drive viewer; the raw binary was not downloaded.
+
+
+## Fifth follow-up batch — PH0122 Physical Chemistry (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/19jj7FnP9cZCzThFaqjE2r7awh-eFgi4T/view
+- Full seven-page specification read in Google Drive viewer. Course code PH0122; document says Level 2, Semester 2; preparation date 12 December 2024. Note: the earlier study-plan link inventory tagged this file under L1S2; the course specification's own course-details section is treated as authoritative for the level/semester, and the discrepancy is retained in the source note.
+- Section 7 lists five books: *Essential of Physical Chemistry* (Arun Bahl, B. S. Bahl, G. D. Tuli); *Physical Chemistry* (Robert J. Silbey, Robert A. Alberty, Moungi G. Bawendi); *Physical Chemistry (Topics in Physical Chemistry)* (R. Stephen Berry, Stuart A. Rice, John Ross); *Principles of Physical Chemistry* (David H. Waldeck, Hans Kuhn, Horst-Dieter Försterling); and *Basic Physical Chemistry: The Route To Understanding* (E. Brian Smith). No editions, years, publishers or publication places are printed for these books.
+- The document separately lists "Lecture notes prepared by teacher" (not added as a book), and two websites: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses.
+- Catalogue v31 adds the Physical Chemistry subject, required curriculum link and five book records. All remain link_only. Printing is disabled in the source PDF and no raw binary was downloaded; no file size or SHA-256 is asserted.
