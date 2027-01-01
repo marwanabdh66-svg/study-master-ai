@@ -60,7 +60,7 @@ class BookDownloadWorker(
                 if (code == 416) {
                     val total = parseTotal(connection.getHeaderField("Content-Range"))
                     if (total == usablePartial && usablePartial > 0L &&
-                        verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)
+                        verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256, catalogBook.downloadMimeType)
                     ) {
                         complete(task, destination, connection, db)
                         return@withContext Result.success()
@@ -158,7 +158,7 @@ class BookDownloadWorker(
                     }
                 }
 
-                if (!verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)) {
+                if (!verifyDownloadedFile(destination, catalogBook.expectedSizeBytes, catalogBook.expectedSha256, catalogBook.downloadMimeType)) {
                     destination.delete()
                     return@withContext fail(task, db)
                 }
@@ -227,7 +227,7 @@ class BookDownloadWorker(
     ) {
         val catalogBook = db.educationCatalogDao().getCatalogBook(task.bookId)
             ?: throw IOException("Catalog record disappeared before completion")
-        if (!verifyDownloadedFile(file, catalogBook.expectedSizeBytes, catalogBook.expectedSha256)) {
+        if (!verifyDownloadedFile(file, catalogBook.expectedSizeBytes, catalogBook.expectedSha256, catalogBook.downloadMimeType)) {
             file.delete()
             throw IOException("Downloaded book failed size or SHA-256 verification")
         }
@@ -249,7 +249,12 @@ class BookDownloadWorker(
         )
     }
 
-    private fun verifyDownloadedFile(file: File, expectedSize: Long?, expectedSha256: String?): Boolean {
+    private fun verifyDownloadedFile(
+        file: File,
+        expectedSize: Long?,
+        expectedSha256: String?,
+        expectedMimeType: String?
+    ): Boolean {
         if (!file.isFile || expectedSize == null || expectedSize <= 0L ||
             expectedSha256?.matches(SHA256_PATTERN) != true || file.length() != expectedSize
         ) return false
@@ -263,7 +268,8 @@ class BookDownloadWorker(
             }
         }
         val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        return actual.equals(expectedSha256, ignoreCase = true)
+        return actual.equals(expectedSha256, ignoreCase = true) &&
+            DownloadFilePolicy.matchesSignature(file, expectedMimeType)
     }
 
     private suspend fun fail(task: DownloadTaskEntity, db: StudyDatabase): Result {
@@ -275,10 +281,7 @@ class BookDownloadWorker(
     }
 
     private fun resolvePrivateDestination(relativePath: String): File? {
-        val usesStudentStorage = relativePath.startsWith("student-data/")
-        val root = if (usesStudentStorage) applicationContext.filesDir else File(applicationContext.filesDir, "books")
-        val target = File(root, relativePath).canonicalFile
-        return target.takeIf { it.path.startsWith(root.canonicalPath + File.separator) }
+        return DownloadFilePolicy.resolveDestination(applicationContext.filesDir, relativePath)
     }
 
     private fun destinationFileOrNull(relativePath: String): File? =
