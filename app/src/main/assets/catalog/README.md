@@ -197,3 +197,11 @@ CRC-32 detects accidental corruption; it is not a digital signature and does not
 - Three main references and four supporting book references are indexed. The lecturer-prepared note and two web resources are not book rows.
 - All seven book rows remain `link_only`; no PDF binary, direct download URL, verified size, SHA-256, or redistribution permission is claimed. The course specification was read in the Google Drive viewer only.
 - v32: 161 institutions, 51 curricula, 60 subjects, 108 curriculum-subject links, 219 books. Payload checksum: crc32:26e45845.
+
+
+## Version 33 — Aden University Pharmacy PH0121
+
+- Adds the Organic Chemistry subject and four book references from the six-page PH0121 course specification: two main and two supporting references.
+- Course fields printed in the specification: Level 2, Semester 2; preparation date 12 December 2024. Two electronic resources are recorded in source notes; no lecturer notes are listed.
+- Bibliographic spellings are retained as printed where unusual (including author/publisher spellings). All four rows remain `link_only`; the Google Drive viewer was used, not a binary download. No file size or SHA-256 is asserted.
+- v33: 161 institutions, 51 curricula, 61 subjects, 109 curriculum-subject links, 223 books. Payload checksum: crc32:c1ecf34e.
