@@ -274,3 +274,12 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course fields: Level 4, Semester 2; prepared 12 December 2024. Two electronic resources are listed; no lecturer notes are listed.
 - All five book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
 - v41: 161 institutions, 51 curricula, 69 subjects, 117 curriculum-subject links, 255 books. Payload checksum: crc32:42ca0fee.
+
+
+## Version 42 — Aden University Pharmacy Pathology
+
+- Adds Pathology and five book references (two main, three supporting) from the eight-page `PH0444-pathology.pdf` specification.
+- The PDF body prints course code PH0424, while the filename says PH0444. PH0424 also appears on the previously reviewed Physiology I specification. Both code conflicts are retained in the source notes; no silent correction was made.
+- The document labels the scientific department `Pharmacology`. Five web resources are listed; two URLs are malformed as printed. No separate lecturer notes section is present.
+- All five book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
+- v42: 161 institutions, 51 curricula, 70 subjects, 118 curriculum-subject links, 260 books. Payload checksum: crc32:1d1a9368.
