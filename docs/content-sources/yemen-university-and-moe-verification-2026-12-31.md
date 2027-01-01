@@ -390,3 +390,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic resources: source prints `www.wikipidia,free encyclopedia.html` and `www.freebookcenter.com/chemistry/organic-chemistry-books.html`; viewer interactive URL for the first appears malformed. No lecturer notes are listed.
 - Catalogue v39 adds four book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
 - Pharmacy specifications reviewed: 18 of 53; 35 remain unread.
+
+
+## Fourteenth follow-up batch — PH0435 Physiology II (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1uET5DVCzQGsNFDE_oZWyzPB7IFmmtYl4/view; viewer filename `PH0435-PHYSIOLOGY II.pdf`; eight pages read in Google Drive viewer.
+- Course code PH0435; Physiology II; Level 3, First Semester; prepared 28 November 2024.
+- Main reference: Gyton and Hall (2006), *Text book of medical physiology*, 12th edition, Pheladelphia (spellings retained; no publisher printed).
+- Supporting reference: Ganong WF (2009), *Review of medical physiology*, 23nd edition, Boston–New York, (Lange Basic Science) [Kindle Edition], McGraw-Hill.
+- Lecturer note: `Lecture notes (handout)`. Electronic resource: American Association of Physiological Science website (no URL printed).
+- Catalogue v40 adds two book rows; both remain `link_only`. No raw binary download, file size or SHA-256 verification.
+- Pharmacy specifications reviewed: 19 of 53; 34 remain unread.
