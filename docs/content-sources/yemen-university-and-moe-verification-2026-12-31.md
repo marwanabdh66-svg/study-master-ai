@@ -232,3 +232,19 @@ Decision: register the Telegram posts as link-only discovery evidence; do not ad
 - No lecturer notes are mentioned. The "Electronic Learning Resources" heading is present but its section is empty.
 - Catalogue decision: update the source record with PH0015 and the exact resource list; add zero book records because the specification cites no books.
 - The PDF was read in the browser viewer, not downloaded as a raw binary; no byte size or SHA-256 is asserted.
+
+
+## Second follow-up batch — PH0016 Anatomy and Histology (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1gn-FCCeYuGpwT_ooLL4MCBnkgb__-For/view
+- Full nine-page specification read in Google Drive viewer. Course code PH0016; Level 1, Semester 1; preparation date 30 June 2025.
+- Six book references extracted from Section 7:
+  1. Richard S. Snell, *Clinical Anatomy by Regions*, 9th edition, 2009, Lippincott Williams & Wilkins.
+  2. Luiz Junqueira and Jose Carneiro, *Junqueira's Basic Histology, Text and Atlas*, 12th edition, 2009, McGraw-Hill Medical.
+  3. Thomas W. Sadler, *Langman's Medical Embryology*, 11th edition, 2009, Lippincott Williams & Wilkins.
+  4. Anne M. R. Agur and Arthur F. Dalley, *Grant's Atlas of Anatomy*, 12th edition, 2008, Lippincott Williams & Wilkins.
+  5. Alan R. Crossman and David Neary, *Neuroanatomy: An Illustrated Colour Text*, 4th edition, 2010, Churchill Livingstone.
+  6. Richard L. Drake, A. Wayne Vogl and Adam W. M. Mitchell, *Gray's Anatomy for Students*, 2nd edition, 2009, Churchill Livingstone.
+- The source does not state publication places. Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses. No lecturer notes are listed.
+- Catalogue v28 adds the PH0016 subject, its required curriculum link, and six bibliography records. All six remain link_only, with no download URLs, sizes, hashes or local files.
+- The PDF was read in the browser viewer, not downloaded as a raw binary.
