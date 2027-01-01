@@ -22,6 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val StaffInk = Color(0xFF1E2B3D)
+private val StaffMuted = Color(0xFF718096)
+private val StaffLine = Color(0xFFE4E9F1)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
