@@ -368,3 +368,11 @@ PH0132 Biology was the third newly reviewed specification in this follow-up tran
 - Electronic resources as printed: http//pages.intnet.mu/webpam/pharmacognosy.htm (malformed URL retained as printed) and http://www.botanical.com/. No lecturer notes.
 - Catalogue v30 adds the Botany subject, required curriculum link and three book rows. All remain link_only; no download URLs, sizes or hashes are asserted.
 - The PDF was read in the Google Drive viewer; the raw binary was not downloaded.
+
+
+## Pharmacy source progress — v30 (2027-01-01)
+
+- PH0313 Botany was reviewed (8 pages). Three references were extracted: Pandey & Trivedi (2015, 12th ed.); Kokate & Gokhale (Nirali Prakashan, Pune; no year/edition printed); and Eames & MacDaniels (1985). Two website resources were recorded exactly as printed, including one malformed URL. No lecturer notes were listed.
+- v30 now contains 207 books, 58 subjects and 106 curriculum-subject links; payload checksum crc32:c8a78724. The importer targets catalog/yemen-initial-v30.json.
+- Nine of the 53 Pharmacy specifications have now been reviewed; 44 remain unread. All three Botany bibliography rows remain link_only.
+- Data integrity checks: checksum, unique book/subject/source IDs, catalogue references and source references passed. No Gradle, CI, APK or runtime tests were run; main was not changed.
