@@ -367,3 +367,15 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic resources: https://www.slideshare.net/ and https://www.khanacademy.org/profile/me/courses. No lecturer notes are listed.
 - Catalogue v37 adds seven book rows; all remain `link_only`. No raw binary download, file size or SHA-256 verification.
 - Pharmacy specifications reviewed: 16 of 53; 37 remain unread.
+
+
+## Twelfth follow-up batch — PH0132 Biochemistry I (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1daclNC1jf_H4kpMkKCpSmFrW0kimrJ6H/view; viewer filename `PH0132-Biochemistry I-.pdf`; six pages read in Google Drive viewer.
+- Course code PH0132; Biochemistry I / كيمياء حيوية 1; Level 3, Semester 1; prepared 12 December 2024.
+- Main references: Abali E. et al. (2021), *Lippincott's Illustrated Reviews: Biochemistry*, 8th Edition, LWW, USA; Kennelly P. et al. (2022), *Harper's Illustrated Biochemistry*, 32nd Edition, McGraw-Hill Education, USA; Chatterjea M.N. & Shinde, R. (2012), *Textbook of Medical Biochemistry*, 8th Edition, Jaypee Brothers, India.
+- Supporting references: Lubert Stryer et al. (2023), *Biochemistry*, 10th Edition, Macmillan, USA; David L. Nelson & Michael M. Cox (2021), *Lehninger Principles of Biochemistry*, 8th Edition, W. H. Freeman, USA.
+- Electronic resources: http://www.kumc.edu/biochemistry/resource.htm and http://www.medlib.iupui.edu/ref/biochem.htm. No lecturer notes are listed.
+- **Data-quality conflict:** PH0132 is also the code printed on the previously reviewed Biology specification. Both source documents remain distinct in the catalog and the collision is documented; no code is silently changed.
+- Catalogue v38 adds five book rows; all remain `link_only`. No binary download, size or SHA-256 verification.
+- Pharmacy specifications reviewed: 17 of 53; 36 remain unread.
