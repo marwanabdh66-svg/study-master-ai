@@ -266,3 +266,11 @@ Five Ministry PDF candidates were retried, but the official portal and direct fi
 - Course fields: Level 3, First Semester; prepared 28 November 2024. `Lecture notes (handout)` is recorded separately from books; the American Association of Physiological Science website is listed without a URL.
 - Both book rows remain `link_only`; the PDF was read in Google Drive viewer only. No binary download, file size or SHA-256 is claimed.
 - v40: 161 institutions, 51 curricula, 68 subjects, 116 curriculum-subject links, 250 books. Payload checksum: crc32:2f81a2f6.
+
+
+## Version 41 — Aden University Pharmacy PH0142
+
+- Adds the Biochemistry II subject and five bibliography records from the six-page PH0142 specification.
+- Course fields: Level 4, Semester 2; prepared 12 December 2024. Two electronic resources are listed; no lecturer notes are listed.
+- All five book rows remain `link_only`; the PDF was read in Google Drive viewer only. No raw binary, verified size or SHA-256 is claimed.
+- v41: 161 institutions, 51 curricula, 69 subjects, 117 curriculum-subject links, 255 books. Payload checksum: crc32:42ca0fee.
