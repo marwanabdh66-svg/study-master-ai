@@ -1,5 +1,9 @@
 # STUDY MASTER AI — Open-source integration plan
 
+## Current product scope (2027-01-01)
+
+The current app release is school-only: basic grades 1–9 and secondary grades 10–12, using Yemeni school curricula and school resources. University, college, institute, vocational, undergraduate, and postgraduate content must not appear in the current student experience or active bundled catalog. Keep the architecture extensible for a separately approved future expansion. The active catalog is v44; university research in historical bundles is retained but not installed. See [school-only product scope](product-scope/school-only-v1.md).
+
 ## Rules
 - Work only on `work/local-first-data-architecture`.
 - Never merge into `main` without explicit approval.
