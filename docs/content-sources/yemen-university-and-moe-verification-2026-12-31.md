@@ -265,3 +265,16 @@ Decision: register the Telegram posts as link-only discovery evidence; do not ad
 ## Pharmacy bibliography progress — v29 (2027-01-01)
 
 PH0132 Biology was the third newly reviewed specification in this follow-up tranche. Its six-page PDF lists *Human biology* (Sylvia S. Mader and Michael Windelspecht, 15th ed., [2018], McGraw-Hill Education, New York, NY) and *Campbell biology* (12th ed., 2022; authors/publisher/place omitted by the specification). No websites or lecturer notes are listed. Two book records were added to v29 and linked to the new Biology subject. Both remain link_only. Eight of the 53 Pharmacy specifications have now been reviewed; 45 remain unread. v29 has 204 books, 57 subjects and 105 curriculum-subject links; checksum crc32:b4ac0d76. No Gradle/CI/APK/runtime test was run and main remains untouched.
+
+
+## Fourth follow-up batch — PH0313 Botany (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1ikA_uR2QkdRzgdqhsEMv1rIO0OfUK0fW/view
+- Full eight-page specification read in Google Drive viewer. Course code PH0313; Botany; Level 1, Semester 1; preparation date 7 December 2024.
+- Section 7 lists three books:
+  1. S. N. Pandey and P. S. Trivedi, *A Textbook of Botany*, Vol. I, 12th edition, 2015, VIKAS Publishing.
+  2. C. K. Kokate and S. B. Gokhale, *Practical Pharmacognosy*, Nirali Prakashan, Pune; year and edition not printed.
+  3. Arther J. Eames (spelling as printed) and Laurence H. MacDaniels, *An Introduction to Plant Anatomy*, 1985, Tata McGraw-Hill Publishing Company Ltd., India.
+- Electronic resources as printed: http//pages.intnet.mu/webpam/pharmacognosy.htm (malformed URL retained as printed) and http://www.botanical.com/. No lecturer notes.
+- Catalogue v30 adds the Botany subject, required curriculum link and three book rows. All remain link_only; no download URLs, sizes or hashes are asserted.
+- The PDF was read in the Google Drive viewer; the raw binary was not downloaded.
