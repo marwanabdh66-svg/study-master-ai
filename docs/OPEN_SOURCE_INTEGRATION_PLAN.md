@@ -336,3 +336,16 @@ The official Academic Development and Quality Assurance Centre page exposes Word
 - Version 28 is now the latest catalog bundle, with 202 book records, 56 subjects and 104 curriculum-subject links. Its payload checksum is crc32:a161fddf; the importer targets catalog/yemen-initial-v28.json.
 - Seven of the 53 Pharmacy specification files have now been reviewed; 46 remain unread. All six new PH0016 bibliography rows remain link_only; the PDF was read in Google Drive's viewer but the raw binary was not downloaded. No file sizes or SHA-256 hashes are claimed.
 - JSON, checksum, identifier uniqueness, source-reference and curriculum/subject relationship checks passed. No Gradle, CI, APK or runtime tests were run; main was not changed.
+
+
+
+## Third follow-up batch — PH0132 Biology (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/15NHshdltE1WVDrTnMaQaoUn3EtjEKbrH/view
+- Full six-page specification read in Google Drive viewer. Course code PH0132; Biology (أحياء).
+- Section 7 lists two books:
+  1. Sylvia S. Mader and Michael Windelspecht, *Human biology*, 15th edition, [2018], McGraw-Hill Education, New York, NY.
+  2. *Campbell biology*, 12th edition, 2022. The specification does not state authors, publisher or publication place; those fields remain blank.
+- The electronic learning resources heading has no listed websites or URLs. No lecturer notes are listed.
+- Catalogue v29 adds the Biology subject, required curriculum link and two book rows. Both remain link_only; no download URL, file size, hash or local binary is claimed.
+- The PDF was read through Google Drive viewer; raw binary was not downloaded.
