@@ -323,3 +323,14 @@ The official portal and the five candidate PDF URLs were retried for raw downloa
 - `arabic_part1_4th.pdf` — https://e-learning-moe.edu.ye/adel/android_1/book_4/arabic_part1_4th.pdf
 
 All five remain unverified link-only candidates. Telegram-reported sizes are not substituted for byte-level measurements. No files were bundled or download-enabled.
+
+
+## Eighth follow-up batch — PH0223 Pharmaceutical Calculations (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1ht6-dkn-AW3WrrVtSdClYbzWFbPRCJnk/view; six-page PDF read in Google Drive viewer. Viewer title: `course specification pharmacalculation.pdf`.
+- Course code PH0223; Arabic title printed `صيدالنية حسابات`; English `Pharmaceutical calculation`; Level 2, Semester 2; prepared 11 November 2024.
+- Main reference: M. Savva (2019), *Pharmaceutical Calculations* (pp. 275–284), Cham, Switzerland: Springer International Publishing.
+- Supporting references: Ryan F Donnelly and Johanne Barry (2009), *MCQs in Pharmaceutical Calculations*, 1st edition, London by pharmaceutical press; H.C. Ansel (2012), *Pharmaceutical calculations*, Lippincott Williams & Wilkins. Lecturer note: `Course notes prepared by staff.`
+- Electronic Learning Resources also lists M. Ramanathan (2008), *The Pharmacy Calculations Workbook*, New York, Pinnacle, Summit & Zenith Publishing, plus http://pharmcal.tripod.com and http://www.globalrph.com/calculators.htm. The named workbook is retained as a bibliographic record while preserving its section provenance.
+- Catalogue v34 adds four book rows; all remain `link_only`. No binary download, byte size or SHA-256 verification.
+- Pharmacy specifications reviewed: 13 of 53; 40 remain unread.
