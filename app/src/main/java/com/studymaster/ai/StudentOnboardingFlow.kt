@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.studymaster.ai.data.local.StudentProfileEntity
 import com.studymaster.ai.data.repository.EducationCatalogRepository
 import com.studymaster.ai.data.repository.StudentProfileRepository
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -97,14 +98,14 @@ fun StudentOnboardingFlow(
             institutionId = draft.institutionId.ifBlank { null },
             educationStage = draft.stage.ifBlank { null },
             gradeLevel = null
-        )
+        ).map { rows -> rows.filter { SchoolEducationPolicy.isSchoolStage(it.educationStage) } }
     }.collectAsState(initial = emptyList())
     val curricula by remember(catalog, draft.institutionId, draft.stage, draft.grade) {
         catalog.observeCurricula(
             institutionId = draft.institutionId.ifBlank { null },
             educationStage = draft.stage.ifBlank { null },
             gradeLevel = draft.grade.ifBlank { null }
-        )
+        ).map { rows -> rows.filter { SchoolEducationPolicy.isSchoolStage(it.educationStage) } }
     }.collectAsState(initial = emptyList())
 
     fun update(next: StudentDraft) {
