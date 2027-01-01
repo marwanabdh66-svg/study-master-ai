@@ -345,3 +345,14 @@ All five remain unverified link-only candidates. Telegram-reported sizes are not
 - Electronic resource: `American Association of Physiological Science website`; no URL is printed.
 - Catalogue v35 adds two book rows; both remain `link_only`. No binary download, file size or SHA-256 verification.
 - Pharmacy specifications reviewed: 14 of 53; 39 remain unread.
+
+
+## Tenth follow-up batch — PH0334 Pharmacognosy I (2027-01-01)
+
+- Official source: https://drive.google.com/file/d/1OOtsHqBYEaMkbmsjssnvEjr-wSC9UwKE/view; viewer filename: `PH0334-pharmacognosy I_.pdf`; eight pages read in Google Drive viewer.
+- Course code PH0334; Pharmacognosy I; Level/Year 4, Semester 1; prepared 7 December 2024.
+- Main references: Trease, G.E. & Evans, W.C. (2002), *Pharmacognosy*, 15th ed., W.B. Saunders Publishers Ltd; C.K. Kokate (1998), *Pharmacognosy*, 10th edition, NirailPrakashan.
+- Supporting reference: Tyler V.E., Brady L.R., Robbers J.E. (1988), *Pharmacognosy*, Lea & Febiger, USA.
+- Electronic resources: Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA), https://phytochem.nal.usda.gov/phytochem/search; http://www.botanical.com. No lecturer notes are listed.
+- Catalogue v36 adds three book rows; all remain `link_only`. No raw binary download, size or SHA-256 verification.
+- Pharmacy specifications reviewed: 15 of 53; 38 remain unread.
