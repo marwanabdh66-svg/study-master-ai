@@ -205,3 +205,8 @@ CRC-32 detects accidental corruption; it is not a digital signature and does not
 - Course fields printed in the specification: Level 2, Semester 2; preparation date 12 December 2024. Two electronic resources are recorded in source notes; no lecturer notes are listed.
 - Bibliographic spellings are retained as printed where unusual (including author/publisher spellings). All four rows remain `link_only`; the Google Drive viewer was used, not a binary download. No file size or SHA-256 is asserted.
 - v33: 161 institutions, 51 curricula, 61 subjects, 109 curriculum-subject links, 223 books. Payload checksum: crc32:c1ecf34e.
+
+
+## School PDF binary verification status — 2027-01-01
+
+Five Ministry PDF candidates were retried, but the official portal and direct file endpoints timed out or were unavailable. No raw file was downloaded; exact byte sizes, MIME types, PDF signatures and SHA-256 hashes remain unknown. Keep all five as link-only candidates; do not fill integrity fields from Telegram-reported sizes.
