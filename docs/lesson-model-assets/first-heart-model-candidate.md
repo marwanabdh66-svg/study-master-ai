@@ -29,7 +29,7 @@ The online grade-six science reader lists the first-part lesson **«مكونات
 
 The repository's grade-six catalog entry is currently a title-only record with no direct book PDF URL, edition identifier, or checksum. The online reader establishes the lesson title and printed page range, but it does not prove that its PDF bytes are identical to the file intended by the existing catalog record. The PDF physical page index is also not yet established against that exact local file.
 
-The upstream GLB file bytes have not yet been downloaded in this development environment, so a SHA-256 digest has **not** been computed. The source repository's Git blob SHA-1 above is not a substitute for SHA-256. A repeatable verifier is now available at `scripts/verify_hubmap_heart_asset.py`; it downloads the pinned source, checks its expected size and GLB v2 container, and prints the SHA-256 without automatically registering the asset.
+The pinned upstream GLB bytes were subsequently retrieved through the GitHub contents API and independently checked. The file is 4,071,500 bytes, has a valid GLB v2 header and JSON/BIN chunks, declares `asset.version` 2.0, and contains 14 meshes and 18 nodes. Its computed SHA-256 is `b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70`. The Git blob SHA-1 above remains source identity metadata only. The repeatable verifier at `scripts/verify_hubmap_heart_asset.py` now pins both the expected byte count and SHA-256.
 
 Therefore this document is provenance research only. Do not add this candidate to the student manifest, do not create a database row, and do not claim the model has been downloaded or tested until:
 1. the exact grade-six part-one PDF is registered as the same catalog book (or a distinct verified book record);
@@ -58,9 +58,23 @@ This separation is intentional: a researched candidate is not a verified downloa
 
 ### Current gate status
 
-1. Model identity and CC BY 4.0 provenance are supported by NIH 3D and HRA public pages.
-2. The pinned source bytes have still not been obtained in this environment; SHA-256 remains unknown.
+1. Model identity and CC BY 4.0 provenance are supported by the NIH 3D entry https://3d.nih.gov/entries/3DPX-021000?version=2 and HRA library page https://humanatlas.io/3d-reference-library.
+2. The pinned source bytes have been obtained and checked: 4,071,500 bytes; SHA-256 `b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70`; GLB v2 structure is valid.
 3. The app book record's reported size conflicts with the Telegram listing (216.1 MB vs 266.6 MB); exact PDF identity and physical PDF page index remain unverified.
 4. No model has been added to the student manifest, no Room asset row has been created, and no real download/render/offline device test has been run.
 
 Do not approve or register the candidate until the GLB SHA-256, exact PDF edition/bytes, physical PDF page index, and on-device offline rendering are verified.
+
+
+### Reproducible model fingerprint result (2027-01-02)
+
+The immutable source file at `v1.2/models/VH_M_Heart.glb` on commit `14f750411f15960878b96e1c7d8e5c2402d674d9` was retrieved through the GitHub Contents API as base64 and decoded to its original bytes. The GitHub blob SHA-1 matched the recorded source identity (`7efc2cf858b4434249a48c6f104842e1662c9043`). Independent byte-level checks returned:
+
+- Exact byte count: `4,071,500`.
+- SHA-256: `b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70`.
+- GLB magic `glTF`, container version 2, and declared length equal to actual length.
+- JSON chunk type `0x4E4F534A`; `asset.version` is `2.0`.
+- BIN chunk type `0x004E4942`; chunk ends exactly at EOF.
+- 14 meshes and 18 nodes.
+
+The verifier script now rejects the pinned file if either its byte count or SHA-256 differs. This proves the integrity of the source model bytes, but does not yet prove successful download through the Android app or rendering in the app's actual reader.
