@@ -1,6 +1,7 @@
 package com.studymaster.ai.reader
 
 import android.app.Activity
+import androidx.fragment.app.FragmentActivity
 import android.app.Dialog
 import android.view.Gravity
 import android.widget.Button
@@ -19,7 +20,7 @@ import com.studymaster.ai.data.repository.LessonModelAssetRepository
 import kotlinx.coroutines.launch
 
 object LessonModelReaderBridge {
-    fun show(activity: Activity, profileId: String, bookId: String, locatorHref: String?, pageIndex: Int?) {
+    fun show(activity: FragmentActivity, profileId: String, bookId: String, locatorHref: String?, pageIndex: Int?) {
         val repository = LessonModelAssetRepository(activity)
         activity.lifecycleScope.launch {
             val all = runCatching { repository.getForBook(profileId, bookId) }.getOrElse {
