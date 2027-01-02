@@ -70,6 +70,7 @@ class LessonModelAssetManifestParserTest {
             put("mimeType", "model/gltf-binary")
             put("rightsStatus", "redistribution_allowed")
             put("rightsEvidenceUrl", "https://assets.example.test/license")
+            put("attribution", "Test creator, CC BY 4.0")
         }))
     }
 }
