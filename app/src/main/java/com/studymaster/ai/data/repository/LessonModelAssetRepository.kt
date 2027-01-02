@@ -85,11 +85,15 @@ class LessonModelAssetRepository(context: Context) {
         }
     }
 
-    fun resolveVerifiedPath(relativePath: String?): String? {
-        if (relativePath.isNullOrBlank() || relativePath.contains("..") || relativePath.startsWith("/")) return null
+    fun resolveVerifiedPath(asset: LessonModelAssetEntity): String? {
+        val relativePath = asset.localRelativePath ?: return null
+        if (asset.downloadState != "verified" || asset.verifiedAt == null ||
+            relativePath.contains("..") || relativePath.startsWith("/")) return null
         val root = File(app.filesDir, "models").canonicalFile
         val file = File(app.filesDir, relativePath).canonicalFile
-        return file.path.takeIf { it.startsWith(root.path + File.separator) && file.isFile && file.canRead() }
+        if (!file.path.startsWith(root.path + File.separator) || !file.isFile || !file.canRead()) return null
+        if (file.length() != asset.expectedSizeBytes || !isValidGlb(file)) return null
+        return file.path.takeIf { sha256(file).equals(asset.expectedSha256, true) }
     }
 
     private fun isValidGlb(file: File): Boolean = runCatching {
