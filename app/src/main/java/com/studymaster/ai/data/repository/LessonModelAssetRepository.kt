@@ -51,6 +51,7 @@ class LessonModelAssetRepository(
                 existing.rightsEvidenceUrl == incoming.rightsEvidenceUrl &&
                 existing.attributionText == incoming.attributionText &&
                 existing.lessonId == incoming.lessonId &&
+                existing.lessonTitle == incoming.lessonTitle &&
                 existing.pageIndex == incoming.pageIndex &&
                 existing.locatorHref == incoming.locatorHref
             if (sameVerifiedSource) {
@@ -76,12 +77,12 @@ class LessonModelAssetRepository(
             (asset.pageIndex == null && !asset.locatorHref.isNullOrBlank())) {
             "Exactly one PDF page index or EPUB locator is required"
         }
-        require(URL(asset.sourceUrl).protocol.equals("https", true))
+        require(URL(asset.sourceUrl).let { it.protocol.equals("https", true) && it.host.isNotBlank() })
         require(asset.expectedSizeBytes in 1..100_000_000L)
         require(asset.expectedSha256.matches(Regex("(?i)[a-f0-9]{64}")))
         require(asset.mimeType.substringBefore(';').trim().equals("model/gltf-binary", true))
         require(asset.rightsStatus in setOf("redistribution_allowed", "public_domain"))
-        require(URL(asset.rightsEvidenceUrl).protocol.equals("https", true))
+        require(URL(asset.rightsEvidenceUrl).let { it.protocol.equals("https", true) && it.host.isNotBlank() })
         require(asset.attributionText.isNotBlank()) { "Creator/source attribution is required" }
     }
 
