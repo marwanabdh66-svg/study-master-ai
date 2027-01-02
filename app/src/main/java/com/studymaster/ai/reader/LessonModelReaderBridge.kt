@@ -50,9 +50,15 @@ object LessonModelReaderBridge {
                             .setPositiveButton("تنزيل") { _, _ ->
                                 activity.lifecycleScope.launch {
                                     runCatching { repository.download(profileId, bookId, selected.assetId) }
-                                        .onSuccess { relative ->
-                                            repository.resolveVerifiedPath(selected)?.let { showModel(activity, selected, it) }
-                                                ?: Toast.makeText(activity, "تعذر العثور على المجسم بعد التحقق.", Toast.LENGTH_LONG).show()
+                                        .onSuccess {
+                                            val refreshed = repository.getForBook(profileId, bookId)
+                                                .firstOrNull { it.assetId == selected.assetId }
+                                            val verifiedPath = refreshed?.let(repository::resolveVerifiedPath)
+                                            if (refreshed != null && verifiedPath != null) {
+                                                showModel(activity, refreshed, verifiedPath)
+                                            } else {
+                                                Toast.makeText(activity, "تعذر العثور على المجسم بعد التحقق.", Toast.LENGTH_LONG).show()
+                                            }
                                         }
                                         .onFailure { Toast.makeText(activity, "فشل التنزيل أو لم يجتز المجسم التحقق.", Toast.LENGTH_LONG).show() }
                                 }
