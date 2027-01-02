@@ -22,6 +22,7 @@ SOURCE_URL = (
     "v1.2/models/VH_M_Heart.glb"
 )
 EXPECTED_SIZE = 4_071_500
+EXPECTED_SHA256 = "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70"
 RIGHTS_URL = "https://humanatlas.io/3d-reference-library"
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 ATTRIBUTION = (
@@ -108,9 +109,14 @@ def main() -> int:
                 f"Expected {EXPECTED_SIZE} bytes from the pinned repository, "
                 f"received {metadata['sizeBytes']}"
             )
+        actual_sha256 = digest.hexdigest()
+        if actual_sha256 != EXPECTED_SHA256:
+            raise ValueError(
+                f"SHA-256 mismatch: expected {EXPECTED_SHA256}, received {actual_sha256}"
+            )
         result = {
             "sourceUrl": SOURCE_URL,
-            "sha256": digest.hexdigest(),
+            "sha256": actual_sha256,
             "mimeType": "model/gltf-binary",
             "rightsStatus": "redistribution_allowed",
             "rightsEvidenceUrl": RIGHTS_URL,
