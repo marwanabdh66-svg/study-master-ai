@@ -24,7 +24,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CurriculumSubjectEntity::class,
         CatalogBookEntity::class,
         CatalogStateEntity::class,
-        ContentSourceEntity::class
+        ContentSourceEntity::class,
+        LessonModelAssetEntity::class
     ],
     version = 13,
     exportSchema = true
@@ -39,6 +40,7 @@ abstract class StudyDatabase : RoomDatabase() {
     abstract fun pdfHighlightDao(): PdfHighlightDao
     abstract fun studentProfileDao(): StudentProfileDao
     abstract fun educationCatalogDao(): EducationCatalogDao
+    abstract fun lessonModelAssetDao(): LessonModelAssetDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -319,7 +321,8 @@ abstract class StudyDatabase : RoomDatabase() {
             MIGRATION_8_9,
             MIGRATION_9_10,
             MIGRATION_10_11,
-            MIGRATION_11_12
+            MIGRATION_11_12,
+            MIGRATION_12_13
         )
 
         @Volatile
