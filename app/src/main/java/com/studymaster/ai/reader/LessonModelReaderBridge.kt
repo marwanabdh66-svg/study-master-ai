@@ -20,6 +20,15 @@ import com.studymaster.ai.data.repository.LessonModelAssetRepository
 import kotlinx.coroutines.launch
 
 object LessonModelReaderBridge {
+    internal fun matchingAssets(
+        assets: List<LessonModelAssetEntity>,
+        locatorHref: String?,
+        pageIndex: Int?
+    ): List<LessonModelAssetEntity> = assets.filter { asset ->
+        if (pageIndex != null) asset.pageIndex == pageIndex
+        else !locatorHref.isNullOrBlank() && asset.locatorHref == locatorHref
+    }
+
     fun show(activity: FragmentActivity, profileId: String, bookId: String, locatorHref: String?, pageIndex: Int?) {
         val repository = LessonModelAssetRepository(activity)
         activity.lifecycleScope.launch {
@@ -27,10 +36,7 @@ object LessonModelReaderBridge {
                 Toast.makeText(activity, "تعذر قراءة سجل مجسمات الكتاب.", Toast.LENGTH_SHORT).show()
                 return@launch
             }
-            val matching = all.filter { asset ->
-                if (pageIndex != null) asset.pageIndex == pageIndex
-                else !locatorHref.isNullOrBlank() && asset.locatorHref == locatorHref
-            }
+            val matching = matchingAssets(all, locatorHref, pageIndex)
             if (matching.isEmpty()) {
                 Toast.makeText(activity, "لا يوجد مجسم موثق مرتبط بهذا الموضع حتى الآن.", Toast.LENGTH_LONG).show()
                 return@launch
