@@ -27,7 +27,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ContentSourceEntity::class,
         LessonModelAssetEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -309,6 +309,12 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE lesson_model_assets ADD COLUMN attributionText TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         /** Exposes the production migration chain to Android instrumentation tests. */
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2,
@@ -322,7 +328,8 @@ abstract class StudyDatabase : RoomDatabase() {
             MIGRATION_9_10,
             MIGRATION_10_11,
             MIGRATION_11_12,
-            MIGRATION_12_13
+            MIGRATION_12_13,
+            MIGRATION_13_14
         )
 
         @Volatile
@@ -364,7 +371,8 @@ abstract class StudyDatabase : RoomDatabase() {
                     MIGRATION_9_10,
                     MIGRATION_10_11,
                     MIGRATION_11_12,
-                    MIGRATION_12_13
+                    MIGRATION_12_13,
+                    MIGRATION_13_14
                 ).build().also { instance = it }
             }
     }
