@@ -39,7 +39,7 @@ object LessonModelReaderBridge {
             android.app.AlertDialog.Builder(activity).setTitle("مجسمات هذا الدرس")
                 .setItems(labels.toTypedArray()) { _, index ->
                     val selected = matching[index]
-                    val local = repository.resolveVerifiedPath(selected.localRelativePath)
+                    val local = repository.resolveVerifiedPath(selected)
                     if (local != null && selected.downloadState == "verified") {
                         showModel(activity, selected, local)
                     } else {
@@ -49,7 +49,7 @@ object LessonModelReaderBridge {
                                 activity.lifecycleScope.launch {
                                     runCatching { repository.download(profileId, bookId, selected.assetId) }
                                         .onSuccess { relative ->
-                                            repository.resolveVerifiedPath(relative)?.let { showModel(activity, selected, it) }
+                                            repository.resolveVerifiedPath(selected)?.let { showModel(activity, selected, it) }
                                                 ?: Toast.makeText(activity, "تعذر العثور على المجسم بعد التحقق.", Toast.LENGTH_LONG).show()
                                         }
                                         .onFailure { Toast.makeText(activity, "فشل التنزيل أو لم يجتز المجسم التحقق.", Toast.LENGTH_LONG).show() }
@@ -73,7 +73,7 @@ object LessonModelReaderBridge {
         })
         layout.addView(ComposeView(activity).apply {
             setContent {
-                BookModelViewerPanel(asset.localRelativePath?.let { path } ?: path, asset.lessonTitle,
+                BookModelViewerPanel(path, asset.lessonTitle,
                     Modifier.fillMaxWidth().height(560.dp))
             }
         }, LinearLayout.LayoutParams(-1, 0, 1f))
