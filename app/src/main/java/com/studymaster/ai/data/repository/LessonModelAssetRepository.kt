@@ -38,9 +38,30 @@ class LessonModelAssetRepository(
                 "Model asset references a book that is not assigned to this profile"
             }
         }
-        dao.upsertAll(assets.map {
-            it.copy(localRelativePath = null, downloadState = "pending", verifiedAt = null)
-        })
+        val prepared = assets.map { incoming ->
+            val existing = dao.getAsset(incoming.assetId, incoming.profileId, incoming.bookId)
+            val sameVerifiedSource = existing != null &&
+                existing.sourceUrl == incoming.sourceUrl &&
+                existing.expectedSizeBytes == incoming.expectedSizeBytes &&
+                existing.expectedSha256.equals(incoming.expectedSha256, true) &&
+                existing.mimeType == incoming.mimeType &&
+                existing.rightsStatus == incoming.rightsStatus &&
+                existing.rightsEvidenceUrl == incoming.rightsEvidenceUrl &&
+                existing.attributionText == incoming.attributionText &&
+                existing.lessonId == incoming.lessonId &&
+                existing.pageIndex == incoming.pageIndex &&
+                existing.locatorHref == incoming.locatorHref
+            if (sameVerifiedSource) {
+                incoming.copy(
+                    localRelativePath = existing!!.localRelativePath,
+                    downloadState = existing.downloadState,
+                    verifiedAt = existing.verifiedAt
+                )
+            } else {
+                incoming.copy(localRelativePath = null, downloadState = "pending", verifiedAt = null)
+            }
+        }
+        dao.upsertAll(prepared)
     }
 
     suspend fun register(asset: LessonModelAssetEntity) = registerAll(listOf(asset))
@@ -59,6 +80,7 @@ class LessonModelAssetRepository(
         require(asset.mimeType.substringBefore(';').trim().equals("model/gltf-binary", true))
         require(asset.rightsStatus in setOf("redistribution_allowed", "public_domain"))
         require(URL(asset.rightsEvidenceUrl).protocol.equals("https", true))
+        require(asset.attributionText.isNotBlank()) { "Creator/source attribution is required" }
     }
 
     suspend fun download(profileId: String, bookId: String, assetId: String): String = withContext(Dispatchers.IO) {
