@@ -29,7 +29,7 @@ The online grade-six science reader lists the first-part lesson **«مكونات
 
 The repository's grade-six catalog entry is currently a title-only record with no direct book PDF URL, edition identifier, or checksum. The online reader establishes the lesson title and printed page range, but it does not prove that its PDF bytes are identical to the file intended by the existing catalog record. The PDF physical page index is also not yet established against that exact local file.
 
-The upstream GLB file bytes have not yet been downloaded in this development environment, so a SHA-256 digest has **not** been computed. The source repository's Git blob SHA-1 above is not a substitute for SHA-256.
+The upstream GLB file bytes have not yet been downloaded in this development environment, so a SHA-256 digest has **not** been computed. The source repository's Git blob SHA-1 above is not a substitute for SHA-256. A repeatable verifier is now available at `scripts/verify_hubmap_heart_asset.py`; it downloads the pinned source, checks its expected size and GLB v2 container, and prints the SHA-256 without automatically registering the asset.
 
 Therefore this document is provenance research only. Do not add this candidate to the student manifest, do not create a database row, and do not claim the model has been downloaded or tested until:
 1. the exact grade-six part-one PDF is registered as the same catalog book (or a distinct verified book record);
