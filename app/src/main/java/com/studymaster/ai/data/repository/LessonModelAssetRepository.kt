@@ -12,7 +12,10 @@ import java.security.MessageDigest
 
 class LessonModelAssetRepository(
     context: Context,
-    database: StudyDatabase? = null
+    database: StudyDatabase? = null,
+    private val connectionFactory: (URL) -> HttpURLConnection = {
+        it.openConnection() as HttpURLConnection
+    }
 ) {
     private val app = context.applicationContext
     private val db = database ?: StudyDatabase.getInstance(app)
@@ -69,7 +72,7 @@ class LessonModelAssetRepository(
         val temp = File(target.parentFile, target.name + ".part")
         var connection: HttpURLConnection? = null
         try {
-            connection = (URL(asset.sourceUrl).openConnection() as HttpURLConnection).apply {
+            connection = connectionFactory(URL(asset.sourceUrl)).apply {
                 connectTimeout = 20000
                 readTimeout = 30000
                 instanceFollowRedirects = false
