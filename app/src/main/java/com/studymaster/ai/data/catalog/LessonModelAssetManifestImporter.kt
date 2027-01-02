@@ -99,6 +99,7 @@ class LessonModelAssetManifestImporter(context: Context) {
                     mimeType = mime,
                     rightsStatus = rightsStatus,
                     rightsEvidenceUrl = rightsEvidenceUrl,
+                    attributionText = item.getString("attribution"),
                     localRelativePath = null,
                     downloadState = "pending",
                     verifiedAt = null,
