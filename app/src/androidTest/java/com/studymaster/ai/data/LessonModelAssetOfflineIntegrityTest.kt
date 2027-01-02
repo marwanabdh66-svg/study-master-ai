@@ -79,6 +79,7 @@ class LessonModelAssetOfflineIntegrityTest {
         mimeType = "model/gltf-binary",
         rightsStatus = "redistribution_allowed",
         rightsEvidenceUrl = "https://assets.example.test/license",
+        attributionText = "Test fixture authored for STUDY MASTER AI",
         localRelativePath = null,
         downloadState = "pending",
         verifiedAt = null,
