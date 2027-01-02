@@ -8,7 +8,9 @@
 - Immutable repository release path: `v1.2/models/VH_M_Heart.glb` at commit `14f750411f15960878b96e1c7d8e5c2402d674d9`
 - Direct download: https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/14f750411f15960878b96e1c7d8e5c2402d674d9/v1.2/models/VH_M_Heart.glb
 - Source repository file size: 4,071,500 bytes
-- Git blob SHA-1 (source identity only; **not** the required SHA-256): `7efc2cf858b4434249a48c6f104842e1662c9043`
+- Git blob SHA-1 (source identity only): `7efc2cf858b4434249a48c6f104842e1662c9043`
+- Independently computed SHA-256 of the pinned source bytes: `b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70`
+- Binary validation: GLB v2; declared length matches 4,071,500 bytes; JSON chunk 13,940 bytes; BIN chunk 4,057,532 bytes; 14 meshes and 18 nodes.
 - Anatomical mapping: Human heart, UBERON:0000948
 - Rights: Creative Commons Attribution 4.0 International (CC BY 4.0)
 - Rights evidence: https://humanatlas.io/3d-reference-library
@@ -34,7 +36,7 @@ The pinned upstream GLB bytes were subsequently retrieved through the GitHub con
 Therefore this document is provenance research only. Do not add this candidate to the student manifest, do not create a database row, and do not claim the model has been downloaded or tested until:
 1. the exact grade-six part-one PDF is registered as the same catalog book (or a distinct verified book record);
 2. its actual PDF page index for the lesson is confirmed;
-3. the GLB bytes are obtained and independently checked for size, GLB v2 structure, and SHA-256;
+3. the recorded GLB digest is reproduced by running the verifier in a network-enabled environment;
 4. the app's real download and in-reader offline display tests pass.
 
 This separation is intentional: a researched candidate is not a verified downloadable asset.
