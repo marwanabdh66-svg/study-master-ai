@@ -27,7 +27,7 @@ class LessonModelAssetOfflineIntegrityTest {
     @After
     fun closeDatabase() {
         database.close()
-        File(context.filesDir, "models/offline-test-book").deleteRecursively()
+        File(context.filesDir, "models/offline-test-profile").deleteRecursively()
     }
 
     @Test
