@@ -4,7 +4,7 @@
     "catalogId": "yemen-initial",
     "datasetVersion": 44,
     "minSchemaVersion": 12,
-    "maxSchemaVersion": 12,
+    "maxSchemaVersion": 13,
     "generatedAt": "2027-01-01",
     "locale": "ar-YE",
     "countryCode": "YE",
