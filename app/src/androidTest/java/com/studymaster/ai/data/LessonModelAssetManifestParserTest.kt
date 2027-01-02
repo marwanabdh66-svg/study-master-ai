@@ -22,6 +22,14 @@ class LessonModelAssetManifestParserTest {
     }
 
     @Test
+    fun scopesTheSameManifestAssetToDifferentStudentProfiles() {
+        val first = LessonModelAssetManifestImporter.parseAssets("student-one", validManifest()).single()
+        val second = LessonModelAssetManifestImporter.parseAssets("student-two", validManifest()).single()
+        org.junit.Assert.assertNotEquals(first.assetId, second.assetId)
+        assertEquals(first.bookId, second.bookId)
+    }
+
+    @Test
     fun rejectsAnEmptyManifest() {
         val root = validManifest()
         root.put("assets", org.json.JSONArray())
