@@ -6,9 +6,11 @@ import com.studymaster.ai.data.local.StudyDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import org.json.JSONObject
 
 class LessonModelAssetRepository(
     context: Context,
@@ -145,15 +147,50 @@ class LessonModelAssetRepository(
     }
 
     private fun isValidGlb(file: File): Boolean = runCatching {
-        file.inputStream().use { input ->
-            val h = ByteArray(12)
-            if (input.read(h) != 12) return false
-            val length = (h[8].toInt() and 255) or ((h[9].toInt() and 255) shl 8) or
-                ((h[10].toInt() and 255) shl 16) or ((h[11].toInt() and 255) shl 24)
-            h[0] == 0x67.toByte() && h[1] == 0x6c.toByte() && h[2] == 0x54.toByte() &&
-                h[3] == 0x46.toByte() && (h[4].toInt() and 255) == 2 && length.toLong() == file.length()
+        RandomAccessFile(file, "r").use { input ->
+            if (input.length() < 20L) return false
+            val header = ByteArray(12)
+            input.readFully(header)
+            val headerBuffer = java.nio.ByteBuffer.wrap(header).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            val magic = ByteArray(4).also { headerBuffer.get(it) }
+            val version = headerBuffer.int
+            val declaredLength = headerBuffer.int.toLong()
+            if (!magic.contentEquals(byteArrayOf(0x67, 0x6c, 0x54, 0x46)) ||
+                version != 2 || declaredLength != input.length()) return false
+
+            val jsonLength = readLittleEndianInt(input)
+            val jsonType = readLittleEndianInt(input)
+            if (jsonLength <= 0 || jsonLength % 4 != 0 ||
+                jsonType != 0x4E4F534A || 20L + jsonLength > input.length()) return false
+
+            val jsonBytes = ByteArray(jsonLength)
+            input.readFully(jsonBytes)
+            val document = JSONObject(String(jsonBytes, Charsets.UTF_8).trimEnd(' ', '\u0000'))
+            if (document.getJSONObject("asset").optString("version") != "2.0") return false
+
+            val buffers = document.optJSONArray("buffers")
+            if (buffers != null && buffers.length() > 0) {
+                if (input.length() - input.filePointer < 8L) return false
+                val binaryLength = readLittleEndianInt(input)
+                val binaryType = readLittleEndianInt(input)
+                if (binaryLength <= 0 || binaryLength % 4 != 0 ||
+                    binaryType != 0x004E4942 ||
+                    input.filePointer + binaryLength != input.length()) return false
+                val declaredBufferBytes = buffers.getJSONObject(0).getLong("byteLength")
+                if (declaredBufferBytes < 0 || declaredBufferBytes > binaryLength ||
+                    binaryLength - declaredBufferBytes > 3L) return false
+            } else if (input.filePointer != input.length()) {
+                return false
+            }
+            true
         }
     }.getOrDefault(false)
+
+    private fun readLittleEndianInt(input: RandomAccessFile): Int {
+        val bytes = ByteArray(4)
+        input.readFully(bytes)
+        return java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN).int
+    }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
