@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.InputStream
 import java.net.URL
+import java.security.MessageDigest
 
 data class LessonModelManifestImportResult(val importedAssets: Int, val manifestVersion: Int)
 
@@ -77,8 +78,15 @@ class LessonModelAssetManifestImporter(context: Context) {
                 require(hash.matches(Regex("(?i)[a-f0-9]{64}")))
                 val size = item.getLong("sizeBytes")
                 require(size in 1..100_000_000L)
+                val manifestAssetId = item.getString("assetId")
+                require(manifestAssetId.matches(Regex("[A-Za-z0-9._-]{1,100}")))
+                val profilePrefix = MessageDigest.getInstance("SHA-256")
+                    .digest(profileId.toByteArray(Charsets.UTF_8))
+                    .take(6).joinToString("") { "%02x".format(it) }
                 LessonModelAssetEntity(
-                    assetId = item.getString("assetId"),
+                    // The Room primary key is global, so scope it to a profile to
+                    // keep identical manifest assets isolated across student profiles.
+                    assetId = "$profilePrefix-$manifestAssetId",
                     profileId = profileId,
                     bookId = item.getString("bookId"),
                     lessonId = item.getString("lessonId"),
