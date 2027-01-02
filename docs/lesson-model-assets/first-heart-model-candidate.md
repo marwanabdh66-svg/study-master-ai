@@ -80,3 +80,17 @@ The immutable source file at `v1.2/models/VH_M_Heart.glb` on commit `14f750411f1
 - 14 meshes and 18 nodes.
 
 The verifier script now rejects the pinned file if either its byte count or SHA-256 differs. This proves the integrity of the source model bytes, but does not yet prove successful download through the Android app or rendering in the app's actual reader.
+
+
+### Additional candidate book listing discovered (2027-01-02)
+
+A second public listing was found for **Science, Grade 6, Part 1 — Sana'a curriculum, 2026**:
+
+- Listing page: https://yembooks.com/item/science-grade-6-part-1-sanaa
+- The page reports 144 pages and a displayed file size of 8.1 MB.
+- Its contents index places «الدرس الأول: مكونات جهازنا الدوري» at printed page 8, followed by «دورة الدم في أجسامنا» at page 17.
+- This is a substantially different candidate from the Telegram file listing (266.6 MB) and the app catalog's reported 216.1 MB. It may be a compressed/repackaged edition, a distinct source copy, or a separate publication; the listing alone does not establish byte identity or official authorization.
+- The listing page presents external attachment links and an online preview, but the actual downloadable PDF URL and bytes have not yet been retrieved. No PDF SHA-256, exact byte count, edition imprint, or physical PDF page index has been verified.
+- Do not overwrite or reinterpret catalog record `ye-moe-2025-g6-attachment-03` based on this listing. Treat it as a separate candidate until the actual PDF is acquired and compared by cover/imprint, contents, page images, byte count, and SHA-256.
+
+This discovery narrows the lesson mapping but does not pass the book identity gate. The pinned heart model remains unregistered in the student catalog.
