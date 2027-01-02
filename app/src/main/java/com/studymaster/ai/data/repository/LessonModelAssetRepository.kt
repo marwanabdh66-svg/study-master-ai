@@ -95,6 +95,8 @@ class LessonModelAssetRepository(
         require(target.path.startsWith(root.path + File.separator))
         target.parentFile?.mkdirs()
         val temp = File(target.parentFile, target.name + ".part")
+        var backup: File? = null
+        var installed = false
         var connection: HttpURLConnection? = null
         try {
             connection = connectionFactory(URL(asset.sourceUrl)).apply {
@@ -123,12 +125,25 @@ class LessonModelAssetRepository(
             }
             require(temp.length() == asset.expectedSizeBytes && isValidGlb(temp))
             require(sha256(temp).equals(asset.expectedSha256, true))
-            if (target.exists()) target.delete()
-            check(temp.renameTo(target))
+
+            // Keep the previous verified file until the replacement is installed
+            // and the database state has been committed successfully.
+            if (target.exists()) {
+                backup = File(target.parentFile, target.name + ".bak")
+                if (backup!!.exists()) check(backup!!.delete())
+                check(target.renameTo(backup!!)) { "Could not preserve the previous model file" }
+            }
+            check(temp.renameTo(target)) { "Could not install the verified model file" }
+            installed = true
             dao.markVerified(assetId, profileId, bookId, relative, System.currentTimeMillis())
+            backup?.delete()
             relative
         } catch (error: Exception) {
             temp.delete()
+            if (installed && target.exists()) target.delete()
+            backup?.let { previous ->
+                if (previous.exists() && !target.exists()) previous.renameTo(target)
+            }
             dao.resetDownload(assetId, profileId, bookId, System.currentTimeMillis())
             throw error
         } finally {
