@@ -84,8 +84,6 @@ class LessonModelAssetManifestImporter(context: Context) {
                     .digest(profileId.toByteArray(Charsets.UTF_8))
                     .take(6).joinToString("") { "%02x".format(it) }
                 LessonModelAssetEntity(
-                    // The Room primary key is global, so scope it to a profile to
-                    // keep identical manifest assets isolated across student profiles.
                     assetId = "$profilePrefix-$manifestAssetId",
                     profileId = profileId,
                     bookId = item.getString("bookId"),
@@ -109,7 +107,7 @@ class LessonModelAssetManifestImporter(context: Context) {
             require(parsed.map { it.assetId }.distinct().size == parsed.size) {
                 "Duplicate assetId values in lesson model manifest"
             }
-            parsed
+            return parsed
         }
     }
 }
