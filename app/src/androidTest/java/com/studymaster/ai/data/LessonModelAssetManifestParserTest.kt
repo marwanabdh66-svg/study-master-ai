@@ -48,6 +48,15 @@ class LessonModelAssetManifestParserTest {
     }
 
     @Test
+    fun rejectsMissingCreatorAttribution() {
+        val root = validManifest()
+        root.getJSONArray("assets").getJSONObject(0).remove("attribution")
+        assertThrows(org.json.JSONException::class.java) {
+            LessonModelAssetManifestImporter.parseAssets("locked-profile", root)
+        }
+    }
+
+    @Test
     fun rejectsAnAssetWithoutAnExactReaderLocation() {
         val root = validManifest()
         root.getJSONArray("assets").getJSONObject(0).put("pageIndex", JSONObject.NULL)
