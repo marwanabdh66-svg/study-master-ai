@@ -118,6 +118,7 @@ data class LessonModelAssetEntity(
     val mimeType: String,
     val rightsStatus: String,
     val rightsEvidenceUrl: String,
+    @ColumnInfo(defaultValue = "") val attributionText: String,
     val localRelativePath: String?,
     val downloadState: String,
     val verifiedAt: Long?,
