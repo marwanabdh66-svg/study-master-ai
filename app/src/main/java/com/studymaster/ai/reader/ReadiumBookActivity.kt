@@ -195,7 +195,7 @@ class ReadiumBookActivity : FragmentActivity() {
         toolbar.addView(toolbarButton("علاماتي") { showBookmarks(repository, profileId, bookId) })
         toolbar.addView(toolbarButton("ملاحظة") { createNote(repository, profileId, bookId) })
         toolbar.addView(toolbarButton("ملاحظاتي") { showNotes(repository, profileId, bookId) })
-        toolbar.addView(toolbarButton("تظليلاتي") { showHighlights(repository, profileId, bookId) })
+        toolbar.addView(toolbarButton("تظليلاتي") { showHighlights(repository, profileId, bookId) })\n        toolbar.addView(toolbarButton("مجسمات الدرس") { LessonModelReaderBridge.show(this, profileId, bookId, currentLocator?.href?.toString(), null) })
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(toolbar, FrameLayout.LayoutParams(

@@ -100,7 +100,7 @@ class PdfAnnotationReaderActivity : FragmentActivity() {
             setBackgroundColor(android.graphics.Color.rgb(255, 245, 245))
         }
         bar.addView(toolbarButton("تظليلاتي") { showPdfHighlights() })
-        bar.addView(toolbarButton("ألوان") { showColorLegend() })
+        bar.addView(toolbarButton("ألوان") { showColorLegend() })\n        bar.addView(toolbarButton("مجسمات الدرس") { LessonModelReaderBridge.show(this, profileId, bookId, null, currentPage) })
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(bar, FrameLayout.LayoutParams(-2, -2))

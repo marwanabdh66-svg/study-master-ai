@@ -26,7 +26,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CatalogStateEntity::class,
         ContentSourceEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -287,6 +287,23 @@ abstract class StudyDatabase : RoomDatabase() {
                 database.execSQL("ALTER TABLE catalog_books ADD COLUMN courseCode TEXT")
                 database.execSQL("ALTER TABLE catalog_books ADD COLUMN studyLevel TEXT")
                 database.execSQL("ALTER TABLE catalog_books ADD COLUMN semester TEXT")
+            }
+        }
+
+
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS lesson_model_assets (
+                        assetId TEXT NOT NULL PRIMARY KEY, profileId TEXT NOT NULL, bookId TEXT NOT NULL,
+                        lessonId TEXT NOT NULL, lessonTitle TEXT NOT NULL, pageIndex INTEGER, locatorHref TEXT,
+                        sourceUrl TEXT NOT NULL, expectedSizeBytes INTEGER NOT NULL, expectedSha256 TEXT NOT NULL,
+                        mimeType TEXT NOT NULL, rightsStatus TEXT NOT NULL, rightsEvidenceUrl TEXT NOT NULL,
+                        localRelativePath TEXT, downloadState TEXT NOT NULL, verifiedAt INTEGER, updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_lesson_model_assets_profileId_bookId ON lesson_model_assets(profileId, bookId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_lesson_model_assets_bookId_pageIndex ON lesson_model_assets(bookId, pageIndex)")
             }
         }
 

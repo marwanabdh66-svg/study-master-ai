@@ -172,3 +172,17 @@ interface ReaderBookmarkDao {
     @Query("DELETE FROM reader_bookmarks WHERE bookmarkId = :bookmarkId AND profileId = :profileId AND bookId = :bookId")
     suspend fun delete(bookmarkId: Long, profileId: String, bookId: String)
 }
+
+
+@Dao
+interface LessonModelAssetDao {
+    @Query("SELECT * FROM lesson_model_assets WHERE profileId = :profileId AND bookId = :bookId ORDER BY pageIndex, lessonTitle")
+    suspend fun getForBook(profileId: String, bookId: String): List<LessonModelAssetEntity>
+    @Query("SELECT * FROM lesson_model_assets WHERE assetId = :assetId AND profileId = :profileId AND bookId = :bookId LIMIT 1")
+    suspend fun getAsset(assetId: String, profileId: String, bookId: String): LessonModelAssetEntity?
+    @Upsert suspend fun upsert(asset: LessonModelAssetEntity)
+    @Query("UPDATE lesson_model_assets SET localRelativePath = :path, downloadState = 'verified', verifiedAt = :verifiedAt, updatedAt = :verifiedAt WHERE assetId = :assetId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun markVerified(assetId: String, profileId: String, bookId: String, path: String, verifiedAt: Long)
+    @Query("UPDATE lesson_model_assets SET downloadState = 'pending', localRelativePath = NULL, verifiedAt = NULL, updatedAt = :updatedAt WHERE assetId = :assetId AND profileId = :profileId AND bookId = :bookId")
+    suspend fun resetDownload(assetId: String, profileId: String, bookId: String, updatedAt: Long)
+}

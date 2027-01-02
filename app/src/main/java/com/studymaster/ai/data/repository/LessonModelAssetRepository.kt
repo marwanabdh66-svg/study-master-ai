@@ -1,0 +1,118 @@
+package com.studymaster.ai.data.repository
+
+import android.content.Context
+import com.studymaster.ai.data.local.LessonModelAssetEntity
+import com.studymaster.ai.data.local.StudyDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+class LessonModelAssetRepository(context: Context) {
+    private val app = context.applicationContext
+    private val db = StudyDatabase.getInstance(app)
+    private val dao = db.lessonModelAssetDao()
+
+    suspend fun getForBook(profileId: String, bookId: String) = dao.getForBook(profileId, bookId)
+
+    /** Called by the trusted catalog/manifest importer, never by student input. */
+    suspend fun register(asset: LessonModelAssetEntity) {
+        require(asset.assetId.matches(Regex("[A-Za-z0-9._-]{1,120}")))
+        require(asset.profileId.isNotBlank() && asset.bookId.isNotBlank() && asset.lessonId.isNotBlank() && asset.lessonTitle.isNotBlank())
+        require(asset.pageIndex == null || asset.pageIndex >= 0)
+        require(!asset.locatorHref.isNullOrBlank() || asset.pageIndex != null)
+        require(URL(asset.sourceUrl).protocol.equals("https", true))
+        require(asset.expectedSizeBytes in 1..100_000_000L)
+        require(asset.expectedSha256.matches(Regex("(?i)[a-f0-9]{64}")))
+        require(asset.mimeType.substringBefore(';').trim().equals("model/gltf-binary", true))
+        require(asset.rightsStatus in setOf("personal_use", "redistribution_allowed", "public_domain"))
+        require(URL(asset.rightsEvidenceUrl).protocol.equals("https", true))
+        val profile = requireNotNull(db.studentProfileDao().getProfile(asset.profileId))
+        require(profile.isLocked)
+        require(db.studyBookDao().getBook(asset.profileId, asset.bookId) != null)
+        dao.upsert(asset.copy(localRelativePath = null, downloadState = "pending", verifiedAt = null))
+    }
+
+    suspend fun download(profileId: String, bookId: String, assetId: String): String = withContext(Dispatchers.IO) {
+        val asset = requireNotNull(dao.getAsset(assetId, profileId, bookId))
+        require(asset.rightsStatus in setOf("personal_use", "redistribution_allowed", "public_domain"))
+        val relative = "models/$profileId/$bookId/$assetId.glb"
+        val root = File(app.filesDir, "models").canonicalFile
+        val target = File(app.filesDir, relative).canonicalFile
+        require(target.path.startsWith(root.path + File.separator))
+        target.parentFile?.mkdirs()
+        val temp = File(target.parentFile, target.name + ".part")
+        var connection: HttpURLConnection? = null
+        try {
+            connection = (URL(asset.sourceUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20000
+                readTimeout = 30000
+                instanceFollowRedirects = false
+                requestMethod = "GET"
+            }
+            require(connection.responseCode == HttpURLConnection.HTTP_OK)
+            val mime = connection.contentType.orEmpty().substringBefore(';').trim()
+            require(mime.equals("model/gltf-binary", true) || mime.equals("application/octet-stream", true))
+            require(connection.contentLengthLong == asset.expectedSizeBytes)
+            connection.inputStream.use { input ->
+                temp.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(16384)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= asset.expectedSizeBytes)
+                        output.write(buffer, 0, count)
+                    }
+                    require(total == asset.expectedSizeBytes)
+                }
+            }
+            require(temp.length() == asset.expectedSizeBytes && isValidGlb(temp))
+            require(sha256(temp).equals(asset.expectedSha256, true))
+            if (target.exists()) target.delete()
+            check(temp.renameTo(target))
+            dao.markVerified(assetId, profileId, bookId, relative, System.currentTimeMillis())
+            relative
+        } catch (error: Exception) {
+            temp.delete()
+            dao.resetDownload(assetId, profileId, bookId, System.currentTimeMillis())
+            throw error
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    fun resolveVerifiedPath(relativePath: String?): String? {
+        if (relativePath.isNullOrBlank() || relativePath.contains("..") || relativePath.startsWith("/")) return null
+        val root = File(app.filesDir, "models").canonicalFile
+        val file = File(app.filesDir, relativePath).canonicalFile
+        return file.path.takeIf { it.startsWith(root.path + File.separator) && file.isFile && file.canRead() }
+    }
+
+    private fun isValidGlb(file: File): Boolean = runCatching {
+        file.inputStream().use { input ->
+            val h = ByteArray(12)
+            if (input.read(h) != 12) return false
+            val length = (h[8].toInt() and 255) or ((h[9].toInt() and 255) shl 8) or
+                ((h[10].toInt() and 255) shl 16) or ((h[11].toInt() and 255) shl 24)
+            h[0] == 0x67.toByte() && h[1] == 0x6c.toByte() && h[2] == 0x54.toByte() &&
+                h[3] == 0x46.toByte() && (h[4].toInt() and 255) == 2 && length.toLong() == file.length()
+        }
+    }.getOrDefault(false)
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(32768)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+}

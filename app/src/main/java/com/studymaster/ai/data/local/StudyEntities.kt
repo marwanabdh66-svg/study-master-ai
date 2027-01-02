@@ -100,3 +100,26 @@ data class ReaderBookmarkEntity(
     val label: String,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+
+/** Verified 3D lesson asset provenance and profile-scoped offline state. */
+@Entity(tableName = "lesson_model_assets", indices = [Index("profileId", "bookId"), Index("bookId", "pageIndex")])
+data class LessonModelAssetEntity(
+    @PrimaryKey val assetId: String,
+    val profileId: String,
+    val bookId: String,
+    val lessonId: String,
+    val lessonTitle: String,
+    val pageIndex: Int?,
+    val locatorHref: String?,
+    val sourceUrl: String,
+    val expectedSizeBytes: Long,
+    val expectedSha256: String,
+    val mimeType: String,
+    val rightsStatus: String,
+    val rightsEvidenceUrl: String,
+    val localRelativePath: String?,
+    val downloadState: String,
+    val verifiedAt: Long?,
+    val updatedAt: Long
+)
