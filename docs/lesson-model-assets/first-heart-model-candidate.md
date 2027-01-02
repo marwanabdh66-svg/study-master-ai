@@ -65,7 +65,7 @@ This separation is intentional: a researched candidate is not a verified downloa
 3. The app book record's reported size conflicts with the Telegram listing (216.1 MB vs 266.6 MB); exact PDF identity and physical PDF page index remain unverified.
 4. No model has been added to the student manifest, no Room asset row has been created, and no real download/render/offline device test has been run.
 
-Do not approve or register the candidate until the GLB SHA-256, exact PDF edition/bytes, physical PDF page index, and on-device offline rendering are verified.
+Do not approve or register the candidate until the app downloader confirms the pinned GLB fingerprint, the exact PDF edition/bytes and physical PDF page index are verified, and on-device offline rendering succeeds.
 
 
 ### Reproducible model fingerprint result (2027-01-02)
