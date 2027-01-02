@@ -38,3 +38,29 @@ Therefore this document is provenance research only. Do not add this candidate t
 4. the app's real download and in-reader offline display tests pass.
 
 This separation is intentional: a researched candidate is not a verified downloadable asset.
+
+
+## Follow-up verification findings (2027-01-02)
+
+### Official model landing page
+
+- NIH 3D entry: https://3d.nih.gov/entries/3DPX-021000?version=2
+- NIH 3D download page: https://3d.nih.gov/entries/download/21000/2
+- The NIH download page identifies the input mesh as `VH_M_Heart.glb`; the entry identifies the model as `Heart, Male`, created by HRA, and associates it with the Human Reference Atlas collection.
+- The authoritative HRA library page states that all HRA 3D reference objects are released under CC BY 4.0 and provides the v1.2 citation instructions.
+
+### Book size discrepancy — do not treat the current catalog metadata as verified
+
+- STUDY MASTER AI catalog currently records `sourceReportedSize: "216.1 MB"` for `ye-moe-2025-g6-attachment-03` and has no direct download URL, expected byte count, or SHA-256.
+- The Telegram channel's grade-six 1447/2025 book post lists `Alom 6 g1-1447.pdf` as **266.6 MB**, not 216.1 MB: https://t.me/Dhamareducatio/47577?single= and the referenced books post https://t.me/Books_Yemen_new/1132?single.
+- This is a material metadata conflict. Do not silently change the catalog size based only on a channel listing; the original PDF bytes and their HTTP/file metadata must be obtained and checked first.
+- The online reader chapter confirms printed textbook pages 8–16 for «الدرس الأول: مكونات الجهاز الدوري»: https://school.yemen.ai/grade/6/science/science-part-1/chapter-4. This is a lesson-content match, but it does not prove that the online reader's PDF is byte-identical to the 1447 Telegram PDF or to the app catalog record.
+
+### Current gate status
+
+1. Model identity and CC BY 4.0 provenance are supported by NIH 3D and HRA public pages.
+2. The pinned source bytes have still not been obtained in this environment; SHA-256 remains unknown.
+3. The app book record's reported size conflicts with the Telegram listing (216.1 MB vs 266.6 MB); exact PDF identity and physical PDF page index remain unverified.
+4. No model has been added to the student manifest, no Room asset row has been created, and no real download/render/offline device test has been run.
+
+Do not approve or register the candidate until the GLB SHA-256, exact PDF edition/bytes, physical PDF page index, and on-device offline rendering are verified.
