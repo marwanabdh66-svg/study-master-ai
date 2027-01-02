@@ -28,7 +28,7 @@ class YemenCatalogBundleImporter(context: Context) {
         private const val BUNDLE_ASSET = "catalog/yemen-initial-v44.json"
         private const val MAX_BUNDLE_BYTES = 20 * 1024 * 1024
         private const val SUPPORTED_FORMAT_VERSION = 1
-        private const val DATABASE_SCHEMA_VERSION = 13
+        private const val DATABASE_SCHEMA_VERSION = 14
         private const val CATALOG_ID = "yemen-initial"
     }
 
