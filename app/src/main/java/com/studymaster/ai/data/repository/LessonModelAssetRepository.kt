@@ -17,27 +17,47 @@ class LessonModelAssetRepository(context: Context) {
 
     suspend fun getForBook(profileId: String, bookId: String) = dao.getForBook(profileId, bookId)
 
-    /** Called by the trusted catalog/manifest importer, never by student input. */
-    suspend fun register(asset: LessonModelAssetEntity) {
+    /** Trusted manifests are validated as a complete batch before any row is written. */
+    suspend fun registerAll(assets: List<LessonModelAssetEntity>) {
+        require(assets.isNotEmpty()) { "A model manifest must contain at least one verified asset" }
+        require(assets.map { it.assetId }.distinct().size == assets.size) { "Duplicate model asset IDs" }
+        assets.forEach(::validateMetadata)
+        val profileIds = assets.map { it.profileId }.distinct()
+        require(profileIds.size == 1) { "A manifest import is scoped to one student profile" }
+        val profileId = profileIds.single()
+        val profile = requireNotNull(db.studentProfileDao().getProfile(profileId))
+        require(profile.isLocked) { "Student profile must be confirmed and locked" }
+        assets.forEach { asset ->
+            require(db.studyBookDao().getBook(profileId, asset.bookId) != null) {
+                "Model asset references a book that is not assigned to this profile"
+            }
+        }
+        dao.upsertAll(assets.map {
+            it.copy(localRelativePath = null, downloadState = "pending", verifiedAt = null)
+        })
+    }
+
+    suspend fun register(asset: LessonModelAssetEntity) = registerAll(listOf(asset))
+
+    private fun validateMetadata(asset: LessonModelAssetEntity) {
         require(asset.assetId.matches(Regex("[A-Za-z0-9._-]{1,120}")))
-        require(asset.profileId.isNotBlank() && asset.bookId.isNotBlank() && asset.lessonId.isNotBlank() && asset.lessonTitle.isNotBlank())
-        require(asset.pageIndex == null || asset.pageIndex >= 0)
-        require(!asset.locatorHref.isNullOrBlank() || asset.pageIndex != null)
+        require(asset.profileId.isNotBlank() && asset.bookId.isNotBlank() &&
+            asset.lessonId.isNotBlank() && asset.lessonTitle.isNotBlank())
+        require((asset.pageIndex != null && asset.pageIndex >= 0 && asset.locatorHref.isNullOrBlank()) ||
+            (asset.pageIndex == null && !asset.locatorHref.isNullOrBlank())) {
+            "Exactly one PDF page index or EPUB locator is required"
+        }
         require(URL(asset.sourceUrl).protocol.equals("https", true))
         require(asset.expectedSizeBytes in 1..100_000_000L)
         require(asset.expectedSha256.matches(Regex("(?i)[a-f0-9]{64}")))
         require(asset.mimeType.substringBefore(';').trim().equals("model/gltf-binary", true))
-        require(asset.rightsStatus in setOf("personal_use", "redistribution_allowed", "public_domain"))
+        require(asset.rightsStatus in setOf("redistribution_allowed", "public_domain"))
         require(URL(asset.rightsEvidenceUrl).protocol.equals("https", true))
-        val profile = requireNotNull(db.studentProfileDao().getProfile(asset.profileId))
-        require(profile.isLocked)
-        require(db.studyBookDao().getBook(asset.profileId, asset.bookId) != null)
-        dao.upsert(asset.copy(localRelativePath = null, downloadState = "pending", verifiedAt = null))
     }
 
     suspend fun download(profileId: String, bookId: String, assetId: String): String = withContext(Dispatchers.IO) {
         val asset = requireNotNull(dao.getAsset(assetId, profileId, bookId))
-        require(asset.rightsStatus in setOf("personal_use", "redistribution_allowed", "public_domain"))
+        require(asset.rightsStatus in setOf("redistribution_allowed", "public_domain"))
         val relative = "models/$profileId/$bookId/$assetId.glb"
         val root = File(app.filesDir, "models").canonicalFile
         val target = File(app.filesDir, relative).canonicalFile
