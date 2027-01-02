@@ -10,9 +10,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-class LessonModelAssetRepository(context: Context) {
+class LessonModelAssetRepository(
+    context: Context,
+    database: StudyDatabase? = null
+) {
     private val app = context.applicationContext
-    private val db = StudyDatabase.getInstance(app)
+    private val db = database ?: StudyDatabase.getInstance(app)
     private val dao = db.lessonModelAssetDao()
 
     suspend fun getForBook(profileId: String, bookId: String) = dao.getForBook(profileId, bookId)
