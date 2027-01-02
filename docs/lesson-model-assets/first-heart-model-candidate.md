@@ -5,8 +5,8 @@
 - Display name: Human heart reference model (male)
 - File: `VH_M_Heart.glb`
 - Source repository: https://github.com/hubmapconsortium/ccf-releases
-- Immutable repository release path: `v1.2/models/VH_M_Heart.glb`
-- Direct download: https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.2/models/VH_M_Heart.glb
+- Immutable repository release path: `v1.2/models/VH_M_Heart.glb` at commit `14f750411f15960878b96e1c7d8e5c2402d674d9`
+- Direct download: https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/14f750411f15960878b96e1c7d8e5c2402d674d9/v1.2/models/VH_M_Heart.glb
 - Source repository file size: 4,071,500 bytes
 - Git blob SHA-1 (source identity only; **not** the required SHA-256): `7efc2cf858b4434249a48c6f104842e1662c9043`
 - Anatomical mapping: Human heart, UBERON:0000948
